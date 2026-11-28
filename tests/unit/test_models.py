@@ -127,7 +127,9 @@ class TestUserLibraryHelpers:
 
     def test_library_window_expired(self, free_user, regular_test, db):
         free_user.library_test_id = regular_test.id
-        free_user.library_selected_at = datetime.utcnow() - timedelta(days=8)
+        from app.services.plans import FREE_PLAN, TESTING_MODE, TESTING_DAYS
+        window = TESTING_DAYS if TESTING_MODE else FREE_PLAN['days']      # the real window, whatever the mode
+        free_user.library_selected_at = datetime.utcnow() - timedelta(days=window + 1)
         db.session.commit()
         assert free_user.library_days_left() == 0
 

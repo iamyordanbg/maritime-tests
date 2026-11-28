@@ -158,7 +158,7 @@ maritime-tests/
 
 
 
-**TESTING_MODE = True** в `app/services/plans.py` — нарочно съкращава план продължителности за тестване. Не променяй без потвърждение.
+**TESTING_MODE = False** в `app/services/plans.py` (изключен на 2026-11-28 по изрично потвърждение, подготовка за launch). При True съкращава плановете за тестване (1 ден, 15 теста) — на production никога да не се връща на True. Не променяй без потвърждение.
 
 **Тестови credentials:** `test@maritime.bg`/`test123`, `admin@maritime.bg`/`admin123`.
 
