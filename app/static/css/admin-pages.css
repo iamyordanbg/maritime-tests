@@ -46,7 +46,6 @@
 #resultReviewRoot.theme-light .review-question-text { color: #1f2937; }
 #resultReviewRoot.theme-sepia .review-question-text { color: #3b2f1e; }
 
-.rd-question-img { width: var(--imgw, auto); max-width: 100%; cursor: pointer; display: block; }
 
 
 

@@ -13,3 +13,6 @@
     border-radius: 8px; width: 36px; height: 36px; cursor: pointer; font-size: 16px; line-height: 1;
 }
 .img-lightbox-img { display: block; border-radius: 8px; max-width: 100%; height: auto; cursor: zoom-out; -webkit-user-drag: none; }
+
+/* Every question image has the same box (the size of the smallest one); the full picture opens in the lightbox */
+.q-image { display: block; width: 180px; height: 180px; max-width: 100%; object-fit: contain; cursor: zoom-in; }

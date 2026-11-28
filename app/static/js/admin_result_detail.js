@@ -9,9 +9,6 @@ document.querySelectorAll('.review-theme-btn').forEach(btn => {
     btn.addEventListener('click', () => setReviewTheme(btn.dataset.reviewTheme));
 });
 document.querySelectorAll('[data-lightbox-trigger]').forEach(img => {
-    img.addEventListener('load', function() {
-        this.style.setProperty('--imgw', Math.round(this.naturalWidth * 2) + 'px');
-    });
     img.addEventListener('click', function() { toggleLightbox(this.src); });
 });
 
