@@ -65,10 +65,10 @@ PLANS = {
         ],
         'promo_codes':  None,
         'validity_months': None,
-        'tests_quota': 50,
+        'tests_quota': 30,
         'rating_level': True,
         'display': {
-            'access': '7 days', 'tests': '50', 'themes': '1',
+            'access': '7 days', 'tests': '30', 'themes': '1',
             'errors': True, 'all_errors': False,
             'functions': ['Test', 'Mix', 'Mistakes', 'Simulator'],
             'valid': 'Immediately', 'ads': False, 'subscription': '1'

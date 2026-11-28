@@ -146,8 +146,8 @@
       <!-- Basic column -->
       <div class="cmp-cell cmp-c-basic cmp-head"><div class="cmp-name">Basic</div></div>
       <div class="cmp-cell cmp-c-basic price" data-label="Price" data-row="price">19.99 €</div>
-      <div class="cmp-cell cmp-c-basic cmp-row-access" data-label="Access" data-row="access">7 days</div>
-      <div class="cmp-cell cmp-c-basic cmp-row-tests" data-label="Tests" data-row="tests">50</div>
+      <div class="cmp-cell cmp-c-basic cmp-row-access" data-label="Access" data-row="access">{{ plans.basic.days }} days</div>
+      <div class="cmp-cell cmp-c-basic cmp-row-tests" data-label="Tests" data-row="tests">{{ plans.basic.tests_quota }}</div>
       <div class="cmp-cell cmp-c-basic cmp-row-themes" data-label="Topics" data-row="themes">1 topic</div>
       <div class="cmp-cell cmp-c-basic cmp-row-errors sub" data-label="Mistakes" data-row="errors"><span class="yes">✓</span></div>
       <div class="cmp-cell cmp-c-basic cmp-row-all sub" data-label="All" data-row="all"><span class="no">✗</span></div>
@@ -160,8 +160,8 @@
       <!-- Plus column -->
       <div class="cmp-cell cmp-c-plus cmp-head"><div class="cmp-name">Plus</div></div>
       <div class="cmp-cell cmp-c-plus price" data-label="Price" data-row="price">39.99 €</div>
-      <div class="cmp-cell cmp-c-plus cmp-row-access" data-label="Access" data-row="access">30 days</div>
-      <div class="cmp-cell cmp-c-plus cmp-row-tests" data-label="Tests" data-row="tests">100</div>
+      <div class="cmp-cell cmp-c-plus cmp-row-access" data-label="Access" data-row="access">{{ plans.plus.days }} days</div>
+      <div class="cmp-cell cmp-c-plus cmp-row-tests" data-label="Tests" data-row="tests">{{ plans.plus.tests_quota }}</div>
       <div class="cmp-cell cmp-c-plus cmp-row-themes" data-label="Topics" data-row="themes">1 topic</div>
       <div class="cmp-cell cmp-c-plus cmp-row-errors sub" data-label="Mistakes" data-row="errors"><span class="yes">✓</span></div>
       <div class="cmp-cell cmp-c-plus cmp-row-all sub" data-label="All" data-row="all"><span class="yes">✓</span></div>
@@ -174,8 +174,8 @@
       <!-- Gold column -->
       <div class="cmp-cell cmp-c-gold cmp-head"><div class="cmp-name">Gold</div></div>
       <div class="cmp-cell cmp-c-gold price" data-label="Price" data-row="price">299.99 €</div>
-      <div class="cmp-cell cmp-c-gold cmp-row-access" data-label="Access" data-row="access">30 days (per code)</div>
-      <div class="cmp-cell cmp-c-gold cmp-row-tests" data-label="Tests" data-row="tests">150 / code</div>
+      <div class="cmp-cell cmp-c-gold cmp-row-access" data-label="Access" data-row="access">{{ plans.gold.valid_days_per_code }} days (per code)</div>
+      <div class="cmp-cell cmp-c-gold cmp-row-tests" data-label="Tests" data-row="tests">{{ plans.gold.tests_quota }} / code</div>
       <div class="cmp-cell cmp-c-gold cmp-row-themes" data-label="Topics" data-row="themes">2 topics</div>
       <div class="cmp-cell cmp-c-gold cmp-row-errors sub" data-label="Mistakes" data-row="errors"><span class="yes">✓</span></div>
       <div class="cmp-cell cmp-c-gold cmp-row-all sub" data-label="All" data-row="all"><span class="yes">✓</span></div>
@@ -214,8 +214,8 @@
         <div class="cmp-mcard">
           <div class="cmp-mcard-name">Basic</div>
           <div class="cmp-mcard-price">19.99 €</div>
-          <div class="cmp-mrow"><span>Access</span><b>7 days</b></div>
-          <div class="cmp-mrow"><span>Tests</span><b>50</b></div>
+          <div class="cmp-mrow"><span>Access</span><b>{{ plans.basic.days }} days</b></div>
+          <div class="cmp-mrow"><span>Tests</span><b>{{ plans.basic.tests_quota }}</b></div>
           <div class="cmp-mrow"><span>Topics</span><b>1 topic</b></div>
           <div class="cmp-mrow"><span>Mistakes</span><b><span class="yes">✓</span></b></div>
           <div class="cmp-mrow"><span>All mistakes</span><b><span class="no">✗</span></b></div>
@@ -232,8 +232,8 @@
           <div class="cmp-mcard-badge">Most popular</div>
           <div class="cmp-mcard-name">Plus</div>
           <div class="cmp-mcard-price">39.99 €</div>
-          <div class="cmp-mrow"><span>Access</span><b>30 days</b></div>
-          <div class="cmp-mrow"><span>Tests</span><b>100</b></div>
+          <div class="cmp-mrow"><span>Access</span><b>{{ plans.plus.days }} days</b></div>
+          <div class="cmp-mrow"><span>Tests</span><b>{{ plans.plus.tests_quota }}</b></div>
           <div class="cmp-mrow"><span>Topics</span><b>1 topic</b></div>
           <div class="cmp-mrow"><span>Mistakes</span><b><span class="yes">✓</span></b></div>
           <div class="cmp-mrow"><span>All mistakes</span><b><span class="yes">✓</span></b></div>
@@ -249,8 +249,8 @@
         <div class="cmp-mcard">
           <div class="cmp-mcard-name">Gold</div>
           <div class="cmp-mcard-price">299.99 €</div>
-          <div class="cmp-mrow"><span>Access</span><b>30 days (per code)</b></div>
-          <div class="cmp-mrow"><span>Tests</span><b>150 / code</b></div>
+          <div class="cmp-mrow"><span>Access</span><b>{{ plans.gold.valid_days_per_code }} days (per code)</b></div>
+          <div class="cmp-mrow"><span>Tests</span><b>{{ plans.gold.tests_quota }} / code</b></div>
           <div class="cmp-mrow"><span>Topics</span><b>2 topics</b></div>
           <div class="cmp-mrow"><span>Mistakes</span><b><span class="yes">✓</span></b></div>
           <div class="cmp-mrow"><span>All mistakes</span><b><span class="yes">✓</span></b></div>
