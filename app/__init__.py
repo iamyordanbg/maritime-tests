@@ -119,7 +119,7 @@ def create_app(config_name=None):
         """
         from flask import session as _session, request as _request
         from datetime import datetime as _dt
-        if _request.endpoint in ('auth.ping', 'dashboard.ping') or _request.path.startswith('/static'):
+        if _request.endpoint in ('auth.ping', 'auth.session_check', 'dashboard.ping') or _request.path.startswith('/static'):
             return
 
         if 'user_id' in _session:

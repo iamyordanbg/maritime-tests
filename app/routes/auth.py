@@ -577,6 +577,13 @@ def verify_email(token):
     db.session.commit()
     return redirect(redirect_url)
 
+@auth.route('/session-check')
+def session_check():
+    """Cheap poll (no DB write, does not count as activity): the single-session guard in before_request answers 401
+    when this account was signed in on another device, so the old device learns about it within seconds."""
+    return 'ok', 200
+
+
 @auth.route('/ping')
 def ping():
     note_ip_change()

@@ -98,5 +98,6 @@ def enforce_single_session():
 
 
 def _wants_json():
-    return (request.path.startswith('/api/') or request.path == '/ping'
-            or request.headers.get('X-Requested-With') == 'XMLHttpRequest')
+    return (request.path.startswith('/api/') or request.path in ('/ping', '/session-check')
+            or request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+            or request.headers.get('Sec-Fetch-Mode') == 'cors')   # any fetch() call, not only the ones with the header

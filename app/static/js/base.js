@@ -26,6 +26,33 @@
     }, 4 * 60 * 1000);
 })();
 
+// Signed in on another device -> this device must learn about it right away (not only on its next click):
+// poll every 15 s while the page is visible, check at once when the tab/app comes back to the front or the network
+// returns (phones pause timers in the background), and react to a 401 from ANY request of the page.
+(function() {
+    function leave(d) {
+        window.location.replace(d && d.error === 'account_deleted' ? '/'
+            : '/?replaced=1' + (d && d.ip ? '&ip=' + encodeURIComponent(d.ip) : ''));
+    }
+    var leaving = false;
+    function handle(r) {
+        if (leaving || r.status !== 401) return;
+        r.clone().json().then(function(d) {
+            if (d && (d.error === 'session_replaced' || d.error === 'account_deleted')) { leaving = true; leave(d); }
+        }).catch(function() {});
+    }
+    var nativeFetch = window.fetch.bind(window);
+    window.fetch = function() {
+        return nativeFetch.apply(null, arguments).then(function(r) { handle(r); return r; });
+    };
+    function check() { if (!document.hidden) nativeFetch('/session-check', {cache: 'no-store'}).then(handle).catch(function() {}); }
+    setInterval(check, 15 * 1000);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
+    window.addEventListener('pageshow', check);
+    window.addEventListener('online', check);
+})();
+
 
 // Cloudflare Turnstile (login / register), run on submit: the widget stays invisible, the check starts when the
 // user presses Login / Create account and only shows something if Cloudflare needs an interaction or fails.

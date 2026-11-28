@@ -59,7 +59,7 @@ def test_redirect_carries_the_ip_of_the_new_login(device, db, basic_user):
     assert a.get('/dashboard').headers['Location'] == '/?replaced=1&ip=203.0.113.7'
 
 
-@pytest.mark.parametrize('path', ['/ping', '/api/review/should-prompt'])
+@pytest.mark.parametrize('path', ['/ping', '/session-check', '/api/review/should-prompt'])
 def test_signed_out_device_gets_json_401_with_ip(device, db, basic_user, path):
     a, b = device('iphone'), device('windows')
     _login(a, basic_user)
@@ -138,3 +138,29 @@ def test_library_popup_mentions_the_device_rule(device, db, basic_user):
     _login(pc, basic_user)
     html = pc.get('/library').get_data(as_text=True)
     assert session_guard.DEVICE_POLICY_NOTICE in html
+
+
+def test_any_fetch_call_gets_json_401_not_a_redirect(device, db, basic_user):
+    """A fetch() without our header (e.g. saving something) must also learn the session ended."""
+    a, b = device('iphone'), device('windows')
+    _login(a, basic_user)
+    _login(b, basic_user)
+    res = a.get('/dashboard', headers={'Sec-Fetch-Mode': 'cors'})
+    assert res.status_code == 401 and res.get_json()['error'] == 'session_replaced'
+
+
+def test_session_check_is_cheap_and_not_activity(device, db, basic_user):
+    a = device('windows')
+    _login(a, basic_user)
+    assert a.get('/session-check').status_code == 200
+    with a.session_transaction() as s:
+        s['last_activity'] = 1.0
+    assert a.get('/session-check').status_code == 200          # does not refresh last_activity
+    with a.session_transaction() as s:
+        assert s['last_activity'] == 1.0
+
+
+def test_base_js_polls_session_check():
+    import pathlib
+    js = (pathlib.Path(__file__).resolve().parents[2] / 'app/static/js/base.js').read_text()
+    assert "/session-check" in js and "visibilitychange" in js and "session_replaced" in js
