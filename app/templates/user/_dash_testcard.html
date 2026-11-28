@@ -108,12 +108,12 @@
         {% if card.plan_label == 'Free' and not card.sim_available|default(true) %}
         <!-- Free план, дневният лимит на симулатора е изчерпан - блед бутон,
              ТОЧНО като Test/Mix/Mistakes, клик показва попъп. -->
-        <div class="dash-lock-wrap" data-on-click='[["showSimLimitModal"]]'>
+        <div class="dash-lock-wrap" data-on-click='{% if card.tests_remaining <= 0 %}[["@class","#quotaExceededModal","remove","hidden"]]{% else %}[["showSimLimitModal"]]{% endif %}'>
         <button class="dash-action-btn green disabled">
             <i class="fa-solid fa-flag-checkered"></i> Sim
         </button>
         <div class="dash-lock-tooltip">
-            <p>Daily limit reached. Try again tomorrow.</p>
+            <p>{% if card.tests_remaining <= 0 %}All tests used.{% else %}Daily limit reached. Try again tomorrow.{% endif %}</p>
         </div>
         </div>
         {% else %}

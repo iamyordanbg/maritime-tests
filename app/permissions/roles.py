@@ -218,6 +218,9 @@ def user_can_access_simulator(user, test_id: int) -> tuple[bool, str]:
     ):
         return False, "The simulator is only available for the test you selected in the Library."
 
+    if hasattr(user, "library_quota_remaining") and user.library_quota_remaining() <= 0:
+        return False, "You have used all tests included in your Free plan."
+
     if hasattr(user, "library_simulator_available") and not user.library_simulator_available():
         return False, "You have already taken a simulator test today. Try again tomorrow."
 

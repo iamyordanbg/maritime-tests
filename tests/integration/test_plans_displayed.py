@@ -18,6 +18,8 @@ def _cell(html, plan, row):
 def test_landing_shows_the_values_of_plans_py(client):
     html = client.get('/').get_data(as_text=True)
     assert _cell(html, 'free', 'access') == f"{FREE_PLAN['days']} days"
+    assert _cell(html, 'free', 'tests') == f"{FREE_PLAN['tests_quota']} (Simulator)"
+    assert f"<span>Tests</span><b>{FREE_PLAN['tests_quota']} (Simulator)</b>" in html
     assert _cell(html, 'basic', 'access') == f"{PLANS['basic']['days']} days"
     assert _cell(html, 'basic', 'tests') == str(PLANS['basic']['tests_quota'])
     assert _cell(html, 'plus', 'access') == f"{PLANS['plus']['days']} days"
@@ -38,6 +40,6 @@ def test_upgrade_page_shows_the_values_of_plans_py(client):
 
 @pytest.mark.skipif(TESTING_MODE, reason="TESTING_MODE shrinks the plans; the real numbers are checked only when it is off")
 def test_real_numbers():
-    assert FREE_PLAN['days'] == 30
+    assert FREE_PLAN['days'] == 30 and FREE_PLAN['tests_quota'] == 30 and FREE_PLAN['simulator_per_day'] == 1
     assert PLANS['basic']['days'] == 7 and PLANS['basic']['tests_quota'] == 30
     assert PLANS['basic']['display']['access'] == '7 days' and PLANS['basic']['display']['tests'] == '30'

@@ -167,6 +167,8 @@ def simulator(test_id):
         if not (user.library_window_active() and user.library_test_id == test_id):
             flash('This is not your actively selected test in the Library. Open its card and press the select button to unlock the Simulator for it.', 'warning')
             return redirect(url_for('dashboard.library'))
+        if user.library_quota_remaining() <= 0:
+            return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
         if not user.library_simulator_available():
             # Free план: 1 симулатор на ден. Редиректваме с
             # ?sim_limit_reached=1 - вече съществуващ механизъм

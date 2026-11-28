@@ -121,7 +121,7 @@ def plan_limits(user) -> dict:
     limits = {
         "max_history_rows":    20,
         "library_window_days": FREE_PLAN["days"],
-        "simulator_per_day":   1,
+        "simulator_per_day":   FREE_PLAN["simulator_per_day"],
         "support_tickets":     3,
     }
 

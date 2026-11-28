@@ -208,6 +208,15 @@ class User(db.Model):
                 return True
         return False
 
+    def library_quota_remaining(self):
+        """Free: колко от квотата (FREE_PLAN['tests_quota']) са останали за избрания тест."""
+        from app.services.plans import FREE_PLAN
+        from app.services.all_mistakes import quota_used
+        if not self.library_test_id:
+            return 0
+        used = quota_used(self.id, [self.library_test_id], self.library_selected_at)
+        return max(0, FREE_PLAN['tests_quota'] - used)
+
     def library_simulator_available(self):
         """Дали потребителят може да пусне симулатор днес (1 път на ден, в рамките на 7-те дни).
         Самокоригиращо се: ако флагът казва "използван днес", но НЯМА реален

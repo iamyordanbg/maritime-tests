@@ -84,7 +84,7 @@ def compute_dashboard_view_data(user):
         'selected_test_id': user.library_test_id,
         'days_left': user.library_days_left(),
         'window_active': user.library_window_active(),
-        'simulator_available_today': user.library_simulator_available(),
+        'simulator_available_today': user.library_simulator_available() and user.library_quota_remaining() > 0,
     }
 
     active_plan_grants_qs = sorted([g for g in _all_plan_grants if g.expires_at > _now], key=lambda g: g.activated_at)
@@ -192,7 +192,7 @@ def compute_dashboard_view_data(user):
                 'tests_remaining': free_remaining, 'tests_quota': FREE_QUOTA,
                 'department': (free_test.category or '').lower(), 'plan_label': 'Free',
                 'subscription_code': f"BG{free_code(user.id)}",
-                'sim_available': user.library_simulator_available(),
+                'sim_available': user.library_simulator_available() and free_remaining > 0,
                 'pct_remaining': time_pct_remaining(user.library_selected_at or now, user.library_window_expires_at(), now),
             })
             test_grant_info[free_test.id] = {
@@ -334,7 +334,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
             'has_unassigned_plan_grant': any(g.library_test_id is None for g in active_grants),
             'days_left': user.effective_days_left(),
             'window_active': False,
-            'simulator_available_today': user.library_simulator_available(),
+            'simulator_available_today': user.library_simulator_available() and user.library_quota_remaining() > 0,
         }
     else:
         # Free поток - легаси поведение (1 избран тест/седмица). ОТ ПОПРАВКАТА
@@ -364,7 +364,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
             'needs_first_selection': False,
             'days_left': user.library_days_left(),
             'window_active': user.library_window_active(),
-            'simulator_available_today': user.library_simulator_available(),
+            'simulator_available_today': user.library_simulator_available() and user.library_quota_remaining() > 0,
         }
 
     return tests_data, library_state, gold_activation, clear_gold_session
