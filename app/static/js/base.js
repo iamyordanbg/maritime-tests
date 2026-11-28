@@ -741,3 +741,9 @@ function fr(){
 }
 setInterval(fr,50);fr();
 })();
+
+
+// iOS Safari ignores user-scalable=no for pinch gestures - block them explicitly so the page never zooms.
+['gesturestart', 'gesturechange', 'gestureend'].forEach(function (name) {
+    document.addEventListener(name, function (e) { e.preventDefault(); });
+});

@@ -135,3 +135,6 @@
     width: 240px;
     z-index: 9999;
 }
+
+/* Phones: the app must never zoom (no double-tap zoom; pinch/input-focus zoom is blocked by the viewport meta + base.js) */
+html, body, * { touch-action: manipulation; }
