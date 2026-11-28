@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
 // с новата интензивност/шрифт (без да чакаш следваща смяна на въпрос).
 window.onPrefsApplied = function (prefs) {
     if (typeof currentIdx !== 'undefined' && typeof questions !== 'undefined' && questions[currentIdx]) {
-        renderQuestion(currentIdx);
+        renderQuestion(currentIdx, true);
     }
 };
 
@@ -138,21 +138,24 @@ function dismissAdInterstitial() {
     document.getElementById('finishWrap').style.display = 'block';
 }
 
-function renderQuestion(idx) {
+function renderQuestion(idx, keepScroll) {
+    // keepScroll=true: re-render of the SAME question (answer picked, theme changed) - the page must
+    // stay exactly where it is (on phones the chosen answer used to jump out of view).
+    const prevScroll = keepScroll ? (document.getElementById('simMain') || {}).scrollTop : 0;
     currentIdx = idx;
 
     // Затваряме евентуален отворен lightbox от предишния въпрос - иначе
     // модалът оставаше отворен при преминаване напред/назад и изглеждаше
     // сякаш снимката на новия въпрос се отваря "сама" (потребителят
     // трябва изрично да кликне снимката, за да я увеличи всеки път).
-    closeImgModal();
+    if (!keepScroll) closeImgModal();
 
     // Ресетваме скрола на 0 при всяка нова карта (въпрос ИЛИ реклама) - иначе
     // ако предишният въпрос е бил дълъг и потребителят е скролнал надолу,
     // следващата карта (включително рекламата) се появява на различно
     // разстояние от хедъра всеки път, вместо на едно и също фиксирано място.
     const mainEl = document.getElementById('simMain');
-    if (mainEl) mainEl.scrollTop = 0;
+    if (mainEl && !keepScroll) mainEl.scrollTop = 0;
 
     if (shouldShowAdSlot(idx)) {
         document.getElementById('adInterstitial').style.display = 'flex';
@@ -269,6 +272,7 @@ function renderQuestion(idx) {
     }
 
     updateDots();
+    if (keepScroll && mainEl) mainEl.scrollTop = prevScroll;
 }
 
 // ============================================================
@@ -276,7 +280,7 @@ function renderQuestion(idx) {
 // ============================================================
 function selectAnswer(qId, oIdx) {
     answers[qId] = oIdx;
-    renderQuestion(currentIdx);
+    renderQuestion(currentIdx, true);
     updateDots();
 }
 
