@@ -23,7 +23,7 @@
  *   ["!ifKey", "Enter", "fnName", arg, ...] call only for that keyboard key
  *   ["!ifEmpty", "fnName", arg, ...]        call only when element.value is empty
  *   ["!stripSpaces"]                         remove all whitespace from element.value
- *   ["!scaleImage", factor]                  img width = naturalWidth*factor, no max-width
+ *   ["!scaleImage", factor]                  img width = naturalWidth*factor, capped at 100% of its container
  * target: "$this" or "#elementId".
  * Argument tokens: "$this" (element), "$event", "$value" (element.value),
  * "$src" (element.src), "$target" (event.target),
@@ -115,7 +115,7 @@
                 return;
             case '!scaleImage':
                 el.style.width = (el.naturalWidth * step[1]) + 'px';
-                el.style.maxWidth = 'none';
+                el.style.maxWidth = '100%';
                 return;
             case '@removeAttr': {
                 var r = resolveTarget(step[1], el);

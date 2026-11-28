@@ -100,7 +100,7 @@ function buildQuestionHtml(q, i) {
     if (q.image) {
         imgHtml = `
             <div class="mt-3">
-                <img src="${escapeHtml(q.image)}" alt="Question image" class="rounded-xl mx-auto border border-slate-700/40 transition" style="display:block;margin:0 auto;cursor:pointer" loading="lazy" onload="this.style.width=(this.naturalWidth*1.2)+'px';this.style.maxWidth='none'" onclick="toggleLightbox(this.src)">
+                <img src="${escapeHtml(q.image)}" alt="Question image" class="rounded-xl mx-auto border border-slate-700/40 transition" style="display:block;margin:0 auto;cursor:pointer" loading="lazy" onload="this.style.width=(this.naturalWidth*2)+'px';this.style.maxWidth='100%'" onclick="toggleLightbox(this.src)">
             </div>`;
     }
 
@@ -494,33 +494,4 @@ window.onPrefsApplied = function (prefs) {
     });
 };
 
-function toggleLightbox(src) {
-    const modal = document.getElementById('imgModal');
-    const modalImg = document.getElementById('modalImg');
-    if (modal.style.display === 'inline-block') { modal.style.display = 'none'; return; }
-    modalImg.src = src;
-    modal.style.display = 'inline-block';
-    modalImg.onload = function() {
-        modalImg.style.width = Math.round(modalImg.naturalWidth * 1.78) + 'px';
-        modalImg.style.height = 'auto';
-    };
-}
-function closeImgModal() { document.getElementById('imgModal').style.display = 'none'; }
-document.addEventListener('keydown', function(e) { if(e.key==='Escape') closeImgModal(); });
-let isDragging=false,dragOffsetX=0,dragOffsetY=0;
-function dragStart(e) {
-    if(e.target.tagName==='BUTTON'||e.target.tagName==='IMG') return;
-    isDragging=true;
-    const r=document.getElementById('imgModal').getBoundingClientRect();
-    dragOffsetX=e.clientX-r.left; dragOffsetY=e.clientY-r.top;
-    document.addEventListener('mousemove',dragMove);
-    document.addEventListener('mouseup',dragEnd);
-}
-function dragMove(e) {
-    if(!isDragging) return;
-    const m=document.getElementById('imgModal');
-    m.style.left=(e.clientX-dragOffsetX)+'px';
-    m.style.top=(e.clientY-dragOffsetY)+'px';
-    m.style.right='auto';
-}
-function dragEnd(){isDragging=false;document.removeEventListener('mousemove',dragMove);document.removeEventListener('mouseup',dragEnd);}
+// Image viewer (toggleLightbox/closeImgModal/drag): js/image-lightbox.js

@@ -600,19 +600,7 @@ function goToFirstMistake() {
     setTimeout(() => { target.style.boxShadow = 'none'; }, 1500);
 }
 
-function toggleLightbox(src) {
-    const modal = document.getElementById('imgModal');
-    const modalImg = document.getElementById('modalImg');
-    if (modal.style.display === 'inline-block') { modal.style.display = 'none'; return; }
-    modalImg.src = src;
-    modal.style.display = 'inline-block';
-    modalImg.onload = function() {
-        modalImg.style.width = Math.round(modalImg.naturalWidth * 1.78) + 'px';
-        modalImg.style.height = 'auto';
-    };
-}
-function closeImgModal() { document.getElementById('imgModal').style.display = 'none'; }
-document.addEventListener('keydown', function(e) { if(e.key==='Escape') closeImgModal(); });
+// Image viewer (toggleLightbox/closeImgModal/drag): js/image-lightbox.js
 
 // Клавиши A/(←) = Back, D/(→) = Continue - само докато решаваш теста
 // (не докато пишеш в поле за текст, ако някога има такова на страницата).
@@ -632,23 +620,6 @@ document.addEventListener('keydown', function(e) {
         nextQuestion();
     }
 });
-let isDragging=false,dragOffsetX=0,dragOffsetY=0;
-function dragStart(e) {
-    if(e.target.tagName==='BUTTON'||e.target.tagName==='IMG') return;
-    isDragging=true;
-    const r=document.getElementById('imgModal').getBoundingClientRect();
-    dragOffsetX=e.clientX-r.left; dragOffsetY=e.clientY-r.top;
-    document.addEventListener('mousemove',dragMove);
-    document.addEventListener('mouseup',dragEnd);
-}
-function dragMove(e) {
-    if(!isDragging) return;
-    const m=document.getElementById('imgModal');
-    m.style.left=(e.clientX-dragOffsetX)+'px';
-    m.style.top=(e.clientY-dragOffsetY)+'px';
-    m.style.right='auto';
-}
-function dragEnd(){isDragging=false;document.removeEventListener('mousemove',dragMove);document.removeEventListener('mouseup',dragEnd);}
 
 
 // Used by the subscribe button in simulator.html (data-on-click) — replaces an
