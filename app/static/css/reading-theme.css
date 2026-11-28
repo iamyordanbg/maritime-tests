@@ -263,20 +263,16 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
    Simulator - responsive за малки viewport височини (напр. Small Laptop
    1366x768) - снимка+заглавие+4 отговора не се събираха без принудително
    скролване вътре в картата, преди footer бутоните (Back/Continue/End
-   Exam) да станат достъпни. Снимката (#qImageWrap) е absolute-позиционирана
-   спрямо #questionCardWrap (не заема реален flex space, не мести
-   центрирането на картата) - тук само намаляваме max-height на снимката
-   и padding-а на картата, за да останат пропорционални на наличната
+   Exam) да станат достъпни. Снимката (#qImageWrap) е под текста на въпроса;
+   тук намаляваме padding-а на картата, за да останат пропорционални на наличната
    височина.
    ========================================================================== */
 @media (max-height: 800px) {
     #simContent #qBox { min-height: 280px; padding: 20px; }
-    #simContent #qImage { max-height: 55vh; }
     #simContent #qAnswerDivider { margin: 20px 0 !important; }
 }
 @media (max-height: 700px) {
     #simContent #qBox { min-height: 220px; padding: 16px; }
-    #simContent #qImage { max-height: 45vh; }
     #simContent .flex.items-start.gap-3[style*="min-height:118px"] { min-height: 60px !important; }
     #simContent #qAnswerDivider { margin: 12px 0 !important; }
 }

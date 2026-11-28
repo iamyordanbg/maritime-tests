@@ -160,13 +160,6 @@
              далеч встрани в празното пространство). -->
         <div class="w-full space-y-6" id="questionCardWrap" style="max-width:888px;position:relative">
 
-            <!-- Снимка на въпроса - absolute вляво извън картата, не
-                 мести question wrapper-а. Вертикално центрирана спрямо
-                 wrapper-а (top:50%+translateY). -->
-            <div id="qImageWrap" class="hidden" style="position:absolute;right:calc(100% + 24px);top:50%;transform:translateY(-50%);max-width:260px">
-                <img id="qImage" src="" alt="Question image" class="q-image rounded-xl border border-slate-700/40 transition" data-on-click='[["toggleLightbox","$src"]]'>
-            </div>
-
             <!-- Question -->
             <!-- Реклама на всеки 10-ти въпрос - само за Free план, източник
                  /api/random-ad (управлявана от admin панела, Ads секция).
@@ -203,6 +196,11 @@
                         <span id="qNumber" class="text-white font-black text-[15px]">#1.</span>
                     </div>
                     <p id="qText" class="text-white text-[17px] font-bold leading-relaxed"></p>
+                </div>
+
+                <!-- Question picture: always directly under the question text, on every screen size -->
+                <div id="qImageWrap" class="hidden">
+                    <img id="qImage" src="" alt="Question image" class="q-image rounded-xl border border-slate-700/40 transition" data-on-click='[["toggleLightbox","$src"]]'>
                 </div>
 
                     <!-- Разделител между въпроса и отговорите, вътре в СЪЩАТА
