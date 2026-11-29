@@ -11,7 +11,7 @@ from app.models.test import Test
 from app.utils.decorators import admin_required
 from app.utils.images import inject_images, save_test_images
 from app.services.test_deletion import delete_test_completely
-import os, json
+import os, json, base64
 import tempfile
 import xlrd
 
@@ -176,6 +176,29 @@ def parse_xls_colors(filepath):
 from app.utils.images import inject_images, save_test_images
 
 
+from app.services.test_levels import expand_levels
+
+
+def create_tests_for_levels(title, category, level, questions, images):
+    """Създава по един Test за всяко реално ниво (комбинирана опция -> няколко) и записва снимките им."""
+    levels = expand_levels(level)
+    tests = []
+    for lv in levels:
+        test = Test(title=title, category=category, level=lv,
+                    questions_json=json.dumps(questions, ensure_ascii=False),
+                    question_count=len(questions), is_demo=False)
+        db.session.add(test)
+        tests.append(test)
+    db.session.flush()
+    ids = [t.id for t in tests]
+    db.session.commit()
+    created = []
+    for tid, lv in zip(ids, levels):
+        saved = save_test_images(tid, images) if images else 0
+        created.append({'id': tid, 'level': lv, 'images_saved': saved})
+    return created
+
+
 @admin_tests_mgmt.route('/tests/force-upload', methods=['POST'])
 @admin_required
 def force_upload():
@@ -191,32 +214,16 @@ def force_upload():
     
     new_title = request.json.get('title', pending['title'])
     
-    test = Test(
-        title=new_title,
-        category=pending['category'],
-        level=pending['level'],
-        questions_json=pending['questions_json'],
-        question_count=pending['question_count'],
-        is_demo=False
-    )
-    db.session.add(test)
-    db.session.flush()
-    
-    # Запази снимките — trайно в базата (или R2), не на диска на контейнера
-    if pending.get('images_b64'):
-        import base64
-        images_to_save = [
-            (qid, (base64.b64decode(b64data), fmt))
-            for qid, b64data, fmt in pending['images_b64']
-        ]
-        print(f"FORCE_UPLOAD: Decoding {len(images_to_save)} pending images for test {test.id}")
-        save_test_images(test.id, images_to_save)
-    else:
-        print("FORCE_UPLOAD: No pending images for this upload (normal if the test has no images)")
-
-    db.session.commit()
+    images_to_save = [
+        (qid, (base64.b64decode(b64data), fmt))
+        for qid, b64data, fmt in pending.get('images_b64', [])
+    ]
+    questions = json.loads(pending['questions_json'])
+    created = create_tests_for_levels(new_title, pending['category'], pending['level'],
+                                      questions, images_to_save)
     session.pop('pending_upload', None)
-    return jsonify({'success': True, 'title': new_title, 'total': pending['question_count']})
+    return jsonify({'success': True, 'title': new_title, 'total': pending['question_count'],
+                    'tests_created': len(created), 'levels': [c['level'] for c in created]})
 
 # toggle_demo route removed - use /admin/demo/toggle/<id>
 
@@ -296,25 +303,14 @@ def upload_test():
                     idx += 1
                 final_title = f"{final_title} ({idx})" 
 
-        test = Test(
-            title=final_title,
-            category=category,
-            level=level,
-            questions_json=json.dumps(questions, ensure_ascii=False),
-            question_count=len(questions),
-            is_demo=False
-        )
-        db.session.add(test)
-        db.session.flush()
-        test_id_for_images = test.id
-        db.session.commit()
+        created = create_tests_for_levels(final_title, category, level, questions, images_to_save)
         os.remove(filepath)
-
-        # Запази снимките — trайно в базата, не на диска на контейнера
-        images_saved = save_test_images(test_id_for_images, images_to_save) if images_to_save else 0
+        images_saved = sum(c['images_saved'] for c in created)
 
         return jsonify({'success': True, 'total': len(questions), 'title': final_title,
-                        'images_expected': len(images_to_save), 'images_saved': images_saved})
+                        'images_expected': len(images_to_save) * len(created),
+                        'images_saved': images_saved, 'tests_created': len(created),
+                        'levels': [c['level'] for c in created]})
     except Exception as e:
         try: os.remove(filepath)
         except: pass
