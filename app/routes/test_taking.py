@@ -13,6 +13,7 @@ from app.models.result import TestResult
 from app.utils.decorators import login_required
 from app.utils.images import inject_images
 from app.services.plans import simulator_for
+from app.services.simulator_pick import pick_questions, seen_counts
 from app.permissions.roles import user_can_access_test
 
 test_taking = Blueprint("test_taking", __name__)
@@ -148,7 +149,6 @@ def test_mistakes(test_id):
 @login_required
 def simulator(test_id):
 
-    import random as rnd
     from app.utils.grants import test_access_lock
     user = User.query.get(session['user_id'])
     test = Test.query.get_or_404(test_id)
@@ -192,9 +192,9 @@ def simulator(test_id):
 
     questions = test.get_questions()
     questions = inject_images(test_id, questions)
-    rnd.shuffle(questions)
     sim = simulator_for(test.level)  # брой въпроси и минути според нивото на теста (plans.py)
-    questions = questions[:sim['questions']]  # случаен подбор (след shuffle)
+    # покриване на целия тест: най-рядко виждани въпроси първи (виж services/simulator_pick.py), разбъркани
+    questions = pick_questions(questions, sim['questions'], seen_counts(user.id, test_id))
     is_free_plan = not user.is_admin and not user.has_active_plan()
     return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_free_plan=is_free_plan)
 
