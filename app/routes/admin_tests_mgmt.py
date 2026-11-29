@@ -28,6 +28,13 @@ def parse_xls_colors(filepath):
         wb = openpyxl.load_workbook(filepath)
         ws = wb.active
 
+        # Файл с отделна колона за снимки пред въпроса (ИЗОБРАЖЕНИЕ | QUESTION | ANSWER_1..): отделно четене,
+        # старият формат (въпрос в колона A) продължава по-долу непроменен.
+        from app.services.test_import_images import detect_layout, parse_image_layout
+        _layout = detect_layout(ws)
+        if _layout:
+            return parse_image_layout(ws, _layout)
+
         # Извличаме снимките — всяка снимка принадлежи на въпроса НАД нея
         image_map = {}
         try:
