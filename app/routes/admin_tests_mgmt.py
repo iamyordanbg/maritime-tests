@@ -313,10 +313,10 @@ def upload_test():
         os.remove(filepath)
 
         # Запази снимките — trайно в базата, не на диска на контейнера
-        if images_to_save:
-            save_test_images(test_id_for_images, images_to_save)
+        images_saved = save_test_images(test_id_for_images, images_to_save) if images_to_save else 0
 
-        return jsonify({'success': True, 'total': len(questions), 'title': final_title})
+        return jsonify({'success': True, 'total': len(questions), 'title': final_title,
+                        'images_expected': len(images_to_save), 'images_saved': images_saved})
     except Exception as e:
         try: os.remove(filepath)
         except: pass

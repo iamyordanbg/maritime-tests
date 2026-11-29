@@ -40,23 +40,51 @@ def inject_images(test_id, questions):
     return questions
 
 
+R2_UPLOAD_WORKERS = 12   # паралелни качвания към R2 (един-по-един 300+ снимки надвишава таймаута на заявката)
+
+
+def _upload_to_r2_parallel(test_id, images):
+    """Качва снимките в R2 паралелно. Връща множеството от question_id, качени успешно."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(item):
+        q_id, (img_bytes, fmt) = item
+        try:
+            r2_storage.upload_image(test_id, q_id, img_bytes, fmt)
+            return q_id, None
+        except Exception as e:
+            return q_id, e
+
+    ok = set()
+    with ThreadPoolExecutor(max_workers=R2_UPLOAD_WORKERS) as pool:
+        for q_id, err in pool.map(one, images):
+            if err is None:
+                ok.add(q_id)
+            else:
+                print(f"IMAGES: R2 upload error q{q_id}: {err}")
+    return ok
+
+
 def save_test_images(test_id, images):
     """
     Записва/презаписва снимки за даден тест.
     images: списък от (question_id, (raw_bytes, format)) двойки.
 
-    Ако R2 е конфигуриран — качва в R2, базата пази само reference.
+    Ако R2 е конфигуриран — качва в R2 (паралелно), базата пази само reference.
     Иначе (локална разработка без R2) — пада обратно на base64 в Postgres.
     """
     use_r2 = r2_storage.is_r2_configured()
     saved = 0
+    uploaded = _upload_to_r2_parallel(test_id, images) if use_r2 else None
+    existing_rows = {r.question_id: r for r in TestImage.query.filter_by(test_id=test_id).all()}
     for q_id, payload in images:
         try:
             img_bytes, fmt = payload
-            existing = TestImage.query.filter_by(test_id=test_id, question_id=q_id).first()
+            existing = existing_rows.get(q_id)
 
             if use_r2:
-                r2_storage.upload_image(test_id, q_id, img_bytes, fmt)
+                if q_id not in uploaded:
+                    continue
                 key = r2_storage._key_for(test_id, q_id, fmt)
                 if existing:
                     existing.image_data = None
