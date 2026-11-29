@@ -8,11 +8,13 @@ OfficeArt слой на файла:
 extract_xls_images() връща [(ред_0_базиран, bytes, 'jpg'|'png', колона_0_базирана)] за ПЪРВИЯ лист
 (редът е 0-базиран, затова извикващият добавя +1 за ред в листа).
 """
-import io
 import struct
+
+from app.services.metafile import dib_to_png, metafile_to_image, unpack_blip_metafile
 
 BIFF_BOF, BIFF_CONTINUE, BIFF_DRAWING_GROUP, BIFF_DRAWING = 0x0809, 0x003C, 0x00EB, 0x00EC
 ESCHER_BSE, ESCHER_OPT, ESCHER_CLIENT_ANCHOR = 0xF007, 0xF00B, 0xF010
+BLIP_EMF, BLIP_WMF = 0xF01A, 0xF01B
 BLIP_JPEG, BLIP_PNG, BLIP_DIB = 0xF01D, 0xF01E, 0xF01F
 PIB = 0x0104            # property: индекс на снимката в BStore (1-based)
 BSE_HEADER = 36
@@ -32,37 +34,24 @@ def _escher_walk(buf, start, end, out):
 
 
 def blip_to_image(buf, offset):
-    """Декодира Escher blip запис на offset -> (bytes, fmt) или None (EMF/WMF/PICT не се поддържат)."""
+    """Декодира Escher blip запис на offset -> (bytes, fmt) или None (PICT и метафайл без растер не се поддържат)."""
     if offset + 8 > len(buf):
         return None
     ver_inst, rtype, length = struct.unpack_from('<HHI', buf, offset)
     inst, body = ver_inst >> 4, offset + 8
-    if rtype not in (BLIP_JPEG, BLIP_PNG, BLIP_DIB):
+    if rtype not in (BLIP_JPEG, BLIP_PNG, BLIP_DIB, BLIP_EMF, BLIP_WMF):
         return None
-    two_uids = inst in (0x46B, 0x6E3, 0x6E1, 0x7A9)
-    data = buf[body + (32 if two_uids else 16) + 1: body + length]
+    two_uids = inst in (0x46B, 0x6E3, 0x6E1, 0x7A9, 0x3D5, 0x217)
+    uid_len = 32 if two_uids else 16
+    if rtype in (BLIP_EMF, BLIP_WMF):                       # метафайл: без tag байт, 34-байтов хедър, данни (zlib)
+        raw = unpack_blip_metafile(buf[body + uid_len: body + length])
+        return metafile_to_image(raw) if raw else None
+    data = buf[body + uid_len + 1: body + length]
     if rtype == BLIP_JPEG:
         return data, 'jpg'
     if rtype == BLIP_PNG:
         return data, 'png'
-    return _dib_to_png(data)
-
-
-def _dib_to_png(dib):
-    """DIB без файлов хедър (както го пази Excel за вмъкнати bitmap-и) -> PNG."""
-    try:
-        from PIL import Image
-        hdr, = struct.unpack_from('<I', dib, 0)
-        bitcount, = struct.unpack_from('<H', dib, 14)
-        used, = struct.unpack_from('<I', dib, 32)
-        palette = (used or (1 << bitcount)) * 4 if bitcount <= 8 else 0
-        bmp = b'BM' + struct.pack('<IHHI', 14 + len(dib), 0, 0, 14 + hdr + palette) + dib
-        out = io.BytesIO()
-        Image.open(io.BytesIO(bmp)).convert('RGB').save(out, 'PNG')
-        return out.getvalue(), 'png'
-    except Exception as e:
-        print(f"XLS-IMAGES: cannot convert DIB: {e}")
-        return None
+    return dib_to_png(data)
 
 
 def _records(stream):
@@ -83,8 +72,8 @@ def _merged(stream, recs, k):
     return b''.join(parts)
 
 
-def extract_xls_images(filepath, sheet_index=0):
-    """[(row0, bytes, fmt, col)] за снимките на листа с този пореден номер (по подразбиране първия). При проблем връща [] (импортът на текста не се чупи)."""
+def xls_pictures(filepath, sheet_index=0):
+    """([(row0, bytes, fmt, col)], общ_брой_снимки_в_листа). При проблем ([], 0) — импортът на текста не се чупи."""
     try:
         from xlrd import compdoc
         import sys
@@ -92,7 +81,7 @@ def extract_xls_images(filepath, sheet_index=0):
             doc = compdoc.CompDoc(f.read(), sys.stdout, 0)
         stream = doc.get_named_stream('Workbook') or doc.get_named_stream('Book')
         if not stream:
-            return []
+            return [], 0
         recs = list(_records(stream))
 
         group = b''.join(_merged(stream, recs, k) for k, r in enumerate(recs) if r[0] == BIFF_DRAWING_GROUP)
@@ -101,7 +90,7 @@ def extract_xls_images(filepath, sheet_index=0):
             if rtype == ESCHER_BSE:
                 blips.append(blip_to_image(group, body + BSE_HEADER + group[body + 33]) if length > BSE_HEADER else None)
 
-        found, bof = [], 0
+        found, total, bof = [], 0, 0
         for k, (rtype, _off, _len) in enumerate(recs):
             if rtype == BIFF_BOF:
                 bof += 1
@@ -115,10 +104,17 @@ def extract_xls_images(filepath, sheet_index=0):
                 pib = next((v for t, i, b, _l in shapes if t == ESCHER_OPT
                             for a, v in (struct.unpack_from('<HI', d, b + 6 * n) for n in range(i))
                             if a & 0x3FFF == PIB), None)
+                if pib:
+                    total += 1
                 if row is not None and pib and 0 < pib <= len(blips) and blips[pib - 1]:
                     found.append((row, blips[pib - 1][0], blips[pib - 1][1], col))
-        print(f"XLS-IMAGES: {len(found)} images read from {len(blips)} stored")
-        return found
+        print(f"XLS-IMAGES: {len(found)} of {total} pictures read ({len(blips)} stored)")
+        return found, total
     except Exception as e:
         print(f"XLS-IMAGES: cannot read images: {e}")
-        return []
+        return [], 0
+
+
+def extract_xls_images(filepath, sheet_index=0):
+    """[(row0, bytes, fmt, col)] за снимките на листа с този пореден номер (по подразбиране първия)."""
+    return xls_pictures(filepath, sheet_index)[0]

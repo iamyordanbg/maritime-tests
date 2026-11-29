@@ -154,6 +154,7 @@ async function continueUpload(finalTitle) {
             if (data.images_expected > data.images_saved) {
                 alert('Test saved, but only ' + data.images_saved + ' of ' + data.images_expected + ' images were stored. Delete the test and upload it again.');
             }
+            warnUnreadablePictures(data.images_unreadable);
             closeUploadModal();
             location.reload();
         } else {
@@ -163,6 +164,13 @@ async function continueUpload(finalTitle) {
     } catch(e) {
         alert('Error uploading file');
         closeUploadModal();
+    }
+}
+
+// Снимки във файла, които не са импортирани (непознат формат, векторна схема или няколко снимки на един въпрос)
+function warnUnreadablePictures(count) {
+    if (count > 0) {
+        alert('Test saved, but ' + count + ' picture(s) in the file could not be imported (unsupported format, a vector drawing, or several pictures on one question). Check the questions that should have a picture.');
     }
 }
 
@@ -193,7 +201,7 @@ async function uploadWithForce(newTitle) {
             body: JSON.stringify({ title: newTitle })
         });
         const data = await res.json();
-        if (data.success) { closeUploadModal(); location.reload(); }
+        if (data.success) { warnUnreadablePictures(data.images_unreadable); closeUploadModal(); location.reload(); }
         else alert('Error: ' + (data.error || 'Unknown error'));
     } catch(e) { alert('Error uploading'); }
 }

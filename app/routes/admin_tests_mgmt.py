@@ -24,7 +24,8 @@ from app.services.test_import_images import mark_correct_by_bold
 def parse_xls_colors(filepath):
     """Чете XLS/XLSX и открива верни отговори по цвят на шрифта"""
     OPT_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
-    questions = []
+    from app.services.test_import_images import ParsedQuestions
+    questions = ParsedQuestions()
 
     if filepath.endswith('.xlsx'):
         import openpyxl
@@ -36,8 +37,10 @@ def parse_xls_colors(filepath):
         from app.services.test_import_images import detect_layout, parse_image_layout
         _layout = detect_layout(ws)
         if _layout:
-            from app.services.emf_images import read_emf_pictures
-            return parse_image_layout(ws, _layout, read_emf_pictures(filepath, ws.title))
+            from app.services.xlsx_pictures import read_metafile_pictures, count_pictures
+            questions.extend(parse_image_layout(ws, _layout, read_metafile_pictures(filepath, ws.title)))
+            questions.pictures_in_file = count_pictures(filepath, ws.title)
+            return questions
 
         # Извличаме снимките — всяка снимка принадлежи на въпроса НАД нея
         image_map = {}
@@ -84,8 +87,8 @@ def parse_xls_colors(filepath):
                 print(f"PARSE: Image error (anchor type {type(getattr(img, 'anchor', None)).__name__}): {e}")
 
         # EMF снимките openpyxl не ги чете — вземат се директно от файла (без да пренаписват вече намерена снимка)
-        from app.services.emf_images import read_emf_pictures
-        for _row, _col, _data, _fmt in read_emf_pictures(filepath, ws.title):
+        from app.services.xlsx_pictures import read_metafile_pictures
+        for _row, _col, _data, _fmt in read_metafile_pictures(filepath, ws.title):
             image_map.setdefault(_row, (_data, _fmt))
 
         if all_images and not image_map:
@@ -151,7 +154,9 @@ def parse_xls_colors(filepath):
         # (засечено реално: снимки на ред 3,5,7 между въпроси на ред
         # 2,4,6 - точното съвпадение никога не намираше нищо).
         from app.services.test_import_images import attach_images_by_row
+        from app.services.xlsx_pictures import count_pictures
         attach_images_by_row(questions, q_rows_found, image_map)
+        questions.pictures_in_file = count_pictures(filepath, ws.title)
 
     else:
         # XLS - използваме xlrd
@@ -168,8 +173,8 @@ def parse_xls_colors(filepath):
         _qcol, _acols, _by_header = old_format_columns(_head[_first - 1] if 1 <= _first <= len(_head) else None, ws.ncols)
         from app.services.test_import_images import correct_answer_column, apply_correct_number
         _ccol = correct_answer_column(_head[_first - 1]) if _by_header and 1 <= _first <= len(_head) else None
-        from app.services.xls_images import extract_xls_images
-        _found = extract_xls_images(filepath, _sheet_idx)
+        from app.services.xls_images import xls_pictures
+        _found, _total_pictures = xls_pictures(filepath, _sheet_idx)
         # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимка на въпроса
         ans_img = {(row0 + 1, col): (data, fmt) for row0, data, fmt, col in _found if _by_header and col in _acols}
         for r in range(_first, ws.nrows):
@@ -220,6 +225,7 @@ def parse_xls_colors(filepath):
         from app.services.test_import_images import attach_images_by_row
         image_map = {row0 + 1: (data, fmt) for row0, data, fmt, col in _found if not (_by_header and col in _acols)}
         attach_images_by_row(questions, q_rows_found, image_map)
+        questions.pictures_in_file = _total_pictures
 
     for q in questions:
         for o in q['options']:
@@ -282,7 +288,8 @@ def force_upload():
                                       questions, images_to_save)
     session.pop('pending_upload', None)
     return jsonify({'success': True, 'title': new_title, 'total': pending['question_count'],
-                    'tests_created': len(created), 'levels': [c['level'] for c in created]})
+                    'tests_created': len(created), 'levels': [c['level'] for c in created],
+                    'images_unreadable': pending.get('images_unreadable', 0)})
 
 # toggle_demo route removed - use /admin/demo/toggle/<id>
 
@@ -312,6 +319,8 @@ def upload_test():
         # Снимките (на въпроси и на отговори) се изваждат от въпросите ПРЕДИ да се запише JSON
         from app.services.test_import_images import collect_images
         images_to_save = collect_images(questions)
+        unreadable = (max(0, questions.pictures_in_file - len(images_to_save))
+                      if questions.pictures_in_file is not None else 0)   # снимки във файла, които не са импортирани
 
         # Провери за дублиращо се заглавие
         existing = Test.query.filter_by(title=final_title).first()
@@ -330,7 +339,8 @@ def upload_test():
                     'category': category,
                     'level': level,
                     'title': final_title,
-                    'images': images_to_save
+                    'images': images_to_save,
+                    'images_unreadable': unreadable
                 }
                 _pending_file = f'/tmp/pending_upload_{session.get("user_id","admin")}.json'
                 with open(_pending_file, 'w') as _pf:
@@ -368,7 +378,7 @@ def upload_test():
 
         return jsonify({'success': True, 'total': len(questions), 'title': final_title,
                         'images_expected': len(images_to_save) * len(created),
-                        'images_saved': images_saved, 'tests_created': len(created),
+                        'images_saved': images_saved, 'images_unreadable': unreadable, 'tests_created': len(created),
                         'levels': [c['level'] for c in created]})
     except Exception as e:
         try: os.remove(filepath)

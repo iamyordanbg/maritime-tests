@@ -13,6 +13,11 @@ import bisect
 from collections import defaultdict
 
 OPT_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+
+
+class ParsedQuestions(list):
+    """Списък от въпроси + колко снимки има във файла (pictures_in_file; None = неизвестно) — за предупреждение при непрочетени."""
+    pictures_in_file = None
 _IMAGE_HEADERS = {'ИЗОБРАЖЕНИЕ', 'ИЗОБРАЖЕНИЯ', 'IMAGE', 'IMAGES'}
 _QUESTION_HEADERS = {'QUESTION', 'ВЪПРОС'}
 _ANSWER_PREFIXES = ('ANSWER', 'ОТГОВОР')
