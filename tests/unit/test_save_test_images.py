@@ -28,6 +28,7 @@ def test_r2_upload_is_parallel_and_records_only_successes(db, monkeypatch):
         calls.append(q_id)
 
     monkeypatch.setattr(r2_storage, 'is_r2_configured', lambda: True)
+    monkeypatch.setattr(r2_storage, '_get_client', lambda: None)
     monkeypatch.setattr(r2_storage, 'upload_image', fake_upload)
     try:
         items = [(i, (b'x', 'png')) for i in range(1, 61)]
@@ -51,5 +52,21 @@ def test_db_mode_unchanged_and_overwrites(db, monkeypatch):
         assert img_mod.save_test_images(t.id, [(1, (b'new', 'png'))]) == 1       # презаписва, не дублира
         rows = {r.question_id: r for r in TestImage.query.filter_by(test_id=t.id).all()}
         assert len(rows) == 2 and rows[1].format == 'png' and rows[1].storage == 'db'
+    finally:
+        _cleanup(db, t)
+
+
+def test_client_is_created_once_before_threads(db, monkeypatch):
+    """Клиентът към R2 се създава в основната нишка преди паралелните качвания (не едновременно от всички нишки)."""
+    import threading
+    t = _test(db)
+    main = threading.current_thread()
+    created = []
+    monkeypatch.setattr(r2_storage, 'is_r2_configured', lambda: True)
+    monkeypatch.setattr(r2_storage, '_get_client', lambda: created.append(threading.current_thread()))
+    monkeypatch.setattr(r2_storage, 'upload_image', lambda *a, **k: None)
+    try:
+        img_mod.save_test_images(t.id, [(i, (b'x', 'png')) for i in range(1, 25)])
+        assert created and created[0] is main
     finally:
         _cleanup(db, t)

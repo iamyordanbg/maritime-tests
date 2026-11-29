@@ -65,6 +65,8 @@ def _upload_to_r2_parallel(test_id, images):
     """Качва снимките в R2 паралелно. Връща множеството от question_id, качени успешно."""
     from concurrent.futures import ThreadPoolExecutor
 
+    r2_storage._get_client()   # клиентът се създава ТУК, веднъж — не едновременно от всички нишки
+
     def one(item):
         q_id, (img_bytes, fmt) = item
         try:
@@ -173,6 +175,8 @@ def copy_test_images(src_test_id, dst_test_id):
     from concurrent.futures import ThreadPoolExecutor
     rows = TestImage.query.filter_by(test_id=src_test_id).all()
     r2_rows = [r for r in rows if r.storage == 'r2']
+    if r2_rows:
+        r2_storage._get_client()   # създава се веднъж, преди нишките
 
     def one(row):
         try:

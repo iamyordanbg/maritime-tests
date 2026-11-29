@@ -72,6 +72,7 @@ def test_combined_upload_uploads_to_r2_once_and_copies_for_other_level(db, admin
     from app.utils import r2_storage
     uploads, copies = [], []
     monkeypatch.setattr(r2_storage, 'is_r2_configured', lambda: True)
+    monkeypatch.setattr(r2_storage, '_get_client', lambda: None)
     monkeypatch.setattr(r2_storage, 'upload_image', lambda t, q, b, f: uploads.append((t, q)))
     monkeypatch.setattr(r2_storage, 'copy_image', lambda s, d, q, f: copies.append((s, d, q)) or r2_storage._key_for(d, q, f))
     c = _login_admin(app, admin_user)

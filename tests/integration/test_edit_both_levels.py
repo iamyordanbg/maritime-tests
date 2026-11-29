@@ -59,6 +59,7 @@ def test_single_level_edit_unchanged(db, admin_user, app):
 def test_copy_uses_r2_copy_when_images_in_r2(db, admin_user, app, monkeypatch):
     c = _login_admin(app, admin_user)
     monkeypatch.setattr(r2_storage, 'is_r2_configured', lambda: True)
+    monkeypatch.setattr(r2_storage, '_get_client', lambda: None)
     monkeypatch.setattr(r2_storage, 'upload_image', lambda *a, **k: None)
     calls = []
     monkeypatch.setattr(r2_storage, 'copy_image', lambda s, d, q, f: calls.append((s, d, q)) or r2_storage._key_for(d, q, f))

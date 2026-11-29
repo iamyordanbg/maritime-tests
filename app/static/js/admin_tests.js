@@ -151,6 +151,9 @@ async function continueUpload(finalTitle) {
         }
 
         if (data.success) {
+            if (data.images_expected > data.images_saved) {
+                alert('Test saved, but only ' + data.images_saved + ' of ' + data.images_expected + ' images were stored. Delete the test and upload it again.');
+            }
             closeUploadModal();
             location.reload();
         } else {
