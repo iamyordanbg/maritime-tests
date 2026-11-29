@@ -63,7 +63,7 @@ function stripes(n){
   return s;
 }
 
-function buildLibDD(tid, isPremiumUser, isDemoTest) {
+function buildLibDD(tid, isPremiumUser, isDemoTest, simLabel) {
   // Demo тест = "Simulator only" (виж landing.html cmp-таблицата и
   // demo.js renderTestCard) - Test/Mix/Mistakes ВИНАГИ заключени за demo,
   // независимо дали потребителят е premium - демото е upsell преглед, не
@@ -96,8 +96,8 @@ function buildLibDD(tid, isPremiumUser, isDemoTest) {
   var simUrl = isDemoTest ? ('/demo/test/'+tid+'?mode=simulator') : ('/test/'+tid+'/simulator');
   var simLimitReached = !isDemoTest && !isPremiumUser && LIB.simulator_available_today === false;
   rows += simLimitReached
-    ? '<div class="lib-dml lib-ddm-simulator" onclick="showLibInlineToast(event,\'Daily Limit Reached\',\'Your Free plan allows 1 simulator test per day. Please try again tomorrow.\')"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+LIB.simulator_label+'</p></div></div>'
-    : '<a href="'+simUrl+'" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+LIB.simulator_label+'</p></div></a>';
+    ? '<div class="lib-dml lib-ddm-simulator" onclick="showLibInlineToast(event,\'Daily Limit Reached\',\'Your Free plan allows 1 simulator test per day. Please try again tomorrow.\')"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+simLabel+'</p></div></div>'
+    : '<a href="'+simUrl+'" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+simLabel+'</p></div></a>';
 
   return '<div class="ddm lib-ddm">'
     + '<div class="lib-ddm-header"><p class="lib-ddm-header-title">Choose Mode</p></div>'
@@ -131,7 +131,7 @@ function renderCard(t){
     if (t.is_demo) {
       pBtn = '<div class="lib-dd-wrap">'
         + '<button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">Open ▾</button>'
-        + buildLibDD(t.id, false, t.is_demo)
+        + buildLibDD(t.id, false, t.is_demo, t.simulator_label)
         + '</div>';
     } else if (sel && !LIB.awaiting_selection) {
       pBtn = '<button onclick="window.location.href=DASHBOARD_URL" class="lib-btn lib-btn--load">Load</button>';
@@ -177,7 +177,7 @@ function renderCard(t){
     if (t.is_demo) {
       pBtn = '<div class="lib-dd-wrap">'
         + '<button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">Open ▾</button>'
-        + buildLibDD(t.id, true, t.is_demo)
+        + buildLibDD(t.id, true, t.is_demo, t.simulator_label)
         + '</div>';
     } else if (pLocked) {
       pBtn = '<button onclick="openUpgradePopup(\'This test is not included in your current plan. Choose a suitable plan to unlock it.\')" class="lib-btn lib-btn--locked">Load</button>';
@@ -237,7 +237,7 @@ function renderCard(t){
         + '<button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">'
         + label
         + '</button>'
-        + buildLibDD(t.id, false, t.is_demo)
+        + buildLibDD(t.id, false, t.is_demo, t.simulator_label)
         + '</div>';
     }
   }

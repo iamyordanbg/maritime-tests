@@ -47,9 +47,41 @@ FREE_PLAN = {
 
 
 # ---------------------------------------------------------------------------
-# Симулатор (изпит) - единствен източник на истина: колко случайно подбрани въпроса и колко минути
+# Симулатор (изпит) - единствен източник на истина: колко случайно подбрани въпроса и колко минути,
+# според нивото на теста (Test.level). Operational/Management/ETO = 60 въпроса за 60 мин;
+# Rating = 45 въпроса за 45 мин. Ново ниво в админа без запис тук = грешка (няма скрит default).
 # ---------------------------------------------------------------------------
-SIMULATOR = {'questions': 60, 'minutes': 60}
+_SIM_60 = {'questions': 60, 'minutes': 60}
+_SIM_45 = {'questions': 45, 'minutes': 45}
+SIMULATOR_BY_LEVEL = {
+    'Operational Level': _SIM_60,
+    'Management Level': _SIM_60,
+    'ETO': _SIM_60,
+    'Rating Level': _SIM_45,
+}
+
+
+def simulator_for(level):
+    """{'questions': N, 'minutes': M} за ниво на тест. Непознато ниво -> ValueError (не се измисля стойност)."""
+    key = (level or '').strip()
+    if key not in SIMULATOR_BY_LEVEL:
+        raise ValueError(f"No simulator rule for test level {level!r} - add it to SIMULATOR_BY_LEVEL in app/services/plans.py")
+    return dict(SIMULATOR_BY_LEVEL[key])
+
+
+def simulator_label(level):
+    """Текст за менюто на теста, напр. '60 questions · 60 minutes'."""
+    cfg = simulator_for(level)
+    return f"{cfg['questions']} questions · {cfg['minutes']} minutes"
+
+
+def simulator_summary():
+    """Четим текст за публични страници, генериран от SIMULATOR_BY_LEVEL (без хардкод на числа)."""
+    groups = {}
+    for lvl, cfg in SIMULATOR_BY_LEVEL.items():
+        groups.setdefault((cfg['questions'], cfg['minutes']), []).append(lvl.replace(' Level', ''))
+    parts = [f"{' / '.join(lv)}: {q} questions in {m} minutes" for (q, m), lv in groups.items()]
+    return '; '.join(parts)
 
 
 # ---------------------------------------------------------------------------

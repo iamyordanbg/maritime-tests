@@ -147,8 +147,8 @@ def create_app(config_name=None):
         # billing/plans.html разчита на 'plans' — прави се include от sidebar модала
         # на много страници, не само от /billing/plans route-а, затова трябва да е
         # глобално достъпна, а не подавана ръчно от всеки отделен route.
-        from app.services.plans import PLANS, FREE_PLAN, SIMULATOR
-        return dict(plans=PLANS, free_plan=FREE_PLAN, simulator=SIMULATOR)
+        from app.services.plans import PLANS, FREE_PLAN, simulator_summary
+        return dict(plans=PLANS, free_plan=FREE_PLAN, simulator_summary=simulator_summary())
 
     @app.context_processor
     def inject_now_and_usage():

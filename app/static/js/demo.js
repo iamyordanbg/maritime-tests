@@ -51,7 +51,7 @@ function renderTestCard(t) {
           <div class="dml" style="opacity:0.35;cursor:not-allowed;pointer-events:none"><span class="dmi">📝</span><div><p class="dmt">Test</p><p class="dms">Subscription required</p></div></div>
           <div class="dml" style="opacity:0.35;cursor:not-allowed;pointer-events:none"><span class="dmi">🔀</span><div><p class="dmt">Mix</p><p class="dms">Subscription required</p></div></div>
           <div class="dml" style="opacity:0.35;cursor:not-allowed;pointer-events:none"><span class="dmi">❌</span><div><p class="dmt">Mistakes</p><p class="dms">Subscription required</p></div></div>
-          <a href="/demo/test/${t.id}?mode=simulator" class="dml" style="border-bottom:none"><span class="dmi">🎯</span><div><p class="dmt">Simulator</p><p class="dms">${window.DEMO_DATA.simulator_label}</p></div></a>
+          <a href="/demo/test/${t.id}?mode=simulator" class="dml" style="border-bottom:none"><span class="dmi">🎯</span><div><p class="dmt">Simulator</p><p class="dms">${t.simulator_label}</p></div></a>
         </div>
       </div>
     </div>`;
