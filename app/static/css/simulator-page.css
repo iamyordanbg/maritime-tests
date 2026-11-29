@@ -32,7 +32,13 @@
   #simContent #qBox { padding: 16px 12px; }
   #simContent #answersContainer > button { padding: 14px 12px; gap: 12px; box-sizing: border-box; }
   #simContent #answersContainer > button > span:last-child { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; text-align: left; }
+  /* Back / dots / Continue row: the dots wrap into 2-3 rows on a phone; keep End Exam clearly below them */
+  #simContent #navRow { align-items: flex-start; gap: 8px; }
+  #simContent #navRow > div:nth-child(2) { align-self: center; flex: 1 1 auto; min-width: 0; }
 }
 
 /* Question picture: always in the normal flow, centred directly under the question text (all screen sizes) */
 #simContent #qImageWrap:not(.hidden) { display: flex; justify-content: center; margin-top: 16px; }
+
+/* End Exam keeps clear space below the Back / dots / Continue row on every screen size */
+#simContent #finishWrap { padding-top: 24px !important; }
