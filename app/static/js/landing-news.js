@@ -37,7 +37,7 @@
   function cardStep() {
     var c = grid.querySelector('.news-card');
     if (!c) return grid.clientWidth;
-    var gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+    var gap = columnGapPx(grid);
     return c.getBoundingClientRect().width + gap;
   }
 

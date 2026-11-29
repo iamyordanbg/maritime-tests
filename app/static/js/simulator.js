@@ -464,17 +464,17 @@ async function finishExam() {
     }
 }
 
-function showSubscribePopup(score, total, percent) {
-    score = score || 0; total = total || totalQuestions; percent = percent || 0;
+function closeSubscribePopup() {
+    const el = document.getElementById('subscribePopup');
+    if (el) el.remove();
+}
+
+// Блок с резултата — само когато резултатът е известен (при грешка няма измислени 0 от 0).
+function subscribeResultHTML(score, total, percent) {
+    if (![score, total, percent].every(Number.isFinite)) return '';
     const circumference = 2 * Math.PI * 26; // r=26
     const offset = circumference - (percent / 100) * circumference;
-
-    const overlay = document.createElement('div');
-    overlay.id = 'subscribePopup';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center';
-    overlay.innerHTML = `
-        <div style="background:#fff;border-radius:20px;padding:32px;max-width:380px;width:90%;box-shadow:0 30px 80px rgba(0,0,0,0.4);position:relative">
-            <button onclick="document.getElementById('subscribePopup').remove()" style="position:absolute;top:14px;right:14px;background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;line-height:1;padding:4px">✕</button>
+    return `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
                 <div>
                     <p style="color:#0B132B;font-size:15px;font-weight:800;margin:0 0 4px;letter-spacing:0.02em">YOUR RESULT:</p>
@@ -488,13 +488,23 @@ function showSubscribePopup(score, total, percent) {
                     </svg>
                     <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0B132B">${percent}%</div>
                 </div>
-            </div>
+            </div>`;
+}
+
+function showSubscribePopup(score, total, percent) {
+    const overlay = document.createElement('div');
+    overlay.id = 'subscribePopup';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center';
+    overlay.innerHTML = `
+        <div style="background:#fff;border-radius:20px;padding:32px;max-width:380px;width:90%;box-shadow:0 30px 80px rgba(0,0,0,0.4);position:relative">
+            <button type="button" data-on-click='[["closeSubscribePopup"]]' style="position:absolute;top:14px;right:14px;background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;line-height:1;padding:4px;min-width:36px;min-height:36px">✕</button>
+            ${subscribeResultHTML(score, total, percent)}
             <p style="color:#64748b;font-size:13px;line-height:1.6;margin:16px 0 20px">Choose your subscription to unlock all features and tests the platform offers.</p>
             <a href="/register" style="background:#6c5ce7;color:#fff;border:none;border-radius:10px;padding:13px 24px;font-size:14px;font-weight:700;text-decoration:none;display:block;text-align:center;letter-spacing:0.05em">
                 CHOOSE SUBSCRIPTION
             </a>
             <div style="text-align:center;margin-top:12px">
-                <button onclick="document.getElementById('subscribePopup').remove()" style="background:none;border:none;color:#94a3b8;font-size:12px;cursor:pointer;text-decoration:underline">Close</button>
+                <button type="button" data-on-click='[["closeSubscribePopup"]]' style="background:none;border:none;color:#94a3b8;font-size:12px;cursor:pointer;text-decoration:underline;min-height:36px">Close</button>
             </div>
         </div>`;
     document.body.appendChild(overlay);

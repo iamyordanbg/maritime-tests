@@ -79,3 +79,25 @@ function hideDept() {
     document.getElementById('deckDept').style.display = 'none';
     document.getElementById('engineDept').style.display = 'none';
 }
+
+// Брояч за показване: число -> текст; липсваща/невалидна стойност -> "N/A" (никакви измислени 0).
+function countText(v) {
+    return Number.isFinite(v) ? String(v) : 'N/A';
+}
+
+// +1 на брояч в елемент; ако в него няма число (напр. "N/A"), не се променя.
+function incrementCounter(el) {
+    const n = parseInt(el.textContent, 10);
+    if (Number.isFinite(n)) el.textContent = n + 1;
+}
+
+// Разстояние между колоните на grid/flex: "normal" в CSS означава без разстояние.
+function columnGapPx(el) {
+    const g = getComputedStyle(el).columnGap;
+    return g === 'normal' ? 0 : parseFloat(g);
+}
+
+// Навигация към адрес (за data-on-click вместо inline onclick="window.location=...")
+function goTo(url) {
+    window.location = url;
+}

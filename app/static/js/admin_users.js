@@ -96,7 +96,7 @@ function deleteUser(userId, email) {
 
 function _positionMenu(btn, menu) {
     const rect = btn.getBoundingClientRect();
-    const menuHeight = 130;
+    const menuHeight = menu.offsetHeight;
     const spaceBelow = window.innerHeight - rect.bottom;
     if (spaceBelow < menuHeight) {
         menu.style.setProperty('--menu-top', 'auto');
@@ -107,7 +107,7 @@ function _positionMenu(btn, menu) {
         menu.style.setProperty('--menu-top', (rect.bottom + 6) + 'px');
         menu.classList.remove('us-eyemenu-up');
     }
-    const menuWidth = menu.offsetWidth || 200;
+    const menuWidth = menu.offsetWidth;
     let left = rect.right - menuWidth;
     if (left < 6) left = 6;
     menu.style.setProperty('--menu-left', left + 'px');

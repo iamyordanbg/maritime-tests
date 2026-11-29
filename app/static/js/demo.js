@@ -38,7 +38,7 @@ function renderTestCard(t) {
         <div style="font-size:11px;color:rgba(232,237,242,0.5);margin-top:3px">${t.question_count} questions · Free access</div>
       </div>
       <div style="position:relative;flex-shrink:0;overflow:visible">
-        <button onclick="event.stopPropagation();toggleDD(this)" style="background:#e8a020;color:#071a2e;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;width:96px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px">
+        <button type="button" data-on-click='[["!stop"],["toggleDD","$this"]]' style="background:#e8a020;color:#071a2e;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;width:96px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px">
           Load <span style="font-size:9px;display:inline-block;transition:transform 0.2s">▾</span>
         </button>
         <div class="ddm" style="display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:9999;background:rgba(10,24,47,0.98);border:1px solid rgba(232,160,32,0.3);border-radius:12px;min-width:225px;box-shadow:0 20px 60px rgba(0,0,0,0.85)">
@@ -57,7 +57,7 @@ function renderTestCard(t) {
         <div style="font-size:13px;font-weight:500;color:#94a3b8">${t.title}</div>
         <div style="font-size:11px;color:rgba(255,255,255,0.25);margin-top:3px">${t.question_count} questions</div>
       </div>
-      <button onclick="window.location='/register'" style="background:transparent;color:#64748b;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all 0.2s;width:96px;box-sizing:border-box" onmouseover="this.style.borderColor='#e8a020';this.style.color='#e8a020'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='#64748b'">Load</button>
+      <button type="button" data-on-click='[["goTo","/register"]]' data-on-mouseover='[["@style","$this","borderColor","#e8a020"],["@style","$this","color","#e8a020"]]' data-on-mouseout='[["@style","$this","borderColor","rgba(255,255,255,0.1)"],["@style","$this","color","#64748b"]]' style="background:transparent;color:#64748b;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all 0.2s;width:96px;box-sizing:border-box">Load</button>
     </div>`;
   }
 }
@@ -67,7 +67,7 @@ function renderDeckRanks(){
     const realTests = getRealTests(r.id, 'deck');
     const hasReal = realTests.length > 0;
     return `<div class="rank-card ${openRanks[r.id]?'open':''}" id="card-${r.id}" style="animation:fadeIn 0.35s ${i*60}ms ease both">
-      <div class="rank-header" onclick="toggleRank('${r.id}')">
+      <div class="rank-header" data-on-click='[["toggleRank","${r.id}"]]'>
         <div style="display:flex;align-items:center;gap:14px">
           <div class="epaulette">${stripes(r.stripes)}</div>
           <div>
@@ -91,7 +91,7 @@ function renderEngineRanks(){
     const realTests = getRealTests(r.id, 'engine');
     const hasReal = realTests.length > 0;
     return `<div class="rank-card ${openRanks[r.id]?'open':''}" id="card-${r.id}" style="animation:fadeIn 0.35s ${i*60}ms ease both">
-      <div class="rank-header" onclick="toggleRank('${r.id}')">
+      <div class="rank-header" data-on-click='[["toggleRank","${r.id}"]]'>
         <div style="display:flex;align-items:center;gap:14px">
           <div class="epaulette">${stripes(r.stripes)}</div>
           <div>
@@ -164,7 +164,7 @@ function filterDemoTests(q){
   if(!q || q.length < 2){ el.style.display='none'; return; }
   var found = demoTests.filter(t => t.title.toLowerCase().includes(q.toLowerCase()));
   el.style.display = 'block';
-  el.innerHTML = found.length ? '<div class="search-grid">'+found.map(t=>'<div class="test-card" onclick="window.location=\'/demo/test/'+t.id+'\'" style="flex-direction:column;align-items:flex-start;gap:8px"><div style="font-size:13px;font-weight:500;color:#fff">'+t.title+'</div><div style="font-size:11px;color:rgba(232,237,242,0.4)">'+t.question_count+' questions</div></div>').join('')+'</div>' : '<p style="color:rgba(232,237,242,0.4);font-size:14px">No tests found</p>';
+  el.innerHTML = found.length ? '<div class="search-grid">'+found.map(t=>'<div class="test-card" data-on-click=\'[["goTo","/demo/test/'+t.id+'"]]\' style="flex-direction:column;align-items:flex-start;gap:8px"><div style="font-size:13px;font-weight:500;color:#fff">'+t.title+'</div><div style="font-size:11px;color:rgba(232,237,242,0.4)">'+t.question_count+' questions</div></div>').join('')+'</div>' : '<p style="color:rgba(232,237,242,0.4);font-size:14px">No tests found</p>';
 }
 
 function toggleDD(btn) {

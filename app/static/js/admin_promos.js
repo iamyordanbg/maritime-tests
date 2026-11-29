@@ -37,7 +37,7 @@ async function createPromo() {
     fd.append('promo_name', document.getElementById('promoName').value);
     fd.append('client_name', document.getElementById('clientName').value);
     fd.append('access_type', document.getElementById('accessType').value);
-    fd.append('price', document.getElementById('promoPrice').value || 0);
+    fd.append('price', document.getElementById('promoPrice').value);
     fd.append('department_restriction', document.getElementById('departmentRestriction').value);
     fd.append('duration_days', document.getElementById('durationDays').value);
     fd.append('activation_window_days', document.getElementById('activationWindowDays').value);
@@ -210,7 +210,7 @@ function showPlanDetails(p) {
         ['Usage limit', p.is_custom
             ? (p.usage_limit_type === 'custom' ? ('Custom — ' + (p.usage_limit_count != null ? p.usage_limit_count : 'N/A') + ' activations') : (p.usage_limit_type === 'multiple' ? 'Multiple (unlimited)' : '1 person'))
             : '1 person (own account)'],
-        ['Used so far', p.used_count || 0],
+        ['Used so far', p.used_count != null ? p.used_count : 'N/A'],
         ['Activated department', p.department || '—'],
         ['Activated level', p.level || '—'],
         ['Internal note', p.internal_note || '—'],

@@ -263,9 +263,9 @@ document.addEventListener('click', function(e) {
             <div class="dash-news-item-meta">
                 <span class="dash-news-item-date">${p.time_ago}</span>
                 ${newsViewsHTML(p)}
-                <span class="dash-news-item-likes"><i class="fa-regular fa-thumbs-up"></i> ${p.likes || 0}</span>
-                <span><i class="fa-regular fa-comment"></i> ${p.comments || 0}</span>
-                <span><i class="fa-solid fa-share"></i> ${p.shares || 0}</span>
+                <span class="dash-news-item-likes"><i class="fa-regular fa-thumbs-up"></i> ${countText(p.likes)}</span>
+                <span><i class="fa-regular fa-comment"></i> ${countText(p.comments)}</span>
+                <span><i class="fa-solid fa-share"></i> ${countText(p.shares)}</span>
             </div>
         </div>`;
     }

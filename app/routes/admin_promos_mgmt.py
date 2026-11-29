@@ -192,7 +192,11 @@ def admin_promos():
             or (r['seq_number'] is not None and q_lower in str(r['seq_number']))
         ]
 
-    return render_template('admin/promos.html', rows=rows, promos=promos, active=active, used=used, total_count=total_count, search_q=search_q)
+    from app.services.plans import PLANS
+    gold = PLANS['gold']     # единствен източник на предложените стойности във формата за ново промо
+    promo_defaults = {'duration_days': gold['valid_days_per_code'], 'tests_quota': gold['tests_quota'], 'topics': gold['themes']}
+    return render_template('admin/promos.html', rows=rows, promos=promos, active=active, used=used, total_count=total_count,
+                           search_q=search_q, promo_defaults=promo_defaults)
 
 
 def _all_mistakes_rows(now):
@@ -236,8 +240,13 @@ def create_promo():
     from datetime import timedelta
 
     client = request.form.get('client_name', '').strip()
-    access_type = request.form.get('access_type', 'Regular tests')
-    price = float(request.form.get('price', 0) or 0)
+    from app.services.promo_form import parse_price, parse_choice, parse_promo_numbers
+    access_type = (request.form.get('access_type') or '').strip()
+    if not access_type:
+        return jsonify({'success': False, 'error': 'Access type: choose one'}), 400
+    price, error = parse_price(request.form.get('price'))
+    if error:
+        return jsonify({'success': False, 'error': error}), 400
 
     promo_name = request.form.get('promo_name', '').strip() or None
     internal_note = request.form.get('internal_note', '').strip() or None
@@ -245,10 +254,9 @@ def create_promo():
     if department_restriction not in ('deck', 'engine'):
         department_restriction = None  # "всички" (без ограничение) - празно/невалидно = свободен избор при активация
     restricted_email = (request.form.get('restricted_email') or '').strip().lower() or None
-    usage_limit_type = request.form.get('usage_limit_type', 'single')
-    if usage_limit_type not in ('single', 'custom', 'multiple'):
-        usage_limit_type = 'single'
-    from app.services.promo_form import parse_promo_numbers
+    usage_limit_type, error = parse_choice(request.form.get('usage_limit_type'), ('single', 'custom', 'multiple'), 'Usage limit type')
+    if error:
+        return jsonify({'success': False, 'error': error}), 400
     numbers, error = parse_promo_numbers(request.form, usage_limit_type)
     if error:
         return jsonify({'success': False, 'error': error}), 400

@@ -44,7 +44,7 @@
                         </div>
                         <div>
                             <label class="text-slate-400 block mb-1">Price / Value (EUR):</label>
-                            <input type="number" id="promoPrice" placeholder="e.g. 89.90" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
+                            <input type="number" id="promoPrice" min="0" step="0.01" required placeholder="e.g. 89.90" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
                         </div>
 
                         <div>
@@ -57,20 +57,20 @@
                         </div>
                         <div>
                             <label class="text-slate-400 block mb-1">Duration after activation (days):</label>
-                            <input type="number" id="durationDays" value="30" min="1" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
+                            <input type="number" id="durationDays" value="{{ promo_defaults.duration_days }}" min="1" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
                         </div>
                         <div>
                             <label class="text-slate-400 block mb-1">Activation period (stand-by days):</label>
-                            <input type="number" id="activationWindowDays" value="30" min="1" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
+                            <input type="number" id="activationWindowDays" min="1" required class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
                         </div>
                         <div>
                             <label class="text-slate-400 block mb-1">Topics (departments loadable):</label>
-                            <input type="number" id="topicsAllowed" value="1" min="1" max="2" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
+                            <input type="number" id="topicsAllowed" value="{{ promo_defaults.topics }}" min="1" max="2" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
                         </div>
 
                         <div>
                             <label class="text-slate-400 block mb-1">Tests quota (numbers):</label>
-                            <input type="number" id="testsQuotaOverride" value="50" min="1" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
+                            <input type="number" id="testsQuotaOverride" value="{{ promo_defaults.tests_quota }}" min="1" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
                         </div>
                         <div>
                             <label class="text-slate-400 block mb-1">Email (restrict + auto-send target):</label>
@@ -86,7 +86,7 @@
                         </div>
                         <div id="usageLimitCountWrap" class="hidden">
                             <label class="text-slate-400 block mb-1">Custom count:</label>
-                            <input type="number" id="usageLimitCount" value="5" min="1" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
+                            <input type="number" id="usageLimitCount" min="1" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
                         </div>
 
                         <div class="col-span-3">

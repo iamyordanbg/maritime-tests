@@ -67,7 +67,7 @@ async function submitComment(){
   const div=document.createElement('div'); div.className='comment-item';
   div.innerHTML=`<div class="c-avatar">${data.user[0].toUpperCase()}</div><div><div class="c-name">${escH(data.user)} <span class="c-time">${data.time_ago}</span></div><div class="c-text">${escH(data.body)}</div></div>`;
   el.appendChild(div);
-  const cnt=document.getElementById('ccount-'+currentPostId); if(cnt) cnt.textContent=parseInt(cnt.textContent||0)+1;
+  const cnt=document.getElementById('ccount-'+currentPostId); if(cnt) incrementCounter(cnt);
 }
 
 function closeRead(){ document.getElementById('readOverlay').classList.remove('open'); document.body.style.overflow=''; }

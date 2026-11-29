@@ -142,7 +142,7 @@
   function cardStep() {
     var c = grid.querySelector('.rev-card');
     if (!c) return grid.clientWidth;
-    var gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+    var gap = columnGapPx(grid);
     return c.getBoundingClientRect().width + gap;
   }
 
@@ -185,7 +185,7 @@
       grid.style.transform = '';
       grid.scrollLeft = 0;
     } else {
-      var gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+      var gap = columnGapPx(grid);
       grid.style.transform = 'translateX(-' + (page * (grid.clientWidth + gap)) + 'px)';
     }
     prevBtn.style.display = !mq.matches && page > 0 ? 'block' : 'none';

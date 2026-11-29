@@ -23,6 +23,25 @@ def _positive_int(raw, label):
     return value, None
 
 
+def parse_price(raw):
+    """(цена, None) или (None, грешка). Цената е задължителна; 0 е позволена (безплатно промо), отрицателна — не."""
+    try:
+        price = float(str(raw if raw is not None else '').strip().replace(',', '.'))
+    except ValueError:
+        return None, 'Price: enter a number (0 or more)'
+    if price < 0 or price != price:
+        return None, 'Price: enter a number (0 or more)'
+    return price, None
+
+
+def parse_choice(raw, allowed, label):
+    """(стойност, None) или (None, грешка) — само от разрешените; нищо не се подменя мълчаливо."""
+    value = (raw or '').strip()
+    if value not in allowed:
+        return None, f'{label}: choose one of {", ".join(allowed)}'
+    return value, None
+
+
 def parse_promo_numbers(form, usage_limit_type):
     """(числа, None) или (None, грешка). usage_limit_count е задължително само при custom лимит."""
     numbers = {}

@@ -16,7 +16,7 @@ async function updateNotifBadge() {
 }
 
 function refreshAnyUnreadDots() {
-    const any = (window._notifUnread || 0) > 0 || (window._supportUnread || 0) > 0;
+    const any = window._notifUnread > 0 || window._supportUnread > 0;
     document.querySelectorAll('[data-unread-any]').forEach(el => el.classList.toggle('has-unread', any));
 }
 
@@ -36,7 +36,7 @@ async function loadNotifications() {
     const data = await (await fetch('/notifications')).json();
     if (!data.items.length) { el.innerHTML = '<p class="nf-empty">No notifications yet</p>'; return; }
     el.innerHTML = data.items.map(n => `
-        <button type="button" class="nf-item${n.is_read ? '' : ' is-unread'}" data-id="${n.id}" data-post="${n.post_id}" data-comment="${n.comment_id || 0}"
+        <button type="button" class="nf-item${n.is_read ? '' : ' is-unread'}" data-id="${n.id}" data-post="${n.post_id}" ${n.comment_id != null ? `data-comment="${n.comment_id}"` : ''}
             data-on-click='[["openNotification","$num:id","$num:post","$num:comment"]]'>
             <span class="nf-item-head"><b>${nfEscape(n.actor)}</b> ${n.kind === 'reply' ? 'replied to your comment' : 'commented in a post you commented on'}</span>
             <span class="nf-item-body">${nfEscape(n.body)}</span>
@@ -48,7 +48,7 @@ async function openNotification(id, postId, commentId) {
     fetch('/notifications/' + id + '/read', {method: 'POST'}).then(updateNotifBadge);
     closeNotifications();
     await openNewsCenter();
-    openNewsPost(postId, commentId || undefined);
+    openNewsPost(postId, Number.isFinite(commentId) ? commentId : undefined);
 }
 
 async function markAllNotificationsRead() {

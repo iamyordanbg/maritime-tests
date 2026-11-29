@@ -514,7 +514,8 @@ def test_apply_promo_flags_copies_only_for_promo_grant():
     assert pg.all_mistakes is True and not hasattr(gg, 'all_mistakes')
 
 
-PROMO_NUMBERS = {'duration_days': '30', 'activation_window_days': '30', 'topics_allowed': '1', 'tests_quota_override': '50'}
+PROMO_NUMBERS = {'duration_days': '30', 'activation_window_days': '30', 'topics_allowed': '1', 'tests_quota_override': '50',
+                 'price': '10', 'access_type': 'Regular tests', 'usage_limit_type': 'single'}
 
 
 def test_admin_creates_promo_with_flag(client, db, admin_user):

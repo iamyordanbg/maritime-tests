@@ -51,7 +51,7 @@ function dnrCommentHTML(c, isReply) {
         <p>${to}${dnrEsc(c.body)}</p>
         <div class="dnr-comment-actions">
             <button type="button" class="dnr-clike${c.liked ? ' is-liked' : ''}" data-id="${c.id}" data-on-click='[["dashNewsCommentLike","$num:id"]]'>
-                <i class="${c.liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> <span>${c.likes || 0}</span>
+                <i class="${c.liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> <span>${countText(c.likes)}</span>
             </button>
             <button type="button" class="dnr-reply-btn" data-id="${c.id}" data-on-click='[["dashNewsReply","$num:id"]]'>Reply</button>
         </div>
@@ -65,7 +65,7 @@ function dnrMoreCardHTML(p) {
         <p class="dnr-card-title${newsTitleClass(p)}">${newsTitleHTML(p)}</p>
         <p class="dnr-card-text">${dnrEsc(p.body)}</p>
         ${p.image_url ? `<img class="dnr-card-img" src="${dnrEsc(p.image_url)}" alt="" loading="lazy">` : ''}
-        <div class="dnr-card-meta">${newsViewsHTML(p)}<span><i class="fa-regular fa-thumbs-up"></i> ${p.likes || 0}</span><span><i class="fa-regular fa-comment"></i> ${p.comments || 0}</span><span><i class="fa-solid fa-share"></i> ${p.shares || 0}</span><span class="dnr-card-date">${dnrEsc(p.time_ago)}</span></div>
+        <div class="dnr-card-meta">${newsViewsHTML(p)}<span><i class="fa-regular fa-thumbs-up"></i> ${countText(p.likes)}</span><span><i class="fa-regular fa-comment"></i> ${countText(p.comments)}</span><span><i class="fa-solid fa-share"></i> ${countText(p.shares)}</span><span class="dnr-card-date">${dnrEsc(p.time_ago)}</span></div>
         ${(p.top_comments || []).map(c => `<div class="dnr-card-comment"><b>${dnrEsc(c.user)}</b><p>${dnrEsc(c.body)}</p></div>`).join('')}
     </div>`;
 }
@@ -129,11 +129,11 @@ async function openDashNewsPost(id) {
         <div class="dash-news-stats">
             ${newsViewsHTML(data)}
             <button type="button" id="dnrLikeBtn" class="dnr-like${data.liked ? ' is-liked' : ''}" data-id="${id}" data-on-click='[["dashNewsLike","$num:id"]]'>
-                <i class="${data.liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> <span id="dnrLikeCount">${data.likes || 0}</span>
+                <i class="${data.liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> <span id="dnrLikeCount">${countText(data.likes)}</span>
             </button>
             <span><i class="fa-regular fa-comment"></i> <span id="dnrCommentCount">${commentCount}</span></span>
             <button type="button" id="dnrShareBtn" class="dnr-like" data-id="${id}" data-on-click='[["dashNewsShare","$num:id"]]'>
-                <i class="fa-solid fa-share"></i> <span id="dnrShareCount">${data.shares || 0}</span>
+                <i class="fa-solid fa-share"></i> <span id="dnrShareCount">${countText(data.shares)}</span>
             </button>
         </div>
         <div class="dnr-comments">
@@ -205,7 +205,7 @@ async function dashNewsSendReply(cid) {
             dnrCommentHTML(Object.assign({ likes: 0, liked: false }, c), true));
         item.querySelector(':scope > .dnr-reply-slot').innerHTML = '';
         const counter = document.getElementById('dnrCommentCount');
-        counter.textContent = (parseInt(counter.textContent, 10) || 0) + 1;
+        incrementCounter(counter);
         ok = true;
     } finally { if (!ok && input.isConnected) { input.disabled = false; input.focus(); } }
 }
@@ -239,7 +239,7 @@ async function dashNewsSubmitComment(id) {
         // the new comment has no likes yet, so it would sort last: show it on top right away
         document.getElementById('dnrCommentList').insertAdjacentHTML('afterbegin', dnrCommentHTML(Object.assign({ likes: 0, liked: false, replies: [] }, c), false));
         const counter = document.getElementById('dnrCommentCount');
-        counter.textContent = (parseInt(counter.textContent, 10) || 0) + 1;
+        incrementCounter(counter);
         const empty = document.getElementById('dnrNoComments');
         if (empty) empty.style.display = 'none';
     } finally { input.disabled = false; input.focus(); }
