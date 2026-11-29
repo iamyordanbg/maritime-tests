@@ -550,7 +550,7 @@ function reviewAnswers() {
             // Simulator Full Review изглеждаше "измит", без реална цветова
             // разлика верен/грешен отговор. Сега СЪЩИТЕ Tailwind класове,
             // is-correct/is-wrong/is-neutral marker класовете се пазят (ползват
-            // се от goToFirstMistake() навигацията по-долу).
+            // се от goToNextMistake() навигацията по-долу).
             let cls = 'opt-label flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] transition ';
             let bgStyle = '';
             if (isCorr) {
@@ -585,26 +585,6 @@ function reviewAnswers() {
 // Скролва до СЛЕДВАЩАТА грешка в review списъка (цикличо - след
 // последната грешка се връща на 1-вата). Търси .qbox_review елементи,
 // съдържащи поне един .is-wrong ред (грешно избран отговор).
-function goToFirstMistake() {
-    const container = document.getElementById('fullReviewContainer');
-    if (!container) return;
-    const mistakeBoxes = Array.from(container.querySelectorAll('.qbox_review')).filter(
-        box => box.querySelector('.is-wrong')
-    );
-    if (mistakeBoxes.length === 0) return;  // няма грешки - нищо не прави
-
-    // БЪГ ФИКС: 'window._reviewMistakeCursor || -1' би нулирал курсора
-    // ВИНАГИ когато стойността реално Е 0 (0 е falsy в JS!) - потребителят
-    // никога не стигаше до 2-рата грешка. Explicit undefined проверка.
-    const cur = window._reviewMistakeCursor;
-    window._reviewMistakeCursor = ((cur === undefined ? -1 : cur) + 1) % mistakeBoxes.length;
-    const target = mistakeBoxes[window._reviewMistakeCursor];
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    target.style.transition = 'box-shadow 0.3s ease';
-    target.style.boxShadow = '0 0 0 1px rgba(244,63,94,0.3)';
-    setTimeout(() => { target.style.boxShadow = 'none'; }, 1500);
-}
-
 // Image viewer (toggleLightbox/closeImgModal/drag): js/image-lightbox.js
 
 // Клавиши A/(←) = Back, D/(→) = Continue - само докато решаваш теста

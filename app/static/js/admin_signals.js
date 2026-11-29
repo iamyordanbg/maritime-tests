@@ -27,7 +27,7 @@ document.getElementById('sg-detail-close-btn2')?.addEventListener('click', close
 document.getElementById('detailReplyBtn')?.addEventListener('click', closeDetailAndReply);
 document.getElementById('sg-reply-close-btn')?.addEventListener('click', closeReply);
 document.getElementById('sg-reply-cancel-btn')?.addEventListener('click', closeReply);
-document.getElementById('sg-reply-send-btn')?.addEventListener('click', sendReply);
+document.getElementById('sg-reply-send-btn')?.addEventListener('click', sendSignalReply);
 
 // Отваряме детайл на сигнал
 function openSignal(id, name, message, type, date, reply, status) {
@@ -76,7 +76,7 @@ document.getElementById('replyText')?.addEventListener('input', function() {
     document.getElementById('replyCount').textContent = this.value.length + '/500';
 });
 
-async function sendReply() {
+async function sendSignalReply() {
     const reply = document.getElementById('replyText').value.trim();
     if (!reply) return;
     const fd = new FormData();

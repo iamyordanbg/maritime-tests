@@ -6,7 +6,7 @@
 const testId = window.TEST_DATA.id;
 
 document.getElementById('et-demo-btn').addEventListener('click', confirmDemo);
-document.getElementById('et-delete-btn').addEventListener('click', confirmDelete);
+document.getElementById('et-delete-btn').addEventListener('click', confirmDeleteTest);
 document.getElementById('et-save-btn').addEventListener('click', saveAll);
 document.getElementById('questionsContainer').addEventListener('change', function(e) {
     if (e.target.classList.contains('q-correct-radio')) markCorrect(e.target);
@@ -62,7 +62,7 @@ async function saveAll() {
     } catch(e) { alert('Error saving!'); }
 }
 
-async function confirmDelete() {
+async function confirmDeleteTest() {
     if (!confirm('Are you sure? This action is irreversible!')) return;
     try {
         const res = await fetch(`/admin/tests/${testId}/delete`, { method: 'POST' });

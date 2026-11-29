@@ -125,7 +125,7 @@ def create_app(config_name=None):
         if 'user_id' in _session:
             now_ts = _dt.utcnow().timestamp()
             last = _session.get('last_activity')
-            timeout_seconds = app.config.get('INACTIVITY_TIMEOUT_MINUTES', 30) * 60
+            timeout_seconds = app.config['INACTIVITY_TIMEOUT_MINUTES'] * 60
 
             if last and (now_ts - last) > timeout_seconds:
                 _session.clear()

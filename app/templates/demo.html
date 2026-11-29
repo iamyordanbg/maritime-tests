@@ -3,6 +3,7 @@
 {% block head %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="{{ static_url('css/dept-cards.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/rank-badge.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/demo.css') }}">
 {% endblock %}
 {% block body %}
@@ -28,19 +29,19 @@
 
   <div class="lib-search-wrap fade-in">
     <i class="fa-solid fa-magnifying-glass lib-search-icon"></i>
-    <input type="text" id="searchInput" class="search-input" placeholder="Search tests..." data-on-input='[["filterTests","$value"]]' autocomplete="off">
+    <input type="text" id="searchInput" class="search-input" placeholder="Search tests..." data-on-input='[["filterDemoTests","$value"]]' autocomplete="off">
   </div>
 
   <div id="searchResults" style="display:none;margin-bottom:32px"></div>
 
   <div id="deptSelect" class="lib-dept-select fade-in">
     <div class="lib-dept-grid">
-      <div class="dept-btn lib-dept-btn" id="deckBtn" data-on-click='[["showDept","deck"]]'>
+      <div class="dept-btn lib-dept-btn" id="deckBtn" data-on-click='[["showDemoDept","deck"]]'>
         <div class="lib-dept-icon-wrap">{{ dept_icons.deck_icon(77) }}</div>
         <div class="lib-dept-title">Deck</div>
         <div class="lib-dept-subtitle">Navigation · Cargo · Safety</div>
       </div>
-      <div class="dept-btn lib-dept-btn" id="engineBtn" data-on-click='[["showDept","engine"]]'>
+      <div class="dept-btn lib-dept-btn" id="engineBtn" data-on-click='[["showDemoDept","engine"]]'>
         <div class="lib-dept-icon-wrap">{{ dept_icons.engine_icon(77) }}</div>
         <div class="lib-dept-title">Engine</div>
         <div class="lib-dept-subtitle">Machinery · Electro · Systems</div>

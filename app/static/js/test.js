@@ -65,16 +65,6 @@ const isShuffleJs = window.TEST_DATA.isShuffleJs;
 const optionsMap = {};
 allQuestions.forEach(q => { optionsMap[q.id] = q.options; });
 
-function escapeHtml(str) {
-    if (str === null || str === undefined) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
 // Строи HTML-а за 1 въпрос (индекс i е 0-based, глобален в целия тест) —
 // точно същата разметка като Jinja цикъла по-горе, вкл. рекламния слот
 // на всеки 10-ти въпрос за free план.

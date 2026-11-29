@@ -39,18 +39,22 @@ async function createPromo() {
     fd.append('access_type', document.getElementById('accessType').value);
     fd.append('price', document.getElementById('promoPrice').value || 0);
     fd.append('department_restriction', document.getElementById('departmentRestriction').value);
-    fd.append('duration_days', document.getElementById('durationDays').value || 30);
-    fd.append('activation_window_days', document.getElementById('activationWindowDays').value || 30);
-    fd.append('topics_allowed', document.getElementById('topicsAllowed').value || 1);
-    fd.append('tests_quota_override', document.getElementById('testsQuotaOverride').value || 50);
+    fd.append('duration_days', document.getElementById('durationDays').value);
+    fd.append('activation_window_days', document.getElementById('activationWindowDays').value);
+    fd.append('topics_allowed', document.getElementById('topicsAllowed').value);
+    fd.append('tests_quota_override', document.getElementById('testsQuotaOverride').value);
     fd.append('restricted_email', document.getElementById('restrictedEmail').value);
     fd.append('usage_limit_type', document.getElementById('usageLimitType').value);
-    fd.append('usage_limit_count', document.getElementById('usageLimitCount').value || 1);
+    fd.append('usage_limit_count', document.getElementById('usageLimitCount').value);
     fd.append('internal_note', document.getElementById('internalNote').value);
     fd.append('auto_email', document.getElementById('autoEmail').checked ? '1' : '0');
     fd.append('all_mistakes', document.getElementById('allMistakes').checked ? '1' : '0');
     const res = await fetch('/admin/promos/create', { method: 'POST', body: fd });
     const data = await res.json();
+    if (!data.success) {
+        alert(data.error || 'The code could not be created.');
+        return;
+    }
     if (data.success) {
         document.getElementById('newCodeText').textContent = data.code;
         document.getElementById('newCodeDisplay').classList.remove('hidden');
@@ -204,7 +208,7 @@ function showPlanDetails(p) {
         ['All Mistakes', p.is_custom ? (p.all_mistakes ? 'Included' : 'Not included') : 'Per plan'],
         ['Restricted to email', p.is_custom ? (p.restricted_email || 'No restriction') : 'N/A (direct payment)'],
         ['Usage limit', p.is_custom
-            ? (p.usage_limit_type === 'custom' ? ('Custom — ' + (p.usage_limit_count||1) + ' activations') : (p.usage_limit_type === 'multiple' ? 'Multiple (unlimited)' : '1 person'))
+            ? (p.usage_limit_type === 'custom' ? ('Custom — ' + (p.usage_limit_count != null ? p.usage_limit_count : 'N/A') + ' activations') : (p.usage_limit_type === 'multiple' ? 'Multiple (unlimited)' : '1 person'))
             : '1 person (own account)'],
         ['Used so far', p.used_count || 0],
         ['Activated department', p.department || '—'],

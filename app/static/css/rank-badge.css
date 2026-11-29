@@ -1,0 +1,4 @@
+/* Пагон с райета на ранг — споделен от library и demo (CLAUDE.md правило 3: без дублиране на CSS) */
+.epaulette { width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #0d3b6e, #1a4a6e); border: 1px solid rgba(232, 160, 32, 0.2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex-shrink: 0; }
+.stripe { height: 3px; background: linear-gradient(90deg, #E8A020, #f5c842); border-radius: 2px; }
+.lib-rank-zero-icon { font-size: 14px; color: rgba(232, 160, 32, 0.6); }

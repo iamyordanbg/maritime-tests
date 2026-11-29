@@ -5,31 +5,31 @@
 let currentTicketId = null;
 
 // ---------- Event wiring (заменя премахнатите onclick/onmouseover/onfocus) ----------
-document.getElementById('sp-open-btn')?.addEventListener('click', openSupportPopup);
-document.getElementById('sp-close-btn')?.addEventListener('click', closeSupportPopup);
+document.getElementById('sp-open-btn')?.addEventListener('click', openSupportPagePopup);
+document.getElementById('sp-close-btn')?.addEventListener('click', closeSupportPagePopup);
 document.getElementById('closeTicketBtn')?.addEventListener('click', closeCurrentTicket);
-document.getElementById('sp-send-btn')?.addEventListener('click', sendReply);
+document.getElementById('sp-send-btn')?.addEventListener('click', sendTicketReply);
 document.getElementById('replyInput')?.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendTicketReply(); }
 });
 document.getElementById('sp-list-panel')?.addEventListener('click', function(e) {
     const card = e.target.closest('.sp-tcard');
-    if (card) openTicket(card.dataset.ticketid);
+    if (card) openAdminTicket(card.dataset.ticketid);
 });
 
 // Пускаме auto-open по ДВА начина - веднага при парсване на скрипта (не
 // чака никакво browser събитие изобщо, най-надеждно) И на pageshow (за
-// bfcache връщане назад/напред). openSupportPopup/openTicket са function
+// bfcache връщане назад/напред). openSupportPagePopup/openAdminTicket са function
 // декларации по-долу в СЪЩИЯ файл - hoisted, достъпни са тук независимо
 // от реда на кода.
 function runSupportAutoOpen() {
-    openSupportPopup();
+    openSupportPagePopup();
     // Ако сме дошли от 'Message in Support Chat' за конкретен потребител:
     // ако вече има негов ticket - отваряме го директно; ако няма НИКАКЪВ -
     // показваме поле за стартиране на нов разговор.
     if (window.SUPPORT_DATA.hasFilterUser) {
         if (window.SUPPORT_DATA.firstTicketId) {
-            openTicket(window.SUPPORT_DATA.firstTicketId);
+            openAdminTicket(window.SUPPORT_DATA.firstTicketId);
         } else {
             showStartConversationBox();
         }
@@ -68,16 +68,16 @@ async function startConversation() {
     }
 }
 
-function openSupportPopup() {
+function openSupportPagePopup() {
     document.getElementById('supportPopup').classList.add('sp-popup-open');
 }
 
-function closeSupportPopup() {
+function closeSupportPagePopup() {
     document.getElementById('supportPopup').classList.remove('sp-popup-open');
     window.history.back();
 }
 
-async function openTicket(id) {
+async function openAdminTicket(id) {
     id = parseInt(id, 10);
     currentTicketId = id;
 
@@ -124,7 +124,7 @@ async function loadMessages(id) {
     el.scrollTop = el.scrollHeight;
 }
 
-async function sendReply() {
+async function sendTicketReply() {
     const body = document.getElementById('replyInput').value.trim();
     if (!body || !currentTicketId) return;
     const fd = new FormData();

@@ -514,12 +514,15 @@ def test_apply_promo_flags_copies_only_for_promo_grant():
     assert pg.all_mistakes is True and not hasattr(gg, 'all_mistakes')
 
 
+PROMO_NUMBERS = {'duration_days': '30', 'activation_window_days': '30', 'topics_allowed': '1', 'tests_quota_override': '50'}
+
+
 def test_admin_creates_promo_with_flag(client, db, admin_user):
     client.post('/login', data={'email': 'admin@test.bg', 'password': 'Admin123'}, headers=AJAX)
-    resp = client.post('/admin/promos/create', data={'client_name': 'ACME', 'all_mistakes': '1'})
+    resp = client.post('/admin/promos/create', data={**PROMO_NUMBERS, 'client_name': 'ACME', 'all_mistakes': '1'})
     code = resp.get_json()['code']
     assert PromoCode.query.filter_by(code=code).one().all_mistakes is True
-    resp = client.post('/admin/promos/create', data={'client_name': 'ACME2', 'all_mistakes': '0'})
+    resp = client.post('/admin/promos/create', data={**PROMO_NUMBERS, 'client_name': 'ACME2', 'all_mistakes': '0'})
     assert PromoCode.query.filter_by(code=resp.get_json()['code']).one().all_mistakes is False
     PromoCode.query.filter(PromoCode.client_name.in_(['ACME', 'ACME2'])).delete(synchronize_session=False)
     db.session.commit()
@@ -659,3 +662,12 @@ def test_gold_and_plan_emails_take_durations_from_config(monkeypatch):
     assert f'{word} of full access' in sent[1][2]
     plus = f"{PLANS['plus']['days']} day" if PLANS['plus']['days'] == 1 else f"{PLANS['plus']['days']} days"
     assert plus in sent[2][0]
+
+
+def test_admin_promo_requires_numbers_instead_of_guessing(client, db, admin_user):
+    client.post('/login', data={'email': 'admin@test.bg', 'password': 'Admin123'}, headers=AJAX)
+    resp = client.post('/admin/promos/create', data={'client_name': 'ACME', 'duration_days': ''})
+    assert resp.status_code == 400 and not resp.get_json()['success']
+    assert PromoCode.query.filter_by(client_name='ACME').count() == 0
+    resp = client.post('/admin/promos/create', data={**PROMO_NUMBERS, 'client_name': 'ACME', 'usage_limit_type': 'custom'})
+    assert resp.status_code == 400

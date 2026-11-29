@@ -41,8 +41,8 @@
             <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2.5 py-1.5 rounded text-[10px] font-bold uppercase rr-badge">Failed</span>
             {% endif %}
             <!-- Бутон за директно отиване до следващата грешка - вместо
-                 ръчно скролване. goToFirstMistake() в result_review.js. -->
-            <button data-on-click='[["goToFirstMistake"]]' id="mistakeBtn" title="Go to next mistake"
+                 ръчно скролване. goToNextMistake() в common.js. -->
+            <button data-on-click='[["goToNextMistake","mainContent","[id^=\"qbox_\"]"]]' id="mistakeBtn" title="Go to next mistake"
                 class="w-[36px] h-[36px] bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-circle-exclamation text-base"></i>
             </button>

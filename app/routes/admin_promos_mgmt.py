@@ -244,17 +244,34 @@ def create_promo():
     department_restriction = (request.form.get('department_restriction') or '').strip().lower() or None
     if department_restriction not in ('deck', 'engine'):
         department_restriction = None  # "всички" (без ограничение) - празно/невалидно = свободен избор при активация
-    duration_days = int(request.form.get('duration_days') or 30)
-    activation_window_days = int(request.form.get('activation_window_days') or 30)
-    topics_allowed = int(request.form.get('topics_allowed') or 1)
-    tests_quota_override = int(request.form.get('tests_quota_override') or 50)
+    # Числовите полета са задължителни — липсваща/невалидна стойност се отказва, не се налучква
+    numbers = {}
+    for field, label in (('duration_days', 'Duration after activation'),
+                         ('activation_window_days', 'Activation period'),
+                         ('topics_allowed', 'Topics allowed'),
+                         ('tests_quota_override', 'Tests quota')):
+        try:
+            numbers[field] = int(request.form.get(field, '').strip())
+            if numbers[field] < 1:
+                raise ValueError
+        except ValueError:
+            return jsonify({'success': False, 'error': f'{label}: enter a whole number of at least 1'}), 400
+    duration_days = numbers['duration_days']
+    activation_window_days = numbers['activation_window_days']
+    topics_allowed = numbers['topics_allowed']
+    tests_quota_override = numbers['tests_quota_override']
     restricted_email = (request.form.get('restricted_email') or '').strip().lower() or None
     usage_limit_type = request.form.get('usage_limit_type', 'single')
     if usage_limit_type not in ('single', 'custom', 'multiple'):
         usage_limit_type = 'single'
     usage_limit_count = None
     if usage_limit_type == 'custom':
-        usage_limit_count = int(request.form.get('usage_limit_count') or 1)
+        try:
+            usage_limit_count = int(request.form.get('usage_limit_count', '').strip())
+            if usage_limit_count < 1:
+                raise ValueError
+        except ValueError:
+            return jsonify({'success': False, 'error': 'Usage limit: enter a whole number of at least 1'}), 400
     auto_email = request.form.get('auto_email') in ('1', 'true', 'on')
     all_mistakes = request.form.get('all_mistakes') in ('1', 'true', 'on')
 

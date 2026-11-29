@@ -262,6 +262,27 @@ def gold_code_terms(promo) -> tuple[int, int]:
     return cfg['valid_days_per_code'], cfg['tests_quota']
 
 
+def promo_grace_days(promo) -> int:
+    """Дни grace за All Mistakes след изтичане: стойността на промото, иначе от PLANS['gold'] (единственият източник)."""
+    if promo.mistakes_grace_days is not None:
+        return promo.mistakes_grace_days
+    return PLANS['gold']['mistakes_grace_days']
+
+
+def promo_topics_allowed(promo) -> int:
+    """Колко теми/департамента може да избере кодът: стойността на промото, иначе от PLANS['gold']."""
+    if promo.topics_allowed:
+        return promo.topics_allowed
+    return PLANS['gold']['themes']
+
+
+def custom_limit_reached(promo, used_so_far: int) -> bool:
+    """Custom лимит на активациите е изчерпан. Липсващ брой при custom лимит = повреден запис -> не се позволява активация
+    (никаква измислена стойност по подразбиране)."""
+    limit = promo.usage_limit_count
+    return limit is None or used_so_far >= limit
+
+
 def generate_gold_promos(user, stripe_payment_intent_id: str) -> list[str]:
     """
     Генерира 10 промокода за Gold план.

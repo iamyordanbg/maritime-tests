@@ -61,10 +61,6 @@ function setTicketType(type) {
     });
 }
 
-function escapeHtml(s) {
-    return String(s).replace(/&/g,'&amp;').replace(/\x3c/g,'&lt;').replace(/\x3e/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-
 async function loadTickets() {
     const el = document.getElementById('ticketListContent');
     el.innerHTML = '<div style="text-align:center;padding:40px 0;color:#9ca3af"><i class="fa-solid fa-spinner fa-spin" style="font-size:24px;margin-bottom:12px;display:block"></i>Loading...</div>';
@@ -206,21 +202,6 @@ let currentNewsPostId = null;
 // Sidebar / Settings modal логика - извлечена от app/templates/layouts/user_sidebar.html
 let sActiveTab = 'general';
 const S_TABS = ['general','account','privacy','billing','usage'];
-
-function openDeleteConfirm(){
-    document.getElementById('smDeleteOverlay').style.display='flex';
-}
-function closeDeleteConfirm(){
-    document.getElementById('smDeleteOverlay').style.display='none';
-}
-async function confirmDelete(){
-    const btn=document.getElementById('smDeleteBtn');
-    btn.disabled=true; btn.textContent='...';
-    const r=await fetch('/settings/delete-account',{method:'POST'});
-    const d=await r.json();
-    if(d.success){ window.location.href='/'; }
-    else{ btn.disabled=false; btn.textContent='Delete'; alert(d.message||'Error'); }
-}
 
 function openSettingsModal() {
     document.getElementById('settingsModal').style.display = 'block';

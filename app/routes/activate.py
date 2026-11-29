@@ -20,6 +20,7 @@ from app.extensions import db
 from app.models.user import User
 from app.models.test import Test
 from app.models.promo import PromoCode
+from app.services.plans import promo_grace_days, custom_limit_reached
 
 activate_bp = Blueprint('activate', __name__)
 
@@ -67,7 +68,7 @@ def _get_valid_promo(code: str):
     used_so_far = promo.used_count or (1 if promo.is_used else 0)
     if limit_type == 'single' and used_so_far >= 1:
         return None
-    if limit_type == 'custom' and used_so_far >= (promo.usage_limit_count or 1):
+    if limit_type == 'custom' and custom_limit_reached(promo, used_so_far):
         return None
     # 'multiple' - никога не блокира по брой употреби
     if promo.expires_at and promo.expires_at < datetime.utcnow():
@@ -333,7 +334,7 @@ def confirm():
             tests_used=0,
             activated_at=now,
             expires_at=new_expires,
-            grace_until=new_expires + timedelta(days=promo.mistakes_grace_days or 60),
+            grace_until=new_expires + timedelta(days=promo_grace_days(promo)),
             promo_code=promo.code,
         )
         apply_promo_flags(grant, promo)

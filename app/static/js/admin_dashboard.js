@@ -56,13 +56,6 @@ document.querySelectorAll('.dash-chart-period-btn').forEach(btn => {
 })();
 
 // ── Delete result / cleanup expired ──
-async function deleteResult(id) {
-    if (!confirm('Delete this result?')) return;
-    const res = await fetch(`/admin/results/${id}/delete`, { method: 'POST' });
-    const data = await res.json();
-    if (data.success) location.reload();
-}
-
 async function cleanupExpired() {
     if (!confirm('Delete ALL results belonging to sailors whose plan is no longer active? This cannot be undone.')) return;
     const res = await fetch('/admin/results/cleanup-expired', { method: 'POST' });

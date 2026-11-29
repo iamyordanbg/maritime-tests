@@ -12,8 +12,6 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 .rank-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, overflow 0s 0.4s; }
 .rank-card.open .rank-body { max-height: 1000px; overflow: visible; }
 .rank-inner { padding: 16px 20px 20px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
-.epaulette { width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #0d3b6e, #1a4a6e); border: 1px solid rgba(232, 160, 32, 0.2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex-shrink: 0; }
-.stripe { height: 3px; background: linear-gradient(90deg, #E8A020, #f5c842); border-radius: 2px; }
 .chevron { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.4); transition: transform 0.3s; }
 .rank-card.open .chevron { transform: rotate(180deg); color: #E8A020; border-color: rgba(232, 160, 32, 0.4); }
 .tcard { box-sizing: border-box; min-height: 100px; border-radius: 10px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -240,11 +238,6 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 }
 
 .lib-rating-icon {
-  font-size: 14px;
-  color: rgba(232, 160, 32, 0.6);
-}
-
-.lib-rank-zero-icon {
   font-size: 14px;
   color: rgba(232, 160, 32, 0.6);
 }

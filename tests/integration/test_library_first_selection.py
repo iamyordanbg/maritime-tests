@@ -42,7 +42,7 @@ def _lib_state(client):
     client.post('/login', data={'email': 'payer@test.bg', 'password': 'Test123'},
                 headers={'X-Requested-With': 'XMLHttpRequest'})
     html = client.get('/library').get_data(as_text=True)
-    return json.loads(re.search(r'var LIB = (\{.*?\});', html, re.S).group(1))
+    return json.loads(re.search(r'window.LIB = (\{.*?\});', html, re.S).group(1))
 
 
 def test_fresh_paid_plan_needs_first_selection(client, paid_user):

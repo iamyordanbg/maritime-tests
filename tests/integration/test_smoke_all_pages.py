@@ -150,7 +150,7 @@ _INLINE_HANDLER = re.compile(r'<[a-zA-Z][^>]*\son(?:click|input|change|keydown|k
 
 _INLINE_SCRIPT = re.compile(r'<script\b([^>]*)>(.*?)</script>', re.S)
 # data injection only: window.X = ...; / var X = ...; statements (no functions, no listeners)
-_DATA_ONLY = re.compile(r'^(?:(?:window\.\w+|var \w+)\s*=[^;]*;?\s*)+$', re.S)
+_DATA_ONLY = re.compile(r'^(?:window\.\w+\s*=[^;]*;?\s*)+$', re.S)
 
 
 def test_every_page_renders_without_server_error(app, client, world):

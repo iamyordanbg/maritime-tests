@@ -23,11 +23,6 @@ const ENGINE_RANKS = [
 const openRanks = {};
 const rankLevelMap = {master:'management',chief:'management',second:'operational',third:'operational',cadet:'operational',chiefeng:'management',secondeng:'management',electrical:'eto',thirdeng:'operational',fourtheng:'operational',enginecadet:'operational'};
 
-function stripes(n){
-  if(n===0) return '<div style="font-size:14px;color:rgba(232,160,32,0.6)">⬟</div>';
-  return Array.from({length:n}).map(()=>'<div class="stripe" style="width:'+(n===4?18:n===3?16:n===2?14:12)+'px"></div>').join('');
-}
-
 function getRealTests(rankId, category) {
   category = category || 'deck';
   const levelKey = rankLevelMap[rankId] || 'operational';
@@ -153,7 +148,7 @@ function toggleEngineRatings(){
   if (card.classList.contains('open')) renderRatings('engine');
 }
 
-function showDept(dept){
+function showDemoDept(dept){
   document.getElementById('deptSelect').style.display = 'none';
   if(dept==='deck'){
     document.getElementById('deckDept').style.display = 'block';
@@ -164,13 +159,7 @@ function showDept(dept){
   }
 }
 
-function hideDept(){
-  document.getElementById('deckDept').style.display = 'none';
-  document.getElementById('engineDept').style.display = 'none';
-  document.getElementById('deptSelect').style.display = 'block';
-}
-
-function filterTests(q){
+function filterDemoTests(q){
   var el = document.getElementById('searchResults');
   if(!q || q.length < 2){ el.style.display='none'; return; }
   var found = demoTests.filter(t => t.title.toLowerCase().includes(q.toLowerCase()));

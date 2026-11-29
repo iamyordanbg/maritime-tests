@@ -3,6 +3,7 @@
 {% block head %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="{{ static_url('css/dept-cards.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/rank-badge.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/library.css') }}">
 {% endblock %}
 
@@ -148,11 +149,11 @@
 </div>
 
 <script>
-var TESTS = {{ tests | tojson | safe }};
-var LIB = {{ library_state | tojson | safe }};
-var GOLD_ACTIVATION = {{ gold_activation | tojson | safe }};
-var DASHBOARD_URL = '{{ url_for("dashboard.user_dashboard") }}';
-var PLANS_URL = '{{ url_for("billing.plans") }}';
+window.TESTS = {{ tests | tojson | safe }};
+window.LIB = {{ library_state | tojson | safe }};
+window.GOLD_ACTIVATION = {{ gold_activation | tojson | safe }};
+window.DASHBOARD_URL = '{{ url_for("dashboard.user_dashboard") }}';
+window.PLANS_URL = '{{ url_for("billing.plans") }}';
 </script>
 <script src="{{ static_url('js/library.js') }}"></script>
 

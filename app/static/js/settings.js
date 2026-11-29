@@ -44,12 +44,6 @@ async function saveProfile() {
     setTimeout(() => msg.style.display = 'none', 3000);
 }
 
-function openDeleteConfirm() {
-    document.getElementById('deleteOverlay').style.display = 'flex';
-}
-function closeDeleteConfirm() {
-    document.getElementById('deleteOverlay').style.display = 'none';
-}
 function toggleGoldCard(id) {
     const el = document.getElementById('goldcard-' + id);
     const chev = document.getElementById('chev-' + id);
@@ -58,21 +52,6 @@ function toggleGoldCard(id) {
     el.style.display = open ? 'none' : 'block';
     if (chev) chev.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
 }
-async function confirmDelete() {
-    const btn = document.getElementById('deleteBtn');
-    btn.disabled = true;
-    btn.textContent = '...';
-    const r = await fetch('/settings/delete-account', { method: 'POST' });
-    const d = await r.json();
-    if (d.success) {
-        window.location.href = '/';
-    } else {
-        btn.disabled = false;
-        btn.textContent = 'Delete';
-        alert(d.message || 'Error');
-    }
-}
-
 // Change password
 async function changePassword() {
     const cur = document.getElementById('curPass').value;

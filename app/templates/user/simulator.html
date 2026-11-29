@@ -264,9 +264,9 @@
         </div>
         <div class="flex items-center gap-2">
             <!-- Бутон за директно отиване до 1-вата грешка - вместо ръчно
-                 скролване през целия review списък. goToFirstMistake() е
+                 скролване през целия review списък. goToNextMistake() е
                  дефинирана по-долу, до reviewAnswers(). -->
-            <button data-on-click='[["goToFirstMistake"]]' id="frMistakeBtn" title="Go to first mistake"
+            <button data-on-click='[["goToNextMistake","fullReviewContainer",".qbox_review"]]' id="frMistakeBtn" title="Go to first mistake"
                 class="w-[36px] h-[36px] bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-circle-exclamation text-base"></i>
             </button>

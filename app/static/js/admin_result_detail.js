@@ -2,7 +2,7 @@
 // Admin Result Detail — извлечена от app/templates/admin/result_detail.html (Правило 1+2).
 // Очаква window.RESULT_DATA = {id}
 
-document.getElementById('rd-delete-btn').addEventListener('click', deleteResult);
+document.getElementById('rd-delete-btn').addEventListener('click', () => deleteResult(window.RESULT_DATA.id, '/admin'));
 document.getElementById('reviewPrefsBtn').addEventListener('click', toggleReviewPrefsPanel);
 document.getElementById('reviewSizeSlider').addEventListener('input', function() { setReviewFontSize(this.value); });
 document.querySelectorAll('.review-theme-btn').forEach(btn => {
@@ -11,13 +11,6 @@ document.querySelectorAll('.review-theme-btn').forEach(btn => {
 document.querySelectorAll('[data-lightbox-trigger]').forEach(img => {
     img.addEventListener('click', function() { toggleLightbox(this.src); });
 });
-
-async function deleteResult() {
-    if (!confirm('Delete this result?')) return;
-    const res = await fetch(`/admin/results/${window.RESULT_DATA.id}/delete`, { method: 'POST' });
-    const data = await res.json();
-    if (data.success) window.location.href = '/admin';
-}
 
 function toggleReviewPrefsPanel() {
     document.getElementById('reviewPrefsPanel').classList.toggle('hidden');

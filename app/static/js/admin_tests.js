@@ -308,8 +308,3 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeSearchModal();
 });
 
-async function toggleDemo(testId, isDemo) {
-    const res = await fetch(`/admin/tests/${testId}/toggle-demo`, {method:'POST'});
-    const data = await res.json();
-    if(data.success) location.reload();
-}

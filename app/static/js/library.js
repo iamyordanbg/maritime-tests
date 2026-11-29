@@ -56,13 +56,6 @@ var ENGINE_RATINGS = [
   {id:'er1',label:'Oiler · Motorman · Wiper',stripes:0,level:'rating_engine'}
 ];
 
-function stripes(n){
-  if(n===0) return '<div class="lib-rank-zero-icon">⬟</div>';
-  var s='';
-  for(var i=0;i<n;i++) s+='<div class="stripe" style="width:'+(n===4?18:n===3?16:n===2?14:12)+'px"></div>';
-  return s;
-}
-
 function buildLibDD(tid, isPremiumUser, isDemoTest, simLabel) {
   // Demo тест = "Simulator only" (виж landing.html cmp-таблицата и
   // demo.js renderTestCard) - Test/Mix/Mistakes ВИНАГИ заключени за demo,
@@ -339,12 +332,6 @@ function showDept(d){
     renderRanks(ENGINE,'engine','engineRanks');
     renderEngineRatings();
   }
-}
-
-function hideDept(){
-  document.getElementById('deptSelect').style.display='block';
-  document.getElementById('deckDept').style.display='none';
-  document.getElementById('engineDept').style.display='none';
 }
 
 function selectLibraryTest(id, title){

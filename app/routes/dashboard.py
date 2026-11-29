@@ -7,6 +7,7 @@ from app.models.test import Test
 from app.models.result import TestResult
 from app.models.snapshot import MonthlySnapshot
 from app.utils.decorators import admin_required, login_required, admin_required
+from app.services.plans import promo_grace_days, promo_topics_allowed, custom_limit_reached
 from datetime import datetime
 
 dashboard = Blueprint("dashboard", __name__)
@@ -118,7 +119,7 @@ def library_select():
         if promo.department_restriction and (test.category or '').lower() != promo.department_restriction:
             return jsonify({'success': False, 'message': f'This code is valid only for {promo.department_restriction.capitalize()} tests.'}), 400
 
-        topics_allowed = promo.topics_allowed or 1
+        topics_allowed = promo_topics_allowed(promo)
 
         # БЪГ ФИКС: преди тук ВИНАГИ се искаше 2-ри тест (gold_prompt_second),
         # независимо от topics_allowed - проверката за "само 1 департамент"
@@ -161,7 +162,7 @@ def library_select():
             level=test.level, test_ids=json.dumps(chosen_ids),
             quota=quota, tests_used=0,
             activated_at=now, expires_at=new_expires,
-            grace_until=new_expires + timedelta(days=promo.mistakes_grace_days or 60),
+            grace_until=new_expires + timedelta(days=promo_grace_days(promo)),
             promo_code=promo.code,
         )
         apply_promo_flags(grant, promo)
@@ -181,7 +182,7 @@ def library_select():
         # първата активация от когото и да е).
         promo.used_count = (promo.used_count or 0) + 1
         limit_type = promo.usage_limit_type or 'single'
-        if limit_type == 'single' or (limit_type == 'custom' and promo.used_count >= (promo.usage_limit_count or 1)):
+        if limit_type == 'single' or (limit_type == 'custom' and custom_limit_reached(promo, promo.used_count)):
             promo.is_used = True
         promo.used_by = user.email
         promo.used_at = now
@@ -286,7 +287,7 @@ def library_gold_finish():
         level=test.level, test_ids=json.dumps([test.id]),
         quota=quota, tests_used=0,
         activated_at=now, expires_at=new_expires,
-        grace_until=new_expires + timedelta(days=promo.mistakes_grace_days or 60),
+        grace_until=new_expires + timedelta(days=promo_grace_days(promo)),
         promo_code=promo.code,
     )
     apply_promo_flags(grant, promo)
@@ -303,7 +304,7 @@ def library_gold_finish():
 
     promo.used_count = (promo.used_count or 0) + 1
     limit_type = promo.usage_limit_type or 'single'
-    if limit_type == 'single' or (limit_type == 'custom' and promo.used_count >= (promo.usage_limit_count or 1)):
+    if limit_type == 'single' or (limit_type == 'custom' and custom_limit_reached(promo, promo.used_count)):
         promo.is_used = True
     promo.used_by = user.email
     promo.used_at = now

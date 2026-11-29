@@ -6,8 +6,6 @@ body{background:#071a2e;font-family:'Inter',sans-serif;color:#e8edf2;min-height:
 .rank-card.open{border-color:rgba(232,160,32,0.3);background:rgba(232,160,32,0.03);overflow:visible;z-index:100;position:relative}
 .rank-header{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
 .rank-header:hover .rank-title{color:#E8A020}
-.epaulette{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#0d3b6e,#1a4a6e);border:1px solid rgba(232,160,32,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex-shrink:0}
-.stripe{height:3px;background:linear-gradient(90deg,#E8A020,#f5c842);border-radius:2px}
 .chevron{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all 0.3s;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.4);background:rgba(255,255,255,0.04)}
 .rank-card.open .chevron{transform:rotate(180deg);background:rgba(232,160,32,0.15);border-color:rgba(232,160,32,0.4);color:#E8A020}
 .rank-body{max-height:0;overflow:hidden;transition:max-height 0.5s cubic-bezier(0.4,0,0.2,1)}
