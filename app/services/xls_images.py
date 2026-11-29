@@ -5,8 +5,8 @@ OfficeArt слой на файла:
   * MSODRAWINGGROUP (0x00EB, + CONTINUE 0x003C) съдържа BStore със самите снимки (BSE записи, подредени);
   * MSODRAWING (0x00EC) на листа съдържа фигурите: всяка снимка има индекс към BSE (property 0x0104, 1-based)
     и ClientAnchor с реда, на който е закачена.
-extract_xls_images() връща [(ред_0_базиран, bytes, 'jpg'|'png')] за ПЪРВИЯ лист — същия вид данни като
-image_map на .xlsx пътя (там редът е 1-базиран, затова извикващият добавя +1).
+extract_xls_images() връща [(ред_0_базиран, bytes, 'jpg'|'png', колона_0_базирана)] за ПЪРВИЯ лист
+(редът е 0-базиран, затова извикващият добавя +1 за ред в листа).
 """
 import io
 import struct
@@ -108,13 +108,15 @@ def extract_xls_images(filepath):
             elif rtype == BIFF_DRAWING and bof == 2:      # bof 1 = глобалните данни, 2 = първият лист
                 d = _merged(stream, recs, k)
                 shapes = _escher_walk(d, 0, len(d), [])
-                row = next((struct.unpack_from('<H', d, b + 6)[0] for t, _i, b, _l in shapes
-                            if t == ESCHER_CLIENT_ANCHOR), None)
+                anchor = next((struct.unpack_from('<4H', d, b + 2) for t, _i, b, _l in shapes
+                               if t == ESCHER_CLIENT_ANCHOR), None)          # (colL, dxL, rwT, dyT)
+                row = anchor[2] if anchor else None
+                col = anchor[0] if anchor else None
                 pib = next((v for t, i, b, _l in shapes if t == ESCHER_OPT
                             for a, v in (struct.unpack_from('<HI', d, b + 6 * n) for n in range(i))
                             if a & 0x3FFF == PIB), None)
                 if row is not None and pib and 0 < pib <= len(blips) and blips[pib - 1]:
-                    found.append((row, blips[pib - 1][0], blips[pib - 1][1]))
+                    found.append((row, blips[pib - 1][0], blips[pib - 1][1], col))
         print(f"XLS-IMAGES: {len(found)} images read from {len(blips)} stored")
         return found
     except Exception as e:

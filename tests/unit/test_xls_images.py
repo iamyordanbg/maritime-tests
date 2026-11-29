@@ -27,8 +27,8 @@ def test_blip_unsupported_type_is_skipped():
 
 def test_extract_images_from_real_xls():
     found = extract_xls_images(FIXTURE)
-    assert [row for row, _, _ in found] == [2, 4]                          # 0-базирани: A3 и A5
-    assert all(fmt == 'png' and data[:4] == b'\x89PNG' for _, data, fmt in found)
+    assert [row for row, _, _, _ in found] == [2, 4]                          # 0-базирани: A3 и A5
+    assert all(fmt == 'png' and data[:4] == b'\x89PNG' and col == 0 for _, data, fmt, col in found)
 
 
 def test_parse_attaches_images_to_the_right_questions():

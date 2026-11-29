@@ -18,6 +18,9 @@ import xlrd
 admin_tests_mgmt = Blueprint("admin_tests_mgmt", __name__, url_prefix="/admin")
 
 
+from app.services.test_import_images import mark_correct_by_bold
+
+
 def parse_xls_colors(filepath):
     """Чете XLS/XLSX и открива верни отговори по цвят на шрифта"""
     OPT_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
@@ -86,8 +89,10 @@ def parse_xls_colors(filepath):
         from app.services.test_import_images import first_data_row
         _head = [[c.value for c in r] for r in ws.iter_rows(min_row=1, max_row=5)]
         _first = first_data_row(_head) + 1                  # 1-базиран ред на първия въпрос
+        from app.services.test_import_images import old_format_columns
+        _qcol, _acols, _by_header = old_format_columns(_head[_first - 2] if _first >= 2 else None, ws.max_column)
         for r_idx, row in enumerate(ws.iter_rows(min_row=_first), start=_first):
-            q_cell = row[0]
+            q_cell = row[_qcol]
             if not q_cell.value or str(q_cell.value).strip() == '':
                 continue
             q_rows_found.append(r_idx)
@@ -95,7 +100,7 @@ def parse_xls_colors(filepath):
             options = []
             opt_idx = 0
 
-            for cell in row[1:]:
+            for cell in (row[i] for i in _acols if i < len(row)):
                 if not cell.value or str(cell.value).strip() == '':
                     continue
                 text = str(cell.value).strip()
@@ -112,10 +117,12 @@ def parse_xls_colors(filepath):
                 options.append({
                     'letter': OPT_LETTERS[opt_idx] if opt_idx < len(OPT_LETTERS) else 'x',
                     'text': text,
-                    'isCorrect': is_correct
+                    'isCorrect': is_correct,
+                    '_bold': bool(cell.font and cell.font.bold)
                 })
                 opt_idx += 1
 
+            mark_correct_by_bold(options)
             if options and not any(o['isCorrect'] for o in options):
                 options[0]['isCorrect'] = True
 
@@ -137,49 +144,68 @@ def parse_xls_colors(filepath):
 
     else:
         # XLS - използваме xlrd
-        BLACK_IDX = 8
         wb = xlrd.open_workbook(filepath, formatting_info=True)
         ws = wb.sheet_by_index(0)
         q_rows_found = []
 
         from app.services.test_import_images import first_data_row
-        _first = first_data_row([ws.row_values(i) for i in range(min(5, ws.nrows))])
+        _head = [ws.row_values(i) for i in range(min(5, ws.nrows))]
+        _first = first_data_row(_head)
+        from app.services.test_import_images import old_format_columns, is_marked_xls_colour
+        _qcol, _acols, _by_header = old_format_columns(_head[_first - 1] if 1 <= _first <= len(_head) else None, ws.ncols)
+        from app.services.xls_images import extract_xls_images
+        _found = extract_xls_images(filepath)
+        # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимка на въпроса
+        ans_img = {(row0 + 1, col): (data, fmt) for row0, data, fmt, col in _found if _by_header and col in _acols}
         for r in range(_first, ws.nrows):
-            q_val = ws.cell(r, 0).value
+            q_val = ws.cell(r, _qcol).value
             if not q_val or str(q_val).strip() == '':
                 continue
             q_rows_found.append(r + 1)          # 1-базиран ред в листа (като при .xlsx)
             q_text = str(q_val).strip()
             options = []
+            option_images = []
             opt_idx = 0
 
-            for c in range(1, ws.ncols):
+            for c in _acols:
                 cell = ws.cell(r, c)
-                if not cell.value or str(cell.value).strip() == '':
+                has_img = (r + 1, c) in ans_img
+                if (not cell.value or str(cell.value).strip() == '') and not has_img:
                     continue
                 text = str(cell.value).strip()
                 xf_idx = ws.cell_xf_index(r, c)
                 xf = wb.xf_list[xf_idx]
                 font = wb.font_list[xf.font_index]
-                is_correct = (font.colour_index != BLACK_IDX)
+                is_correct = is_marked_xls_colour(font.colour_index)
                 options.append({
                     'letter': OPT_LETTERS[opt_idx] if opt_idx < len(OPT_LETTERS) else 'x',
                     'text': text,
-                    'isCorrect': is_correct
+                    'isCorrect': is_correct,
+                    '_bold': bool(font.bold) or font.weight >= 700
                 })
+                if has_img:
+                    options[-1]['has_image'] = True
+                    img_data, img_fmt = ans_img[(r + 1, c)]
+                    option_images.append((len(options) - 1, (img_data, img_fmt)))
                 opt_idx += 1
 
+            mark_correct_by_bold(options)
             if options and not any(o['isCorrect'] for o in options):
                 options[0]['isCorrect'] = True
 
-            questions.append({'id': len(questions) + 1, 'question': q_text, 'options': options})
+            q = {'id': len(questions) + 1, 'question': q_text, 'options': options}
+            if option_images:
+                q['_option_images'] = option_images
+            questions.append(q)
 
         # Снимките в .xls не се четат от xlrd — вземат се директно от файла и се свързват както при .xlsx
-        from app.services.xls_images import extract_xls_images
         from app.services.test_import_images import attach_images_by_row
-        image_map = {row0 + 1: (data, fmt) for row0, data, fmt in extract_xls_images(filepath)}
+        image_map = {row0 + 1: (data, fmt) for row0, data, fmt, col in _found if not (_by_header and col in _acols)}
         attach_images_by_row(questions, q_rows_found, image_map)
 
+    for q in questions:
+        for o in q['options']:
+            o.pop('_bold', None)
     return questions
 
 from app.utils.images import inject_images, save_test_images, copy_test_images

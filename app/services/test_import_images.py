@@ -143,3 +143,35 @@ def first_data_row(rows):
         if marks >= 2:
             return max(i + 1, 1)
     return 1
+
+
+def mark_correct_by_bold(options):
+    """Старият формат (въпрос в колона A): ако няма отговор, отбелязан с цвят, верният е УДЕБЕЛЕНИЯТ.
+    Удебеляване се брои само когато е на част от отговорите (ако всички са удебелени, това не е отбелязване)."""
+    if any(o['isCorrect'] for o in options):
+        return
+    bold = [o for o in options if o.get('_bold')]
+    if 0 < len(bold) < len(options):
+        for o in bold:
+            o['isCorrect'] = True
+
+
+_XLS_AUTOMATIC_COLOURS = (8, 32767, 64)     # xlrd colour_index: черно, "автоматичен" цвят, системен цвят на текст
+
+
+def is_marked_xls_colour(colour_index):
+    """В .xls верен отговор е само с реален цвят; черният и „автоматичният“ цвят (32767) не са отбелязване."""
+    return colour_index not in _XLS_AUTOMATIC_COLOURS
+
+
+def old_format_columns(header_row, ncols):
+    """(колона на въпроса, [колони на отговорите], по_заглавие) за стария формат.
+
+    Ако заглавният ред има колона QUESTION/ВЪПРОС и най-малко две колони ANSWER*/ОТГОВОР*, ползват се САМО те
+    (колони като CODE/NO/CORRECT_ANSWER се пропускат). Иначе — както преди: въпрос в колона A, отговори във всички останали."""
+    heads = [str(v or '').strip().upper() for v in (header_row or [])]
+    q = next((i for i, h in enumerate(heads) if h in _QUESTION_HEADERS), None)
+    answers = [i for i, h in enumerate(heads) if h.startswith(_ANSWER_PREFIXES)]
+    if q is not None and len(answers) >= 2:
+        return q, answers, True
+    return 0, list(range(1, ncols)), False
