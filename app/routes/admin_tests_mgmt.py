@@ -36,7 +36,8 @@ def parse_xls_colors(filepath):
         from app.services.test_import_images import detect_layout, parse_image_layout
         _layout = detect_layout(ws)
         if _layout:
-            return parse_image_layout(ws, _layout)
+            from app.services.emf_images import read_emf_pictures
+            return parse_image_layout(ws, _layout, read_emf_pictures(filepath, ws.title))
 
         # Извличаме снимките — всяка снимка принадлежи на въпроса НАД нея
         image_map = {}
@@ -81,6 +82,11 @@ def parse_xls_colors(filepath):
                 print(f"PARSE: Image matched to worksheet row {question_ws_row} (anchor type: {type(anchor).__name__})")
             except Exception as e:
                 print(f"PARSE: Image error (anchor type {type(getattr(img, 'anchor', None)).__name__}): {e}")
+
+        # EMF снимките openpyxl не ги чете — вземат се директно от файла (без да пренаписват вече намерена снимка)
+        from app.services.emf_images import read_emf_pictures
+        for _row, _col, _data, _fmt in read_emf_pictures(filepath, ws.title):
+            image_map.setdefault(_row, (_data, _fmt))
 
         if all_images and not image_map:
             print(f"PARSE: WARNING - {len(all_images)} images found in file but NONE could be matched to a question row. Check anchor type compatibility above.")

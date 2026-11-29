@@ -43,7 +43,7 @@ def _fmt(data):
     return 'jpg' if data[:2] == b'\xff\xd8' else 'png'
 
 
-def _images_by_row(ws, layout):
+def _images_by_row(ws, layout, extra=()):
     """{ред_в_листа: {'q': [bytes], 'a': {индекс_на_отговор: bytes}}} по анкера на всяка снимка."""
     rows = defaultdict(lambda: {'q': [], 'a': {}})
     for img in getattr(ws, '_images', []):
@@ -59,12 +59,17 @@ def _images_by_row(ws, layout):
                 rows[row]['q'].append(data)
         except Exception as e:  # една лоша снимка не бива да спира целия файл
             print(f"PARSE: image error: {e}")
+    for row, col, data, _fmt_unused in extra:       # снимки, които openpyxl не чете (EMF)
+        if col in layout['answer_cols']:
+            rows[row]['a'].setdefault(layout['answer_cols'].index(col), data)
+        else:
+            rows[row]['q'].append(data)
     return rows
 
 
-def parse_image_layout(ws, layout):
+def parse_image_layout(ws, layout, extra_images=()):
     """Списък от въпроси като parse_xls_colors: {'id','question','options',['has_image','_image_data']}."""
-    images = _images_by_row(ws, layout)
+    images = _images_by_row(ws, layout, extra_images)
     questions, q_rows, skipped = [], [], []
     for r in range(2, ws.max_row + 1):
         q_text = str(ws.cell(r, layout['question_col'] + 1).value or '').strip()
