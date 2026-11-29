@@ -75,6 +75,14 @@ def upload_image(test_id, question_id, img_bytes, fmt):
     return upload_bytes(_key_for(test_id, question_id, fmt), img_bytes, mimetype)
 
 
+def copy_image(src_test_id, dst_test_id, question_id, fmt):
+    """Копира снимка в R2 от един тест към друг (без теглене). Връща новия ключ."""
+    src, dst = _key_for(src_test_id, question_id, fmt), _key_for(dst_test_id, question_id, fmt)
+    _get_client().copy_object(Bucket=_bucket(), Key=dst,
+                              CopySource={'Bucket': _bucket(), 'Key': src})
+    return dst
+
+
 def delete_image(test_id, question_id, fmt):
     delete_key(_key_for(test_id, question_id, fmt))
 

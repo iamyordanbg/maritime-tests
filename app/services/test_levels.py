@@ -11,3 +11,31 @@ COMBINED_LEVELS = {
 def expand_levels(level):
     """Връща списък с реалните нива за избраната в менюто стойност."""
     return list(COMBINED_LEVELS.get(level, [level]))
+
+
+def apply_level_choice(test, level):
+    """Прилага избраното в редактора ниво към съществуващ тест.
+
+    Единично ниво -> само сменя нивото на теста. Комбинирана опция -> този тест остава на
+    първото ниво, а за всяко останало се създава копие (въпроси + снимки), освен ако вече има
+    тест със същото заглавие и ниво. Връща списък със създадените нива.
+    """
+    from app.extensions import db
+    from app.models.test import Test
+    from app.utils.images import copy_test_images
+
+    levels = expand_levels(level)
+    test.level = levels[0]
+    db.session.commit()
+    created = []
+    for lv in levels[1:]:
+        if Test.query.filter_by(title=test.title, level=lv, category=test.category).first():
+            continue
+        copy = Test(title=test.title, category=test.category, level=lv,
+                    questions_json=test.questions_json, question_count=test.question_count,
+                    is_demo=False)
+        db.session.add(copy)
+        db.session.commit()
+        copy_test_images(test.id, copy.id)
+        created.append(lv)
+    return created

@@ -176,7 +176,7 @@ def parse_xls_colors(filepath):
 from app.utils.images import inject_images, save_test_images
 
 
-from app.services.test_levels import expand_levels
+from app.services.test_levels import expand_levels, apply_level_choice
 
 
 def create_tests_for_levels(title, category, level, questions, images):
@@ -330,9 +330,9 @@ def update_test_info(test_id):
     test = Test.query.get_or_404(test_id)
     data = request.json
     test.title = data.get('title', test.title)
-    test.level = data.get('level', test.level)
     db.session.commit()
-    return jsonify({'success': True})
+    created = apply_level_choice(test, data.get('level', test.level))
+    return jsonify({'success': True, 'level': test.level, 'created_levels': created})
 
 @admin_tests_mgmt.route('/tests/<int:test_id>/delete', methods=['POST'])
 @admin_required

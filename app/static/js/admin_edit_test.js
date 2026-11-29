@@ -40,19 +40,22 @@ async function saveAll() {
         updated.push({ id: qId, question: qText, options });
     });
     try {
-        await fetch(`/admin/tests/${testId}/update-info`, {
-            method: 'POST', headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ title: document.getElementById('testTitle').value, level: document.getElementById('testLevel').value })
-        });
         const res = await fetch(`/admin/tests/${testId}/questions`, {
             method: 'POST', headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({ questions: updated })
         });
         const data = await res.json();
-        if (data.success) {
+        // Заглавие/ниво след въпросите: при комбинирано ниво копието се прави от вече запазените въпроси
+        const infoRes = await fetch(`/admin/tests/${testId}/update-info`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ title: document.getElementById('testTitle').value, level: document.getElementById('testLevel').value })
+        });
+        const info = await infoRes.json();
+        if (info.level) document.getElementById('testLevel').value = info.level;
+        if (data.success && info.success) {
             const t = document.createElement('div');
             t.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-xl text-[11px] font-bold shadow-2xl border bg-emerald-500/20 border-emerald-500/40 text-emerald-300';
-            t.textContent = '✓ Changes saved!';
+            t.textContent = '✓ Changes saved!' + (info.created_levels && info.created_levels.length ? ' Copy created for: ' + info.created_levels.join(', ') : '');
             document.body.appendChild(t);
             setTimeout(() => t.remove(), 3000);
         }

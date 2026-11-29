@@ -165,3 +165,23 @@ def delete_test_images(test_id):
     r2_items = remove_test_image_rows(test_id)
     db.session.commit()
     delete_r2_images(test_id, r2_items)
+
+
+def copy_test_images(src_test_id, dst_test_id):
+    """Копира всички снимки (на въпроси и отговори) от един тест към друг. Връща броя копирани."""
+    copied = 0
+    for row in TestImage.query.filter_by(test_id=src_test_id).all():
+        try:
+            if row.storage == 'r2':
+                key = r2_storage.copy_image(src_test_id, dst_test_id, row.question_id, row.format)
+                new = TestImage(test_id=dst_test_id, question_id=row.question_id, image_data=None,
+                                format=row.format, storage='r2', r2_key=key)
+            else:
+                new = TestImage(test_id=dst_test_id, question_id=row.question_id, image_data=row.image_data,
+                                format=row.format, storage='db')
+            db.session.add(new)
+            copied += 1
+        except Exception as e:
+            print(f"IMAGES: Copy error q{row.question_id}: {e}")
+    db.session.commit()
+    return copied
