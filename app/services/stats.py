@@ -42,6 +42,7 @@ def _calc_income():
     """
     Сумира нетните суми (след Stripe такса) от Payment таблицата.
     Ако net_amount не е наличен — използва amount като fallback.
+    Плащания с отнет достъп (revoked_at) не се броят.
     """
     now = datetime.utcnow()
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
@@ -50,7 +51,7 @@ def _calc_income():
         _income_row = db.session.query(
             db.func.coalesce(db.func.sum(Payment.net_amount), 0),
             db.func.coalesce(db.func.sum(db.case((Payment.paid_at >= month_start, Payment.net_amount), else_=0)), 0),
-        ).first()
+        ).filter(Payment.revoked_at.is_(None)).first()
         income_all, income_month = _income_row[0], _income_row[1]
 
         if float(income_all) == 0:
@@ -60,7 +61,7 @@ def _calc_income():
         _income_row = db.session.query(
             db.func.coalesce(db.func.sum(Payment.amount), 0),
             db.func.coalesce(db.func.sum(db.case((Payment.paid_at >= month_start, Payment.amount), else_=0)), 0),
-        ).first()
+        ).filter(Payment.revoked_at.is_(None)).first()
         income_all, income_month = _income_row[0], _income_row[1]
 
     return round(float(income_all), 2), round(float(income_month), 2)
