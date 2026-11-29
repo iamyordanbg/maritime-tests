@@ -173,7 +173,7 @@ def parse_xls_colors(filepath):
 
     return questions
 
-from app.utils.images import inject_images, save_test_images, copy_test_images
+from app.utils.images import inject_images, save_test_images
 
 
 from app.services.test_levels import expand_levels, apply_level_choice
@@ -193,13 +193,8 @@ def create_tests_for_levels(title, category, level, questions, images):
     ids = [t.id for t in tests]
     db.session.commit()
     created = []
-    for i, (tid, lv) in enumerate(zip(ids, levels)):
-        if not images:
-            saved = 0
-        elif i == 0:
-            saved = save_test_images(tid, images)               # качва се само веднъж
-        else:
-            saved = copy_test_images(ids[0], tid)               # останалите нива — копие на вече качените
+    for tid, lv in zip(ids, levels):
+        saved = save_test_images(tid, images) if images else 0
         created.append({'id': tid, 'level': lv, 'images_saved': saved})
     return created
 
