@@ -38,11 +38,16 @@ def record_monthly_snapshot():
     return snap
 
 
+# Единствено live Stripe плащанията са реални постъпления (sandbox сесиите започват с 'cs_test_').
+_REAL_PAYMENT = Payment.stripe_session_id.like('cs_live_%')
+
+
 def _calc_income():
     """
     Сумира нетните суми (след Stripe такса) от Payment таблицата.
     Ако net_amount не е наличен — използва amount като fallback.
-    Плащания с отнет достъп (revoked_at) не се броят.
+    Броят се САМО реални постъпления: плащания през live Stripe (session id 'cs_live_...'). Тестовите
+    (sandbox 'cs_test_...') не се броят; отнетият достъп не променя това - парите са получени.
     """
     now = datetime.utcnow()
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
@@ -51,7 +56,7 @@ def _calc_income():
         _income_row = db.session.query(
             db.func.coalesce(db.func.sum(Payment.net_amount), 0),
             db.func.coalesce(db.func.sum(db.case((Payment.paid_at >= month_start, Payment.net_amount), else_=0)), 0),
-        ).filter(Payment.revoked_at.is_(None)).first()
+        ).filter(_REAL_PAYMENT).first()
         income_all, income_month = _income_row[0], _income_row[1]
 
         if float(income_all) == 0:
@@ -61,7 +66,7 @@ def _calc_income():
         _income_row = db.session.query(
             db.func.coalesce(db.func.sum(Payment.amount), 0),
             db.func.coalesce(db.func.sum(db.case((Payment.paid_at >= month_start, Payment.amount), else_=0)), 0),
-        ).filter(Payment.revoked_at.is_(None)).first()
+        ).filter(_REAL_PAYMENT).first()
         income_all, income_month = _income_row[0], _income_row[1]
 
     return round(float(income_all), 2), round(float(income_month), 2)
