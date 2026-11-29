@@ -78,3 +78,23 @@ def test_other_modes_do_not_affect_simulator_history(db, admin_user):
     finally:
         TestResult.query.filter_by(test_id=t.id).delete()
         db.session.delete(t); db.session.commit()
+
+
+def test_pick_is_spread_over_the_whole_test_no_big_group_skipped():
+    qs = _qs(200)
+    for seed in range(30):
+        chosen = pick_questions(qs, 60, Counter(), random.Random(seed))
+        blocks = Counter((q['id'] - 1) // 20 for q in chosen)                # 10 блока по 20 въпроса във файла
+        assert len(blocks) == 10 and all(5 <= c <= 7 for c in blocks.values())
+
+
+def test_when_everything_was_seen_it_repeats_evenly_and_still_spread():
+    qs, rng, counts = _qs(100), random.Random(5), Counter()
+    for _ in range(4):                                                      # 4 x 45 = 180 избора върху 100 въпроса
+        chosen = pick_questions(qs, 45, counts, rng)
+        assert len({q['id'] for q in chosen}) == 45
+        counts.update(str(q['id']) for q in chosen)
+    assert set(counts.values()) <= {1, 2} and len(counts) == 100          # без въпрос, прескочен, и никой над 2 пъти
+    last = pick_questions(qs, 45, counts, rng)
+    blocks = Counter((q['id'] - 1) // 20 for q in last)
+    assert len(blocks) == 5 and all(6 <= c <= 12 for c in blocks.values())
