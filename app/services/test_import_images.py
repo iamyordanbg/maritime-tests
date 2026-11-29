@@ -116,3 +116,13 @@ def collect_images(questions):
         for o_idx, payload in q.pop('_option_images', []):
             items.append((option_image_id(q['id'], o_idx), payload))
     return items
+
+
+def attach_images_by_row(questions, q_rows, image_map):
+    """Свързва снимките с въпросите по НАЙ-БЛИЗКИЯ ПРЕДХОЖДАЩ ред на въпрос (общо за .xlsx и .xls).
+    q_rows: редовете на въпросите (1-базирани, нарастващи), image_map: {ред: (bytes, fmt)}."""
+    for img_row, payload in image_map.items():
+        idx = bisect.bisect_right(q_rows, img_row) - 1
+        if idx >= 0:
+            questions[idx]['has_image'] = True
+            questions[idx]['_image_data'] = payload

@@ -129,23 +129,21 @@ def parse_xls_colors(filepath):
         # поставят на СЛЕДВАЩИЯ (празен откъм текст) ред под въпроса
         # (засечено реално: снимки на ред 3,5,7 между въпроси на ред
         # 2,4,6 - точното съвпадение никога не намираше нищо).
-        import bisect
-        for img_row, img_payload in image_map.items():
-            idx = bisect.bisect_right(q_rows_found, img_row) - 1
-            if idx >= 0:
-                questions[idx]['has_image'] = True
-                questions[idx]['_image_data'] = img_payload
+        from app.services.test_import_images import attach_images_by_row
+        attach_images_by_row(questions, q_rows_found, image_map)
 
     else:
         # XLS - използваме xlrd
         BLACK_IDX = 8
         wb = xlrd.open_workbook(filepath, formatting_info=True)
         ws = wb.sheet_by_index(0)
+        q_rows_found = []
 
         for r in range(1, ws.nrows):
             q_val = ws.cell(r, 0).value
             if not q_val or str(q_val).strip() == '':
                 continue
+            q_rows_found.append(r + 1)          # 1-базиран ред в листа (като при .xlsx)
             q_text = str(q_val).strip()
             options = []
             opt_idx = 0
@@ -170,6 +168,12 @@ def parse_xls_colors(filepath):
                 options[0]['isCorrect'] = True
 
             questions.append({'id': len(questions) + 1, 'question': q_text, 'options': options})
+
+        # Снимките в .xls не се четат от xlrd — вземат се директно от файла и се свързват както при .xlsx
+        from app.services.xls_images import extract_xls_images
+        from app.services.test_import_images import attach_images_by_row
+        image_map = {row0 + 1: (data, fmt) for row0, data, fmt in extract_xls_images(filepath)}
+        attach_images_by_row(questions, q_rows_found, image_map)
 
     return questions
 
