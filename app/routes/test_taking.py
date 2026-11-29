@@ -12,6 +12,7 @@ from app.models.test import Test
 from app.models.result import TestResult
 from app.utils.decorators import login_required
 from app.utils.images import inject_images
+from app.services.plans import SIMULATOR
 from app.permissions.roles import user_can_access_test
 
 test_taking = Blueprint("test_taking", __name__)
@@ -192,9 +193,9 @@ def simulator(test_id):
     questions = test.get_questions()
     questions = inject_images(test_id, questions)
     rnd.shuffle(questions)
-    questions = questions[:45]  # Max 45 въпроса за 60 мин
+    questions = questions[:SIMULATOR['questions']]  # случаен подбор (след shuffle), брой от plans.py
     is_free_plan = not user.is_admin and not user.has_active_plan()
-    return render_template('user/simulator.html', test=test, questions=questions, time_limit=60, is_free_plan=is_free_plan)
+    return render_template('user/simulator.html', test=test, questions=questions, time_limit=SIMULATOR['minutes'], is_free_plan=is_free_plan)
 
 
 @test_taking.route('/demo/test/<int:test_id>')
@@ -214,8 +215,8 @@ def demo_test(test_id):
     # Заключено и тук на сървъра (не само скрито от UI-то), за да не може
     # някой просто да редактира ?mode= в адреса и да заобиколи ограничението.
     rnd.shuffle(questions)
-    questions = questions[:45]
-    return render_template('user/simulator.html', test=test, questions=questions, time_limit=60, is_demo=True, is_free_plan=True)
+    questions = questions[:SIMULATOR['questions']]
+    return render_template('user/simulator.html', test=test, questions=questions, time_limit=SIMULATOR['minutes'], is_demo=True, is_free_plan=True)
 
 
 @test_taking.route('/demo/test/<int:test_id>/submit', methods=['POST'])

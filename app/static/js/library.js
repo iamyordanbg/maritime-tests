@@ -96,8 +96,8 @@ function buildLibDD(tid, isPremiumUser, isDemoTest) {
   var simUrl = isDemoTest ? ('/demo/test/'+tid+'?mode=simulator') : ('/test/'+tid+'/simulator');
   var simLimitReached = !isDemoTest && !isPremiumUser && LIB.simulator_available_today === false;
   rows += simLimitReached
-    ? '<div class="lib-dml lib-ddm-simulator" onclick="showLibInlineToast(event,\'Daily Limit Reached\',\'Your Free plan allows 1 simulator test per day. Please try again tomorrow.\')"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">45 questions · 60 minutes</p></div></div>'
-    : '<a href="'+simUrl+'" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">45 questions · 60 minutes</p></div></a>';
+    ? '<div class="lib-dml lib-ddm-simulator" onclick="showLibInlineToast(event,\'Daily Limit Reached\',\'Your Free plan allows 1 simulator test per day. Please try again tomorrow.\')"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+LIB.simulator_label+'</p></div></div>'
+    : '<a href="'+simUrl+'" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+LIB.simulator_label+'</p></div></a>';
 
   return '<div class="ddm lib-ddm">'
     + '<div class="lib-ddm-header"><p class="lib-ddm-header-title">Choose Mode</p></div>'

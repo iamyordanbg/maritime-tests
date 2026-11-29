@@ -15,7 +15,10 @@ from app.models.test import Test
 from app.models.result import TestResult
 from app.services.all_mistakes import quota_used
 from app.services.usage import time_pct_remaining
+from app.services.plans import SIMULATOR
 from app.utils.codes import get_or_create_subscription_code, free_code
+
+SIMULATOR_LABEL = f"{SIMULATOR['questions']} questions · {SIMULATOR['minutes']} minutes"
 
 
 def needs_test_selection(user):
@@ -85,6 +88,7 @@ def compute_dashboard_view_data(user):
         'days_left': user.library_days_left(),
         'window_active': user.library_window_active(),
         'simulator_available_today': user.library_simulator_available() and user.library_quota_remaining() > 0,
+        'simulator_label': SIMULATOR_LABEL,
     }
 
     active_plan_grants_qs = sorted([g for g in _all_plan_grants if g.expires_at > _now], key=lambda g: g.activated_at)
@@ -335,6 +339,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
             'days_left': user.effective_days_left(),
             'window_active': False,
             'simulator_available_today': user.library_simulator_available() and user.library_quota_remaining() > 0,
+            'simulator_label': SIMULATOR_LABEL,
         }
     else:
         # Free поток - легаси поведение (1 избран тест/седмица). ОТ ПОПРАВКАТА
@@ -365,6 +370,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
             'days_left': user.library_days_left(),
             'window_active': user.library_window_active(),
             'simulator_available_today': user.library_simulator_available() and user.library_quota_remaining() > 0,
+            'simulator_label': SIMULATOR_LABEL,
         }
 
     return tests_data, library_state, gold_activation, clear_gold_session

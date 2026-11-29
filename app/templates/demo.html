@@ -131,7 +131,7 @@
 </main>
 
 <script>
-window.DEMO_DATA = { tests: {{ demo_tests | tojson | default("[]") | safe }} };
+window.DEMO_DATA = { tests: {{ demo_tests | tojson | default("[]") | safe }}, simulator_label: "{{ simulator.questions }} questions · {{ simulator.minutes }} minutes" };
 </script>
 <script src="{{ static_url('js/demo.js') }}"></script>
 {% endblock %}

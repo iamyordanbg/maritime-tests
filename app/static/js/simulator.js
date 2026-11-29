@@ -49,7 +49,8 @@ const questions = window.SIMULATOR_DATA.questions;
 const answers = {};  // { qId: oIdx }
 let currentIdx = 0;
 let timerInterval = null;
-let secondsLeft = 60 * 60; // 60 минути
+const EXAM_SECONDS = window.SIMULATOR_DATA.minutes * 60;   // от app/services/plans.py: SIMULATOR
+let secondsLeft = EXAM_SECONDS;
 let examFinished = false;
 let _lastScore = 0, _lastTotal = 0, _lastPercent = 0;
 
@@ -371,7 +372,7 @@ async function finishExam() {
         // нито на клиента, нито на сървъра).
         const questionIds = questions.filter((q, i) => !adSlotIndices.has(i)).map(q => q.id);
 
-        const duration = (60 * 60) - secondsLeft;
+        const duration = EXAM_SECONDS - secondsLeft;
 
         const submitUrl = isDemo ? `/demo/test/${testId}/submit` : `/test/${testId}/submit`;
         const res = await fetch(submitUrl, {
@@ -400,7 +401,7 @@ async function finishExam() {
         const answered = Object.keys(answers).length;
         const wrong = answered - data.score;
         const skipped = answerableTotal - answered;
-        const timeUsed = (60 * 60 - secondsLeft);
+        const timeUsed = (EXAM_SECONDS - secondsLeft);
         const mUsed = Math.floor(timeUsed / 60);
         const sUsed = timeUsed % 60;
 
