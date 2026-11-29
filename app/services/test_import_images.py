@@ -126,3 +126,20 @@ def attach_images_by_row(questions, q_rows, image_map):
         if idx >= 0:
             questions[idx]['has_image'] = True
             questions[idx]['_image_data'] = payload
+
+
+HEADER_SCAN_ROWS = 5
+_ANSWER_WORDS = ('ОТГОВОР', 'ANSWER')
+
+
+def first_data_row(rows):
+    """Индекс (0-базиран) на първия ред с въпрос за стария формат (въпрос в колона A).
+
+    rows: стойностите на клетките на първите редове. Ако сред първите няколко реда има заглавен ред
+    (клетките вдясно от първата започват с ОТГОВОР/ANSWER — най-малко две), данните почват под него.
+    Иначе — както преди: ред 2 (индекс 1), ред 1 е заглавие."""
+    for i, row in enumerate(rows[:HEADER_SCAN_ROWS]):
+        marks = sum(1 for v in row[1:] if str(v or '').strip().upper().startswith(_ANSWER_WORDS))
+        if marks >= 2:
+            return max(i + 1, 1)
+    return 1

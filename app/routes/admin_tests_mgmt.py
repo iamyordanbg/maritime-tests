@@ -83,7 +83,10 @@ def parse_xls_colors(filepath):
             print(f"PARSE: WARNING - {len(all_images)} images found in file but NONE could be matched to a question row. Check anchor type compatibility above.")
 
         q_rows_found = []
-        for r_idx, row in enumerate(ws.iter_rows(min_row=2), start=2):
+        from app.services.test_import_images import first_data_row
+        _head = [[c.value for c in r] for r in ws.iter_rows(min_row=1, max_row=5)]
+        _first = first_data_row(_head) + 1                  # 1-базиран ред на първия въпрос
+        for r_idx, row in enumerate(ws.iter_rows(min_row=_first), start=_first):
             q_cell = row[0]
             if not q_cell.value or str(q_cell.value).strip() == '':
                 continue
@@ -139,7 +142,9 @@ def parse_xls_colors(filepath):
         ws = wb.sheet_by_index(0)
         q_rows_found = []
 
-        for r in range(1, ws.nrows):
+        from app.services.test_import_images import first_data_row
+        _first = first_data_row([ws.row_values(i) for i in range(min(5, ws.nrows))])
+        for r in range(_first, ws.nrows):
             q_val = ws.cell(r, 0).value
             if not q_val or str(q_val).strip() == '':
                 continue
