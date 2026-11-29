@@ -66,3 +66,22 @@ def test_combined_duplicate_flow_then_force(db, admin_user, app):
             assert TestImage.query.filter_by(test_id=t.id).count() == 5
     finally:
         _cleanup(db, 'DupBoth'); _cleanup(db, 'DupBoth (1)')
+
+
+def test_combined_upload_uploads_to_r2_once_and_copies_for_other_level(db, admin_user, app, monkeypatch):
+    from app.utils import r2_storage
+    uploads, copies = [], []
+    monkeypatch.setattr(r2_storage, 'is_r2_configured', lambda: True)
+    monkeypatch.setattr(r2_storage, 'upload_image', lambda t, q, b, f: uploads.append((t, q)))
+    monkeypatch.setattr(r2_storage, 'copy_image', lambda s, d, q, f: copies.append((s, d, q)) or r2_storage._key_for(d, q, f))
+    c = _login_admin(app, admin_user)
+    try:
+        d = _upload(c, 'R2Both', BOTH_OPERATIONAL_MANAGEMENT)
+        assert d['images_saved'] == 10
+        assert len(uploads) == 5 and len({t for t, _ in uploads}) == 1     # качено само веднъж
+        assert len(copies) == 5
+        for t in Test.query.filter_by(title='R2Both'):
+            rows = TestImage.query.filter_by(test_id=t.id).all()
+            assert len(rows) == 5 and all(r.storage == 'r2' and r.r2_key.startswith(f'tests/{t.id}/') for r in rows)
+    finally:
+        _cleanup(db, 'R2Both')
