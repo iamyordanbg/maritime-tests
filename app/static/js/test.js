@@ -112,7 +112,7 @@ function buildQuestionHtml(q, i) {
                 <label class="opt-label flex items-center gap-4 bg-[#1C2541]/40 rounded-xl p-4 text-[15px] font-medium text-slate-300 cursor-pointer transition" id="lbl_${q.id}_${oIdx}">
                     <input type="radio" name="q_${i}" value="${oIdx}" data-qidx="${i}" data-qid="${q.id}" data-oidx="${oIdx}" onchange="onAnswer(this)" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">
                     <span class="flex items-center justify-center text-[17px] font-black shrink-0" style="width:28px">${optLetter}</span>
-                    <span>${escapeHtml(optText)}</span>
+                    ${optionBodyHtml(escapeHtml(optText), opt)}
                 </label>`;
     });
 

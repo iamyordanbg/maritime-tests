@@ -243,6 +243,10 @@ def upload_test():
         print(f"UPLOAD: Questions with images: {with_img}")
         final_title = title if title else filename.replace('.xls', '').replace('.xlsx', '')
         
+        # Снимките (на въпроси и на отговори) се изваждат от въпросите ПРЕДИ да се запише JSON
+        from app.services.test_import_images import collect_images
+        images_to_save = collect_images(questions)
+
         # Провери за дублиращо се заглавие
         existing = Test.query.filter_by(title=final_title).first()
         if existing:
@@ -253,14 +257,14 @@ def upload_test():
                 # Запазваме в /tmp вместо в сесията (cookie limit)
                 _pending_data = {
                     'questions_json': __import__('json').dumps(
-                        [{k: v for k, v in q.items() if k != '_image_data'} for q in questions],
+                        questions,
                         ensure_ascii=False
                     ),
                     'question_count': len(questions),
                     'category': category,
                     'level': level,
                     'title': final_title,
-                    'images': [(q['id'], q['_image_data']) for q in questions if '_image_data' in q]
+                    'images': images_to_save
                 }
                 _pending_file = f'/tmp/pending_upload_{session.get("user_id","admin")}.json'
                 with open(_pending_file, 'w') as _pf:
@@ -291,12 +295,6 @@ def upload_test():
                 while Test.query.filter_by(title=f"{final_title} ({idx})").first():
                     idx += 1
                 final_title = f"{final_title} ({idx})" 
-
-        # Извади снимките преди да запишем JSON
-        images_to_save = []
-        for q in questions:
-            if '_image_data' in q:
-                images_to_save.append((q['id'], q.pop('_image_data')))
 
         test = Test(
             title=final_title,
@@ -372,6 +370,12 @@ def save_test_questions(test_id):
             orig = original.get(str(q['id']))
             if orig and orig.get('has_image'):
                 q['has_image'] = True
+
+            # Възстанови has_image на отговорите (формата на редактора не го носи)
+            orig_opts = (orig or {}).get('options') or []
+            for o_idx, opt in enumerate(q.get('options', [])):
+                if o_idx < len(orig_opts) and isinstance(orig_opts[o_idx], dict) and orig_opts[o_idx].get('has_image'):
+                    opt['has_image'] = True
 
             # Гарантира само ЕДИН верен отговор
             correct_found = False

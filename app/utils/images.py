@@ -19,24 +19,42 @@ from app.models.test import TestImage
 from app.utils import r2_storage
 
 
+# Снимките на ОТГОВОРИТЕ се пазят в същата таблица (без промяна на схемата) под резервиран "question_id":
+# OPTION_IMAGE_BASE + въпрос * 10 + индекс на отговора (до 10 отговора на въпрос). Реалните номера на въпроси
+# са далеч под OPTION_IMAGE_BASE, затова не се пресичат.
+OPTION_IMAGE_BASE = 1_000_000
+
+
+def option_image_id(question_id, option_index):
+    return OPTION_IMAGE_BASE + int(question_id) * 10 + int(option_index)
+
+
+def _image_url(test_id, image_id, row):
+    if row.storage == 'r2' and row.r2_key:
+        return r2_storage.public_url_for(row.r2_key)
+    return f"/qimage/{test_id}/{image_id}.{row.format or 'jpg'}"
+
+
 def inject_images(test_id, questions):
-    """Добавя URL към снимката за всеки въпрос, маркиран has_image=True."""
+    """Добавя URL към снимката на всеки въпрос (has_image=True) и към снимката на всеки отговор (option has_image=True)."""
     rows = TestImage.query.filter_by(test_id=test_id).all()
-    by_question = {r.question_id: r for r in rows}
+    by_id = {r.question_id: r for r in rows}
 
     loaded = 0
-    r2_loaded = 0
     for q in questions:
         if q.get('has_image'):
-            row = by_question.get(q['id'])
+            row = by_id.get(q['id'])
             if row:
-                if row.storage == 'r2' and row.r2_key:
-                    q['image'] = r2_storage.public_url_for(row.r2_key)
-                    r2_loaded += 1
-                else:
-                    q['image'] = f"/qimage/{test_id}/{q['id']}.{row.format or 'jpg'}"
+                q['image'] = _image_url(test_id, q['id'], row)
                 loaded += 1
-    print(f"INJECT: Loaded {loaded} images for test {test_id} ({r2_loaded} from R2, {loaded - r2_loaded} from the database)")
+        for o_idx, opt in enumerate(q.get('options') or []):
+            if isinstance(opt, dict) and opt.get('has_image'):
+                image_id = option_image_id(q['id'], o_idx)
+                row = by_id.get(image_id)
+                if row:
+                    opt['image'] = _image_url(test_id, image_id, row)
+                    loaded += 1
+    print(f"INJECT: Loaded {loaded} images for test {test_id}")
     return questions
 
 

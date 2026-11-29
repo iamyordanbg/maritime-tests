@@ -51,9 +51,23 @@ def test_new_layout_questions_bold_and_images(tmp_path):
     assert not qs[0].get('has_image')
     assert qs[1]['has_image'] and qs[1]['_image_data'][1] == 'png'
     q3 = qs[2]
-    assert [o['text'] for o in q3['options']] == ['Фигура A', 'Фигура B', 'Фигура C', 'Фигура D']
-    img = Image.open(io.BytesIO(q3['_image_data'][0]))
-    assert q3['has_image'] and img.width > 4 * 40 and img.height > 30 + 40               # въпросна снимка + 4 отговора в една картинка
+    assert [o['text'] for o in q3['options']] == ['Фигура', 'Фигура', 'Фигура', 'Фигура']          # текстът не се пипа
+    assert [o.get('has_image') for o in q3['options']] == [True, True, True, True]
+    assert [i for i, _ in q3['_option_images']] == [0, 1, 2, 3]
+    assert q3['has_image'] and q3['_image_data'][1] == 'png'                                          # снимката на въпроса е отделно
+    assert not qs[1]['options'][0].get('has_image') and '_option_images' not in qs[1]
+
+
+def test_collect_images_flat_list_and_clean_questions(tmp_path):
+    from app.services.test_import_images import collect_images
+    from app.utils.images import option_image_id
+    qs = parse_xls_colors(_new_layout(tmp_path))
+    items = collect_images(qs)
+    ids = [i for i, _ in items]
+    assert ids == [2, 3] + [option_image_id(3, k) for k in range(4)]                                  # Q2 снимка, Q3 снимка + 4 отговора
+    assert all('_image_data' not in q and '_option_images' not in q for q in qs)
+    import json
+    json.dumps(qs)                                                                                    # без bytes - може да се запише като JSON
 
 
 def test_old_layout_unchanged(tmp_path):

@@ -1,0 +1,5 @@
+/* Picture that belongs to an ANSWER option (shown inside the option, under its text). Shared by every page that draws options. */
+.opt-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; flex: 1 1 auto; }
+.opt-image { display: block; width: 200px; height: 150px; max-width: 100%; object-fit: contain; object-position: left center; border-radius: 8px; }
+@media (min-width: 1024px) { .opt-image { width: 260px; height: 190px; } }
+@media (min-width: 1440px) and (min-height: 850px) { .opt-image { width: 300px; height: 220px; } }

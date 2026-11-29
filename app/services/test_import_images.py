@@ -4,21 +4,18 @@
     ИЗОБРАЖЕНИЕ | QUESTION | ANSWER_1 | ANSWER_2 | ANSWER_3 | ANSWER_4 | CORRECT_ANSWER ...
 - въпросът е в колоната QUESTION/ВЪПРОС; отговорите са САМО в колоните ANSWER*/ОТГОВОР* (останалите колони се игнорират);
 - верен е отговорът с УДЕБЕЛЕН шрифт; въпрос без удебелен отговор се пропуска (не се налучква верен отговор);
-- снимка в колоната ИЗОБРАЖЕНИЕ = снимка на въпроса; снимки в колоните на отговорите = снимки на отговорите.
-  Моделът пази една снимка на въпрос, затова снимките на отговорите се събират в ЕДНА картинка: снимката на въпроса
-  най-горе, отдолу отговорите, означени A) B) C) D) както са показани в сайта; текстът на такъв отговор е "Фигура A" и т.н.
+- снимка в колоната ИЗОБРАЖЕНИЕ = снимка на въпроса (q['_image_data']); снимка в колона на отговор = снимка на ТОЗИ отговор
+  (q['_option_images'] = [(индекс, (bytes, fmt))], options[i]['has_image'] = True). Текстът на отговорите не се променя.
+  collect_images() изважда всички снимки от въпросите и връща плосък списък (image_id, (bytes, fmt)) за save_test_images().
 Файлове без такава заглавна колона НЕ се обработват тук - ползва се старото четене (parse_xls_colors).
 """
 import bisect
-import io
 from collections import defaultdict
 
 OPT_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
 _IMAGE_HEADERS = {'ИЗОБРАЖЕНИЕ', 'ИЗОБРАЖЕНИЯ', 'IMAGE', 'IMAGES'}
 _QUESTION_HEADERS = {'QUESTION', 'ВЪПРОС'}
 _ANSWER_PREFIXES = ('ANSWER', 'ОТГОВОР')
-_PLACEHOLDER_TEXTS = {'', 'фигура', 'figure', 'image', 'изображение'}
-_MAX_COMPOSITE_WIDTH = 1600
 
 
 def detect_layout(ws):
@@ -65,34 +62,6 @@ def _images_by_row(ws, layout):
     return rows
 
 
-def _compose(question_png_list, answer_images, letters):
-    """Една картинка: снимка(и) на въпроса горе, отговорите под нея с етикети A) B) ..."""
-    from PIL import Image, ImageDraw, ImageFont
-    q_imgs = [Image.open(io.BytesIO(b)).convert('RGB') for b in question_png_list[:1]]
-    a_imgs = [(letters[i], Image.open(io.BytesIO(b)).convert('RGB')) for i, b in sorted(answer_images.items())]
-    font = ImageFont.load_default(size=22)
-    gap, label_h = 30, 34
-    width = max(sum(im.width for _, im in a_imgs) + gap * (len(a_imgs) + 1),
-                max([im.width for im in q_imgs], default=0) + 20)
-    height = sum(im.height + 10 for im in q_imgs) + label_h + max(im.height for _, im in a_imgs) + 20
-    canvas = Image.new('RGB', (width, height), 'white')
-    draw, y = ImageDraw.Draw(canvas), 10
-    for im in q_imgs:
-        canvas.paste(im, ((width - im.width) // 2, y))
-        y += im.height + 10
-    x = gap
-    for letter, im in a_imgs:
-        draw.text((x, y), f"{letter})", fill='black', font=font)
-        canvas.paste(im, (x, y + label_h))
-        x += im.width + gap
-    if canvas.width > _MAX_COMPOSITE_WIDTH:
-        ratio = _MAX_COMPOSITE_WIDTH / canvas.width
-        canvas = canvas.resize((_MAX_COMPOSITE_WIDTH, int(canvas.height * ratio)))
-    buf = io.BytesIO()
-    canvas.save(buf, 'PNG')
-    return buf.getvalue()
-
-
 def parse_image_layout(ws, layout):
     """Списък от въпроси като parse_xls_colors: {'id','question','options',['has_image','_image_data']}."""
     images = _images_by_row(ws, layout)
@@ -121,18 +90,29 @@ def parse_image_layout(ws, layout):
         if idx < 0:
             continue
         q, entry = questions[idx], images[img_row]
-        if entry['a'] and q_rows[idx] == img_row:
-            letters = {o['_ans_idx']: o['letter'].upper() for o in q['options']}
-            png = _compose(entry['q'], {i: b for i, b in entry['a'].items() if i in letters}, letters)
-            for o in q['options']:
-                if o['_ans_idx'] in entry['a'] and o['text'].strip().lower() in _PLACEHOLDER_TEXTS:
-                    o['text'] = f"Фигура {o['letter'].upper()}"
-            q['has_image'], q['_image_data'] = True, (png, 'png')
-        elif entry['q']:
+        if entry['q']:
             q['has_image'], q['_image_data'] = True, (entry['q'][0], _fmt(entry['q'][0]))
+        if entry['a'] and q_rows[idx] == img_row:
+            for o_idx, opt in enumerate(q['options']):
+                data = entry['a'].get(opt['_ans_idx'])
+                if data:
+                    opt['has_image'] = True
+                    q.setdefault('_option_images', []).append((o_idx, (data, _fmt(data))))
     for q in questions:
         for o in q['options']:
             o.pop('_ans_idx', None)
     if skipped:
         print(f"PARSE: {len(skipped)} rows skipped (no bold correct answer): {skipped[:20]}")
     return questions
+
+
+def collect_images(questions):
+    """Изважда _image_data и _option_images от въпросите (на място) и връща [(image_id, (bytes, fmt))]."""
+    from app.utils.images import option_image_id
+    items = []
+    for q in questions:
+        if '_image_data' in q:
+            items.append((q['id'], q.pop('_image_data')))
+        for o_idx, payload in q.pop('_option_images', []):
+            items.append((option_image_id(q['id'], o_idx), payload))
+    return items

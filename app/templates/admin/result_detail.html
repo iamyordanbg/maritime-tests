@@ -1,7 +1,9 @@
 {% extends 'layouts/base.html' %}
+{% from 'layouts/_option_image.html' import option_body %}
 {% block title %}Result | {{ user.name }}{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ static_url('css/image-lightbox.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/option-image.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/admin-pages.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/admin.css') }}">
 {% endblock %}
@@ -126,7 +128,7 @@
                             {% elif isSel %}bg-rose-500/10 border border-rose-500/30 text-rose-400
                             {% else %}text-slate-500{% endif %}">
                             <span class="font-black text-[10px] w-4 shrink-0">{{ opt.letter|upper }})</span>
-                            <span>{{ opt.text }}</span>
+                            {{ option_body(opt) }}
                             {% if opt.isCorrect %}<i class="fa-solid fa-check text-[9px] ml-auto text-emerald-400"></i>{% endif %}
                             {% if isSel and not opt.isCorrect %}<i class="fa-solid fa-xmark text-[9px] ml-auto text-rose-400"></i>{% endif %}
                         </div>

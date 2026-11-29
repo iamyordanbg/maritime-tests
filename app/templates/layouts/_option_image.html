@@ -1,0 +1,9 @@
+{# Answer option body: text + (optional) the option's own picture. CSS: css/option-image.css #}
+{% macro option_body(opt, extra_class='') -%}
+{%- set text = opt if opt is string else opt.text -%}
+{%- if opt is not string and opt.image -%}
+<span class="opt-body {{ extra_class }}"><span>{{ text }}</span><img src="{{ opt.image }}" alt="Answer image" class="opt-image" loading="lazy"></span>
+{%- else -%}
+<span class="{{ extra_class }}">{{ text }}</span>
+{%- endif -%}
+{%- endmacro %}

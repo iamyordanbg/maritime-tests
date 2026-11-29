@@ -61,7 +61,7 @@ def view_result(result_id):
         })
 
     review_questions_with_img = inject_images(result.test_id, [
-        {'id': q['id'], 'has_image': q['has_image']} for q in review_questions
+        {'id': q['id'], 'has_image': q['has_image'], 'options': q['options']} for q in review_questions
     ])
     img_map = {str(q['id']): q.get('image') for q in review_questions_with_img if q.get('image')}
     for q in review_questions:

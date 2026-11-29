@@ -235,7 +235,7 @@ function renderQuestion(idx, keepScroll) {
                 style="width:28px;${isSelected ? `color:${selectedLetterColor}` : ''}">
                 ${opt.letter.toUpperCase()}
             </span>
-            <span>${opt.text}</span>
+            ${optionBodyHtml(opt.text, opt)}
         `;
         container.appendChild(btn);
     });
@@ -566,7 +566,7 @@ function reviewAnswers() {
 
             html += `<div class="${cls}" style="${bgStyle}">
                 <span class="font-black text-[10px] w-5 shrink-0">${opt.letter.toUpperCase()})</span>
-                <span class="opt-text">${opt.text}</span>
+                ${optionBodyHtml(opt.text, opt, 'opt-text')}
                 ${isCorr ? '<i class="fa-solid fa-check text-[9px] ml-auto text-emerald-400"></i>' : ''}
                 ${isSel && !isCorr ? '<i class="fa-solid fa-xmark text-[9px] ml-auto text-red-400"></i>' : ''}
             </div>`;
