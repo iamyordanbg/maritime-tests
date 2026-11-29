@@ -52,3 +52,12 @@ def test_old_format_columns_by_header():
     assert old_format_columns(['CODE', 'QUESTION', 'ANSWER_1', 'ANSWER_2'], 4) == (1, [2, 3], True)
     assert old_format_columns(['x', 'y'], 2) == (0, [1], False)
     assert not is_marked_xls_colour(32767) and not is_marked_xls_colour(8) and is_marked_xls_colour(12)
+
+
+def test_correct_answer_column_wins_over_colours():
+    from app.services.test_import_images import correct_answer_column, apply_correct_number
+    assert correct_answer_column(['NO', 'QUESTION', 'ANSWER_1', 'CORRECT_ANSWER']) == 3
+    assert correct_answer_column(['QUESTION', 'ANSWER_1']) is None
+    opts = [{'isCorrect': True, '_ai': 0}, {'isCorrect': True, '_ai': 1}, {'isCorrect': False, '_ai': 2}]
+    assert apply_correct_number(opts, 3.0) and [o['isCorrect'] for o in opts] == [False, False, True]
+    assert not apply_correct_number(opts, '') and not apply_correct_number(opts, 9)

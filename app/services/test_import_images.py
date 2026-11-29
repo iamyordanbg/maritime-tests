@@ -175,3 +175,27 @@ def old_format_columns(header_row, ncols):
     if q is not None and len(answers) >= 2:
         return q, answers, True
     return 0, list(range(1, ncols)), False
+
+
+_CORRECT_HEADERS = ('CORRECT_ANSWER', 'CORRECT ANSWER', 'CORRECT', 'ВЕРЕН ОТГОВОР', 'ВЕРНИЯТ ОТГОВОР', 'ПРАВИЛЕН ОТГОВОР')
+
+
+def correct_answer_column(header_row):
+    """Индекс на колоната с номера на верния отговор (CORRECT_ANSWER и сходни), или None."""
+    heads = [str(v or '').strip().upper() for v in (header_row or [])]
+    return next((i for i, h in enumerate(heads) if h in _CORRECT_HEADERS), None)
+
+
+def apply_correct_number(options, value):
+    """Ако колоната съдържа номер на отговор (1 = ANSWER_1 ...), той е единственият верен — има предимство
+    пред цветовете. Връща True, ако номерът е приложен. Празна/непознат номер -> нищо не се променя."""
+    try:
+        n = int(float(str(value).strip().replace(',', '.')))
+    except (ValueError, TypeError):
+        return False
+    hit = [o for o in options if o.get('_ai') == n - 1]
+    if not hit:
+        return False
+    for o in options:
+        o['isCorrect'] = o is hit[0]
+    return True

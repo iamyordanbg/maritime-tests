@@ -91,6 +91,8 @@ def parse_xls_colors(filepath):
         _first = first_data_row(_head) + 1                  # 1-базиран ред на първия въпрос
         from app.services.test_import_images import old_format_columns
         _qcol, _acols, _by_header = old_format_columns(_head[_first - 2] if _first >= 2 else None, ws.max_column)
+        from app.services.test_import_images import correct_answer_column, apply_correct_number
+        _ccol = correct_answer_column(_head[_first - 2]) if _by_header and _first >= 2 else None
         for r_idx, row in enumerate(ws.iter_rows(min_row=_first), start=_first):
             q_cell = row[_qcol]
             if not q_cell.value or str(q_cell.value).strip() == '':
@@ -100,7 +102,7 @@ def parse_xls_colors(filepath):
             options = []
             opt_idx = 0
 
-            for cell in (row[i] for i in _acols if i < len(row)):
+            for _ai, cell in ((k, row[i]) for k, i in enumerate(_acols) if i < len(row)):
                 if not cell.value or str(cell.value).strip() == '':
                     continue
                 text = str(cell.value).strip()
@@ -118,11 +120,14 @@ def parse_xls_colors(filepath):
                     'letter': OPT_LETTERS[opt_idx] if opt_idx < len(OPT_LETTERS) else 'x',
                     'text': text,
                     'isCorrect': is_correct,
-                    '_bold': bool(cell.font and cell.font.bold)
+                    '_bold': bool(cell.font and cell.font.bold),
+                    '_ai': _ai
                 })
                 opt_idx += 1
 
             mark_correct_by_bold(options)
+            if _ccol is not None and _ccol < len(row):
+                apply_correct_number(options, row[_ccol].value)
             if options and not any(o['isCorrect'] for o in options):
                 options[0]['isCorrect'] = True
 
@@ -153,6 +158,8 @@ def parse_xls_colors(filepath):
         _first = first_data_row(_head)
         from app.services.test_import_images import old_format_columns, is_marked_xls_colour
         _qcol, _acols, _by_header = old_format_columns(_head[_first - 1] if 1 <= _first <= len(_head) else None, ws.ncols)
+        from app.services.test_import_images import correct_answer_column, apply_correct_number
+        _ccol = correct_answer_column(_head[_first - 1]) if _by_header and 1 <= _first <= len(_head) else None
         from app.services.xls_images import extract_xls_images
         _found = extract_xls_images(filepath)
         # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимка на въпроса
@@ -167,7 +174,7 @@ def parse_xls_colors(filepath):
             option_images = []
             opt_idx = 0
 
-            for c in _acols:
+            for _ai, c in enumerate(_acols):
                 cell = ws.cell(r, c)
                 has_img = (r + 1, c) in ans_img
                 if (not cell.value or str(cell.value).strip() == '') and not has_img:
@@ -181,7 +188,8 @@ def parse_xls_colors(filepath):
                     'letter': OPT_LETTERS[opt_idx] if opt_idx < len(OPT_LETTERS) else 'x',
                     'text': text,
                     'isCorrect': is_correct,
-                    '_bold': bool(font.bold) or font.weight >= 700
+                    '_bold': bool(font.bold) or font.weight >= 700,
+                    '_ai': _ai
                 })
                 if has_img:
                     options[-1]['has_image'] = True
@@ -190,6 +198,8 @@ def parse_xls_colors(filepath):
                 opt_idx += 1
 
             mark_correct_by_bold(options)
+            if _ccol is not None:
+                apply_correct_number(options, ws.cell(r, _ccol).value)
             if options and not any(o['isCorrect'] for o in options):
                 options[0]['isCorrect'] = True
 
@@ -206,6 +216,7 @@ def parse_xls_colors(filepath):
     for q in questions:
         for o in q['options']:
             o.pop('_bold', None)
+            o.pop('_ai', None)
     return questions
 
 from app.utils.images import inject_images, save_test_images, copy_test_images
