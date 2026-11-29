@@ -16,3 +16,7 @@
 
 /* Every question image has the same box (the size of the smallest one); the full picture opens in the lightbox */
 .q-image { display: block; width: 180px; height: 180px; max-width: 100%; object-fit: contain; cursor: zoom-in; }
+
+/* Laptops and desktop monitors: a larger (still identical) box for every question image */
+@media (min-width: 1024px) { .q-image { width: 300px; height: 220px; } }
+@media (min-width: 1440px) and (min-height: 850px) { .q-image { width: 360px; height: 260px; } }
