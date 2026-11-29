@@ -150,7 +150,9 @@ def parse_xls_colors(filepath):
     else:
         # XLS - използваме xlrd
         wb = xlrd.open_workbook(filepath, formatting_info=True)
-        ws = wb.sheet_by_index(0)
+        # Чете се листът, който е отворен във файла (както при .xlsx — wb.active); ако няма такъв — първият
+        _sheet_idx = next((i for i, sh in enumerate(wb.sheets()) if sh.sheet_selected), 0)
+        ws = wb.sheet_by_index(_sheet_idx)
         q_rows_found = []
 
         from app.services.test_import_images import first_data_row
@@ -161,7 +163,7 @@ def parse_xls_colors(filepath):
         from app.services.test_import_images import correct_answer_column, apply_correct_number
         _ccol = correct_answer_column(_head[_first - 1]) if _by_header and 1 <= _first <= len(_head) else None
         from app.services.xls_images import extract_xls_images
-        _found = extract_xls_images(filepath)
+        _found = extract_xls_images(filepath, _sheet_idx)
         # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимка на въпроса
         ans_img = {(row0 + 1, col): (data, fmt) for row0, data, fmt, col in _found if _by_header and col in _acols}
         for r in range(_first, ws.nrows):

@@ -83,8 +83,8 @@ def _merged(stream, recs, k):
     return b''.join(parts)
 
 
-def extract_xls_images(filepath):
-    """[(row0, bytes, fmt)] за снимките на първия лист. При проблем връща [] (импортът на текста не се чупи)."""
+def extract_xls_images(filepath, sheet_index=0):
+    """[(row0, bytes, fmt, col)] за снимките на листа с този пореден номер (по подразбиране първия). При проблем връща [] (импортът на текста не се чупи)."""
     try:
         from xlrd import compdoc
         import sys
@@ -105,7 +105,7 @@ def extract_xls_images(filepath):
         for k, (rtype, _off, _len) in enumerate(recs):
             if rtype == BIFF_BOF:
                 bof += 1
-            elif rtype == BIFF_DRAWING and bof == 2:      # bof 1 = глобалните данни, 2 = първият лист
+            elif rtype == BIFF_DRAWING and bof == sheet_index + 2:      # bof 1 = глобалните данни, 2 = първият лист
                 d = _merged(stream, recs, k)
                 shapes = _escher_walk(d, 0, len(d), [])
                 anchor = next((struct.unpack_from('<4H', d, b + 2) for t, _i, b, _l in shapes
