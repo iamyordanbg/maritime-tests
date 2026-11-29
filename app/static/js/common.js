@@ -80,15 +80,15 @@ function hideDept() {
     document.getElementById('engineDept').style.display = 'none';
 }
 
-// Брояч за показване: число -> текст; липсваща/невалидна стойност -> "N/A" (никакви измислени 0).
+// Брояч за показване: има ли число — показва се то; няма харесвания/коментари/споделяния = истинска нула (одобрено от потребителя).
 function countText(v) {
-    return Number.isFinite(v) ? String(v) : 'N/A';
+    return Number.isFinite(v) ? String(v) : '0';
 }
 
-// +1 на брояч в елемент; ако в него няма число (напр. "N/A"), не се променя.
+// +1 на брояч в елемент: от текущото число, а при празен брояч — от 0 (нула е истинска нула, не „N/A").
 function incrementCounter(el) {
     const n = parseInt(el.textContent, 10);
-    if (Number.isFinite(n)) el.textContent = n + 1;
+    el.textContent = (Number.isFinite(n) ? n : 0) + 1;
 }
 
 // Разстояние между колоните на grid/flex: "normal" в CSS означава без разстояние.

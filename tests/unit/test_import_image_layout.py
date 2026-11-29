@@ -79,3 +79,19 @@ def test_old_layout_unchanged(tmp_path):
     qs = parse_xls_colors(str(p))
     assert len(qs) == 1 and qs[0]['question'] == 'Old Q'
     assert [o['isCorrect'] for o in qs[0]['options']] == [False, True, False] and not qs[0].get('has_image')
+
+
+def test_picture_of_skipped_question_does_not_replace_previous_question_picture(tmp_path):
+    """Въпрос без верен отговор се пропуска; снимката му не бива да се залепи върху предишния въпрос."""
+    wb = openpyxl.Workbook(); ws = wb.active
+    ws.append(['ИЗОБРАЖЕНИЕ', 'QUESTION', 'ANSWER_1', 'ANSWER_2'])
+    ws.append([None, 'Q1', 'a', 'b'])
+    ws.append([None, 'Q2 without correct', 'a', 'b'])
+    ws['C2'].font = BOLD
+    _put(ws, _png('red'), 'A2')
+    _put(ws, _png('blue', (60, 40)), 'A3')                 # снимка на пропуснатия въпрос
+    p = tmp_path / 'skip.xlsx'; wb.save(p)
+    qs = parse_xls_colors(str(p))
+    assert len(qs) == 1
+    img, fmt = qs[0]['_image_data']
+    assert Image.open(io.BytesIO(img)).size == (40, 30)    # остава собствената снимка на Q1, не (60, 40)

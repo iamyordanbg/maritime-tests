@@ -96,6 +96,8 @@ def parse_image_layout(ws, layout, extra_images=()):
         questions.append({'id': len(questions) + 1, 'question': q_text, 'options': options})
     # снимки: към въпроса на ТОЗИ ред (или най-близкия предхождащ - като в стария формат)
     for img_row in sorted(images):
+        if img_row in skipped:      # снимката е на въпрос без верен отговор (пропуснат) — не се лепи върху друг въпрос
+            continue
         idx = bisect.bisect_right(q_rows, img_row) - 1
         if idx < 0:
             continue

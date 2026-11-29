@@ -72,6 +72,19 @@ def _merged(stream, recs, k):
     return b''.join(parts)
 
 
+BIFF_OBJ = 0x005D
+
+
+def _record_data(stream, rec):
+    return stream[rec[1]: rec[1] + rec[2]]
+
+
+def _is_drawing_record(recs, k):
+    """Фигура на листа: MSODRAWING, а при много фигури Excel записва следващите като CONTINUE веднага след OBJ
+    (CONTINUE след TXO е текст, не фигура)."""
+    return recs[k][0] == BIFF_DRAWING or (recs[k][0] == BIFF_CONTINUE and k > 0 and recs[k - 1][0] == BIFF_OBJ)
+
+
 def xls_pictures(filepath, sheet_index=0):
     """([(row0, bytes, fmt, col)], общ_брой_снимки_в_листа). При проблем ([], 0) — импортът на текста не се чупи."""
     try:
@@ -94,8 +107,8 @@ def xls_pictures(filepath, sheet_index=0):
         for k, (rtype, _off, _len) in enumerate(recs):
             if rtype == BIFF_BOF:
                 bof += 1
-            elif rtype == BIFF_DRAWING and bof == sheet_index + 2:      # bof 1 = глобалните данни, 2 = първият лист
-                d = _merged(stream, recs, k)
+            elif bof == sheet_index + 2 and _is_drawing_record(recs, k):   # bof 1 = глобалните данни, 2 = първият лист
+                d = _merged(stream, recs, k) if rtype == BIFF_DRAWING else _record_data(stream, recs[k])
                 shapes = _escher_walk(d, 0, len(d), [])
                 anchor = next((struct.unpack_from('<4H', d, b + 2) for t, _i, b, _l in shapes
                                if t == ESCHER_CLIENT_ANCHOR), None)          # (colL, dxL, rwT, dyT)

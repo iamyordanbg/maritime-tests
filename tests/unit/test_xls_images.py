@@ -45,3 +45,10 @@ def test_unreadable_file_returns_no_images_without_crashing(tmp_path):
     p = tmp_path / 'bad.xls'
     p.write_bytes(b'not an excel file')
     assert extract_xls_images(str(p)) == []
+
+
+def test_shapes_stored_as_continue_after_obj_are_drawing_records():
+    """Excel записва фигурите след първите като CONTINUE веднага след OBJ; CONTINUE след TXO (текст) не е фигура."""
+    from app.services.xls_images import BIFF_CONTINUE, BIFF_DRAWING, BIFF_OBJ, _is_drawing_record
+    recs = [(BIFF_DRAWING, 0, 0), (BIFF_OBJ, 0, 0), (BIFF_CONTINUE, 0, 0), (0x01B6, 0, 0), (BIFF_CONTINUE, 0, 0)]
+    assert [_is_drawing_record(recs, k) for k in range(5)] == [True, False, True, False, False]
