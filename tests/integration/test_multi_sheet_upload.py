@@ -69,11 +69,11 @@ def test_upload_empty_sheet_is_skipped_and_taken_title_gets_number(db, admin_use
     assert r['skipped'] == ['Празен'] and len(r['tests']) == 1
 
 
-def test_upload_one_chosen_sheet_keeps_the_title_and_reads_that_sheet(db, admin_user, app, tmp_path):
+def test_upload_one_sheet_of_many_is_titled_with_its_sheet_name(db, admin_user, app, tmp_path):
     c = _login_admin(app, admin_user)
     r = _post(c, '/admin/tests/upload', _book(tmp_path), title='Only', category='deck',
               level='Operational Level', sheets='[2]').get_json()
-    assert r['success'] and r['total'] == 3 and r['title'] == 'Only' and r['images_saved'] == 3
+    assert r['success'] and r['total'] == 3 and r['title'] == 'Only - Трети' and r['tests'][0]['images_saved'] == 3
 
 
 def test_upload_bad_sheet_index_and_bad_list(db, admin_user, app, tmp_path):
@@ -81,3 +81,14 @@ def test_upload_bad_sheet_index_and_bad_list(db, admin_user, app, tmp_path):
     p = _book(tmp_path)
     assert _post(c, '/admin/tests/upload', p, title='B', sheets='[0,9]').status_code == 400
     assert _post(c, '/admin/tests/upload', p, title='B', sheets='nope').status_code == 400
+
+
+def test_upload_single_sheet_file_keeps_the_title(db, admin_user, app, tmp_path):
+    c = _login_admin(app, admin_user)
+    wb = openpyxl.Workbook(); ws = wb.active
+    ws.append(['ИЗОБРАЖЕНИЕ', 'QUESTION', 'ANSWER_1', 'ANSWER_2'])
+    ws.append([None, 'Q1', 'a', 'b']); ws['C2'].font = Font(bold=True)
+    p = tmp_path / 'one.xlsx'; wb.save(p)
+    r = _post(c, '/admin/tests/upload', p, title='Solo', category='deck', level='Operational Level',
+              sheets='[0]').get_json()
+    assert r['success'] and r['title'] == 'Solo' and r['total'] == 1

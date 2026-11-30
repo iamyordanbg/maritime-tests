@@ -318,9 +318,11 @@ def upload_test():
             sheets = [int(i) for i in json.loads(request.form.get('sheets') or '[]')]
         except (ValueError, TypeError):
             return jsonify({'error': 'Invalid sheet list'}), 400
-        if len(sheets) > 1:
-            return upload_sheets(filepath, sheets, title or filename.replace('.xlsx', '').replace('.xls', ''),
-                                 category, level)
+        if sheets:
+            from app.services.sheet_import import sheet_names
+            if len(sheet_names(filepath)) > 1:
+                return upload_sheets(filepath, sheets, title or filename.replace('.xlsx', '').replace('.xls', ''),
+                                     category, level)
         print(f"UPLOAD: Starting parse of {filename}, size={os.path.getsize(filepath)} bytes")
         questions = parse_xls_colors(filepath, sheets[0] if sheets else None)
         print(f"UPLOAD: Parsed {len(questions)} questions")

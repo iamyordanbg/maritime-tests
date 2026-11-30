@@ -11,7 +11,7 @@ document.querySelectorAll('.tt-upload-btn').forEach(btn => {
 });
 document.getElementById('tt-upload-close-x').addEventListener('click', closeUploadModal);
 document.getElementById('tt-upload-cancel-btn').addEventListener('click', closeUploadModal);
-document.getElementById('submitBtn').addEventListener('click', submitUpload);
+document.getElementById('submitBtn').addEventListener('click', () => submitUpload());
 document.getElementById('uploadTitle').addEventListener('input', function() { checkTitleDuplicate(this.value); });
 document.getElementById('dropZone').addEventListener('click', () => document.getElementById('fileInput').click());
 document.getElementById('tt-search-btn').addEventListener('click', performSearchInline);
@@ -44,9 +44,9 @@ function closeUploadModal() {
     document.getElementById('uploadProgress').classList.add('hidden');
     document.getElementById('fileInput').value = '';
     document.getElementById('uploadTitle').value = '';
-    document.getElementById('submitBtn').disabled = false;
-    document.getElementById('submitBtn').innerHTML = '<i class="fa-solid fa-upload mr-1"></i> Import';
     selectedFile = null;
+    sheetData = [];
+    resetSubmitBtn();
 }
 
 // Брояч в картата за импорт: колко въпроса и колко снимки (във въпросите и отговорите) има избраният файл
@@ -88,19 +88,23 @@ async function countFilePictures(file) {
     renderCounts();
 }
 
-// Листове във файла: за всеки — колко въпроса и снимки; избраните стават отделни тестове
+// Листове във файла: ред за всеки лист (име, въпроси, снимки) с бутон само за него; най-долу — бутон за всички листове
+function sheetsWithQuestions() { return sheetData.filter(sh => sh.questions); }
+function resetSubmitBtn() {
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = false;
+    const all = sheetData.length > 1 ? sheetsWithQuestions().length : 0;
+    btn.innerHTML = '<i class="fa-solid fa-upload mr-1"></i> ' + (all > 1 ? 'Import all sheets (' + all + ')' : 'Import');
+    document.querySelectorAll('.tt-sheet-btn').forEach(b => { b.disabled = b.dataset.empty === '1'; });
+}
 function renderSheets() {
     const wrap = document.getElementById('fileSheets');
     const list = document.getElementById('fileSheetList');
     list.textContent = '';
     wrap.classList.toggle('hidden', sheetData.length < 2);
     sheetData.forEach((sh) => {
-        const row = document.createElement('label');
+        const row = document.createElement('div');
         row.className = 'tt-sheet' + (sh.questions ? '' : ' is-empty');
-        const box = document.createElement('input');
-        box.type = 'checkbox'; box.value = sh.index;
-        box.checked = !!sh.questions; box.disabled = !sh.questions;
-        box.addEventListener('change', renderCounts);
         const name = document.createElement('span');
         name.className = 'tt-sheet-name'; name.textContent = sh.name;
         const nums = document.createElement('span');
@@ -108,15 +112,18 @@ function renderSheets() {
         if (sh.error) { nums.textContent = 'cannot be read: ' + sh.error; nums.classList.add('is-error'); }
         else if (!sh.questions) nums.textContent = 'no questions';
         else nums.textContent = sh.questions + ' questions · ' + sh.pictures_total + ' pictures';
-        row.append(box, name, nums);
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'tt-sheet-btn';
+        btn.dataset.empty = sh.questions ? '0' : '1'; btn.disabled = !sh.questions;
+        btn.innerHTML = '<i class="fa-solid fa-upload mr-1"></i> Import this sheet';
+        btn.addEventListener('click', () => submitUpload([sh.index]));
+        row.append(name, nums, btn);
         list.appendChild(row);
     });
-}
-function selectedSheets() {
-    return Array.from(document.querySelectorAll('#fileSheetList input:checked')).map(b => Number(b.value));
+    resetSubmitBtn();
 }
 function renderCounts() {
-    const pick = sheetData.filter(sh => selectedSheets().includes(sh.index));
+    const pick = sheetsWithQuestions();
     const sum = (k) => pick.reduce((n, sh) => n + (sh[k] || 0), 0);
     document.getElementById('fcQuestions').textContent = sum('questions');
     document.getElementById('fcPictures').textContent = sum('pictures_total');
@@ -170,12 +177,13 @@ document.addEventListener('click', function(e) {
     }
 });
 
-async function submitUpload() {
+async function submitUpload(onlySheets) {
     if (!selectedFile) { alert('Select file!'); return; }
 
     const titleVal = document.getElementById('uploadTitle').value;
     const filename = selectedFile.name.replace('.xlsx','').replace('.xls','');
     const checkTitle = titleVal || filename;
+    if (sheetData.length > 1) { await continueUpload(checkTitle, onlySheets); return; }   // листовете получават свои заглавия
 
     const checkRes = await fetch(`/admin/tests/next-title?title=${encodeURIComponent(checkTitle)}`);
     const checkData = await checkRes.json();
@@ -195,14 +203,15 @@ async function submitUpload() {
         return;
     }
 
-    await continueUpload(checkTitle);
+    await continueUpload(checkTitle, onlySheets);
 }
 
-async function continueUpload(finalTitle) {
+async function continueUpload(finalTitle, onlySheets) {
     const existing = document.getElementById('duplicateNote');
     if (existing) existing.remove();
 
     document.getElementById('uploadProgress').classList.remove('hidden');
+    document.querySelectorAll('.tt-sheet-btn').forEach(b => { b.disabled = true; });
     document.getElementById('submitBtn').disabled = true;
     document.getElementById('submitBtn').innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Processing...';
 
@@ -212,9 +221,7 @@ async function continueUpload(finalTitle) {
     fd.append('category', uploadCategory);
     fd.append('level', document.getElementById('uploadLevel').value);
     if (sheetData.length) {
-        const picked = selectedSheets();
-        if (!picked.length) { alert('Select at least one sheet.'); closeUploadModal(); return; }
-        fd.append('sheets', JSON.stringify(picked));
+        fd.append('sheets', JSON.stringify(onlySheets || sheetsWithQuestions().map(sh => sh.index)));
     }
 
     try {
@@ -238,8 +245,7 @@ async function continueUpload(finalTitle) {
                     <button class="tt-dupnote-cancel">Cancel</button>
                 </div>`;
             document.getElementById('uploadProgress').after(note);
-            document.getElementById('submitBtn').disabled = false;
-            document.getElementById('submitBtn').innerHTML = '<i class="fa-solid fa-upload mr-1"></i> Import';
+            resetSubmitBtn();
             return;
         }
 

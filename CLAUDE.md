@@ -221,3 +221,32 @@ maritime-tests/
 - Не е потвърдено дали Meta изисква App Review / проверка на фирмата за собствена страница — проверява се при първата настройка. Преди кода — пак да се провери официалната документация на Meta (изискванията се променят).
 - Какво прави кодът: периодично чете новите публикувани постове (филтрира `is_published`), създава новини с автор админа (аватар), копира снимките в R2 (адресите на снимките на Facebook изтичат; `full_picture` е най-много 720px — взима се по-голямата версия от `attachments`), не дублира (пази Facebook id на поста), не пипа вече съществуващите новини.
 - Ще се тества реално едва когато има production среда и домейн; на PR 16 — само с тестови данни.
+
+---
+
+## СЕСИЯ 2026-11-28…30: ИМПОРТ НА ТЕСТОВЕ ОТ EXCEL (снимки, броячи, няколко листа) — всичко е в PR #16
+
+**Цел на потребителя:** 100% парсване — НИ ЕДНА снимка да не се губи при качване на .xls/.xlsx; броячи в админ панела; файл с няколко листа да се качва лист по лист. Никога не merge-вай в main без изрична команда.
+
+### Какво е направено (всичко в PR #16, CI зелено)
+- **Парсер:** `parse_xls_colors(filepath, sheet=None)` в `app/routes/admin_tests_mgmt.py` (sheet = индекс на лист; без него — отвореният лист). Нов формат xlsx (ИЗОБРАЖЕНИЕ|QUESTION|ANSWER_n; удебелен = верен), стар xlsx (цвят/болд/CORRECT_ANSWER), стар xls (xlrd).
+- **xls снимки** (`app/services/xls_images.py`): фигурите след първата се пазят в CONTINUE записи след OBJ — вече се четат всички (MPPSM 344, Master МППССМ 338, руски 275).
+- **Прикачване на снимки** (`app/services/test_import_images.py`): `sheet_pictures`, `merge_pictures` (идентични = 1; различни на едно място се слепват в един lossless PNG), `attach_pictures` (снимка в колона на отговор = снимка на отговора; останалите — на най-близкия предхождащ въпрос), `unreadable_pictures`. Формати: `app/services/image_format.py` (JPEG/PNG без промяна; GIF/BMP/WEBP/TIFF → PNG).
+- **R2 качване:** `app/utils/images.py` — 3 опита, списък на неуспелите въпроси, `images_failed` в отговора; предупреждение при `saved < expected`.
+- **Броячи:** списък с тестове — „N questions | M images | Level“ (`app/services/test_image_counts.py`); карта за импорт — въпроси / снимки общо / във въпроси / в отговори още преди качване (`POST /admin/tests/preview`, `app/services/upload_preview.py`); JS `app/static/js/admin_tests.js`, CSS `.tt-filecount*` в `app/static/css/admin-pages.css`. Нула е реална нула (не hardcode).
+- **Няколко листа** (`app/services/sheet_import.py`, `/tests/preview` връща `sheets`): картата показва ред за всеки лист (име, въпроси, снимки) с бутон „Import this sheet“ и най-долу „Import all sheets (N)“. Всеки лист = отделен тест с заглавие „<заглавие> - <лист>“ (заето → „(n)“ автоматично, без въпрос). Листове без въпроси се пропускат. Файл с един лист пази заглавието и стария duplicate-flow.
+- Тестове: `tests/unit/test_image_format.py, test_r2_retry.py, test_upload_preview.py, test_all_pictures.py, test_xls_images.py, test_sheet_import.py`, `tests/integration/test_image_counter.py, test_upload_preview_route.py, test_upload_unreadable_pictures.py, test_multi_sheet_upload.py`. Пускай `python3 -I -m pytest tests -q` (НЕ голо `pytest` — събира app/routes/test_taking.py). Последно: 518 passed.
+
+### Какво остава / чака потребителя
+- **Merge на PR #16 в production** — само при изрична команда (образец: празен комит → CI зелено → `git push origin <sha>:refs/heads/main`). Production (main) още НЕ съдържа импортната работа от тази сесия след d8abb52.
+- **След merge:** старите тестове, качени преди поправките (МППССМ-72, Master МППССМ, Водач руски), да се изтрият и качат наново (нов импорт хваща всички снимки). Production данните не са достъпни от sandbox-а (maradtest.com/Railway/R2 са блокирани; Turnstile не се заобикаля) — потребителят проверява новия брояч в админ панела.
+- **Чакат „да“ от потребителя (не прави без изрично):** (1) MPPSM xlsx ред 327 „Какво значение има изображението?“ няма удебелен верен отговор → въпросът се пропуска (343/344) — потребителят да каже кой е верният; (2) подостряне (unsharp mask) на малките снимки — същият размер, преглед преди/след; (3) по-голям шрифт на заглавието на теста (11px срещу 16px на броячите); (4) векторни EMF схеми (Skipper Q143–147) — иска LibreOffice/Inkscape на сървъра или скрийншоти; (5) Skipper ниво (Management?).
+- **Известни архитектурни нарушения (не са пипани):** файлове >500 реда (base.js, library.js, sidebar.js, admin.py, user_sidebar.html, auth.py, simulator.js, library.css, admin_tests_mgmt.py ~480); празни package скелети; inline `onclick` в генерирания HTML на library.js/feed_index.js.
+- Фейсбук новини и домейн миграция — виж по-горе в този файл (непроменени).
+
+### Работни навици за тази област
+- Преди commit: `git checkout app/static/demo_counter.json` (сървърът/тестовете го пипат).
+- Локален сървър: `python3 -I scratchpad/serve.py` (порт 5056, admin@maritime.bg/admin123); Playwright с `NODE_PATH=$(npm root -g)`; тест на 320/390/768/1280.
+- Чакане на CI: `timeout 100 bash -c 'until [ "$(gh run list --limit 2 --json status -q "[.[]|select(.status!=\"completed\")]|length")" = 0 ]; do sleep 5; done'`.
+- След деплой старите страници в браузъра са кеширани → Ctrl+F5 (скрийншот без списък с листове = стар JS).
+- Потребителят пише на български, понякога ядосан; иска кратки резултати, нито една непоискана промяна/файл; „само питам“ = само отговор.
