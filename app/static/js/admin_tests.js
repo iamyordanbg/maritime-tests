@@ -51,9 +51,11 @@ function closeUploadModal() {
 
 // Брояч в картата за импорт: колко въпроса и колко снимки (във въпросите и отговорите) има избраният файл
 let countRequestId = 0;
+let sheetData = [];
 function resetFileCount() {
     countRequestId++;
     document.getElementById('fileCount').classList.add('hidden');
+    sheetData = [];
 }
 async function countFilePictures(file) {
     const myId = ++countRequestId;
@@ -61,6 +63,8 @@ async function countFilePictures(file) {
     const loading = document.getElementById('fileCountLoading');
     const result = document.getElementById('fileCountResult');
     const note = document.getElementById('fileCountNote');
+    sheetData = [];
+    document.getElementById('fileSheets').classList.add('hidden');
     box.classList.remove('hidden'); loading.classList.remove('hidden');
     result.classList.add('hidden'); note.classList.add('hidden');
     note.classList.remove('is-error');
@@ -79,18 +83,56 @@ async function countFilePictures(file) {
         note.classList.add('is-error'); note.classList.remove('hidden');
         return;
     }
-    document.getElementById('fcQuestions').textContent = data.questions;
-    document.getElementById('fcPictures').textContent = data.pictures_total;
-    document.getElementById('fcQPictures').textContent = data.question_pictures;
-    document.getElementById('fcAPictures').textContent = data.answer_pictures;
-    result.classList.remove('hidden');
-    if (data.pictures_merged > 0) {
-        note.textContent = data.pictures_merged + ' pictures sit together with another picture on the same question or answer. They are combined into one image, so ' + data.images_stored + ' images will be stored (nothing is lost).';
+    sheetData = data.sheets || [];
+    renderSheets();
+    renderCounts();
+}
+
+// Листове във файла: за всеки — колко въпроса и снимки; избраните стават отделни тестове
+function renderSheets() {
+    const wrap = document.getElementById('fileSheets');
+    const list = document.getElementById('fileSheetList');
+    list.textContent = '';
+    wrap.classList.toggle('hidden', sheetData.length < 2);
+    sheetData.forEach((sh) => {
+        const row = document.createElement('label');
+        row.className = 'tt-sheet' + (sh.questions ? '' : ' is-empty');
+        const box = document.createElement('input');
+        box.type = 'checkbox'; box.value = sh.index;
+        box.checked = !!sh.questions; box.disabled = !sh.questions;
+        box.addEventListener('change', renderCounts);
+        const name = document.createElement('span');
+        name.className = 'tt-sheet-name'; name.textContent = sh.name;
+        const nums = document.createElement('span');
+        nums.className = 'tt-sheet-nums';
+        if (sh.error) { nums.textContent = 'cannot be read: ' + sh.error; nums.classList.add('is-error'); }
+        else if (!sh.questions) nums.textContent = 'no questions';
+        else nums.textContent = sh.questions + ' questions · ' + sh.pictures_total + ' pictures';
+        row.append(box, name, nums);
+        list.appendChild(row);
+    });
+}
+function selectedSheets() {
+    return Array.from(document.querySelectorAll('#fileSheetList input:checked')).map(b => Number(b.value));
+}
+function renderCounts() {
+    const pick = sheetData.filter(sh => selectedSheets().includes(sh.index));
+    const sum = (k) => pick.reduce((n, sh) => n + (sh[k] || 0), 0);
+    document.getElementById('fcQuestions').textContent = sum('questions');
+    document.getElementById('fcPictures').textContent = sum('pictures_total');
+    document.getElementById('fcQPictures').textContent = sum('question_pictures');
+    document.getElementById('fcAPictures').textContent = sum('answer_pictures');
+    document.getElementById('fileCountResult').classList.remove('hidden');
+    const note = document.getElementById('fileCountNote');
+    note.classList.add('hidden'); note.classList.remove('is-error'); note.textContent = '';
+    const merged = sum('pictures_merged'), unreadable = sum('pictures_unreadable');
+    if (merged > 0) {
+        note.textContent = merged + ' pictures sit together with another picture on the same question or answer. They are combined into one image, so ' + sum('images_stored') + ' images will be stored (nothing is lost).';
         note.classList.remove('hidden');
     }
-    if (data.pictures_unreadable > 0) {
-        const warn = data.pictures_unreadable + ' of ' + data.pictures_in_file + ' pictures in the file cannot be imported (unsupported format, a vector drawing, or a question without a marked correct answer).';
-        note.textContent = note.classList.contains('hidden') ? warn : note.textContent + ' ' + warn;
+    if (unreadable > 0) {
+        const warn = unreadable + ' of ' + sum('pictures_in_file') + ' pictures in the file cannot be imported (unsupported format, a vector drawing, or a question without a marked correct answer).';
+        note.textContent = note.textContent ? note.textContent + ' ' + warn : warn;
         note.classList.add('is-error'); note.classList.remove('hidden');
     }
 }
@@ -169,6 +211,11 @@ async function continueUpload(finalTitle) {
     fd.append('title', finalTitle);
     fd.append('category', uploadCategory);
     fd.append('level', document.getElementById('uploadLevel').value);
+    if (sheetData.length) {
+        const picked = selectedSheets();
+        if (!picked.length) { alert('Select at least one sheet.'); closeUploadModal(); return; }
+        fd.append('sheets', JSON.stringify(picked));
+    }
 
     try {
         const res = await fetch('/admin/tests/upload', { method: 'POST', body: fd });
@@ -212,18 +259,19 @@ async function continueUpload(finalTitle) {
 
 // Резултат от качването на снимките: колко са записани от очакваните и кои въпроси са останали без снимка
 function warnImageResult(data) {
+    if (data.tests) { data.tests.forEach(t => warnImageResult(Object.assign({ prefix: t.title + ': ' }, t))); return; }
     if (data.images_expected > data.images_saved) {
         const q = (data.images_failed || []);
         const list = q.length ? ' Questions without picture: ' + q.slice(0, 30).join(', ') + (q.length > 30 ? ' … (' + q.length + ' total)' : '') + '.' : '';
-        alert('Test saved, but only ' + data.images_saved + ' of ' + data.images_expected + ' images were stored.' + list + ' Delete the test and upload it again.');
+        alert((data.prefix || '') + 'Test saved, but only ' + data.images_saved + ' of ' + data.images_expected + ' images were stored.' + list + ' Delete the test and upload it again.');
     }
-    warnUnreadablePictures(data.images_unreadable);
+    warnUnreadablePictures(data.images_unreadable, data.prefix);
 }
 
 // Снимки във файла, които не са импортирани (непознат формат, векторна схема или няколко снимки на един въпрос)
-function warnUnreadablePictures(count) {
+function warnUnreadablePictures(count, prefix) {
     if (count > 0) {
-        alert('Test saved, but ' + count + ' picture(s) in the file could not be imported (unsupported format, a vector drawing, or a question without a marked correct answer). Check the questions that should have a picture.');
+        alert((prefix || '') + 'Test saved, but ' + count + ' picture(s) in the file could not be imported (unsupported format, a vector drawing, or a question without a marked correct answer). Check the questions that should have a picture.');
     }
 }
 

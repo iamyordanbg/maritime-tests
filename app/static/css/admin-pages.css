@@ -420,4 +420,14 @@
 .tt-filecount-note { color: #e2e8f0; font-size: 12px; line-height: 1.4; margin: 8px 0 0; overflow-wrap: anywhere; }
 .tt-filecount-note.is-error { color: #fbbf24; }
 @media (min-width: 480px) { .tt-filecount-grid { grid-template-columns: repeat(4, 1fr); } }
-.tt-filecount.hidden, .tt-filecount-loading.hidden, .tt-filecount-grid.hidden, .tt-filecount-note.hidden { display: none; }
+.tt-sheets { margin-top: 10px; }
+.tt-sheets-head { color: #cbd5e1; font-size: 12px; margin: 0 0 6px; }
+.tt-sheet-list { display: flex; flex-direction: column; gap: 6px; }
+.tt-sheet { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; background: rgba(11,19,43,0.7); border-radius: 8px; cursor: pointer; min-width: 0; }
+.tt-sheet.is-empty { opacity: 0.5; cursor: default; }
+.tt-sheet input { flex: 0 0 auto; width: 18px; height: 18px; }
+.tt-sheet-name { flex: 1 1 auto; min-width: 0; color: #fff; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.tt-sheet-nums { flex: 0 1 auto; color: #94a3b8; font-size: 11px; text-align: right; }
+.tt-sheet-nums.is-error { color: #fbbf24; }
+@media (max-width: 479px) { .tt-sheet { flex-wrap: wrap; } .tt-sheet-nums { flex-basis: 100%; text-align: left; padding-left: 28px; } }
+.tt-sheets.hidden, .tt-filecount.hidden, .tt-filecount-loading.hidden, .tt-filecount-grid.hidden, .tt-filecount-note.hidden { display: none; }

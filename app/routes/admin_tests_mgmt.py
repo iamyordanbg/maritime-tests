@@ -21,8 +21,9 @@ admin_tests_mgmt = Blueprint("admin_tests_mgmt", __name__, url_prefix="/admin")
 from app.services.test_import_images import mark_correct_by_bold
 
 
-def parse_xls_colors(filepath):
-    """Чете XLS/XLSX и открива верни отговори по цвят на шрифта"""
+def parse_xls_colors(filepath, sheet=None):
+    """Чете XLS/XLSX и открива верни отговори по цвят на шрифта.
+    sheet — индекс на лист (0 = първия); без него се чете листът, който е отворен във файла."""
     OPT_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
     from app.services.test_import_images import ParsedQuestions
     questions = ParsedQuestions()
@@ -30,7 +31,7 @@ def parse_xls_colors(filepath):
     if filepath.endswith('.xlsx'):
         import openpyxl
         wb = openpyxl.load_workbook(filepath)
-        ws = wb.active
+        ws = wb.active if sheet is None else wb.worksheets[sheet]
 
         # Файл с отделна колона за снимки пред въпроса (ИЗОБРАЖЕНИЕ | QUESTION | ANSWER_1..): отделно четене,
         # старият формат (въпрос в колона A) продължава по-долу непроменен.
@@ -113,7 +114,7 @@ def parse_xls_colors(filepath):
         # XLS - използваме xlrd
         wb = xlrd.open_workbook(filepath, formatting_info=True)
         # Чете се листът, който е отворен във файла (както при .xlsx — wb.active); ако няма такъв — първият
-        _sheet_idx = next((i for i, sh in enumerate(wb.sheets()) if sh.sheet_selected), 0)
+        _sheet_idx = sheet if sheet is not None else next((i for i, sh in enumerate(wb.sheets()) if sh.sheet_selected), 0)
         ws = wb.sheet_by_index(_sheet_idx)
         q_rows_found = []
 
@@ -256,12 +257,45 @@ def preview_upload():
     os.close(fd)
     try:
         file.save(filepath)
-        return jsonify({'success': True, **count_import(parse_xls_colors(filepath))})
+        from app.services.sheet_import import scan_sheets, totals
+        sheets = scan_sheets(filepath, parse_xls_colors, count_import)
+        return jsonify({'success': True, **totals(sheets), 'sheets': sheets})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
     finally:
         try: os.remove(filepath)
         except OSError: pass
+
+
+def upload_sheets(filepath, sheets, title, category, level):
+    """Няколко листа от един файл -> по един тест на лист ('<заглавие> - <лист>'; заето заглавие получава (n))."""
+    from app.services.test_import_images import collect_images, unreadable_pictures
+    from app.services.sheet_import import sheet_names, sheet_title, free_title
+    names = sheet_names(filepath)
+    tests, skipped = [], []
+    try:
+        for i in sheets:
+            if not 0 <= i < len(names):
+                return jsonify({'error': f'Sheet {i} does not exist'}), 400
+            questions = parse_xls_colors(filepath, i)
+            if not len(questions):
+                skipped.append(names[i])
+                continue
+            images = collect_images(questions)
+            final = free_title(sheet_title(title, names[i], True), lambda t: Test.query.filter_by(title=t).first() is not None)
+            created = create_tests_for_levels(final, category, level, questions, images)
+            tests.append({'title': final, 'sheet': names[i], 'total': len(questions),
+                          'images_expected': len(images) * len(created),
+                          'images_saved': sum(c['images_saved'] for c in created),
+                          'images_failed': created[0]['images_failed'],
+                          'images_unreadable': unreadable_pictures(questions) or 0,
+                          'tests_created': len(created), 'levels': [c['level'] for c in created]})
+    finally:
+        try: os.remove(filepath)
+        except OSError: pass
+    return jsonify({'success': True, 'tests': tests, 'skipped': skipped,
+                    'total': sum(t['total'] for t in tests), 'tests_created': sum(t['tests_created'] for t in tests),
+                    'title': ', '.join(t['title'] for t in tests)})
 
 
 @admin_tests_mgmt.route('/tests/upload', methods=['POST'])
@@ -280,8 +314,15 @@ def upload_test():
     file.save(filepath)
 
     try:
+        try:
+            sheets = [int(i) for i in json.loads(request.form.get('sheets') or '[]')]
+        except (ValueError, TypeError):
+            return jsonify({'error': 'Invalid sheet list'}), 400
+        if len(sheets) > 1:
+            return upload_sheets(filepath, sheets, title or filename.replace('.xlsx', '').replace('.xls', ''),
+                                 category, level)
         print(f"UPLOAD: Starting parse of {filename}, size={os.path.getsize(filepath)} bytes")
-        questions = parse_xls_colors(filepath)
+        questions = parse_xls_colors(filepath, sheets[0] if sheets else None)
         print(f"UPLOAD: Parsed {len(questions)} questions")
         with_img = sum(1 for q in questions if q.get('has_image'))
         print(f"UPLOAD: Questions with images: {with_img}")
