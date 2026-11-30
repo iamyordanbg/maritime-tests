@@ -1,0 +1,22 @@
+/* app/static/css/library-tonnage.css
+   Library steps: Maritime -> tonnage -> Deck/Engine. A step opens by animating its grid row from 0fr to 1fr
+   (height auto without JS measuring); the unchosen tonnage card fades but keeps its place. */
+.lib-step { display: grid; grid-template-rows: 0fr; opacity: 0; transform: translateY(14px); pointer-events: none;
+  transition: grid-template-rows .5s ease, opacity .45s ease, transform .5s ease, margin-top .5s ease; }
+.lib-step-inner { overflow: hidden; min-height: 0; padding: 4px; margin: -4px; }
+.lib-step.lib-step-open { grid-template-rows: 1fr; opacity: 1; transform: none; pointer-events: auto; }
+#tonnageStep.lib-step-open, #deptSelect.lib-step-open { margin-top: 16px; }
+.lib-dept-grid-single { grid-template-columns: minmax(0, 1fr); max-width: 296px; margin: 0 auto; }
+#maritimeStep.lib-step-closed { grid-template-rows: 0fr; opacity: 0; transform: scale(.96); }
+.lib-ton-card { transition: all .3s, opacity .45s ease, filter .45s ease; }
+.lib-ton-card.is-chosen { border-color: rgba(232, 160, 32, 0.6); background: rgba(232, 160, 32, 0.09); }
+.lib-ton-card.is-faded { opacity: .3; filter: grayscale(.6); }
+.lib-ton-card.is-faded:hover { opacity: .6; }
+.lib-dept-btn { min-width: 0; }
+.lib-dept-header-sub { margin-top: 6px; font-size: 13px; color: rgba(232, 237, 242, 0.55); }
+@media (max-width: 480px) {
+  .lib-dept-grid { gap: 10px; }
+  .lib-dept-btn.dept-btn { padding: 24px 10px; }
+  .lib-dept-title { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .lib-step, .lib-ton-card { transition: none; } }

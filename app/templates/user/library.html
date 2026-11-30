@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="{{ static_url('css/dept-cards.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/rank-badge.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/library.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/library-tonnage.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -34,18 +35,49 @@
                 
             </div>
 
-            <!-- Dept select -->
-            <div id="deptSelect" class="fi lib-dept-select">
-                <div class="lib-dept-grid">
-                    <div class="dept-btn lib-dept-btn" data-on-click='[["showDept","deck"]]'>
-                        <div class="lib-dept-icon-wrap">{{ dept_icons.deck_icon(77) }}</div>
-                        <div class="lib-dept-title">Deck</div>
-                        <div class="lib-dept-subtitle">Navigation · Cargo · Safety</div>
+            <!-- Maritime -> tonnage -> department (animated steps, static/js/library-tonnage.js) -->
+            <div id="libFlow" class="fi lib-dept-select">
+                <div id="maritimeStep" class="lib-step lib-step-open">
+                    <div class="lib-step-inner">
+                        <div class="lib-dept-grid lib-dept-grid-single">
+                            <div class="dept-btn lib-dept-btn" data-on-click='[["showTonnages"]]'>
+                                <div class="lib-dept-icon-wrap">{{ dept_icons.ship_icon(77) }}</div>
+                                <div class="lib-dept-title">Maritime</div>
+                                <div class="lib-dept-subtitle">Seafarer certification tests</div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="dept-btn lib-dept-btn" data-on-click='[["showDept","engine"]]'>
-                        <div class="lib-dept-icon-wrap">{{ dept_icons.engine_icon(77) }}</div>
-                        <div class="lib-dept-title">Engine</div>
-                        <div class="lib-dept-subtitle">Machinery · Electro · Systems</div>
+                </div>
+                <div id="tonnageStep" class="lib-step">
+                    <div class="lib-step-inner">
+                        <div class="lib-dept-grid">
+                            <div id="tonCard-over_500" class="dept-btn lib-dept-btn lib-ton-card" data-on-click='[["selectTonnage","over_500"]]'>
+                                <div class="lib-dept-icon-wrap">{{ dept_icons.large_ship_icon(77) }}</div>
+                                <div class="lib-dept-title">500 GT or more</div>
+                                <div class="lib-dept-subtitle">Large vessels</div>
+                            </div>
+                            <div id="tonCard-up_to_500" class="dept-btn lib-dept-btn lib-ton-card" data-on-click='[["selectTonnage","up_to_500"]]'>
+                                <div class="lib-dept-icon-wrap">{{ dept_icons.trawler_icon(77) }}</div>
+                                <div class="lib-dept-title">Up to 500 GT</div>
+                                <div class="lib-dept-subtitle">Fishing vessels and small craft</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="deptSelect" class="lib-step">
+                    <div class="lib-step-inner">
+                        <div class="lib-dept-grid lib-dept-grid-gap">
+                            <div class="dept-btn lib-dept-btn" data-on-click='[["showDept","deck"]]'>
+                                <div class="lib-dept-icon-wrap">{{ dept_icons.deck_icon(77) }}</div>
+                                <div class="lib-dept-title">Deck</div>
+                                <div class="lib-dept-subtitle">Navigation · Cargo · Safety</div>
+                            </div>
+                            <div class="dept-btn lib-dept-btn" data-on-click='[["showDept","engine"]]'>
+                                <div class="lib-dept-icon-wrap">{{ dept_icons.engine_icon(77) }}</div>
+                                <div class="lib-dept-title">Engine</div>
+                                <div class="lib-dept-subtitle">Machinery · Electro · Systems</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -54,6 +86,7 @@
             <div id="deckDept" class="fi lib-dept-section lib-hidden">
                 <div class="lib-dept-header">
                     <div class="lib-dept-header-title">Deck Department</div>
+                    <div id="deckTonnage" class="lib-dept-header-sub"></div>
                 </div>
                 <div id="deckRanks"></div>
                 <div id="deckRatings"></div>
@@ -63,6 +96,7 @@
             <div id="engineDept" class="fi lib-dept-section lib-hidden">
                 <div class="lib-dept-header">
                     <div class="lib-dept-header-title">Engine Department</div>
+                    <div id="engineTonnage" class="lib-dept-header-sub"></div>
                 </div>
                 <div id="engineRanks"></div>
                 <div id="engineRatings"></div>
@@ -155,6 +189,7 @@ window.GOLD_ACTIVATION = {{ gold_activation | tojson | safe }};
 window.DASHBOARD_URL = '{{ url_for("dashboard.user_dashboard") }}';
 window.PLANS_URL = '{{ url_for("billing.plans") }}';
 </script>
+<script src="{{ static_url('js/library-tonnage.js') }}"></script>
 <script src="{{ static_url('js/library.js') }}"></script>
 
 

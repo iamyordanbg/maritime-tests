@@ -13,6 +13,8 @@ class Test(db.Model):
     # Броячи, записани при качването (admin списъкът ги сравнява с текущите). NULL = тестът е качен преди тази функция -> 'N/A'.
     questions_at_upload = db.Column(db.Integer, nullable=True)
     images_at_upload = db.Column(db.Integer, nullable=True)
+    # Тонаж на плавателния съд: 'over_500' / 'up_to_500' (services/tonnage.py). NULL = още не е зададен.
+    tonnage = db.Column(db.String(20), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_demo = db.Column(db.Boolean, default=False)
     results = db.relationship('TestResult', backref='test', lazy=True)

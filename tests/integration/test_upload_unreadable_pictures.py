@@ -9,7 +9,7 @@ from tests.unit.test_xlsx_pictures import _emf_header, _emf_with_bitmap, _xlsx_w
 def _post(c, path, title):
     with open(path, 'rb') as f:
         r = c.post('/admin/tests/upload', data={'file': (f, 'x.xlsx'), 'title': title, 'category': 'deck',
-                                                'level': 'Operational Level'}, content_type='multipart/form-data')
+                                                'level': 'Operational Level', 'tonnage': 'over_500'}, content_type='multipart/form-data')
     assert r.status_code == 200, r.get_data(as_text=True)
     return r.get_json()
 

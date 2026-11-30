@@ -38,7 +38,7 @@ def _login_admin(app, admin_user):
 
 def _upload(c, title='OptImg'):
     r = c.post('/admin/tests/upload', data={'file': (_xlsx(), 'x.xlsx'), 'title': title, 'category': 'deck',
-                                            'level': 'Operational Level'}, content_type='multipart/form-data')
+                                            'level': 'Operational Level', 'tonnage': 'over_500'}, content_type='multipart/form-data')
     assert r.status_code == 200, r.get_data(as_text=True)
     return r.get_json()
 

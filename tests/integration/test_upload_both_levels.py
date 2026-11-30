@@ -7,7 +7,7 @@ from tests.integration.test_option_images import _xlsx, _login_admin
 
 def _upload(c, title, level, **extra):
     r = c.post('/admin/tests/upload', data={'file': (_xlsx(), 'x.xlsx'), 'title': title, 'category': 'deck',
-                                            'level': level, **extra}, content_type='multipart/form-data')
+                                            'level': level, 'tonnage': 'over_500', **extra}, content_type='multipart/form-data')
     assert r.status_code == 200, r.get_data(as_text=True)
     return r.get_json()
 

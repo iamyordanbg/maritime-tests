@@ -302,7 +302,8 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
         tests_data.append({
             'id': t.id, 'title': t.title, 'category': cat,
             'level_key': level_key, 'question_count': t.question_count,
-            'is_demo': t.is_demo, 'simulator_label': simulator_label(t.level)
+            'is_demo': t.is_demo, 'simulator_label': simulator_label(t.level),
+            'tonnage': t.tonnage
         })
 
     if is_premium_plan:

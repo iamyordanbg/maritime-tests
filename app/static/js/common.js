@@ -75,7 +75,9 @@ function stripes(n) {
 
 // Връщане към избора на отдел (deck/engine) в library и demo
 function hideDept() {
-    document.getElementById('deptSelect').style.display = 'block';
+    // library: the whole Maritime/tonnage/department flow; demo page: only the department cards
+    const flow = document.getElementById('libFlow') || document.getElementById('deptSelect');
+    flow.style.display = 'block';
     document.getElementById('deckDept').style.display = 'none';
     document.getElementById('engineDept').style.display = 'none';
 }

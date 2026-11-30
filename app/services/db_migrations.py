@@ -346,6 +346,16 @@ def migrate_db(app):
                         except Exception:
                             pass
 
+            # tonnage of the vessel (services/tonnage.py): existing tests are all small-vessel tests -> set once, explicitly
+            if 'tonnage' not in test_cols:
+                with db.engine.connect() as conn:
+                    try:
+                        conn.execute(text('ALTER TABLE test ADD COLUMN tonnage VARCHAR(20)'))
+                        conn.execute(text("UPDATE test SET tonnage = 'up_to_500' WHERE tonnage IS NULL"))
+                        conn.commit()
+                    except Exception:
+                        pass
+
             # account deletion = anonymisation (services/account_deletion.py)
             if 'deleted_at' not in user_cols_sessions:
                 with db.engine.connect() as conn:

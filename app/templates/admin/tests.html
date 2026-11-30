@@ -212,6 +212,13 @@
                 </select>
             </div>
         </div>
+        <div class="text-[10px]">
+            <label class="text-slate-400 block mb-1">Tonnage:</label>
+            <select id="uploadTonnage" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-[#34d399]">
+                <option value="" selected disabled>Choose tonnage…</option>
+                {% for key, label in tonnages.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+            </select>
+        </div>
 
         <input type="hidden" id="uploadCategory">
 

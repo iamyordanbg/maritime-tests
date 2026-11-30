@@ -48,7 +48,7 @@ async function saveAll() {
         // Заглавие/ниво след въпросите: при комбинирано ниво копието се прави от вече запазените въпроси
         const infoRes = await fetch(`/admin/tests/${testId}/update-info`, {
             method: 'POST', headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ title: document.getElementById('testTitle').value, level: document.getElementById('testLevel').value })
+            body: JSON.stringify({ title: document.getElementById('testTitle').value, level: document.getElementById('testLevel').value, tonnage: document.getElementById('testTonnage').value })
         });
         const info = await infoRes.json();
         if (info.level) document.getElementById('testLevel').value = info.level;

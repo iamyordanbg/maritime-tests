@@ -179,6 +179,7 @@ document.addEventListener('click', function(e) {
 
 async function submitUpload(onlySheets) {
     if (!selectedFile) { alert('Select file!'); return; }
+    if (!document.getElementById('uploadTonnage').value) { alert('Choose the vessel tonnage first.'); return; }
 
     const titleVal = document.getElementById('uploadTitle').value;
     const filename = selectedFile.name.replace('.xlsx','').replace('.xls','');
@@ -220,6 +221,7 @@ async function continueUpload(finalTitle, onlySheets) {
     fd.append('title', finalTitle);
     fd.append('category', uploadCategory);
     fd.append('level', document.getElementById('uploadLevel').value);
+    fd.append('tonnage', document.getElementById('uploadTonnage').value);
     if (sheetData.length) {
         fd.append('sheets', JSON.stringify(onlySheets || sheetsWithQuestions().map(sh => sh.index)));
     }

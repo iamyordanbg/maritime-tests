@@ -245,7 +245,7 @@ function renderCard(t){
 function renderRanks(ranks, cat, el){
   var html='';
   ranks.forEach(function(r,i){
-    var tests = TESTS.filter(function(t){ return t.category===cat && t.level_key===r.level; });
+    var tests = libTestsFor(cat, r.level);
     var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">Coming soon</div>';
     // animation-delay е динамично изчислена стойност по индекс (стъпаловиден
     // fade-in ефект) - не може да е статичен CSS клас, затова остава inline.
@@ -273,7 +273,7 @@ function renderDeckRatings(){
     + '<div class="lib-ratings-divider-line"></div>'
     + '</div>';
   DECK_RATINGS.forEach(function(r, i){
-    var tests = TESTS.filter(function(t){ return t.category==='deck' && t.level_key===r.level; });
+    var tests = libTestsFor('deck', r.level);
     var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">Coming soon</div>';
     html += '<div class="rank-card" id="rc'+r.id+'" style="animation:fi 0.3s '+(i*60)+'ms ease both">'
       + '<div class="rank-header" onclick="tog(\''+r.id+'\');">'
@@ -300,7 +300,7 @@ function renderEngineRatings(){
     + '<div class="lib-ratings-divider-line"></div>'
     + '</div>';
   ENGINE_RATINGS.forEach(function(r, i){
-    var tests = TESTS.filter(function(t){ return t.category==='engine' && t.level_key===r.level; });
+    var tests = libTestsFor('engine', r.level);
     var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">Coming soon</div>';
     html += '<div class="rank-card" id="rc'+r.id+'" style="animation:fi 0.3s '+(i*60)+'ms ease both">'
       + '<div class="rank-header" onclick="tog(\''+r.id+'\');">'
@@ -322,7 +322,9 @@ function renderEngineRatings(){
 function showDept(d){
   var sr = document.getElementById('searchResults');
   if (sr) { sr.style.display='none'; sr.innerHTML=''; }
-  document.getElementById('deptSelect').style.display='none';
+  document.getElementById('libFlow').style.display='none';
+  var sub=document.getElementById(d==='deck'?'deckTonnage':'engineTonnage');
+  if(sub) sub.textContent=libTonnageLabel();
   document.getElementById('deckDept').style.display=d==='deck'?'block':'none';
   document.getElementById('engineDept').style.display=d==='engine'?'block':'none';
   if(d==='deck') {
@@ -504,6 +506,7 @@ function searchSelectTest(id, category) {
   var test = TESTS.find(function(t){ return t.id === id; });
   if (!test) return;
 
+  libSetTonnage(test.tonnage);
   showDept(dept);
 
   setTimeout(function(){
