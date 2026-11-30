@@ -334,6 +334,17 @@ def migrate_db(app):
                         except Exception:
                             pass
 
+            # counters recorded at upload time (services/test_counters.py)
+            test_cols = [c['name'] for c in inspector.get_columns('test')]
+            for col in ('questions_at_upload', 'images_at_upload'):
+                if col not in test_cols:
+                    with db.engine.connect() as conn:
+                        try:
+                            conn.execute(text(f'ALTER TABLE test ADD COLUMN {col} INTEGER'))
+                            conn.commit()
+                        except Exception:
+                            pass
+
             # account deletion = anonymisation (services/account_deletion.py)
             if 'deleted_at' not in user_cols_sessions:
                 with db.engine.connect() as conn:

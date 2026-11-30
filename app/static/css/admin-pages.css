@@ -409,6 +409,10 @@
 
 /* Админ Tests: ред с броя въпроси / снимки / ниво под заглавието на теста */
 .tt-title { font-size: 16px; line-height: 1.4; font-weight: 700; color: #fff; }
+/* "at upload / now" counters on a test card (templates/admin/_test_counters.html) */
+.tt-count { white-space: nowrap; }
+.tt-count-now.tt-count-ok { color: #34d399; background: rgba(52,211,153,0.12); border-radius: 4px; padding: 0 4px; }
+.tt-count-now.tt-count-diff { color: #fbbf24; background: rgba(251,191,36,0.14); border-radius: 4px; padding: 0 4px; }
 .tt-meta { display: block; white-space: normal; overflow-wrap: anywhere; font-size: 16px; line-height: 1.4; font-weight: 500; color: #94a3b8; margin-top: 2px; }
 @media (max-width: 480px) { .tt-title, .tt-meta { font-size: 14px; } }
 

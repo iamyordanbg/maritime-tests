@@ -1,0 +1,9 @@
+{# Counter pair "at upload / now" for a test card. c = app.services.test_counters.card_counters(...)[test.id]
+   Left = recorded at upload ('N/A' for tests uploaded before this existed); right = read when the page loads:
+   green when equal to the left one, amber when different, plain when there is nothing to compare with. #}
+{% macro pair(p, label, tip) -%}
+<span class="tt-count" data-tip="{{ tip }}"><span class="tt-count-up">{{ p.upload if p.upload is not none else 'N/A' }}</span> / <span class="tt-count-now tt-count-{{ p.state }}">{{ p.now if p.now is not none else 'N/A' }}</span> {{ label }}</span>
+{%- endmacro %}
+{% macro counters(c) -%}
+{{ pair(c.questions, 'questions', 'Questions: at upload / now') }} | {{ pair(c.images, 'images', 'Images: at upload / now') }}
+{%- endmacro %}

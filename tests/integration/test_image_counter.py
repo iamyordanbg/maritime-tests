@@ -18,9 +18,9 @@ def test_admin_tests_page_shows_image_count_per_test(db, admin_user, app):
         assert counts[with_img.id] == 3 and no_img.id not in counts
         html = _login_admin(app, admin_user).get('/admin/tests').get_data(as_text=True)
         row = html[html.index('CounterWith'):]
-        assert '3 images' in row[:600]
+        assert '>3</span> images' in row[:900]
         row = html[html.index('CounterNone'):]
-        assert '0 images' in row[:600]
+        assert '>0</span> images' in row[:900]
     finally:
         TestImage.query.filter_by(test_id=with_img.id).delete()
         db.session.delete(with_img); db.session.delete(no_img); db.session.commit()

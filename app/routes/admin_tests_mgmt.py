@@ -191,7 +191,9 @@ def create_tests_for_levels(title, category, level, questions, images):
     for lv in levels:
         test = Test(title=title, category=category, level=lv,
                     questions_json=json.dumps(questions, ensure_ascii=False),
-                    question_count=len(questions), is_demo=False)
+                    question_count=len(questions), is_demo=False,
+                    questions_at_upload=len(questions),
+                    images_at_upload=len({qid for qid, _ in images}) if images else 0)   # колко снимки трябва да са записани
         db.session.add(test)
         tests.append(test)
     db.session.flush()

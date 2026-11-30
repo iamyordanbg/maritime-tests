@@ -33,6 +33,7 @@ def apply_level_choice(test, level):
             continue
         copy = Test(title=test.title, category=test.category, level=lv,
                     questions_json=test.questions_json, question_count=test.question_count,
+                    questions_at_upload=test.questions_at_upload, images_at_upload=test.images_at_upload,
                     is_demo=False)
         db.session.add(copy)
         db.session.commit()

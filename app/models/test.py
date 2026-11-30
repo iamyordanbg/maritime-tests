@@ -10,6 +10,9 @@ class Test(db.Model):
     level = db.Column(db.String(50), default='Operational Level')
     questions_json = db.Column(db.Text, nullable=False)   # JSON с въпросите
     question_count = db.Column(db.Integer, default=0)
+    # Броячи, записани при качването (admin списъкът ги сравнява с текущите). NULL = тестът е качен преди тази функция -> 'N/A'.
+    questions_at_upload = db.Column(db.Integer, nullable=True)
+    images_at_upload = db.Column(db.Integer, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_demo = db.Column(db.Boolean, default=False)
     results = db.relationship('TestResult', backref='test', lazy=True)
