@@ -407,8 +407,8 @@
 @media (max-width: 640px) { .us-ip-box { padding: 16px 14px; max-height: 88vh; } }
 
 /* Админ Tests: ред с броя въпроси / снимки / ниво под заглавието на теста */
-.tt-meta { display: block; white-space: normal; overflow-wrap: anywhere; font-size: 13px; line-height: 1.4; font-weight: 600; color: #94a3b8; margin-top: 2px; }
-@media (max-width: 480px) { .tt-meta { font-size: 12px; } }
+.tt-meta { display: block; white-space: normal; overflow-wrap: anywhere; font-size: 16px; line-height: 1.4; font-weight: 500; color: #94a3b8; margin-top: 2px; }
+@media (max-width: 480px) { .tt-meta { font-size: 14px; } }
 
 /* Админ Tests: брояч на въпроси и снимки в картата за импорт (#fileCount) */
 .tt-filecount { background: rgba(58,80,107,0.2); border: 1px solid rgba(100,116,139,0.3); border-radius: 10px; padding: 10px; }
