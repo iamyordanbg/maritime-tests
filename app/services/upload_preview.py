@@ -3,20 +3,21 @@
 Работи върху същия резултат на парсването като истинското качване (parse_xls_colors), затова числата съвпадат с това,
 което ще бъде записано. Нищо не се записва.
 """
-from app.services.test_import_images import collect_images
+from app.services.test_import_images import unreadable_pictures
 
 
 def count_import(questions):
-    """dict с броячите за списък от парснати въпроси (ParsedQuestions). Променя списъка (изважда снимките), както collect_images."""
-    question_pictures = sum(1 for q in questions if q.get('has_image'))
-    answer_pictures = sum(1 for q in questions for o in q.get('options', []) if o.get('has_image'))
-    to_save = len(collect_images(questions))
-    in_file = getattr(questions, 'pictures_in_file', None)
+    """dict с броячите за списък от парснати въпроси (ParsedQuestions). Снимките се броят като във файла:
+    няколко снимки на едно място са няколко (в теста се слепват в една)."""
+    stats = getattr(questions, 'picture_stats', None) or {'question': 0, 'answer': 0}
+    stored = sum(1 for q in questions if q.get('_image_data')) + sum(len(q.get('_option_images', [])) for q in questions)
     return {
+        'images_stored': stored,                                       # колко снимки (записи) ще бъдат записани в теста
+        'pictures_merged': stats['question'] + stats['answer'] - stored,   # снимки, слепени с друга на същото място
         'questions': len(questions),
-        'question_pictures': question_pictures,
-        'answer_pictures': answer_pictures,
-        'pictures_total': to_save,
-        'pictures_in_file': in_file,
-        'pictures_unreadable': max(0, in_file - to_save) if in_file is not None else None,
+        'question_pictures': stats['question'],
+        'answer_pictures': stats['answer'],
+        'pictures_total': stats['question'] + stats['answer'],
+        'pictures_in_file': getattr(questions, 'pictures_in_file', None),
+        'pictures_unreadable': unreadable_pictures(questions),
     }

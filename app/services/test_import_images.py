@@ -10,7 +10,11 @@
 Файлове без такава заглавна колона НЕ се обработват тук - ползва се старото четене (parse_xls_colors).
 """
 import bisect
+import hashlib
+import io
 from collections import defaultdict
+
+from PIL import Image
 
 from app.services.image_format import prepare_image
 
@@ -18,8 +22,10 @@ OPT_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
 
 
 class ParsedQuestions(list):
-    """Списък от въпроси + колко снимки има във файла (pictures_in_file; None = неизвестно) — за предупреждение при непрочетени."""
+    """Списък от въпроси + колко снимки има във файла (pictures_in_file; None = неизвестно) — за предупреждение при непрочетени.
+    picture_stats = {'question': n, 'answer': m} — колко снимки от файла са прикачени към въпроси / отговори."""
     pictures_in_file = None
+    picture_stats = None
 _IMAGE_HEADERS = {'ИЗОБРАЖЕНИЕ', 'ИЗОБРАЖЕНИЯ', 'IMAGE', 'IMAGES'}
 _QUESTION_HEADERS = {'QUESTION', 'ВЪПРОС'}
 _ANSWER_PREFIXES = ('ANSWER', 'ОТГОВОР')
@@ -46,73 +52,130 @@ def _image_bytes(img):
             return bytes(img.ref._data)
 
 
-def _images_by_row(ws, layout, extra=()):
-    """{ред_в_листа: {'q': [bytes], 'a': {индекс_на_отговор: bytes}}} по анкера на всяка снимка."""
-    rows = defaultdict(lambda: {'q': [], 'a': {}})
+def sheet_pictures(ws, extra=()):
+    """[(ред_1_базиран, колона_0_базирана, bytes)] на ВСИЧКИ снимки в листа (openpyxl + снимки, които openpyxl не чете — EMF)."""
+    out = []
     for img in getattr(ws, '_images', []):
         try:
             anchor = img.anchor
-            if getattr(anchor, '_from', None) is None:
-                print(f"PARSE: image with unsupported anchor {type(anchor).__name__} skipped")
-                continue
-            row, col, data = anchor._from.row + 1, anchor._from.col, _image_bytes(img)
-            if col in layout['answer_cols']:
-                rows[row]['a'][layout['answer_cols'].index(col)] = data
+            if getattr(anchor, '_from', None) is not None:
+                out.append((anchor._from.row + 1, anchor._from.col, _image_bytes(img)))
+            elif getattr(anchor, 'pos', None) is not None:
+                # AbsoluteAnchor: само Y в EMU -> приблизителен ред; колоната е неизвестна (-1 = снимка на въпроса)
+                out.append((int(anchor.pos.y / 190500) + 1, -1, _image_bytes(img)))
             else:
-                rows[row]['q'].append(data)
+                print(f"PARSE: image with unsupported anchor {type(anchor).__name__} skipped")
         except Exception as e:  # една лоша снимка не бива да спира целия файл
             print(f"PARSE: image error: {e}")
-    for row, col, data, _fmt_unused in extra:       # снимки, които openpyxl не чете (EMF)
-        if col in layout['answer_cols']:
-            rows[row]['a'].setdefault(layout['answer_cols'].index(col), data)
+    out.extend((row, col, data) for row, col, data, _fmt_unused in extra)
+    return out
+
+
+PICTURE_GAP = 8     # пиксели между снимки, слепени в една
+
+
+def merge_pictures(datas):
+    """Една или няколко снимки на ЕДНО място -> (bytes, fmt). Еднакви снимки се смятат за една. Повече от една се
+    слепват една под друга (без смаляване, без загуба: PNG), така че нито една снимка от файла не се губи."""
+    unique, seen = [], set()
+    for d in datas:
+        h = hashlib.md5(d).hexdigest()
+        if h not in seen:
+            seen.add(h)
+            unique.append(d)
+    if len(unique) == 1:
+        return prepare_image(unique[0])
+    images = []
+    for d in unique:
+        try:
+            im = Image.open(io.BytesIO(d)); im.load(); images.append(im.convert('RGBA'))
+        except Exception as e:
+            print(f"IMAGES: cannot read a picture to merge, skipped: {e}")
+    if not images:
+        return prepare_image(unique[0])
+    width = max(i.width for i in images)
+    height = sum(i.height for i in images) + PICTURE_GAP * (len(images) - 1)
+    canvas = Image.new('RGB', (width, height), 'white')
+    y = 0
+    for im in images:
+        canvas.paste(im, ((width - im.width) // 2, y), im)
+        y += im.height + PICTURE_GAP
+    out = io.BytesIO()
+    canvas.save(out, 'PNG')
+    return out.getvalue(), 'png'
+
+
+def attach_pictures(questions, q_rows, pictures, answer_cols=(), option_key='_ai', skip_rows=()):
+    """Свързва ВСИЧКИ снимки с въпросите и отговорите. Връща {'question': n, 'answer': m} (брой снимки от файла).
+
+    pictures: [(ред, колона, bytes)]; q_rows: редовете на въпросите (1-базирани, нарастващи).
+    Снимка в колона на отговор, на реда на въпроса, е снимка на ТОЗИ отговор; всяка друга е снимка на най-близкия
+    предхождащ въпрос. Няколко снимки на едно място се слепват (merge_pictures). skip_rows — редове на въпроси,
+    които не влизат в теста (без верен отговор): снимките им не се лепят върху други въпроси."""
+    q_pics, a_pics = defaultdict(list), defaultdict(list)
+    for row, col, data in sorted(pictures, key=lambda p: (p[0], p[1])):
+        if row in skip_rows:
+            continue
+        idx = bisect.bisect_right(q_rows, row) - 1
+        if idx < 0:
+            continue
+        if col in answer_cols and q_rows[idx] == row:
+            a_pics[(idx, answer_cols.index(col))].append(data)
         else:
-            rows[row]['q'].append(data)
-    return rows
+            q_pics[idx].append(data)
+    stats = {'question': 0, 'answer': 0}
+    for idx, datas in q_pics.items():
+        questions[idx]['has_image'], questions[idx]['_image_data'] = True, merge_pictures(datas)
+        stats['question'] += len(datas)
+    for (idx, ans_i), datas in a_pics.items():
+        q = questions[idx]
+        for o_idx, opt in enumerate(q['options']):
+            if opt.get(option_key) == ans_i:
+                opt['has_image'] = True
+                q.setdefault('_option_images', []).append((o_idx, merge_pictures(datas)))
+                stats['answer'] += len(datas)
+                break
+    return stats
+
+
+def unreadable_pictures(questions):
+    """Колко снимки във файла не са прикачени към въпрос/отговор (None = неизвестно)."""
+    stats, in_file = getattr(questions, 'picture_stats', None), getattr(questions, 'pictures_in_file', None)
+    if in_file is None or stats is None:
+        return None
+    return max(0, in_file - stats['question'] - stats['answer'])
 
 
 def parse_image_layout(ws, layout, extra_images=()):
     """Списък от въпроси като parse_xls_colors: {'id','question','options',['has_image','_image_data']}."""
-    images = _images_by_row(ws, layout, extra_images)
-    questions, q_rows, skipped = [], [], []
+    pictures = sheet_pictures(ws, extra_images)
+    answer_cols = layout['answer_cols']
+    ans_cells = {(row, answer_cols.index(col)) for row, col, _d in pictures if col in answer_cols}
+    questions, q_rows, skipped = ParsedQuestions(), [], set()
     for r in range(2, ws.max_row + 1):
         q_text = str(ws.cell(r, layout['question_col'] + 1).value or '').strip()
         if not q_text:
             continue
         options = []
-        for col in layout['answer_cols']:
+        for col in answer_cols:
             cell = ws.cell(r, col + 1)
             text = str(cell.value or '').strip()
-            if not text and (r not in images or layout['answer_cols'].index(col) not in images[r]['a']):
+            if not text and (r, answer_cols.index(col)) not in ans_cells:
                 continue
             options.append({'letter': OPT_LETTERS[len(options)] if len(options) < len(OPT_LETTERS) else 'x',
                             'text': text, 'isCorrect': bool(cell.font and cell.font.bold),
-                            '_ans_idx': layout['answer_cols'].index(col)})
+                            '_ans_idx': answer_cols.index(col)})
         if not options or not any(o['isCorrect'] for o in options):
-            skipped.append(r)
+            skipped.add(r)
             continue
         q_rows.append(r)
         questions.append({'id': len(questions) + 1, 'question': q_text, 'options': options})
-    # снимки: към въпроса на ТОЗИ ред (или най-близкия предхождащ - като в стария формат)
-    for img_row in sorted(images):
-        if img_row in skipped:      # снимката е на въпрос без верен отговор (пропуснат) — не се лепи върху друг въпрос
-            continue
-        idx = bisect.bisect_right(q_rows, img_row) - 1
-        if idx < 0:
-            continue
-        q, entry = questions[idx], images[img_row]
-        if entry['q']:
-            q['has_image'], q['_image_data'] = True, prepare_image(entry['q'][0])
-        if entry['a'] and q_rows[idx] == img_row:
-            for o_idx, opt in enumerate(q['options']):
-                data = entry['a'].get(opt['_ans_idx'])
-                if data:
-                    opt['has_image'] = True
-                    q.setdefault('_option_images', []).append((o_idx, prepare_image(data)))
+    questions.picture_stats = attach_pictures(questions, q_rows, pictures, answer_cols, '_ans_idx', skipped)
     for q in questions:
         for o in q['options']:
             o.pop('_ans_idx', None)
     if skipped:
-        print(f"PARSE: {len(skipped)} rows skipped (no bold correct answer): {skipped[:20]}")
+        print(f"PARSE: {len(skipped)} rows skipped (no bold correct answer): {sorted(skipped)[:20]}")
     return questions
 
 
@@ -126,16 +189,6 @@ def collect_images(questions):
         for o_idx, payload in q.pop('_option_images', []):
             items.append((option_image_id(q['id'], o_idx), payload))
     return items
-
-
-def attach_images_by_row(questions, q_rows, image_map):
-    """Свързва снимките с въпросите по НАЙ-БЛИЗКИЯ ПРЕДХОЖДАЩ ред на въпрос (общо за .xlsx и .xls).
-    q_rows: редовете на въпросите (1-базирани, нарастващи), image_map: {ред: (bytes, fmt)}."""
-    for img_row, payload in image_map.items():
-        idx = bisect.bisect_right(q_rows, img_row) - 1
-        if idx >= 0:
-            questions[idx]['has_image'] = True
-            questions[idx]['_image_data'] = payload
 
 
 HEADER_SCAN_ROWS = 5

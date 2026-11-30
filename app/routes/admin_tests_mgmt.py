@@ -19,7 +19,6 @@ admin_tests_mgmt = Blueprint("admin_tests_mgmt", __name__, url_prefix="/admin")
 
 
 from app.services.test_import_images import mark_correct_by_bold
-from app.services.image_format import prepare_image
 
 
 def parse_xls_colors(filepath):
@@ -39,60 +38,17 @@ def parse_xls_colors(filepath):
         _layout = detect_layout(ws)
         if _layout:
             from app.services.xlsx_pictures import read_metafile_pictures, count_pictures
-            questions.extend(parse_image_layout(ws, _layout, read_metafile_pictures(filepath, ws.title)))
+            _parsed = parse_image_layout(ws, _layout, read_metafile_pictures(filepath, ws.title))
+            questions.extend(_parsed)
+            questions.picture_stats = _parsed.picture_stats
             questions.pictures_in_file = count_pictures(filepath, ws.title)
             return questions
 
-        # Извличаме снимките — всяка снимка принадлежи на въпроса НАД нея
-        image_map = {}
-        try:
-            all_images = ws._images
-            print(f"PARSE: Found {len(all_images)} images in worksheet")
-        except Exception as e:
-            print(f"PARSE: Cannot access _images: {e}")
-            all_images = []
-        
-        for img in all_images:
-            try:
-                # Различни начини снимката да е "закачена" в Excel файла
-                # (зависи от версията/инструмента, с който е създаден файлът):
-                # OneCellAnchor/TwoCellAnchor -> anchor._from.row (най-честият случай)
-                # AbsoluteAnchor -> няма _from, използва pos (x,y в EMU) - трябва
-                # да изчислим приблизителния ред от Y координатата.
-                question_ws_row = None
-                anchor = img.anchor
-                if hasattr(anchor, '_from') and anchor._from is not None:
-                    question_ws_row = anchor._from.row + 1
-                elif hasattr(anchor, 'pos') and anchor.pos is not None:
-                    # AbsoluteAnchor: pos.y е в EMU (914400 EMU = 1 инч).
-                    # Стандартен row height ~20px ~15pt ~190500 EMU - грубо
-                    # изчисление, по-добре от пълен пропуск на снимката.
-                    EMU_PER_ROW_APPROX = 190500
-                    question_ws_row = int(anchor.pos.y / EMU_PER_ROW_APPROX) + 1
-                else:
-                    print(f"PARSE: Image with unsupported anchor type: {type(anchor).__name__}, skipping")
-                    continue
-
-                # Try different methods to get image data
-                try:
-                    img_data = img._data()
-                except:
-                    try:
-                        img_data = img.ref.blob
-                    except:
-                        img_data = bytes(img.ref._data)
-                image_map[question_ws_row] = prepare_image(img_data)
-                print(f"PARSE: Image matched to worksheet row {question_ws_row} (anchor type: {type(anchor).__name__})")
-            except Exception as e:
-                print(f"PARSE: Image error (anchor type {type(getattr(img, 'anchor', None)).__name__}): {e}")
-
-        # EMF снимките openpyxl не ги чете — вземат се директно от файла (без да пренаписват вече намерена снимка)
+        # ВСИЧКИ снимки на листа (openpyxl + EMF, които openpyxl не чете) като (ред, колона, bytes)
         from app.services.xlsx_pictures import read_metafile_pictures
-        for _row, _col, _data, _fmt in read_metafile_pictures(filepath, ws.title):
-            image_map.setdefault(_row, (_data, _fmt))
-
-        if all_images and not image_map:
-            print(f"PARSE: WARNING - {len(all_images)} images found in file but NONE could be matched to a question row. Check anchor type compatibility above.")
+        from app.services.test_import_images import sheet_pictures
+        _pictures = sheet_pictures(ws, read_metafile_pictures(filepath, ws.title))
+        print(f"PARSE: Found {len(_pictures)} pictures in worksheet")
 
         q_rows_found = []
         from app.services.test_import_images import first_data_row
@@ -102,6 +58,8 @@ def parse_xls_colors(filepath):
         _qcol, _acols, _by_header = old_format_columns(_head[_first - 2] if _first >= 2 else None, ws.max_column)
         from app.services.test_import_images import correct_answer_column, apply_correct_number
         _ccol = correct_answer_column(_head[_first - 2]) if _by_header and _first >= 2 else None
+        # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимки на въпроса
+        _ans_cells = {(_r, _c) for _r, _c, _d in _pictures if _by_header and _c in _acols}
         for r_idx, row in enumerate(ws.iter_rows(min_row=_first), start=_first):
             q_cell = row[_qcol]
             if not q_cell.value or str(q_cell.value).strip() == '':
@@ -111,10 +69,10 @@ def parse_xls_colors(filepath):
             options = []
             opt_idx = 0
 
-            for _ai, cell in ((k, row[i]) for k, i in enumerate(_acols) if i < len(row)):
-                if not cell.value or str(cell.value).strip() == '':
+            for _ai, _ci, cell in ((k, i, row[i]) for k, i in enumerate(_acols) if i < len(row)):
+                if (not cell.value or str(cell.value).strip() == '') and (r_idx, _ci) not in _ans_cells:
                     continue
-                text = str(cell.value).strip()
+                text = str(cell.value).strip() if cell.value else ''
                 is_correct = False
                 if cell.font and cell.font.color:
                     color = cell.font.color
@@ -145,17 +103,10 @@ def parse_xls_colors(filepath):
             questions.append(q)
 
         print(f"PARSE: Question rows found: {q_rows_found}")
-        print(f"PARSE: Image rows computed: {list(image_map.keys())}")
-
-        # Свързваме снимките с въпросите по НАЙ-БЛИЗКИЯ ПРЕДХОЖДАЩ ред, не по
-        # точно съвпадение - някои Excel файлове анкерират снимката на
-        # СЪЩИЯ ред като въпроса (точно съвпадение работи), но други я
-        # поставят на СЛЕДВАЩИЯ (празен откъм текст) ред под въпроса
-        # (засечено реално: снимки на ред 3,5,7 между въпроси на ред
-        # 2,4,6 - точното съвпадение никога не намираше нищо).
-        from app.services.test_import_images import attach_images_by_row
+        # ВСИЧКИ снимки се свързват с въпросите/отговорите (най-близкия предхождащ ред; няколко на едно място се слепват)
+        from app.services.test_import_images import attach_pictures
         from app.services.xlsx_pictures import count_pictures
-        attach_images_by_row(questions, q_rows_found, image_map)
+        questions.picture_stats = attach_pictures(questions, q_rows_found, _pictures, _acols if _by_header else (), '_ai')
         questions.pictures_in_file = count_pictures(filepath, ws.title)
 
     else:
@@ -175,8 +126,9 @@ def parse_xls_colors(filepath):
         _ccol = correct_answer_column(_head[_first - 1]) if _by_header and 1 <= _first <= len(_head) else None
         from app.services.xls_images import xls_pictures
         _found, _total_pictures = xls_pictures(filepath, _sheet_idx)
-        # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимка на въпроса
-        ans_img = {(row0 + 1, col): (data, fmt) for row0, data, fmt, col in _found if _by_header and col in _acols}
+        _pictures = [(row0 + 1, col, data) for row0, data, _fmt_unused, col in _found]
+        # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимки на въпроса
+        ans_cells = {(_r, _c) for _r, _c, _d in _pictures if _by_header and _c in _acols}
         for r in range(_first, ws.nrows):
             q_val = ws.cell(r, _qcol).value
             if not q_val or str(q_val).strip() == '':
@@ -184,12 +136,11 @@ def parse_xls_colors(filepath):
             q_rows_found.append(r + 1)          # 1-базиран ред в листа (като при .xlsx)
             q_text = str(q_val).strip()
             options = []
-            option_images = []
             opt_idx = 0
 
             for _ai, c in enumerate(_acols):
                 cell = ws.cell(r, c)
-                has_img = (r + 1, c) in ans_img
+                has_img = (r + 1, c) in ans_cells
                 if (not cell.value or str(cell.value).strip() == '') and not has_img:
                     continue
                 text = str(cell.value).strip()
@@ -204,10 +155,6 @@ def parse_xls_colors(filepath):
                     '_bold': bool(font.bold) or font.weight >= 700,
                     '_ai': _ai
                 })
-                if has_img:
-                    options[-1]['has_image'] = True
-                    img_data, img_fmt = ans_img[(r + 1, c)]
-                    option_images.append((len(options) - 1, (img_data, img_fmt)))
                 opt_idx += 1
 
             mark_correct_by_bold(options)
@@ -217,14 +164,11 @@ def parse_xls_colors(filepath):
                 options[0]['isCorrect'] = True
 
             q = {'id': len(questions) + 1, 'question': q_text, 'options': options}
-            if option_images:
-                q['_option_images'] = option_images
             questions.append(q)
 
         # Снимките в .xls не се четат от xlrd — вземат се директно от файла и се свързват както при .xlsx
-        from app.services.test_import_images import attach_images_by_row
-        image_map = {row0 + 1: (data, fmt) for row0, data, fmt, col in _found if not (_by_header and col in _acols)}
-        attach_images_by_row(questions, q_rows_found, image_map)
+        from app.services.test_import_images import attach_pictures
+        questions.picture_stats = attach_pictures(questions, q_rows_found, _pictures, _acols if _by_header else (), '_ai')
         questions.pictures_in_file = _total_pictures
 
     for q in questions:
@@ -346,8 +290,8 @@ def upload_test():
         # Снимките (на въпроси и на отговори) се изваждат от въпросите ПРЕДИ да се запише JSON
         from app.services.test_import_images import collect_images
         images_to_save = collect_images(questions)
-        unreadable = (max(0, questions.pictures_in_file - len(images_to_save))
-                      if questions.pictures_in_file is not None else 0)   # снимки във файла, които не са импортирани
+        from app.services.test_import_images import unreadable_pictures
+        unreadable = unreadable_pictures(questions) or 0       # снимки във файла, които не са прикачени към въпрос/отговор
 
         # Провери за дублиращо се заглавие
         existing = Test.query.filter_by(title=final_title).first()

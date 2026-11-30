@@ -84,8 +84,13 @@ async function countFilePictures(file) {
     document.getElementById('fcQPictures').textContent = data.question_pictures;
     document.getElementById('fcAPictures').textContent = data.answer_pictures;
     result.classList.remove('hidden');
+    if (data.pictures_merged > 0) {
+        note.textContent = data.pictures_merged + ' pictures sit together with another picture on the same question or answer. They are combined into one image, so ' + data.images_stored + ' images will be stored (nothing is lost).';
+        note.classList.remove('hidden');
+    }
     if (data.pictures_unreadable > 0) {
-        note.textContent = data.pictures_unreadable + ' of ' + data.pictures_in_file + ' pictures in the file cannot be imported (unsupported format, a vector drawing, or several pictures on one question).';
+        const warn = data.pictures_unreadable + ' of ' + data.pictures_in_file + ' pictures in the file cannot be imported (unsupported format, a vector drawing, or a question without a marked correct answer).';
+        note.textContent = note.classList.contains('hidden') ? warn : note.textContent + ' ' + warn;
         note.classList.add('is-error'); note.classList.remove('hidden');
     }
 }
@@ -218,7 +223,7 @@ function warnImageResult(data) {
 // Снимки във файла, които не са импортирани (непознат формат, векторна схема или няколко снимки на един въпрос)
 function warnUnreadablePictures(count) {
     if (count > 0) {
-        alert('Test saved, but ' + count + ' picture(s) in the file could not be imported (unsupported format, a vector drawing, or several pictures on one question). Check the questions that should have a picture.');
+        alert('Test saved, but ' + count + ' picture(s) in the file could not be imported (unsupported format, a vector drawing, or a question without a marked correct answer). Check the questions that should have a picture.');
     }
 }
 
