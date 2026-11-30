@@ -405,3 +405,9 @@
 /* IP entry window (admin/users > Details): wider than the billing box, never wider than the screen */
 .us-ip-box { width: min(980px, 96vw); color: #cbd5e1; }
 @media (max-width: 640px) { .us-ip-box { padding: 16px 14px; max-height: 88vh; } }
+
+/* Админ Tests: ред с броя въпроси / снимки / ниво под заглавието на теста */
+.tt-meta { display: block; white-space: normal; overflow-wrap: anywhere; font-size: 13px; line-height: 1.4; font-weight: 600; color: #94a3b8; margin-top: 2px; }
+.tt-meta .image-count { color: #e2e8f0; font-weight: 800; }
+.tt-meta .font-medium { font-weight: 800; }
+@media (max-width: 480px) { .tt-meta { font-size: 12px; } }
