@@ -181,7 +181,7 @@ def parse_xls_colors(filepath, sheet=None):
 from app.utils.images import inject_images, save_test_images, copy_test_images
 
 
-from app.services.test_levels import expand_levels, apply_level_choice
+from app.services.test_levels import expand_levels, apply_level_choice, invalid_levels
 from app.services.tonnage import is_valid as is_valid_tonnage, TONNAGES
 
 
@@ -314,6 +314,8 @@ def upload_test():
         return jsonify({'error': 'No file'}), 400
     if not is_valid_tonnage(tonnage):
         return jsonify({'error': 'Choose the vessel tonnage (500 GT or more / Up to 500 GT)'}), 400
+    if invalid_levels(level):
+        return jsonify({'error': f'Unknown level: {level}'}), 400
 
     filename = secure_filename(file.filename)
     filepath = os.path.join(tempfile.gettempdir(), filename)
@@ -421,6 +423,8 @@ def edit_test(test_id):
 def update_test_info(test_id):
     test = Test.query.get_or_404(test_id)
     data = request.json
+    if 'level' in data and invalid_levels(data['level']):
+        return jsonify({'error': f"Unknown level: {data['level']}"}), 400
     if 'tonnage' in data and not is_valid_tonnage(data['tonnage']):
         return jsonify({'error': 'Invalid tonnage'}), 400
     test.title = data.get('title', test.title)

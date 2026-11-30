@@ -193,6 +193,7 @@ async function submitLogin(e) {
 
 
 function openRegisterModal() {
+  if (window.REG_PAUSED) { openMaintenanceModal(); return; }   // sign-ups paused: no form
   document.getElementById('registerModal').style.display = 'block';
 
   document.getElementById('regEmail').value = '';
@@ -259,6 +260,7 @@ function executeTurnstile() {
 document.addEventListener('keydown', e => { if(e.key==='Escape') closeRegisterModal(); });
 async function submitRegister(e) {
   e.preventDefault();
+  if (window.REG_PAUSED) { closeRegisterModal(); openMaintenanceModal(); return; }
   const name = '';
   const email = document.getElementById('regEmail').value;
   const pass = document.getElementById('regPassword').value;

@@ -47,9 +47,11 @@
 <script>
 window.INACTIVITY_TIMEOUT_MINUTES = {{ config.INACTIVITY_TIMEOUT_MINUTES }};
 window.LOGIN_URL = '{{ url_for("auth.login") }}';
+window.REG_PAUSED = {{ registrations_paused()|tojson }};
 </script>
 <script src="{{ static_url('js/ui-actions.js') }}"></script>
 <script src="{{ static_url('js/common.js') }}"></script>
+<script src="{{ static_url('js/registration-gate.js') }}"></script>
 <script src="{{ static_url('js/base.js') }}"></script>
 
 <!-- GLOBAL LOGIN MODAL -->
@@ -107,6 +109,17 @@ window.LOGIN_URL = '{{ url_for("auth.login") }}';
 </div>
 
 
+
+<!-- NEW SIGN-UPS PAUSED (services/registration_gate.py): shown instead of the register form -->
+<div id="maintenanceModal" class="auth-overlay" data-on-click='[["!ifSelf","closeMaintenanceModal"]]'>
+  <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="maintenanceTitle" aria-describedby="maintenanceText">
+    <button data-on-click='[["closeMaintenanceModal"]]' class="auth-close-btn" aria-label="Close">✕</button>
+    <div class="dn-icon" aria-hidden="true">!</div>
+    <h2 id="maintenanceTitle" class="auth-title">{{ maintenance_title }}</h2>
+    <p id="maintenanceText" class="auth-subtitle dn-text">{{ maintenance_text }}</p>
+    <button type="button" class="auth-submit-btn" data-on-click='[["closeMaintenanceModal"]]'>OK</button>
+  </div>
+</div>
 
 <!-- GLOBAL REGISTER MODAL -->
 <div id="registerModal" class="auth-overlay">

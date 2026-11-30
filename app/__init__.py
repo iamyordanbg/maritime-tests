@@ -48,6 +48,10 @@ def create_app(config_name=None):
             v = 0
         return f"{_url_for('static', filename=filename)}?v={v}"
     app.jinja_env.globals['static_url'] = static_url
+    from app.services.registration_gate import is_paused, MAINTENANCE_TITLE, MAINTENANCE_TEXT
+    app.jinja_env.globals['registrations_paused'] = is_paused   # temporary stop for new sign-ups (services/registration_gate.py)
+    app.jinja_env.globals['maintenance_title'] = MAINTENANCE_TITLE
+    app.jinja_env.globals['maintenance_text'] = MAINTENANCE_TEXT
     from app.services.review_persona import public_picture_url
     app.jinja_env.globals['review_picture'] = public_picture_url   # the photo shown with a review (admin list)
 

@@ -2,6 +2,9 @@
 
 BOTH_OPERATIONAL_MANAGEMENT = 'Operational + Management Level'
 
+# Нива, които библиотеката познава (Library: секции по ниво). Друго ниво = грешка при качване/редакция.
+VALID_LEVELS = ('Operational Level', 'Management Level', 'Rating Level', 'ETO')
+
 # Комбинирана опция -> реалните нива, за които се създава отделен тест
 COMBINED_LEVELS = {
     BOTH_OPERATIONAL_MANAGEMENT: ['Operational Level', 'Management Level'],
@@ -40,3 +43,8 @@ def apply_level_choice(test, level):
         copy_test_images(test.id, copy.id)
         created.append(lv)
     return created
+
+
+def invalid_levels(level):
+    """Нивата от избраната стойност (комбинираната се разгъва), които библиотеката не познава."""
+    return [lv for lv in expand_levels(level) if lv not in VALID_LEVELS]

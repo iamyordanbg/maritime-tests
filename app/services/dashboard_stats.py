@@ -10,6 +10,7 @@ render_template('user/dashboard.html'). Таблото се показва ви�
 """
 import math
 from datetime import datetime
+from flask import current_app
 from app.extensions import db
 from app.models.test import Test
 from app.models.result import TestResult
@@ -246,10 +247,11 @@ RATING_LEVEL_KEYS = {'deck': 'rating_deck', 'engine': 'rating_engine'}
 
 
 def library_level_key(level, cat, level_map):
-    """Library section key of a test: Rating Level -> the department's ratings section, others via LEVEL_MAP."""
+    """Library section key of a test: Rating Level -> the department's ratings section, others via LEVEL_MAP.
+    A level the library does not know returns None (no guessed section)."""
     if (level or '').strip() == 'Rating Level':
         return RATING_LEVEL_KEYS[cat]
-    return level_map.get(level) or level_map.get((level or '').strip()) or 'operational'
+    return level_map.get(level) or level_map.get((level or '').strip())
 
 
 def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test_title):
@@ -310,6 +312,10 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
         if cat not in ('deck', 'engine'):
             cat = 'deck' if 'deck' in cat or 'палуб' in cat else 'engine'
         level_key = library_level_key(t.level, cat, LEVEL_MAP)
+        if level_key is None:
+            # not shown in a wrong section: the error is logged so the test can be fixed in the admin editor
+            current_app.logger.error('Library: test id=%s %r has unknown level %r - hidden from the library', t.id, t.title, t.level)
+            continue
         tests_data.append({
             'id': t.id, 'title': t.title, 'category': cat,
             'level_key': level_key, 'question_count': t.question_count,

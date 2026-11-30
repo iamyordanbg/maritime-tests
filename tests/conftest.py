@@ -135,3 +135,10 @@ def regular_test(db):
     yield test
     db.session.delete(test)
     db.session.commit()
+
+
+@pytest.fixture(autouse=True)
+def registrations_open(monkeypatch):
+    """The temporary sign-up stop (services/registration_gate.py) is off in tests; its own tests switch it on."""
+    from app.services import registration_gate
+    monkeypatch.setattr(registration_gate, 'REGISTRATIONS_PAUSED', False)

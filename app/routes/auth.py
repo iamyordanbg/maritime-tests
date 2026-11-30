@@ -27,6 +27,7 @@ def get_google_redirect_uri():
 import os, random, string
 from datetime import datetime
 
+from app.services import registration_gate
 auth = Blueprint("auth", __name__)
 
 
@@ -142,6 +143,9 @@ def google_callback():
             return jsonify({'success': True, 'redirect': redirect_url})
         return redirect(redirect_url)
     else:
+        if registration_gate.is_paused():
+            # sign-up is stopped: no new account; the landing page shows the maintenance popup
+            return redirect(url_for('auth.index', register=1))
         # New user - create account
         new_user = User(
             name=google_name or google_email.split('@')[0],
@@ -214,6 +218,8 @@ _reg_attempts = {}
 @auth.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
+        if registration_gate.is_paused():
+            return jsonify({'success': False, 'message': registration_gate.MAINTENANCE_TEXT}), 403
         if not turnstile_ok():
             flash('Anti-bot verification failed. Please try again.', 'error')
             return render_template('auth/register.html', recaptcha_site_key=RECAPTCHA_SITE_KEY)
@@ -363,6 +369,10 @@ def verify_otp():
                 if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
                     return jsonify({'success': True, 'redirect': redirect_url})
                 return redirect(redirect_url)
+
+            if registration_gate.is_paused():
+                flash(registration_gate.MAINTENANCE_TEXT, 'error')
+                return redirect(url_for('auth.index', register=1))
 
             user = User(
                 name=name, email=email,
