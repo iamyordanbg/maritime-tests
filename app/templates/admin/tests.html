@@ -61,7 +61,7 @@
                             <div class="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
                                 <i class="fa-solid fa-anchor text-xs text-blue-400 opacity-80"></i>
                                 <div class="truncate">
-                                    <p class="text-[11px] font-bold text-white truncate" data-tip="{{ test.title }}">{{ test.title }}</p>
+                                    <p class="tt-title truncate" data-tip="{{ test.title }}">{{ test.title }}</p>
                                     <span class="tt-meta">{{ test.question_count }} questions | <span class="image-count" data-tip="Images saved for this test">{{ image_counts.get(test.id, 0) }} images</span> | <span class="text-blue-400 font-medium">{{ test.level }}</span></span>
                                 </div>
                             </div>
@@ -119,7 +119,7 @@
                             <div class="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
                                 <i class="fa-solid fa-bolt text-xs text-amber-400 opacity-80"></i>
                                 <div class="truncate">
-                                    <p class="text-[11px] font-bold text-white truncate">{{ test.title }}</p>
+                                    <p class="tt-title truncate">{{ test.title }}</p>
                                     <span class="tt-meta">{{ test.question_count }} questions | <span class="image-count" data-tip="Images saved for this test">{{ image_counts.get(test.id, 0) }} images</span> | <span class="text-amber-400 font-medium">{{ test.level }}</span></span>
                                 </div>
                             </div>
