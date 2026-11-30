@@ -35,10 +35,11 @@
 
   <div id="searchResults" style="display:none;margin-bottom:32px"></div>
 
+  {{ tonnage_flow.back_arrow() }}
+
   {{ tonnage_flow.tonnage_flow('showDemoDept', 'fade-in') }}
 
   <div id="deckDept" style="display:none" class="fade-in">
-    {{ tonnage_flow.back_button('hideDept') }}
     <div class="dept-head">
       <div>
         <div class="dept-head-title"><span>⚓</span> Deck Department</div>
@@ -78,7 +79,6 @@
   </div>
 
   <div id="engineDept" style="display:none" class="fade-in">
-    {{ tonnage_flow.back_button('hideDept') }}
     <div class="dept-head">
       <div>
         <div class="dept-head-title"><span>⚙️</span> Engine Department</div>

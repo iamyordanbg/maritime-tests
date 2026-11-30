@@ -62,7 +62,7 @@ def test_library_page_gets_tonnage_for_every_test(db, basic_user, client):
     html = client.get('/library').get_data(as_text=True)
     assert '"tonnage": "over_500"' in html
     assert 'Large vessels' not in html and 'Fishing vessels and small craft' not in html
-    assert html.count('lib-back-btn') >= 3 and 'libBack' in html and 'libBackFromDept' in html
+    assert html.count('class="lib-back-btn"') == 1 and 'libBack' in html   # one arrow for every step and department
     for need in ('showTonnages', 'selectTonnage', 'tonCard-over_500', 'tonCard-up_to_500', 'id="deptSelect"'):
         assert need in html
 
@@ -90,5 +90,5 @@ def test_demo_page_starts_with_maritime_and_gets_tonnage_and_rating_section(db, 
     for need in ('id="libFlow"', 'showTonnages', 'selectTonnage', 'showDemoDept', 'libBack', 'tonCard-over_500'):
         assert need in html
     assert 'Large vessels' not in html and 'dept-back' not in html
-    assert html.count('lib-back-btn') >= 3
+    assert html.count('class="lib-back-btn"') == 1
     assert '"tonnage": "over_500"' in html and '"level_key": "support"' in html

@@ -26,7 +26,7 @@
         </header>
 
         <!-- Content -->
-        <div class="flex-1 overflow-y-auto px-6 py-6 lib-z1">
+        <div class="flex-1 overflow-y-auto px-6 py-6 lib-z1 lib-scroll">
 
             <!-- Search -->
             <div class="fi lib-search-wrap">
@@ -35,12 +35,14 @@
                 
             </div>
 
+            <!-- Back arrow (one place for every step and department) -->
+            {{ tonnage_flow.back_arrow() }}
+
             <!-- Maritime -> tonnage -> department -->
             {{ tonnage_flow.tonnage_flow('showDept') }}
 
             <!-- Deck dept -->
             <div id="deckDept" class="fi lib-dept-section lib-hidden">
-                {{ tonnage_flow.back_button('libBackFromDept') }}
                 <div class="lib-dept-header">
                     <div class="lib-dept-header-title">Deck Department</div>
                     <div id="deckTonnage" class="lib-dept-header-sub"></div>
@@ -51,7 +53,6 @@
 
             <!-- Engine dept -->
             <div id="engineDept" class="fi lib-dept-section lib-hidden">
-                {{ tonnage_flow.back_button('libBackFromDept') }}
                 <div class="lib-dept-header">
                     <div class="lib-dept-header-title">Engine Department</div>
                     <div id="engineTonnage" class="lib-dept-header-sub"></div>

@@ -323,6 +323,7 @@ function showDept(d){
   var sr = document.getElementById('searchResults');
   if (sr) { sr.style.display='none'; sr.innerHTML=''; }
   document.getElementById('libFlow').style.display='none';
+  libScrollTop();
   var sub=document.getElementById(d==='deck'?'deckTonnage':'engineTonnage');
   if(sub) sub.textContent=libTonnageLabel();
   document.getElementById('deckDept').style.display=d==='deck'?'block':'none';

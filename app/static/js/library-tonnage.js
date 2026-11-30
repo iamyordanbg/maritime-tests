@@ -13,6 +13,13 @@ function libTestsFor(cat, levelKey) {
   return TESTS.filter(function (t) { return t.category === cat && t.level_key === levelKey && libTonnageMatches(t); });
 }
 
+// Back at the top of the page: the back arrow then sits at the same screen height in every step and department view.
+function libScrollTop() {
+  window.scrollTo(0, 0);
+  var sc = document.querySelector('.lib-scroll');
+  if (sc) sc.scrollTop = 0;
+}
+
 function libStepOpen(id, open) {
   var el = document.getElementById(id);
   if (el) el.classList.toggle('lib-step-open', open);
@@ -26,8 +33,14 @@ function showTonnages() {
   libStepOpen('libBackStep', true);
 }
 
-// One step back: department choice -> tonnage choice -> Maritime.
+// One step back: department view -> Maritime flow; department choice -> tonnage choice -> Maritime.
 function libBack() {
+  // inside Deck / Engine: back to the Maritime flow exactly as it was left (the arrow itself never moves)
+  var open = ['deckDept', 'engineDept'].some(function (id) {
+    var d = document.getElementById(id);
+    return d && d.style.display === 'block';
+  });
+  if (open) { libBackFromDept(); return; }
   if (document.getElementById('deptSelect').classList.contains('lib-step-open')) {
     libStepOpen('deptSelect', false);
     libTonnage = null;
@@ -48,6 +61,7 @@ function libBackFromDept() {
   var sr = document.getElementById('searchResults');
   if (sr) { sr.style.display = 'none'; sr.innerHTML = ''; }
   hideDept();
+  libScrollTop();
 }
 
 function selectTonnage(key) {

@@ -1,15 +1,11 @@
 {# Maritime -> tonnage -> Deck/Engine steps, shared by the library and the free demo page (animated by static/js/library-tonnage.js).
    dept_action = JS function opened by the Deck / Engine cards; fade_class = the page's own fade-in animation class. #}
 {% import 'layouts/_dept_icons.html' as icons %}
-{# Back arrow, right-aligned under the search row: one step back / back from a department. Same in the library and the demo. action = JS function. #}
-{% macro back_button(action) %}<div class="lib-back-row"><button type="button" class="lib-back-btn" title="Back" aria-label="Back" data-on-click='[["{{ action }}"]]'><svg width="61" height="26" viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M46 12H10M16 6l-6 6 6 6"/></svg></button></div>{% endmacro %}
+{# The ONE back arrow of a page, right-aligned under the search row (identical in the library and the demo; it is never
+   re-created inside a department, so it cannot shift). static/js/library-tonnage.js libBack() decides what "back" means. #}
+{% macro back_arrow() %}<div id="libBackStep" class="lib-step"><div class="lib-step-inner"><div class="lib-back-row"><button type="button" class="lib-back-btn" title="Back" aria-label="Back" data-on-click='[["libBack"]]'><svg width="61" height="26" viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M46 12H10M16 6l-6 6 6 6"/></svg></button></div></div></div>{% endmacro %}
 {% macro tonnage_flow(dept_action, fade_class='fi') %}
 <div id="libFlow" class="{{ fade_class }} lib-dept-select">
-    <div id="libBackStep" class="lib-step">
-        <div class="lib-step-inner">
-            {{ back_button('libBack') }}
-        </div>
-    </div>
     <div id="maritimeStep" class="lib-step lib-step-open">
         <div class="lib-step-inner">
             <div class="lib-dept-grid lib-dept-grid-single">

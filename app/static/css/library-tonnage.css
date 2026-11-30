@@ -31,3 +31,6 @@
 .lib-back-btn:hover, .lib-back-btn:focus-visible { color: #E8A020; background: rgba(232, 160, 32, 0.08); }
 .lib-back-btn:hover svg, .lib-back-btn:focus-visible svg { transform: translateX(-4px); }
 #libBackStep.lib-step-open { margin-bottom: 4px; }
+
+/* The page gets a scrollbar only in long department views: reserve its width so nothing (the back arrow included) shifts sideways */
+.lib-scroll { scrollbar-gutter: stable; }

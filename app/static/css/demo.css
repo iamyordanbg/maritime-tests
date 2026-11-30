@@ -69,3 +69,5 @@ body{background:#071a2e;font-family:'Inter',sans-serif;color:#e8edf2;min-height:
   .demo-cta{flex-direction:column;align-items:stretch;text-align:center;padding:20px 16px;gap:14px}
   .demo-cta-btn{display:block;text-align:center}
 }
+
+html{scrollbar-gutter:stable}   /* same reason as .lib-scroll in library-tonnage.css: the arrow must not shift when a long department view adds a scrollbar */
