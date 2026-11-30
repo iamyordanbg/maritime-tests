@@ -1,6 +1,7 @@
 """Tonnage of a test: required at upload, editable, copied to level copies, passed to the library."""
 import pytest
-from app.models.test import Test
+from app.models.test import Test, TestImage
+from app.models.result import TestResult
 from app.services.tonnage import TONNAGES
 from tests.integration.test_option_images import _xlsx, _login_admin
 
@@ -12,6 +13,8 @@ def _upload(c, title, **extra):
 
 def _cleanup(db, title):
     for t in Test.query.filter_by(title=title).all():
+        TestResult.query.filter_by(test_id=t.id).delete()
+        TestImage.query.filter_by(test_id=t.id).delete()
         db.session.delete(t)
     db.session.commit()
 
