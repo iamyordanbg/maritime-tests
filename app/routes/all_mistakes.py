@@ -56,7 +56,7 @@ def review_all_mistakes(test_id):
     if redirect_resp:
         return redirect_resp
     wrong_ids = svc.mistakes_of(user.id, test, ent)
-    questions = inject_images(test_id, [q for q in test.get_questions() if str(q['id']) in wrong_ids])
+    questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
     excluded = svc.excluded_ids(user.id, test_id)
     return render_template('user/all_mistakes_review.html', user=user, test=test, questions=questions, excluded=excluded,
                            mode=ent['mode'], ends_at=ent['ends_at'])
@@ -90,7 +90,7 @@ def start_all_mistakes(test_id):
         else:
             flash('No mistakes yet - questions you answer wrongly will appear here.', 'success')
         return redirect(url_for(PAGE))
-    questions = inject_images(test_id, [q for q in test.get_questions() if str(q['id']) in wrong_ids])
+    questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
     random.shuffle(questions)
     return render_template('user/test.html', test=test, questions=questions, shuffle=True,
                            test_type=svc.TEST_TYPE, is_demo=False)

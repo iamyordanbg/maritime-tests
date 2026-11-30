@@ -13,7 +13,7 @@ def test_counts_questions_and_pictures_in_questions_and_answers():
     r = count_import(_qs(5, {'question': 3, 'answer': 2}))
     assert r == {'questions': 3, 'question_pictures': 3, 'answer_pictures': 2, 'pictures_total': 5,
                  'pictures_in_file': 5, 'pictures_unreadable': 0, 'images_stored': 0, 'pictures_merged': 5,
-                 'questions_skipped': None, 'text_boxes_in_file': None, 'text_boxes_in_answers': 0, 'text_boxes_in_questions': 0, 'text_boxes_unread': None}
+                 'questions_no_correct': 0, 'no_correct_rows': [], 'questions_skipped': None, 'text_boxes_in_file': None, 'text_boxes_in_answers': 0, 'text_boxes_in_questions': 0, 'text_boxes_unread': None}
 
 
 def test_merged_pictures_are_reported():

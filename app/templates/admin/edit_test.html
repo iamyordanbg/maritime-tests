@@ -74,6 +74,7 @@
                 {% set qIdx = loop.index0 %}
                 <div class="bg-[#0B132B] border border-slate-700/60 rounded-xl p-4 space-y-2" data-qidx="{{ qIdx }}" data-qid="{{ q.id }}">
                     <p class="text-[13px] font-bold text-slate-400">Question {{ loop.index }}:</p>
+                    {% if not q.options|selectattr('isCorrect')|list %}<p class="et-nocorrect">No correct answer selected — choose one below. Until then this question is not shown to users.</p>{% endif %}
                     <input type="text" value="{{ q.question|e }}"
                         class="q-text w-full bg-[#1C2541] border border-slate-700/60 text-white rounded p-2.5 text-[17px] focus:outline-none focus:border-purple-500">
                     {% if q.image %}

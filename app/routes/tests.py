@@ -35,7 +35,7 @@ def view_result(result_id):
         return redirect(url_for('dashboard.user_dashboard'))
 
     test = Test.query.get_or_404(result.test_id)
-    all_questions = test.get_questions()
+    all_questions = test.get_playable_questions()
     q_map = {str(q['id']): q for q in all_questions}
 
     saved_answers = json.loads(result.answers_json)
@@ -103,7 +103,7 @@ def submit_test(test_id):
 
 def _submit_test_impl(test_id):
     test = Test.query.get_or_404(test_id)
-    all_questions = test.get_questions()
+    all_questions = test.get_playable_questions()
     answers = request.json.get('answers', {})
     test_type = request.json.get('test_type', 'test')
     question_ids = request.json.get('question_ids', [])

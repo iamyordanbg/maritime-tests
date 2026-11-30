@@ -22,6 +22,11 @@ class Test(db.Model):
     def get_questions(self):
         return json.loads(self.questions_json)
 
+    def get_playable_questions(self):
+        """Въпросите, които се дават на потребителите: без тези, чийто верен отговор админът още не е отбелязал."""
+        from app.services.question_review import playable
+        return playable(self.get_questions())
+
 
 class DemoVisit(db.Model):
     """Посещения на демо страницата"""

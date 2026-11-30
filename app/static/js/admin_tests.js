@@ -148,8 +148,15 @@ function renderCounts() {
         note.textContent = note.textContent ? note.textContent + ' ' + lost : lost;
         note.classList.add('is-error'); note.classList.remove('hidden');
     }
+    const noCorrect = sum('questions_no_correct');
+    if (noCorrect > 0) {      // качват се; админът отбелязва верния отговор ръчно в редактора
+        const rows = pick.flatMap(sh => sh.no_correct_rows || []);
+        const nc = noCorrect + ' questions have no marked correct answer (rows ' + rows.slice(0, 30).join(', ') + (rows.length > 30 ? ' …' : '') + '). They are imported; open the test in Edit and choose the correct answer. Until then they are not shown to users.';
+        note.textContent = note.textContent ? note.textContent + ' ' + nc : nc;
+        note.classList.add('is-error'); note.classList.remove('hidden');
+    }
     if (sum('questions_skipped') > 0) {
-        const sk = sum('questions_skipped') + ' rows are not imported (no question, or no marked correct answer) — nothing is guessed.';
+        const sk = sum('questions_skipped') + ' rows are not imported (a row number but no question) — nothing is guessed.';
         note.textContent = note.textContent ? note.textContent + ' ' + sk : sk;
         note.classList.add('is-error'); note.classList.remove('hidden');
     }
@@ -290,6 +297,14 @@ function warnImageResult(data) {
         alert((data.prefix || '') + 'Test saved, but only ' + data.images_saved + ' of ' + data.images_expected + ' images were stored.' + list + ' Delete the test and upload it again.');
     }
     warnUnreadablePictures(data.images_unreadable, data.prefix);
+    warnNoCorrect(data.no_correct, data.prefix);
+}
+
+// Въпроси, качени без верен отговор: кои са (ред във файла) — админът ги отбелязва ръчно в редактора
+function warnNoCorrect(list, prefix) {
+    if (list && list.length) {
+        alert((prefix || '') + list.length + ' question(s) were imported WITHOUT a correct answer (file rows: ' + list.slice(0, 30).map(n => n.row).join(', ') + (list.length > 30 ? ' …' : '') + '). Open the test in Edit and choose the correct answer. Until then these questions are not shown to users.');
+    }
 }
 
 // Снимки във файла, които не са импортирани (непознат формат, векторна схема или няколко снимки на един въпрос)

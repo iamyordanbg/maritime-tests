@@ -38,7 +38,9 @@ def test_colour_still_wins_over_bold(tmp_path):
 
 
 def test_all_bold_is_not_a_marking(tmp_path):
-    assert _correct_positions(parse_xls_colors(_xlsx(tmp_path, 0, all_bold=True))) == [0]    # както преди: първият
+    qs = parse_xls_colors(_xlsx(tmp_path, 0, all_bold=True))
+    assert not any(o['isCorrect'] for o in qs[0]['options'])      # не се налучква първият: въпросът чака ръчно отбелязване
+    assert [n['id'] for n in qs.no_correct] == [1]
 
 
 def test_helper_ignores_partial_none():

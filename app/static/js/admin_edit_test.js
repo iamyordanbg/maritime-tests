@@ -14,6 +14,8 @@ document.getElementById('questionsContainer').addEventListener('change', functio
 
 function markCorrect(radio) {
     const box = radio.closest('[data-qidx]');
+    const warn = box.querySelector('.et-nocorrect');
+    if (warn) warn.remove();                    // верният е избран — предупреждението пада
     box.querySelectorAll('.opt-wrap').forEach(wrap => {
         const r = wrap.querySelector('input[type="radio"]');
         const t = wrap.querySelector('.opt-text');
@@ -36,7 +38,6 @@ async function saveAll() {
             const textInput = wrap.querySelector('.opt-text');
             options.push({ letter: letters[oIdx] || 'x', text: textInput ? textInput.value : '', isCorrect: radio ? radio.checked : false });
         });
-        if (options.length > 0 && !options.some(o => o.isCorrect)) options[0].isCorrect = true;
         updated.push({ id: qId, question: qText, options });
     });
     try {

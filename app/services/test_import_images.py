@@ -29,6 +29,15 @@ class ParsedQuestions(list):
     picture_stats = None
     text_box_stats = None       # {'question': n, 'answer': m} — текстови кутийки (формули), прикачени към въпроси / отговори
     text_boxes_in_file = None   # колко непразни текстови кутийки има във файла (None = неизвестно)
+    skipped_count = None        # редове, които не са въпроси и не се качват (PDF: номер без въпрос); None = не се следи
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.no_correct = []    # [{'id', 'row'}] въпроси без отбелязан верен отговор: качват се, админът ги отбелязва ръчно
+
+    def mark_no_correct(self, question, row):
+        """Запомня въпрос без верен отговор (вече добавен в списъка) и реда му във файла."""
+        self.no_correct.append({'id': question['id'], 'row': row})
 _IMAGE_HEADERS = {'ИЗОБРАЖЕНИЕ', 'ИЗОБРАЖЕНИЯ', 'IMAGE', 'IMAGES'}
 _QUESTION_HEADERS = {'QUESTION', 'ВЪПРОС'}
 _ANSWER_PREFIXES = ('ANSWER', 'ОТГОВОР')
@@ -176,11 +185,13 @@ def parse_image_layout(ws, layout, extra_images=(), boxes=None):
             options.append({'letter': OPT_LETTERS[len(options)] if len(options) < len(OPT_LETTERS) else 'x',
                             'text': text, 'isCorrect': bool(cell.font and cell.font.bold),
                             '_ans_idx': answer_cols.index(col)})
-        if not options or not any(o['isCorrect'] for o in options):
+        if not options:
             skipped.add(r)
             continue
         q_rows.append(r)
         questions.append({'id': len(questions) + 1, 'question': q_text, 'options': options})
+        if not any(o['isCorrect'] for o in options):
+            questions.mark_no_correct(questions[-1], r)          # качва се; верният се отбелязва ръчно
     questions.picture_stats = attach_pictures(questions, q_rows, pictures, answer_cols, '_ans_idx', skipped)
     questions.text_box_stats = attach_text_boxes(questions, q_rows, boxes, answer_cols, '_ans_idx', skipped)
     questions.text_boxes_in_file = None if boxes is None else len(boxes)
@@ -188,7 +199,9 @@ def parse_image_layout(ws, layout, extra_images=(), boxes=None):
         for o in q['options']:
             o.pop('_ans_idx', None)
     if skipped:
-        print(f"PARSE: {len(skipped)} rows skipped (no bold correct answer): {sorted(skipped)[:20]}")
+        print(f"PARSE: {len(skipped)} rows skipped (no answers): {sorted(skipped)[:20]}")
+    if questions.no_correct:
+        print(f"PARSE: {len(questions.no_correct)} questions without a marked correct answer (rows {[n['row'] for n in questions.no_correct][:20]})")
     return questions
 
 

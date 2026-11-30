@@ -43,10 +43,11 @@ def test_new_layout_detected_old_not(tmp_path):
 
 def test_new_layout_questions_bold_and_images(tmp_path):
     qs = parse_xls_colors(_new_layout(tmp_path))
-    assert [q['question'] for q in qs] == ['Q1 text', 'Q2 with picture', 'Q3 picture answers']   # Q4 без верен - пропуснат
+    assert [q['question'] for q in qs] == ['Q1 text', 'Q2 with picture', 'Q3 picture answers', 'Q4 no correct']   # Q4 се качва без верен
+    assert [n['id'] for n in qs.no_correct] == [4]                                                    # и се отбелязва за ръчно избиране
     assert [[o['text'] for o in q['options']] for q in qs][:2] == [['a1', 'b1', 'c1', 'd1'], ['a2', 'b2', 'c2', 'd2']]
     assert [[o['isCorrect'] for o in q['options']] for q in qs] == [
-        [False, False, True, False], [True, False, False, False], [False, False, False, True]]
+        [False, False, True, False], [True, False, False, False], [False, False, False, True], [False] * 4]
     assert [o['letter'] for o in qs[0]['options']] == ['a', 'b', 'c', 'd']                         # колоната CORRECT_ANSWER не е отговор
     assert not qs[0].get('has_image')
     assert qs[1]['has_image'] and qs[1]['_image_data'][1] == 'png'
@@ -81,8 +82,8 @@ def test_old_layout_unchanged(tmp_path):
     assert [o['isCorrect'] for o in qs[0]['options']] == [False, True, False] and not qs[0].get('has_image')
 
 
-def test_picture_of_skipped_question_does_not_replace_previous_question_picture(tmp_path):
-    """Въпрос без верен отговор се пропуска; снимката му не бива да се залепи върху предишния въпрос."""
+def test_picture_of_question_without_correct_stays_with_its_own_question(tmp_path):
+    """Въпрос без верен отговор се качва; снимката му е негова и не бива да се залепи върху предишния въпрос."""
     wb = openpyxl.Workbook(); ws = wb.active
     ws.append(['ИЗОБРАЖЕНИЕ', 'QUESTION', 'ANSWER_1', 'ANSWER_2'])
     ws.append([None, 'Q1', 'a', 'b'])
@@ -92,6 +93,6 @@ def test_picture_of_skipped_question_does_not_replace_previous_question_picture(
     _put(ws, _png('blue', (60, 40)), 'A3')                 # снимка на пропуснатия въпрос
     p = tmp_path / 'skip.xlsx'; wb.save(p)
     qs = parse_xls_colors(str(p))
-    assert len(qs) == 1
-    img, fmt = qs[0]['_image_data']
-    assert Image.open(io.BytesIO(img)).size == (40, 30)    # остава собствената снимка на Q1, не (60, 40)
+    assert len(qs) == 2 and [n['id'] for n in qs.no_correct] == [2]
+    assert Image.open(io.BytesIO(qs[0]['_image_data'][0])).size == (40, 30)    # остава собствената снимка на Q1
+    assert Image.open(io.BytesIO(qs[1]['_image_data'][0])).size == (60, 40)    # снимката на Q2 е при Q2

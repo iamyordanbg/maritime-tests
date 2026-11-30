@@ -55,6 +55,7 @@ def parse_xls_colors(filepath, sheet=None):
             questions.extend(_parsed)
             questions.picture_stats = _parsed.picture_stats
             questions.text_box_stats, questions.text_boxes_in_file = _parsed.text_box_stats, _parsed.text_boxes_in_file
+            questions.no_correct = _parsed.no_correct
             questions.pictures_in_file = count_pictures(filepath, ws.title)
             return questions
 
@@ -112,12 +113,11 @@ def parse_xls_colors(filepath, sheet=None):
             mark_correct_by_bold(options)
             if _ccol is not None and _ccol < len(row):
                 apply_correct_number(options, row[_ccol].value)
-            if options and not any(o['isCorrect'] for o in options):
-                options[0]['isCorrect'] = True
-
             q_id = len(questions) + 1  # 1, 2, 3... последователно
             q = {'id': q_id, 'question': q_text, 'options': options}
             questions.append(q)
+            if options and not any(o['isCorrect'] for o in options):
+                questions.mark_no_correct(q, r_idx)         # без верен: качва се, отбелязва се ръчно (не се налучква)
 
         print(f"PARSE: Question rows found: {q_rows_found}")
         # ВСИЧКИ снимки се свързват с въпросите/отговорите (най-близкия предхождащ ред; няколко на едно място се слепват)
@@ -182,11 +182,10 @@ def parse_xls_colors(filepath, sheet=None):
             mark_correct_by_bold(options)
             if _ccol is not None:
                 apply_correct_number(options, ws.cell(r, _ccol).value)
-            if options and not any(o['isCorrect'] for o in options):
-                options[0]['isCorrect'] = True
-
             q = {'id': len(questions) + 1, 'question': q_text, 'options': options}
             questions.append(q)
+            if options and not any(o['isCorrect'] for o in options):
+                questions.mark_no_correct(q, r + 1)         # без верен: качва се, отбелязва се ръчно (не се налучква)
 
         # Снимките в .xls не се четат от xlrd — вземат се директно от файла и се свързват както при .xlsx
         from app.services.test_import_images import attach_pictures
@@ -265,7 +264,8 @@ def force_upload():
                     'images_expected': len(images_to_save) * len(created),
                     'images_saved': sum(c['images_saved'] for c in created),
                     'images_failed': created[0]['images_failed'],
-                    'images_unreadable': pending.get('images_unreadable', 0)})
+                    'images_unreadable': pending.get('images_unreadable', 0),
+                    'no_correct': pending.get('no_correct', [])})
 
 # toggle_demo route removed - use /admin/demo/toggle/<id>
 
@@ -316,6 +316,7 @@ def upload_sheets(filepath, sheets, title, category, level, tonnage):
                           'images_saved': sum(c['images_saved'] for c in created),
                           'images_failed': created[0]['images_failed'],
                           'images_unreadable': unreadable_pictures(questions) or 0,
+                          'no_correct': questions.no_correct,
                           'tests_created': len(created), 'levels': [c['level'] for c in created]})
     finally:
         try: os.remove(filepath)
@@ -391,7 +392,8 @@ def upload_test():
                     'tonnage': tonnage,
                     'title': final_title,
                     'images': images_to_save,
-                    'images_unreadable': unreadable
+                    'images_unreadable': unreadable,
+                    'no_correct': questions.no_correct
                 }
                 _pending_file = f'/tmp/pending_upload_{session.get("user_id","admin")}.json'
                 with open(_pending_file, 'w') as _pf:
@@ -431,7 +433,7 @@ def upload_test():
         return jsonify({'success': True, 'total': len(questions), 'title': final_title,
                         'images_expected': len(images_to_save) * len(created),
                         'images_saved': images_saved, 'images_failed': created[0]['images_failed'],
-                        'images_unreadable': unreadable, 'tests_created': len(created),
+                        'images_unreadable': unreadable, 'no_correct': questions.no_correct, 'tests_created': len(created),
                         'levels': [c['level'] for c in created]})
     except Exception as e:
         try: os.remove(filepath)
@@ -506,8 +508,7 @@ def save_test_questions(test_id):
                     correct_found = True
                 elif opt.get('isCorrect') and correct_found:
                     opt['isCorrect'] = False
-            if not correct_found and q.get('options'):
-                q['options'][0]['isCorrect'] = True
+            # без верен отговор остава без верен (не се налучква): въпросът чака админа и не се дава на потребителите
 
         test.questions_json = json.dumps(questions, ensure_ascii=False)
         test.question_count = len(questions)

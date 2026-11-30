@@ -438,3 +438,7 @@
 .tt-sheet-btn:hover:not(:disabled) { background: rgba(52,211,153,0.15); }
 .tt-sheet-btn:disabled { opacity: 0.4; cursor: default; }
 .tt-sheets.hidden, .tt-filecount.hidden, .tt-filecount-loading.hidden, .tt-filecount-grid.hidden, .tt-filecount-note.hidden { display: none; }
+
+/* Въпроси без отбелязан верен отговор (качени, чакат админа) */
+.tt-nocorrect { color: #fbbf24; font-weight: 700; }
+.et-nocorrect { color: #fbbf24; font-size: 13px; font-weight: 600; margin: 0; overflow-wrap: anywhere; }

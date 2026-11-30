@@ -6,6 +6,7 @@
 """
 import json
 
+from app.services.question_review import without_correct
 from app.services.test_image_counts import image_counts_by_test
 
 
@@ -26,9 +27,18 @@ def _pair(at_upload, now):
     return {'upload': at_upload, 'now': now, 'state': state}
 
 
+def _no_correct(test):
+    """Колко въпроса на теста са без отбелязан верен отговор (чакат админа). None ако въпросите не могат да се прочетат."""
+    try:
+        return len(without_correct(json.loads(test.questions_json)))
+    except (TypeError, ValueError):
+        return None
+
+
 def card_counters(tests):
-    """{test_id: {'questions': пара, 'images': пара}} за списък от тестове."""
+    """{test_id: {'questions': пара, 'images': пара, 'no_correct': брой}} за списък от тестове."""
     images_now = image_counts_by_test()
     return {t.id: {'questions': _pair(t.questions_at_upload, _current_questions(t)),
-                   'images': _pair(t.images_at_upload, images_now.get(t.id, 0))}
+                   'images': _pair(t.images_at_upload, images_now.get(t.id, 0)),
+                   'no_correct': _no_correct(t)}
             for t in tests}

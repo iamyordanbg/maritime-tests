@@ -36,7 +36,7 @@ def take_test(test_id):
     locked, _owning_grant = test_access_lock(user, test_id)
     if locked:
         return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
-    questions = test.get_questions()
+    questions = test.get_playable_questions()
     questions = inject_images(test_id, questions)
     shuffle = request.args.get('shuffle') == 'true'
     if shuffle:
@@ -96,7 +96,7 @@ def test_mistakes(test_id):
         return redirect(url_for('dashboard.user_dashboard'))
 
     # Събери грешно отговорените въпроси
-    all_questions = test.get_questions()
+    all_questions = test.get_playable_questions()
     q_map = {str(q['id']): q for q in all_questions}
 
     # Въпрос се включва в грешките ако е грешен в ПОНЕ ЕДИН от последните 2 теста
@@ -190,7 +190,7 @@ def simulator(test_id):
         if locked:
             return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
 
-    questions = test.get_questions()
+    questions = test.get_playable_questions()
     questions = inject_images(test_id, questions)
     sim = simulator_for(test.level)  # брой въпроси и минути според нивото на теста (plans.py)
     # покриване на целия тест: най-рядко виждани въпроси първи (виж services/simulator_pick.py), разбъркани
@@ -208,7 +208,7 @@ def demo_test(test_id):
         flash('This test is no longer available as a demo. Choose another test from the list.', 'warning')
         return redirect(url_for('auth.demo'))
     mode = request.args.get('mode', 'test')
-    questions = test.get_questions()
+    questions = test.get_playable_questions()
     questions = inject_images(test_id, questions)
 
     # Маркетингово решение: демото (публичната /demo секция, зареждана от
@@ -225,7 +225,7 @@ def demo_test(test_id):
 def demo_submit(test_id):
     """Оценяване на демо тест - без регистрация"""
     test = Test.query.get_or_404(test_id)
-    all_questions = test.get_questions()
+    all_questions = test.get_playable_questions()
     answers = request.json.get('answers', {})
     answers_norm = {str(k): int(v) for k, v in answers.items()}
     score = 0

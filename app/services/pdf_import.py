@@ -7,8 +7,8 @@
   * верен отговор = текст с цвят, различен от черен (същото правило като при Excel);
   * снимка = изображение в страницата, към клетката, в която е центърът ѝ: в колона на въпроса -> снимка на въпроса,
     в колона на отговор -> снимка на ТОЗИ отговор (attach_pictures — същото като при Excel).
-Нищо не се налучква: въпрос без отбелязан верен отговор се пропуска и се брои (skipped_count), снимка извън таблицата
-се брои като непрочетена. Сканиран PDF (само картинки, без текст) се отказва с ясна грешка.
+Нищо не се налучква: въпрос без отбелязан верен отговор се качва без верен (questions.no_correct) и се отбелязва ръчно;
+ред с номер, но без въпрос, се пропуска и се брои (skipped_count); снимка извън таблицата се брои като непрочетена. Сканиран PDF (само картинки, без текст) се отказва с ясна грешка.
 """
 import io
 import re
@@ -144,11 +144,13 @@ def parse_pdf(filepath, sheet=None):
                         continue
                     options.append({'letter': OPT_LETTERS[len(options)] if len(options) < len(OPT_LETTERS) else 'x',
                                     'text': text, 'isCorrect': marked, '_ai': ai})
-                if not options or not any(o['isCorrect'] for o in options):
-                    skipped_rows.add(row_no)                     # нищо не се налучква
+                if not options:
+                    skipped_rows.add(row_no)
                     continue
                 q_rows.append(row_no)
                 questions.append({'id': len(questions) + 1, 'question': q_text, 'options': options})
+                if not any(o['isCorrect'] for o in options):
+                    questions.mark_no_correct(questions[-1], row_no)       # качва се; верният се отбелязва ръчно
             pictures.extend((row_base + r + 1, c, data) for r, c, data in pics if r is not None)
             row_base += len(ys) - 1
     finally:
@@ -162,6 +164,6 @@ def parse_pdf(filepath, sheet=None):
     for q in questions:
         for o in q['options']:
             o.pop('_ai', None)
-    print(f"PDF: {len(questions)} questions, {len(skipped_rows)} skipped (no marked correct answer), "
+    print(f"PDF: {len(questions)} questions, {len(questions.no_correct)} without correct answer, {len(skipped_rows)} rows skipped, "
           f"{questions.picture_stats} of {in_file} pictures attached")
     return questions
