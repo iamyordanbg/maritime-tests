@@ -1,14 +1,16 @@
 // app/static/js/library-tonnage.js
 // Library steps: Maritime -> tonnage (500 GT or more / Up to 500 GT) -> Deck / Engine.
-// Loaded before library.js, which asks libTestsFor() for the tests of a rank and calls libTonnageLabel().
+// Shared by the library (library.js asks libTestsFor() / libTonnageLabel()) and the free demo page (demo.js uses libTonnageMatches()).
 var libTonnage = null;
 var LIB_TONNAGE_LABELS = { over_500: '500 GT or more', up_to_500: 'Up to 500 GT' };
 
 function libTonnageLabel() { return libTonnage ? LIB_TONNAGE_LABELS[libTonnage] : ''; }
 
 // Tests of the chosen tonnage for one department and level.
+function libTonnageMatches(t) { return t.tonnage === libTonnage; }
+
 function libTestsFor(cat, levelKey) {
-  return TESTS.filter(function (t) { return t.category === cat && t.level_key === levelKey && t.tonnage === libTonnage; });
+  return TESTS.filter(function (t) { return t.category === cat && t.level_key === levelKey && libTonnageMatches(t); });
 }
 
 function libStepOpen(id, open) {

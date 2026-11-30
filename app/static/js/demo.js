@@ -26,7 +26,7 @@ const rankLevelMap = {master:'management',chief:'management',second:'operational
 function getRealTests(rankId, category) {
   category = category || 'deck';
   const levelKey = rankLevelMap[rankId] || 'operational';
-  return demoTests.filter(t => t.category === category && t.level_key === levelKey).sort((a,b) => (b.is_demo?1:0)-(a.is_demo?1:0));
+  return demoTests.filter(t => t.category === category && t.level_key === levelKey && libTonnageMatches(t)).sort((a,b) => (b.is_demo?1:0)-(a.is_demo?1:0));
 }
 
 function renderTestCard(t) {
@@ -117,7 +117,7 @@ function toggleRank(id){
 }
 
 function renderRatings(cat) {
-  const tests = demoTests.filter(t => t.category === cat && t.level_key === 'support');
+  const tests = demoTests.filter(t => t.category === cat && t.level_key === 'support' && libTonnageMatches(t));
   const innerId  = cat === 'deck' ? 'deckRatingsInner'  : 'engineRatingsInner';
   const subId    = cat === 'deck' ? 'deckRatingsSub'    : 'engineRatingsSub';
   const subTxt   = cat === 'deck' ? 'Bosun · Able Seaman · Ordinary Seaman'
@@ -149,7 +149,7 @@ function toggleEngineRatings(){
 }
 
 function showDemoDept(dept){
-  document.getElementById('deptSelect').style.display = 'none';
+  document.getElementById('libFlow').style.display = 'none';   // Maritime / tonnage / department steps
   if(dept==='deck'){
     document.getElementById('deckDept').style.display = 'block';
     renderDeckRanks();

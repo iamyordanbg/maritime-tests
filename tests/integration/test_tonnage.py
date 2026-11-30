@@ -80,3 +80,14 @@ def test_rating_level_tests_go_to_the_ratings_section_of_their_department(db, ba
                 headers={'X-Requested-With': 'XMLHttpRequest'})
     html = client.get('/library').get_data(as_text=True)
     assert '"level_key": "rating_deck"' in html
+
+
+def test_demo_page_starts_with_maritime_and_gets_tonnage_and_rating_section(db, demo_test, client):
+    demo_test.tonnage = 'over_500'
+    demo_test.level = 'Rating Level'
+    db.session.commit()
+    html = client.get('/demo').get_data(as_text=True)
+    for need in ('id="libFlow"', 'showTonnages', 'selectTonnage', 'showDemoDept', 'libBack', 'tonCard-over_500'):
+        assert need in html
+    assert 'Large vessels' not in html
+    assert '"tonnage": "over_500"' in html and '"level_key": "support"' in html

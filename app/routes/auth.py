@@ -622,6 +622,7 @@ def demo():
         'master': 'master', 'Капитанско ниво': 'master',
         'Support Level': 'support', 'support level': 'support',
         'support': 'support',
+        'Rating Level': 'support',   # demo ratings section
     }
     tests_data = []
     for t in demo_tests_raw:
@@ -632,7 +633,8 @@ def demo():
         tests_data.append({
             'id': t.id, 'title': t.title, 'category': cat,
             'level_key': level_key, 'question_count': t.question_count,
-            'is_demo': t.is_demo, 'simulator_label': simulator_label(t.level)
+            'is_demo': t.is_demo, 'simulator_label': simulator_label(t.level),
+            'tonnage': t.tonnage
         })
     return render_template('demo.html', demo_tests=tests_data, recaptcha_site_key=RECAPTCHA_SITE_KEY)
 

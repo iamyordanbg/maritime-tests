@@ -5,9 +5,10 @@
 <link rel="stylesheet" href="{{ static_url('css/dept-cards.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/rank-badge.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/demo.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/library-tonnage.css') }}">
 {% endblock %}
 {% block body %}
-{% import 'layouts/_dept_icons.html' as dept_icons %}
+{% import 'layouts/_tonnage_flow.html' as tonnage_flow %}
 
 <div style="position:fixed;inset:0;z-index:0;background-image:url('{{ url_for("static", filename="img/lighthouse.png") }}');background-size:cover;background-position:center;filter:blur(4px) brightness(0.4);transform:scale(1.05)"></div>
 <div style="position:fixed;inset:0;z-index:0;background:rgba(7,26,46,0.65)"></div>
@@ -34,20 +35,7 @@
 
   <div id="searchResults" style="display:none;margin-bottom:32px"></div>
 
-  <div id="deptSelect" class="lib-dept-select fade-in">
-    <div class="lib-dept-grid">
-      <div class="dept-btn lib-dept-btn" id="deckBtn" data-on-click='[["showDemoDept","deck"]]'>
-        <div class="lib-dept-icon-wrap">{{ dept_icons.deck_icon(77) }}</div>
-        <div class="lib-dept-title">Deck</div>
-        <div class="lib-dept-subtitle">Navigation · Cargo · Safety</div>
-      </div>
-      <div class="dept-btn lib-dept-btn" id="engineBtn" data-on-click='[["showDemoDept","engine"]]'>
-        <div class="lib-dept-icon-wrap">{{ dept_icons.engine_icon(77) }}</div>
-        <div class="lib-dept-title">Engine</div>
-        <div class="lib-dept-subtitle">Machinery · Electro · Systems</div>
-      </div>
-    </div>
-  </div>
+  {{ tonnage_flow.tonnage_flow('showDemoDept', 'fade-in') }}
 
   <div id="deckDept" style="display:none" class="fade-in">
     <div class="dept-head">
@@ -134,5 +122,6 @@
 <script>
 window.DEMO_DATA = { tests: {{ demo_tests | tojson | default("[]") | safe }} };
 </script>
+<script src="{{ static_url('js/library-tonnage.js') }}"></script>
 <script src="{{ static_url('js/demo.js') }}"></script>
 {% endblock %}

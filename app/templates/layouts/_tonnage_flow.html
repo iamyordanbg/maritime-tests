@@ -1,0 +1,53 @@
+{# Maritime -> tonnage -> Deck/Engine steps, shared by the library and the free demo page (animated by static/js/library-tonnage.js).
+   dept_action = JS function opened by the Deck / Engine cards; fade_class = the page's own fade-in animation class. #}
+{% import 'layouts/_dept_icons.html' as icons %}
+{% macro tonnage_flow(dept_action, fade_class='fi') %}
+<div id="libFlow" class="{{ fade_class }} lib-dept-select">
+    <div id="libBackStep" class="lib-step">
+        <div class="lib-step-inner">
+            <button type="button" class="lib-back-bar" title="Back" aria-label="Back" data-on-click='[["libBack"]]'><span></span></button>
+        </div>
+    </div>
+    <div id="maritimeStep" class="lib-step lib-step-open">
+        <div class="lib-step-inner">
+            <div class="lib-dept-grid lib-dept-grid-single">
+                <div class="dept-btn lib-dept-btn" data-on-click='[["showTonnages"]]'>
+                    <div class="lib-dept-icon-wrap">{{ icons.ship_icon(77) }}</div>
+                    <div class="lib-dept-title">Maritime</div>
+                    <div class="lib-dept-subtitle">Seafarer certification tests</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="tonnageStep" class="lib-step">
+        <div class="lib-step-inner">
+            <div class="lib-dept-grid">
+                <div id="tonCard-over_500" class="dept-btn lib-dept-btn lib-ton-card" data-on-click='[["selectTonnage","over_500"]]'>
+                    <div class="lib-dept-icon-wrap">{{ icons.large_ship_icon(77) }}</div>
+                    <div class="lib-dept-title">500 GT or more</div>
+                </div>
+                <div id="tonCard-up_to_500" class="dept-btn lib-dept-btn lib-ton-card" data-on-click='[["selectTonnage","up_to_500"]]'>
+                    <div class="lib-dept-icon-wrap">{{ icons.trawler_icon(77) }}</div>
+                    <div class="lib-dept-title">Up to 500 GT</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="deptSelect" class="lib-step">
+        <div class="lib-step-inner">
+            <div class="lib-dept-grid lib-dept-grid-gap">
+                <div class="dept-btn lib-dept-btn" data-on-click='[["{{ dept_action }}","deck"]]'>
+                    <div class="lib-dept-icon-wrap">{{ icons.deck_icon(77) }}</div>
+                    <div class="lib-dept-title">Deck</div>
+                    <div class="lib-dept-subtitle">Navigation · Cargo · Safety</div>
+                </div>
+                <div class="dept-btn lib-dept-btn" data-on-click='[["{{ dept_action }}","engine"]]'>
+                    <div class="lib-dept-icon-wrap">{{ icons.engine_icon(77) }}</div>
+                    <div class="lib-dept-title">Engine</div>
+                    <div class="lib-dept-subtitle">Machinery · Electro · Systems</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endmacro %}
