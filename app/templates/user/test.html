@@ -91,7 +91,7 @@
             </p>
             {% if q.image %}
             <div class="mt-3">
-                <img src="{{ q.image }}" alt="Question image" class="q-image rounded-xl mx-auto border border-slate-700/40 transition" loading="lazy" data-on-click='[["toggleLightbox","$src"]]'>
+                <img src="{{ q.image }}" alt="Question image" class="q-image rounded-xl mx-auto border border-slate-700/40 transition" loading="lazy" data-on-click='[["toggleLightbox","$src","$this"]]'>
             </div>
             {% endif %}
             <div class="space-y-2" style="margin-top:20px">

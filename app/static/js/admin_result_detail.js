@@ -9,7 +9,7 @@ document.querySelectorAll('.review-theme-btn').forEach(btn => {
     btn.addEventListener('click', () => setReviewTheme(btn.dataset.reviewTheme));
 });
 document.querySelectorAll('[data-lightbox-trigger]').forEach(img => {
-    img.addEventListener('click', function() { toggleLightbox(this.src); });
+    img.addEventListener('click', function() { toggleLightbox(this.src, this); });
 });
 
 function toggleReviewPrefsPanel() {

@@ -1,13 +1,13 @@
 /* Shared question-image viewer — see js/image-lightbox.js */
 .img-lightbox {
     display: none; position: fixed; top: 80px; left: 20px; z-index: 9999;
-    background: #1C2541; border: 1px solid rgba(100,116,139,0.4); border-radius: 16px;
-    padding: 12px; box-shadow: 0 25px 60px rgba(0,0,0,0.6); cursor: move;
+    background: var(--lb-bg, #1C2541); border: 1px solid var(--lb-border, rgba(100,116,139,0.4)); border-radius: 16px;
+    padding: 12px; box-shadow: var(--lb-shadow, 0 25px 60px rgba(0,0,0,0.6)); cursor: move;
     max-width: calc(100vw - 16px); touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .img-lightbox.open { display: block; }
 .img-lightbox-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.img-lightbox-label { color: #94a3b8; font-size: 11px; font-weight: bold; }
+.img-lightbox-label { color: var(--lb-label, #94a3b8); font-size: 11px; font-weight: bold; }
 .img-lightbox-close {
     background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #f87171;
     border-radius: 8px; width: 36px; height: 36px; cursor: pointer; font-size: 16px; line-height: 1;

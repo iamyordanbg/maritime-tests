@@ -533,7 +533,7 @@ function reviewAnswers() {
         const imgHtml = q.image ? `
             <div class="mt-2 mb-2">
                 <img src="${q.image}" class="q-image"
-                     onclick="toggleLightbox(this.src)">
+                     onclick="toggleLightbox(this.src, this)">
             </div>` : '';
 
         let html = `
