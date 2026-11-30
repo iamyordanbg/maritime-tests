@@ -111,7 +111,7 @@ function renderSheets() {
         nums.className = 'tt-sheet-nums';
         if (sh.error) { nums.textContent = 'cannot be read: ' + sh.error; nums.classList.add('is-error'); }
         else if (!sh.questions) nums.textContent = 'no questions';
-        else nums.textContent = sh.questions + ' questions · ' + sh.pictures_total + ' pictures';
+        else nums.textContent = sh.questions + ' questions · ' + sh.pictures_total + ' pictures · ' + sh.answer_pictures + ' in answers';
         const btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'tt-sheet-btn';
         btn.dataset.empty = sh.questions ? '0' : '1'; btn.disabled = !sh.questions;

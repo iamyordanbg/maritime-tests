@@ -47,6 +47,25 @@ def test_preview_lists_every_sheet_with_its_own_counts(db, admin_user, app, tmp_
     assert (d['questions'], d['pictures_total']) == (5, 4)          # общо за листовете с въпроси
 
 
+def test_preview_counts_pictures_in_answers_per_sheet(db, admin_user, app, tmp_path):
+    """Лист 'А': 1 снимка във въпрос + 2 в отговори. Лист 'Б': само във въпрос (0 в отговори)."""
+    wb = openpyxl.Workbook()
+    a = wb.active; a.title = 'А'
+    a.append(['ИЗОБРАЖЕНИЕ', 'QUESTION', 'ANSWER_1', 'ANSWER_2'])
+    a.append([None, 'Q1', None, None]); a['C2'].font = Font(bold=True)
+    for anchor in ('A2', 'C2', 'D2'):
+        img = _png(); img.anchor = anchor; a.add_image(img)
+    b = wb.create_sheet('Б')
+    b.append(['ИЗОБРАЖЕНИЕ', 'QUESTION', 'ANSWER_1', 'ANSWER_2'])
+    b.append([None, 'Q2', 'a', 'b']); b['C2'].font = Font(bold=True)
+    img = _png(); img.anchor = 'A2'; b.add_image(img)
+    p = tmp_path / 'ans.xlsx'; wb.save(p)
+    c = _login_admin(app, admin_user)
+    sheets = {s['name']: s for s in _post(c, '/admin/tests/preview', p).get_json()['sheets']}
+    assert (sheets['А']['question_pictures'], sheets['А']['answer_pictures'], sheets['А']['pictures_total']) == (1, 2, 3)
+    assert (sheets['Б']['question_pictures'], sheets['Б']['answer_pictures'], sheets['Б']['pictures_total']) == (1, 0, 1)
+
+
 def test_upload_each_selected_sheet_becomes_its_own_test(db, admin_user, app, tmp_path):
     c = _login_admin(app, admin_user)
     r = _post(c, '/admin/tests/upload', _book(tmp_path), title='Book', category='deck',
