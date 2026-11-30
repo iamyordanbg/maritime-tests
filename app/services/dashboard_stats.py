@@ -241,6 +241,17 @@ def compute_dashboard_view_data(user):
     }
 
 
+# Rating Level has its own library section per department (library.js: DECK_RATINGS / ENGINE_RATINGS)
+RATING_LEVEL_KEYS = {'deck': 'rating_deck', 'engine': 'rating_engine'}
+
+
+def library_level_key(level, cat, level_map):
+    """Library section key of a test: Rating Level -> the department's ratings section, others via LEVEL_MAP."""
+    if (level or '').strip() == 'Rating Level':
+        return RATING_LEVEL_KEYS[cat]
+    return level_map.get(level) or level_map.get((level or '').strip()) or 'operational'
+
+
 def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test_title):
     """Business логика за library() route — извлечена от
     app/routes/dashboard.py (Правило 4). Session четенето (gold_flow) става
@@ -295,10 +306,10 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
     from app.routes.dashboard import LEVEL_MAP
     tests_data = []
     for t in all_tests_raw:
-        level_key = LEVEL_MAP.get(t.level) or LEVEL_MAP.get((t.level or '').strip()) or 'operational'
         cat = (t.category or '').lower().strip()
         if cat not in ('deck', 'engine'):
             cat = 'deck' if 'deck' in cat or 'палуб' in cat else 'engine'
+        level_key = library_level_key(t.level, cat, LEVEL_MAP)
         tests_data.append({
             'id': t.id, 'title': t.title, 'category': cat,
             'level_key': level_key, 'question_count': t.question_count,

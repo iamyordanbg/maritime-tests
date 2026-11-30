@@ -65,3 +65,18 @@ def test_library_page_gets_tonnage_for_every_test(db, basic_user, client):
     assert html.count('lib-back-bar') >= 3 and 'libBack' in html and 'libBackFromDept' in html
     for need in ('showTonnages', 'selectTonnage', 'tonCard-over_500', 'tonCard-up_to_500', 'id="deptSelect"'):
         assert need in html
+
+
+def test_rating_level_tests_go_to_the_ratings_section_of_their_department(db, basic_user, client):
+    from app.services.dashboard_stats import library_level_key
+    from app.routes.dashboard import LEVEL_MAP
+    assert library_level_key('Rating Level', 'deck', LEVEL_MAP) == 'rating_deck'
+    assert library_level_key('Rating Level', 'engine', LEVEL_MAP) == 'rating_engine'
+    assert library_level_key('Management Level', 'deck', LEVEL_MAP) == 'management'
+    t = Test.query.filter_by(title='Fixture Test').one()
+    t.level = 'Rating Level'
+    db.session.commit()
+    client.post('/login', data={'email': 'basic@test.bg', 'password': 'Test123'},
+                headers={'X-Requested-With': 'XMLHttpRequest'})
+    html = client.get('/library').get_data(as_text=True)
+    assert '"level_key": "rating_deck"' in html
