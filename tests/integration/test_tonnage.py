@@ -61,5 +61,7 @@ def test_library_page_gets_tonnage_for_every_test(db, basic_user, client):
                 headers={'X-Requested-With': 'XMLHttpRequest'})
     html = client.get('/library').get_data(as_text=True)
     assert '"tonnage": "over_500"' in html
+    assert 'Large vessels' not in html and 'Fishing vessels and small craft' not in html
+    assert html.count('lib-back-bar') >= 3 and 'libBack' in html and 'libBackFromDept' in html
     for need in ('showTonnages', 'selectTonnage', 'tonCard-over_500', 'tonCard-up_to_500', 'id="deptSelect"'):
         assert need in html

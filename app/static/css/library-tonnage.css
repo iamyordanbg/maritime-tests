@@ -20,3 +20,10 @@
   .lib-dept-title { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .lib-step, .lib-ton-card { transition: none; } }
+
+/* Back: a thin horizontal bar (tap area >= 36px) shown once Maritime is opened and in every department view */
+.lib-back-bar { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 120px; height: 36px;
+  margin: 0 auto; padding: 0; background: none; border: 0; cursor: pointer; }
+.lib-back-bar span { display: block; width: 56px; height: 4px; border-radius: 4px; background: rgba(232, 237, 242, 0.4); transition: background .2s, width .2s; }
+.lib-back-bar:hover span, .lib-back-bar:focus-visible span { background: #E8A020; width: 72px; }
+#libBackStep.lib-step-open { margin-bottom: 4px; }

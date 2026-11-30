@@ -37,6 +37,11 @@
 
             <!-- Maritime -> tonnage -> department (animated steps, static/js/library-tonnage.js) -->
             <div id="libFlow" class="fi lib-dept-select">
+                <div id="libBackStep" class="lib-step">
+                    <div class="lib-step-inner">
+                        <button type="button" class="lib-back-bar" title="Back" aria-label="Back" data-on-click='[["libBack"]]'><span></span></button>
+                    </div>
+                </div>
                 <div id="maritimeStep" class="lib-step lib-step-open">
                     <div class="lib-step-inner">
                         <div class="lib-dept-grid lib-dept-grid-single">
@@ -54,12 +59,10 @@
                             <div id="tonCard-over_500" class="dept-btn lib-dept-btn lib-ton-card" data-on-click='[["selectTonnage","over_500"]]'>
                                 <div class="lib-dept-icon-wrap">{{ dept_icons.large_ship_icon(77) }}</div>
                                 <div class="lib-dept-title">500 GT or more</div>
-                                <div class="lib-dept-subtitle">Large vessels</div>
                             </div>
                             <div id="tonCard-up_to_500" class="dept-btn lib-dept-btn lib-ton-card" data-on-click='[["selectTonnage","up_to_500"]]'>
                                 <div class="lib-dept-icon-wrap">{{ dept_icons.trawler_icon(77) }}</div>
                                 <div class="lib-dept-title">Up to 500 GT</div>
-                                <div class="lib-dept-subtitle">Fishing vessels and small craft</div>
                             </div>
                         </div>
                     </div>
@@ -85,6 +88,7 @@
             <!-- Deck dept -->
             <div id="deckDept" class="fi lib-dept-section lib-hidden">
                 <div class="lib-dept-header">
+                    <button type="button" class="lib-back-bar" title="Back" aria-label="Back" data-on-click='[["libBackFromDept"]]'><span></span></button>
                     <div class="lib-dept-header-title">Deck Department</div>
                     <div id="deckTonnage" class="lib-dept-header-sub"></div>
                 </div>
@@ -95,6 +99,7 @@
             <!-- Engine dept -->
             <div id="engineDept" class="fi lib-dept-section lib-hidden">
                 <div class="lib-dept-header">
+                    <button type="button" class="lib-back-bar" title="Back" aria-label="Back" data-on-click='[["libBackFromDept"]]'><span></span></button>
                     <div class="lib-dept-header-title">Engine Department</div>
                     <div id="engineTonnage" class="lib-dept-header-sub"></div>
                 </div>

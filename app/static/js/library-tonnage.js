@@ -21,6 +21,31 @@ function showTonnages() {
   m.classList.remove('lib-step-open');
   m.classList.add('lib-step-closed');
   libStepOpen('tonnageStep', true);
+  libStepOpen('libBackStep', true);
+}
+
+// One step back: department choice -> tonnage choice -> Maritime.
+function libBack() {
+  if (document.getElementById('deptSelect').classList.contains('lib-step-open')) {
+    libStepOpen('deptSelect', false);
+    libTonnage = null;
+    Object.keys(LIB_TONNAGE_LABELS).forEach(function (k) {
+      document.getElementById('tonCard-' + k).classList.remove('is-chosen', 'is-faded');
+    });
+    return;
+  }
+  libStepOpen('tonnageStep', false);
+  libStepOpen('libBackStep', false);
+  var m = document.getElementById('maritimeStep');
+  m.classList.remove('lib-step-closed');
+  m.classList.add('lib-step-open');
+}
+
+// From a department's tests back to the Maritime flow, exactly as it was left.
+function libBackFromDept() {
+  var sr = document.getElementById('searchResults');
+  if (sr) { sr.style.display = 'none'; sr.innerHTML = ''; }
+  hideDept();
 }
 
 function selectTonnage(key) {
@@ -34,4 +59,4 @@ function selectTonnage(key) {
 }
 
 // Search jumps straight to a test: show the flow state of that test's tonnage.
-function libSetTonnage(key) { libTonnage = key; }
+function libSetTonnage(key) { showTonnages(); selectTonnage(key); }
