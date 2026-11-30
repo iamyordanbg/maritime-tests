@@ -41,7 +41,7 @@
             <!-- Deck dept -->
             <div id="deckDept" class="fi lib-dept-section lib-hidden">
                 <div class="lib-dept-header">
-                    <button type="button" class="lib-back-bar" title="Back" aria-label="Back" data-on-click='[["libBackFromDept"]]'><span></span></button>
+                    {{ tonnage_flow.back_button('libBackFromDept') }}
                     <div class="lib-dept-header-title">Deck Department</div>
                     <div id="deckTonnage" class="lib-dept-header-sub"></div>
                 </div>
@@ -52,7 +52,7 @@
             <!-- Engine dept -->
             <div id="engineDept" class="fi lib-dept-section lib-hidden">
                 <div class="lib-dept-header">
-                    <button type="button" class="lib-back-bar" title="Back" aria-label="Back" data-on-click='[["libBackFromDept"]]'><span></span></button>
+                    {{ tonnage_flow.back_button('libBackFromDept') }}
                     <div class="lib-dept-header-title">Engine Department</div>
                     <div id="engineTonnage" class="lib-dept-header-sub"></div>
                 </div>
