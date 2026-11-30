@@ -84,6 +84,7 @@ function renderDeckRanks(){
       </div>
     </div>`;
   }).join('');
+  renderRatings('deck');          // бадж „N demo“ на Ratings се показва веднага, не само след отваряне
 }
 
 function renderEngineRanks(){
@@ -108,6 +109,7 @@ function renderEngineRanks(){
       </div>
     </div>`;
   }).join('');
+  renderRatings('engine');
 }
 
 function toggleRank(id){
