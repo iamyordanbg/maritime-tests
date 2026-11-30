@@ -1,0 +1,167 @@
+"""Тест от PDF файл — отделно от Excel четенето (parse_xls_colors само го вика за .pdf, нищо друго не се променя).
+
+Поддържа PDF, получен от таблица (напр. Excel -> „Print to PDF“): мрежата на таблицата е нарисувана с тънки черни
+правоъгълници, а текстът е истински текст (не сканирано изображение). Оттам:
+  * редове и колони = мрежата на таблицата (не се предполагат размери — взимат се от самия файл);
+  * колона 0 = номер на реда, колона 1 = въпрос, останалите = отговори (а, б, в, г ...);
+  * верен отговор = текст с цвят, различен от черен (същото правило като при Excel);
+  * снимка = изображение в страницата, към клетката, в която е центърът ѝ: в колона на въпроса -> снимка на въпроса,
+    в колона на отговор -> снимка на ТОЗИ отговор (attach_pictures — същото като при Excel).
+Нищо не се налучква: въпрос без отбелязан верен отговор се пропуска и се брои (skipped_count), снимка извън таблицата
+се брои като непрочетена. Сканиран PDF (само картинки, без текст) се отказва с ясна грешка.
+"""
+import io
+import re
+
+from app.services.test_import_images import OPT_LETTERS, ParsedQuestions, attach_pictures
+
+THIN = 1.5              # pt: правоъгълник по-тънък от това е линия на таблицата
+SNAP = 1.5              # pt: линии на по-малко разстояние са една и съща линия
+LINE_GAP = 3.0          # pt: думи с центрове на такова разстояние (или по-малко) са на един ред (степен/индекс не чупят реда)
+QUESTION_COL, FIRST_ANSWER_COL = 1, 2
+
+
+class PdfLayoutError(ValueError):
+    """Файлът не прилича на таблица с въпроси (няма мрежа или текст)."""
+
+
+def _cluster(values):
+    """Сортирани стойности, слети когато са по-близо от SNAP (средна стойност на групата)."""
+    groups = []
+    for v in sorted(values):
+        if groups and v - groups[-1][-1] <= SNAP:
+            groups[-1].append(v)
+        else:
+            groups.append([v])
+    return [sum(g) / len(g) for g in groups]
+
+
+def _is_black(color):
+    return color is None or all(c < 0.1 for c in (color if isinstance(color, (tuple, list)) else (color,)))
+
+
+def grid(page):
+    """([x на вертикалните линии], [y на хоризонталните линии]) от тънките черни правоъгълници на страницата."""
+    xs, ys = [], []
+    for r in page.rects:
+        if not r.get('fill') or not _is_black(r.get('non_stroking_color')):
+            continue
+        w, h = r['x1'] - r['x0'], r['bottom'] - r['top']
+        if w <= THIN and h > THIN:
+            xs.append((r['x0'] + r['x1']) / 2)
+        elif h <= THIN and w > THIN:
+            ys.append((r['top'] + r['bottom']) / 2)
+    return _cluster(xs), _cluster(ys)
+
+
+def _cell_of(xs, ys, x, y):
+    """(ред, колона) на точка или None, ако е извън мрежата."""
+    col = next((i for i in range(len(xs) - 1) if xs[i] <= x < xs[i + 1]), None)
+    row = next((i for i in range(len(ys) - 1) if ys[i] <= y < ys[i + 1]), None)
+    return None if row is None or col is None else (row, col)
+
+
+def _page_cells(page, xs, ys):
+    """{(ред, колона): [думи]} — думите по клетки (по центъра на думата)."""
+    cells = {}
+    for w in page.extract_words(extra_attrs=['non_stroking_color']):
+        cell = _cell_of(xs, ys, (w['x0'] + w['x1']) / 2, (w['top'] + w['bottom']) / 2)
+        if cell:
+            cells.setdefault(cell, []).append(w)
+    return cells
+
+
+def _text_and_mark(words):
+    """(текст, верен ли е): думите по редове отгоре надолу и отляво надясно; верен = поне половината знаци не са черни."""
+    lines = []
+    for w in sorted(words, key=lambda w: w['top'] + w['bottom']):
+        mid = (w['top'] + w['bottom']) / 2
+        if lines and mid - lines[-1][0] <= LINE_GAP:
+            lines[-1][1].append(w)
+        else:
+            lines.append((mid, [w]))
+    words = [w for _mid, line in lines for w in sorted(line, key=lambda w: w['x0'])]
+    text = re.sub(r'\s+', ' ', ' '.join(w['text'] for w in words)).strip()
+    marked = sum(len(w['text']) for w in words if not _is_black(w.get('non_stroking_color')))
+    total = sum(len(w['text']) for w in words)
+    return text, bool(total) and marked * 2 >= total
+
+
+def _page_pictures(pdfium_page, raw, xs, ys, page_height):
+    """[(ред, колона|None, png_bytes)] на изображенията в страницата; колона/ред None = извън таблицата."""
+    from PIL import Image
+    found = []
+    for obj in pdfium_page.get_objects(filter=[raw.FPDF_PAGEOBJ_IMAGE]):
+        left, bottom, right, top = obj.get_bounds()
+        try:
+            img = obj.get_bitmap(render=True).to_pil().convert('RGBA')
+        except Exception as e:
+            print(f"PDF: cannot decode a picture: {e}")
+            found.append((None, None, None))
+            continue
+        canvas = Image.new('RGB', img.size, 'white')           # прозрачният фон става бял (иначе е черен на тъмна тема)
+        canvas.paste(img, mask=img.split()[3])
+        out = io.BytesIO()
+        canvas.save(out, 'PNG')
+        cell = _cell_of(xs, ys, (left + right) / 2, page_height - (top + bottom) / 2)
+        found.append((cell[0] if cell else None, cell[1] if cell else None, out.getvalue()))
+    return found
+
+
+def parse_pdf(filepath, sheet=None):
+    """Като parse_xls_colors, но за PDF: ParsedQuestions със снимките (_image_data/_option_images) и броячите им."""
+    import pdfplumber
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as raw
+
+    questions, q_rows, skipped_rows = ParsedQuestions(), [], set()
+    pictures, answer_cols, row_base, in_file, text_seen = [], [], 0, 0, False
+    pdf_plumber, pdf_render = pdfplumber.open(filepath), pdfium.PdfDocument(filepath)
+    try:
+        for page, rpage in zip(pdf_plumber.pages, pdf_render):
+            xs, ys = grid(page)
+            pics = _page_pictures(rpage, raw, xs, ys, page.height)
+            in_file += len(pics)
+            if len(xs) < FIRST_ANSWER_COL + 2 or len(ys) < 2:        # страница без таблица (напр. празна)
+                continue
+            text_seen = text_seen or bool(page.chars)
+            cols = list(range(FIRST_ANSWER_COL, len(xs) - 1))
+            answer_cols = answer_cols or cols
+            cells = _page_cells(page, xs, ys)
+            pic_cells = {(r, c) for r, c, _d in pics if r is not None}
+            for r in range(len(ys) - 1):
+                row_no = row_base + r + 1
+                q_text, _m = _text_and_mark(cells.get((r, QUESTION_COL), []))
+                has_content = any(cells.get((r, c)) for c in range(len(xs) - 1)) or any(cell[0] == r for cell in pic_cells)
+                if not q_text and (r, QUESTION_COL) not in pic_cells:      # въпрос само със снимка е въпрос; ред без въпрос — не
+                    if has_content and cells.get((r, 0)):
+                        skipped_rows.add(row_no)                           # има номер, но няма въпрос: пропуска се и се брои
+                    continue
+                options = []
+                for ai, c in enumerate(cols):
+                    text, marked = _text_and_mark(cells.get((r, c), []))
+                    if not text and (r, c) not in pic_cells:
+                        continue
+                    options.append({'letter': OPT_LETTERS[len(options)] if len(options) < len(OPT_LETTERS) else 'x',
+                                    'text': text, 'isCorrect': marked, '_ai': ai})
+                if not options or not any(o['isCorrect'] for o in options):
+                    skipped_rows.add(row_no)                     # нищо не се налучква
+                    continue
+                q_rows.append(row_no)
+                questions.append({'id': len(questions) + 1, 'question': q_text, 'options': options})
+            pictures.extend((row_base + r + 1, c, data) for r, c, data in pics if r is not None)
+            row_base += len(ys) - 1
+    finally:
+        pdf_plumber.close()
+        pdf_render.close()
+    if not text_seen:
+        raise PdfLayoutError('The PDF has no table with readable text (a scanned PDF cannot be imported)')
+    questions.picture_stats = attach_pictures(questions, q_rows, pictures, [c for c in answer_cols], '_ai', skipped_rows)
+    questions.pictures_in_file = in_file
+    questions.skipped_count = len(skipped_rows)
+    for q in questions:
+        for o in q['options']:
+            o.pop('_ai', None)
+    print(f"PDF: {len(questions)} questions, {len(skipped_rows)} skipped (no marked correct answer), "
+          f"{questions.picture_stats} of {in_file} pictures attached")
+    return questions

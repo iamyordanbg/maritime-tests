@@ -7,6 +7,8 @@ import os
 
 def sheet_names(filepath):
     """Имената на листовете по ред. Индексът в списъка е индексът, който приема parse_xls_colors(filepath, sheet)."""
+    if filepath.lower().endswith('.pdf'):
+        return [os.path.basename(filepath)]          # PDF е един „лист“ — таблицата във файла
     if filepath.endswith('.xlsx'):
         import openpyxl
         wb = openpyxl.load_workbook(filepath, read_only=True)
@@ -44,6 +46,7 @@ def totals(sheets):
     out['pictures_in_file'] = sum(s.get('pictures_in_file') or 0 for s in used)
     for k in ('text_boxes_in_file', 'text_boxes_in_answers', 'text_boxes_in_questions', 'text_boxes_unread'):
         out[k] = sum(s.get(k) or 0 for s in used)
+    out['questions_skipped'] = sum(s.get('questions_skipped') or 0 for s in used)
     out['pictures_unreadable'] = sum(s.get('pictures_unreadable') or 0 for s in used)
     return out
 

@@ -148,6 +148,11 @@ function renderCounts() {
         note.textContent = note.textContent ? note.textContent + ' ' + lost : lost;
         note.classList.add('is-error'); note.classList.remove('hidden');
     }
+    if (sum('questions_skipped') > 0) {
+        const sk = sum('questions_skipped') + ' rows are not imported (no question, or no marked correct answer) — nothing is guessed.';
+        note.textContent = note.textContent ? note.textContent + ' ' + sk : sk;
+        note.classList.add('is-error'); note.classList.remove('hidden');
+    }
     if (unreadable > 0) {
         const warn = unreadable + ' of ' + sum('pictures_in_file') + ' pictures in the file cannot be imported (unsupported format, a vector drawing, or a question without a marked correct answer).';
         note.textContent = note.textContent ? note.textContent + ' ' + warn : warn;
@@ -193,7 +198,7 @@ async function submitUpload(onlySheets) {
     if (!document.getElementById('uploadTonnage').value) { alert('Choose the vessel tonnage first.'); return; }
 
     const titleVal = document.getElementById('uploadTitle').value;
-    const filename = selectedFile.name.replace('.xlsx','').replace('.xls','');
+    const filename = selectedFile.name.replace(/\.(xlsx|xls|pdf)$/i, '');
     const checkTitle = titleVal || filename;
     if (sheetData.length > 1) { await continueUpload(checkTitle, onlySheets); return; }   // листовете получават свои заглавия
 

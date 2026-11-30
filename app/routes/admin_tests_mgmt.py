@@ -21,9 +21,20 @@ admin_tests_mgmt = Blueprint("admin_tests_mgmt", __name__, url_prefix="/admin")
 from app.services.test_import_images import mark_correct_by_bold
 
 
+UPLOAD_SUFFIXES = ('.xls', '.xlsx', '.pdf')
+
+
+def upload_suffix(file):
+    """Разширението от истинското име на файла (secure_filename маха кирилицата и може да изхвърли и самото разширение)."""
+    return os.path.splitext(file.filename or '')[1].lower()
+
+
 def parse_xls_colors(filepath, sheet=None):
     """Чете XLS/XLSX и открива верни отговори по цвят на шрифта.
     sheet — индекс на лист (0 = първия); без него се чете листът, който е отворен във файла."""
+    if filepath.lower().endswith('.pdf'):          # PDF има собствен четец; Excel кодът по-долу не се променя
+        from app.services.pdf_import import parse_pdf
+        return parse_pdf(filepath, sheet)
     OPT_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
     from app.services.test_import_images import ParsedQuestions
     questions = ParsedQuestions()
@@ -266,9 +277,9 @@ def preview_upload():
     file = request.files.get('file')
     if not file:
         return jsonify({'error': 'No file'}), 400
-    suffix = os.path.splitext(secure_filename(file.filename))[1].lower()
-    if suffix not in ('.xls', '.xlsx'):
-        return jsonify({'error': 'Only .xls and .xlsx files are supported'}), 400
+    suffix = upload_suffix(file)
+    if suffix not in UPLOAD_SUFFIXES:
+        return jsonify({'error': 'Only .xls, .xlsx and .pdf files are supported'}), 400
     fd, filepath = tempfile.mkstemp(suffix=suffix)
     os.close(fd)
     try:
@@ -330,8 +341,12 @@ def upload_test():
     if invalid_levels(level):
         return jsonify({'error': f'Unknown level: {level}'}), 400
 
-    filename = secure_filename(file.filename)
-    filepath = os.path.join(tempfile.gettempdir(), filename)
+    suffix = upload_suffix(file)
+    if suffix not in UPLOAD_SUFFIXES:
+        return jsonify({'error': 'Only .xls, .xlsx and .pdf files are supported'}), 400
+    filename = os.path.basename(file.filename)                 # заглавието по подразбиране — от истинското име (и на кирилица)
+    fd, filepath = tempfile.mkstemp(suffix=suffix)             # разширението се пази и когато secure_filename изхвърли името
+    os.close(fd)
     file.save(filepath)
 
     try:
@@ -342,14 +357,14 @@ def upload_test():
         if sheets:
             from app.services.sheet_import import sheet_names
             if len(sheet_names(filepath)) > 1:
-                return upload_sheets(filepath, sheets, title or filename.replace('.xlsx', '').replace('.xls', ''),
+                return upload_sheets(filepath, sheets, title or os.path.splitext(filename)[0],
                                      category, level, tonnage)
         print(f"UPLOAD: Starting parse of {filename}, size={os.path.getsize(filepath)} bytes")
         questions = parse_xls_colors(filepath, sheets[0] if sheets else None)
         print(f"UPLOAD: Parsed {len(questions)} questions")
         with_img = sum(1 for q in questions if q.get('has_image'))
         print(f"UPLOAD: Questions with images: {with_img}")
-        final_title = title if title else filename.replace('.xls', '').replace('.xlsx', '')
+        final_title = title if title else os.path.splitext(filename)[0]
         
         # Снимките (на въпроси и на отговори) се изваждат от въпросите ПРЕДИ да се запише JSON
         from app.services.test_import_images import collect_images

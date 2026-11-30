@@ -21,6 +21,7 @@ def count_import(questions):
         'pictures_total': stats['question'] + stats['answer'],
         'pictures_in_file': getattr(questions, 'pictures_in_file', None),
         'pictures_unreadable': unreadable_pictures(questions),
+        'questions_skipped': getattr(questions, 'skipped_count', None),    # редове без въпрос/верен отговор (PDF); None = не се следи
         'text_boxes_in_file': getattr(questions, 'text_boxes_in_file', None),      # плаващи текстови кутийки (формули)
         'text_boxes_in_answers': boxes['answer'],
         'text_boxes_in_questions': boxes['question'],
