@@ -72,7 +72,8 @@
 .promo-details-value { color: #fff; font-size: 11px; font-weight: 600; text-align: right; max-width: 60%; }
 
 /* ---------- Admin Tests page ---------- */
-.tt-upload-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9998; align-items: center; justify-content: center; }
+.tt-upload-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9998; align-items: flex-start; justify-content: center; overflow-y: auto; overscroll-behavior: contain; padding: 16px; box-sizing: border-box; }
+.tt-upload-modal-box { margin: auto; max-width: 100%; flex: 0 1 auto; }
 .tt-upload-modal-overlay.tt-modal-open { display: flex; }
 .tt-demo-badge {
     display: inline-flex; align-items: center; justify-content: center;
