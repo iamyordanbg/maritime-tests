@@ -137,6 +137,17 @@ function renderCounts() {
         note.textContent = merged + ' pictures sit together with another picture on the same question or answer. They are combined into one image, so ' + sum('images_stored') + ' images will be stored (nothing is lost).';
         note.classList.remove('hidden');
     }
+    const boxes = sum('text_boxes_in_file');
+    if (boxes > 0) {      // плаващи текстови кутийки (формули) над клетките: не са снимки и не са клетки
+        const txt = boxes + ' text boxes (formulas) are read from the file: ' + sum('text_boxes_in_answers') + ' added to answers, ' + sum('text_boxes_in_questions') + ' to questions. They are not counted as pictures.';
+        note.textContent = note.textContent ? note.textContent + ' ' + txt : txt;
+        note.classList.remove('hidden');
+    }
+    if (sum('text_boxes_unread') > 0) {
+        const lost = sum('text_boxes_unread') + ' text boxes cannot be placed (no question above them, or the question has no marked correct answer).';
+        note.textContent = note.textContent ? note.textContent + ' ' + lost : lost;
+        note.classList.add('is-error'); note.classList.remove('hidden');
+    }
     if (unreadable > 0) {
         const warn = unreadable + ' of ' + sum('pictures_in_file') + ' pictures in the file cannot be imported (unsupported format, a vector drawing, or a question without a marked correct answer).';
         note.textContent = note.textContent ? note.textContent + ' ' + warn : warn;

@@ -43,3 +43,13 @@ def test_preview_rejects_other_file_types_and_missing_file(db, admin_user, app):
 
 def test_preview_requires_admin(client):
     assert client.post('/admin/tests/preview').status_code in (302, 401, 403)
+
+
+def test_preview_reports_text_boxes_separately_from_pictures(db, admin_user, app):
+    import os
+    fx = os.path.join(os.path.dirname(__file__), '..', 'fixtures', 'text_boxes_old.xls')
+    c = _login_admin(app, admin_user)
+    with open(fx, 'rb') as f:
+        d = c.post('/admin/tests/preview', data={'file': (f, 'tb.xls')}, content_type='multipart/form-data').get_json()
+    assert d['success'] and d['questions'] == 2 and d['pictures_total'] == 0
+    assert (d['text_boxes_in_file'], d['text_boxes_in_answers'], d['text_boxes_unread']) == (2, 2, 0)

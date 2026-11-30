@@ -42,6 +42,8 @@ def totals(sheets):
     used = [s for s in sheets if s.get('questions')]
     out = {k: sum(s.get(k) or 0 for s in used) for k in keys}
     out['pictures_in_file'] = sum(s.get('pictures_in_file') or 0 for s in used)
+    for k in ('text_boxes_in_file', 'text_boxes_in_answers', 'text_boxes_in_questions', 'text_boxes_unread'):
+        out[k] = sum(s.get(k) or 0 for s in used)
     out['pictures_unreadable'] = sum(s.get('pictures_unreadable') or 0 for s in used)
     return out
 

@@ -39,9 +39,11 @@ def parse_xls_colors(filepath, sheet=None):
         _layout = detect_layout(ws)
         if _layout:
             from app.services.xlsx_pictures import read_metafile_pictures, count_pictures
-            _parsed = parse_image_layout(ws, _layout, read_metafile_pictures(filepath, ws.title))
+            from app.services.text_boxes import xlsx_text_boxes
+            _parsed = parse_image_layout(ws, _layout, read_metafile_pictures(filepath, ws.title), xlsx_text_boxes(filepath, ws.title))
             questions.extend(_parsed)
             questions.picture_stats = _parsed.picture_stats
+            questions.text_box_stats, questions.text_boxes_in_file = _parsed.text_box_stats, _parsed.text_boxes_in_file
             questions.pictures_in_file = count_pictures(filepath, ws.title)
             return questions
 
@@ -60,7 +62,10 @@ def parse_xls_colors(filepath, sheet=None):
         from app.services.test_import_images import correct_answer_column, apply_correct_number
         _ccol = correct_answer_column(_head[_first - 2]) if _by_header and _first >= 2 else None
         # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимки на въпроса
+        from app.services.text_boxes import xlsx_text_boxes, attach_text_boxes
+        _boxes = xlsx_text_boxes(filepath, ws.title)
         _ans_cells = {(_r, _c) for _r, _c, _d in _pictures if _by_header and _c in _acols}
+        _ans_cells |= {(_r, _c) for _r, _c, _t in (_boxes or ()) if _c in _acols}      # отговор само с текстова кутийка
         for r_idx, row in enumerate(ws.iter_rows(min_row=_first), start=_first):
             q_cell = row[_qcol]
             if not q_cell.value or str(q_cell.value).strip() == '':
@@ -109,6 +114,8 @@ def parse_xls_colors(filepath, sheet=None):
         from app.services.xlsx_pictures import count_pictures
         questions.picture_stats = attach_pictures(questions, q_rows_found, _pictures, _acols if _by_header else (), '_ai')
         questions.pictures_in_file = count_pictures(filepath, ws.title)
+        questions.text_box_stats = attach_text_boxes(questions, q_rows_found, _boxes, _acols, '_ai')
+        questions.text_boxes_in_file = None if _boxes is None else len(_boxes)
 
     else:
         # XLS - използваме xlrd
@@ -129,7 +136,10 @@ def parse_xls_colors(filepath, sheet=None):
         _found, _total_pictures = xls_pictures(filepath, _sheet_idx)
         _pictures = [(row0 + 1, col, data) for row0, data, _fmt_unused, col in _found]
         # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимки на въпроса
+        from app.services.text_boxes import xls_text_boxes, attach_text_boxes
+        _boxes = xls_text_boxes(filepath, _sheet_idx)
         ans_cells = {(_r, _c) for _r, _c, _d in _pictures if _by_header and _c in _acols}
+        ans_cells |= {(_r, _c) for _r, _c, _t in (_boxes or ()) if _c in _acols}       # отговор само с текстова кутийка
         for r in range(_first, ws.nrows):
             q_val = ws.cell(r, _qcol).value
             if not q_val or str(q_val).strip() == '':
@@ -171,6 +181,8 @@ def parse_xls_colors(filepath, sheet=None):
         from app.services.test_import_images import attach_pictures
         questions.picture_stats = attach_pictures(questions, q_rows_found, _pictures, _acols if _by_header else (), '_ai')
         questions.pictures_in_file = _total_pictures
+        questions.text_box_stats = attach_text_boxes(questions, q_rows_found, _boxes, _acols, '_ai')
+        questions.text_boxes_in_file = None if _boxes is None else len(_boxes)
 
     for q in questions:
         for o in q['options']:

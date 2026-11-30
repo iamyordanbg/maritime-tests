@@ -3,13 +3,14 @@
 Работи върху същия резултат на парсването като истинското качване (parse_xls_colors), затова числата съвпадат с това,
 което ще бъде записано. Нищо не се записва.
 """
-from app.services.test_import_images import unreadable_pictures
+from app.services.test_import_images import unreadable_pictures, unread_text_boxes
 
 
 def count_import(questions):
     """dict с броячите за списък от парснати въпроси (ParsedQuestions). Снимките се броят като във файла:
     няколко снимки на едно място са няколко (в теста се слепват в една)."""
     stats = getattr(questions, 'picture_stats', None) or {'question': 0, 'answer': 0}
+    boxes = getattr(questions, 'text_box_stats', None) or {'question': 0, 'answer': 0}
     stored = sum(1 for q in questions if q.get('_image_data')) + sum(len(q.get('_option_images', [])) for q in questions)
     return {
         'images_stored': stored,                                       # колко снимки (записи) ще бъдат записани в теста
@@ -20,4 +21,8 @@ def count_import(questions):
         'pictures_total': stats['question'] + stats['answer'],
         'pictures_in_file': getattr(questions, 'pictures_in_file', None),
         'pictures_unreadable': unreadable_pictures(questions),
+        'text_boxes_in_file': getattr(questions, 'text_boxes_in_file', None),      # плаващи текстови кутийки (формули)
+        'text_boxes_in_answers': boxes['answer'],
+        'text_boxes_in_questions': boxes['question'],
+        'text_boxes_unread': unread_text_boxes(questions),
     }

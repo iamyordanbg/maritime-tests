@@ -17,6 +17,7 @@ from collections import defaultdict
 from PIL import Image
 
 from app.services.image_format import prepare_image
+from app.services.text_boxes import attach_text_boxes, text_box_cells
 
 OPT_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
 
@@ -26,6 +27,8 @@ class ParsedQuestions(list):
     picture_stats = {'question': n, 'answer': m} — колко снимки от файла са прикачени към въпроси / отговори."""
     pictures_in_file = None
     picture_stats = None
+    text_box_stats = None       # {'question': n, 'answer': m} — текстови кутийки (формули), прикачени към въпроси / отговори
+    text_boxes_in_file = None   # колко непразни текстови кутийки има във файла (None = неизвестно)
 _IMAGE_HEADERS = {'ИЗОБРАЖЕНИЕ', 'ИЗОБРАЖЕНИЯ', 'IMAGE', 'IMAGES'}
 _QUESTION_HEADERS = {'QUESTION', 'ВЪПРОС'}
 _ANSWER_PREFIXES = ('ANSWER', 'ОТГОВОР')
@@ -146,11 +149,19 @@ def unreadable_pictures(questions):
     return max(0, in_file - stats['question'] - stats['answer'])
 
 
-def parse_image_layout(ws, layout, extra_images=()):
+def unread_text_boxes(questions):
+    """Колко текстови кутийки във файла не са прикачени към въпрос/отговор (None = неизвестно)."""
+    stats, in_file = getattr(questions, 'text_box_stats', None), getattr(questions, 'text_boxes_in_file', None)
+    if in_file is None or stats is None:
+        return None
+    return max(0, in_file - stats['question'] - stats['answer'])
+
+
+def parse_image_layout(ws, layout, extra_images=(), boxes=None):
     """Списък от въпроси като parse_xls_colors: {'id','question','options',['has_image','_image_data']}."""
     pictures = sheet_pictures(ws, extra_images)
     answer_cols = layout['answer_cols']
-    ans_cells = {(row, answer_cols.index(col)) for row, col, _d in pictures if col in answer_cols}
+    ans_cells = {(row, answer_cols.index(col)) for row, col, _d in pictures if col in answer_cols} | text_box_cells(boxes, answer_cols)
     questions, q_rows, skipped = ParsedQuestions(), [], set()
     for r in range(2, ws.max_row + 1):
         q_text = str(ws.cell(r, layout['question_col'] + 1).value or '').strip()
@@ -171,6 +182,8 @@ def parse_image_layout(ws, layout, extra_images=()):
         q_rows.append(r)
         questions.append({'id': len(questions) + 1, 'question': q_text, 'options': options})
     questions.picture_stats = attach_pictures(questions, q_rows, pictures, answer_cols, '_ans_idx', skipped)
+    questions.text_box_stats = attach_text_boxes(questions, q_rows, boxes, answer_cols, '_ans_idx', skipped)
+    questions.text_boxes_in_file = None if boxes is None else len(boxes)
     for q in questions:
         for o in q['options']:
             o.pop('_ans_idx', None)
