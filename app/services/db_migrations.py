@@ -206,6 +206,7 @@ def migrate_db(app):
                     ('pref_theme', "ALTER TABLE \"user\" ADD COLUMN pref_theme VARCHAR(10) DEFAULT 'dark'"),
                     ('pref_bg_brightness', "ALTER TABLE \"user\" ADD COLUMN pref_bg_brightness INTEGER DEFAULT 5"),
                     ('pref_font_weight', "ALTER TABLE \"user\" ADD COLUMN pref_font_weight INTEGER DEFAULT 5"),
+                    ('pref_image_size', "ALTER TABLE \"user\" ADD COLUMN pref_image_size INTEGER DEFAULT 5"),
                     ('pref_q_font_family', "ALTER TABLE \"user\" ADD COLUMN pref_q_font_family VARCHAR(20) DEFAULT 'default'"),
                     ('pref_a_font_family', "ALTER TABLE \"user\" ADD COLUMN pref_a_font_family VARCHAR(20) DEFAULT 'default'"),
                     ('pref_q_bold', "ALTER TABLE \"user\" ADD COLUMN pref_q_bold BOOLEAN DEFAULT TRUE"),

@@ -49,6 +49,7 @@ class User(db.Model):
     pref_theme = db.Column(db.String(10), default='dark')            # dark / light / sepia / ink
     pref_bg_brightness = db.Column(db.Integer, default=5)            # 0-10 - яркост на фона (слайдер 'Brightness')
     pref_font_weight = db.Column(db.Integer, default=5)              # 0-10 - общо тегло на шрифта (слайдер 'Font Weight')
+    pref_image_size = db.Column(db.Integer, default=5)               # 0-10 - размер на снимките във въпросите (слайдер 'Image Size'; 5 = 70%)
     pref_q_font_family = db.Column(db.String(20), default='default')  # шрифт на въпроса
     pref_a_font_family = db.Column(db.String(20), default='default')  # шрифт на отговорите
     pref_q_bold = db.Column(db.Boolean, default=True)                 # удебелен текст на въпроса (по default: да)

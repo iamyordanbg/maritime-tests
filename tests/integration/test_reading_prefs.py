@@ -66,3 +66,33 @@ def test_theme_is_rendered_server_side_on_every_mode(client, db, logged, env_tes
     for path in (f'/test/{env_test}', f'/test/{env_test}/simulator'):
         html = client.get(path).get_data(as_text=True)
         assert 'data-theme="light"' in html, path
+
+
+def test_image_size_default_persist_invalid_and_reset(client, logged):
+    assert client.get('/api/test-preferences').get_json()['image_size'] == 5
+    _set(client, image_size=8)
+    assert client.get('/api/test-preferences').get_json()['image_size'] == 8
+    _set(client, image_size=99)                 # извън 0-10 — игнорира се
+    _set(client, image_size='x')
+    assert client.get('/api/test-preferences').get_json()['image_size'] == 8
+    client.post('/api/test-preferences', json={'reset': True})
+    assert client.get('/api/test-preferences').get_json()['image_size'] == 5
+
+
+def test_image_size_slider_is_in_the_panel_of_test_and_simulator(client, db, logged, env_test):
+    for path in (f'/test/{env_test}', f'/test/{env_test}/simulator'):
+        html = client.get(path).get_data(as_text=True)
+        assert html.count('id="imgSizeSlider"') == 1, path
+        assert html.count('id="prefsPanel"') == 1, path          # панелът е един (не дублиран)
+
+
+def test_image_size_column_is_added_to_an_old_database(app):
+    from sqlalchemy import inspect, text
+    from app.extensions import db as _db
+    from app.services import db_migrations
+    with app.app_context():
+        with _db.engine.connect() as conn:
+            conn.execute(text('ALTER TABLE "user" DROP COLUMN pref_image_size'))
+            conn.commit()
+        db_migrations.migrate_db(app)
+        assert 'pref_image_size' in [c['name'] for c in inspect(_db.engine).get_columns('user')]

@@ -1,11 +1,11 @@
 // app/static/js/image-lightbox.js
 // Shared question-image viewer (test.html, simulator.html, admin result_detail.html).
 // Markup: app/templates/layouts/_image_lightbox.html; styles: css/image-lightbox.css.
-// Opens at ZOOM x the size the picture has on the page (never beyond the screen), is framed in the page's
+// Opens at ZOOM x (+100%) the size the picture has on the page (never beyond the screen), is framed in the page's
 // current background colour (so it matches the Dark/Light/Sepia/Ink reading theme), can be dragged by any
 // part of it (mouse or touch), and a click (not a drag) anywhere on the image closes it. Esc and the X button close it too.
 (function () {
-    var ZOOM = 1.5;           // opened picture = 1.5x the size it has on the page
+    var ZOOM = 2;             // opened picture = 2x (+100%) the size it has on the page
     var MAX_UPSCALE = 4;      // fallback (no thumbnail known): never enlarge more than 4x of the file's own size
     var DRAG_THRESHOLD = 5;   // px of movement before a press counts as a drag
     var drag = null;

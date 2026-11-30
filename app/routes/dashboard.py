@@ -402,6 +402,7 @@ def api_test_preferences():
             'theme': user.pref_theme or 'dark',
             'bg_brightness': user.pref_bg_brightness if user.pref_bg_brightness is not None else 5,
             'font_weight': user.pref_font_weight if user.pref_font_weight is not None else 5,
+            'image_size': user.pref_image_size if user.pref_image_size is not None else 5,
             'q_font_family': user.pref_q_font_family or 'default',
             'a_font_family': user.pref_a_font_family or 'default',
             'q_bold': user.pref_q_bold if user.pref_q_bold is not None else True,
@@ -421,6 +422,7 @@ def api_test_preferences():
         user.pref_theme = 'dark'
         user.pref_bg_brightness = 5
         user.pref_font_weight = 5
+        user.pref_image_size = 5
         user.pref_q_font_family = 'default'
         user.pref_a_font_family = 'default'
         user.pref_q_bold = True
@@ -444,7 +446,8 @@ def api_test_preferences():
             pass
     for key, attr in (('highlight_intensity', 'pref_highlight_intensity'),
                       ('bg_brightness', 'pref_bg_brightness'),
-                      ('font_weight', 'pref_font_weight')):
+                      ('font_weight', 'pref_font_weight'),
+                      ('image_size', 'pref_image_size')):
         if key in data:
             try:
                 v = int(data[key])

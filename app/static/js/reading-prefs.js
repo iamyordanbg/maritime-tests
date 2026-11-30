@@ -146,6 +146,15 @@ function applyPrefs(prefs) {
     if (fwSliderEl) fwSliderEl.value = fw;
     if (fwValEl) fwValEl.textContent = fw;
 
+    // Размер на снимките във въпросите: слайдер 0-10 -> 30%..110% от пълния размер на кутията (5 = 70%, стойността по подразбиране).
+    // CSS (image-lightbox.css) ползва --q-img-scale; без тази настройка (напр. страница без панела) важи 0.7 от CSS.
+    const imgLevel = prefs.image_size !== undefined ? prefs.image_size : 5;
+    const imgScale = (0.3 + imgLevel * 0.08).toFixed(2);
+    const imgSliderEl = document.getElementById('imgSizeSlider');
+    const imgValEl = document.getElementById('imgSizeVal');
+    if (imgSliderEl) imgSliderEl.value = imgLevel;
+    if (imgValEl) imgValEl.textContent = imgLevel;
+
     let styleEl = document.getElementById('dynamicPrefsStyle');
     if (!styleEl) {
         styleEl = document.createElement('style');
@@ -153,7 +162,7 @@ function applyPrefs(prefs) {
         document.head.appendChild(styleEl);
     }
     styleEl.textContent = `
-        :root { --hi-opacity: ${rowOpacity}; }
+        :root { --hi-opacity: ${rowOpacity}; --q-img-scale: ${imgScale}; }
         /* Simulator pattern */
         #simContent #qBox p, #simContent #qText { font-size: ${qPx}px !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
         #simContent #answersContainer button span:last-child { font-size: ${aPx}px !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
@@ -207,7 +216,7 @@ function applyPrefs(prefs) {
 }
 
 async function setPref(key, value) {
-    const current = window._testPrefs || {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'dark', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5};
+    const current = window._testPrefs || {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'dark', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5};
     current[key] = value;
     window._testPrefs = current;
     applyPrefs(current);
