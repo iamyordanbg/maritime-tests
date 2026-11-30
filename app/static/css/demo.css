@@ -44,7 +44,6 @@ body{background:#071a2e;font-family:'Inter',sans-serif;color:#e8edf2;min-height:
 .demo-h1{font-family:Georgia,serif;font-size:38px;line-height:1.2;color:#e8a020;font-weight:700;margin-bottom:10px}
 .demo-lead{font-family:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";font-size:20px;line-height:1.4;color:#fff}
 .dept-head{display:flex;align-items:center;gap:12px;margin-bottom:24px}
-.dept-back{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#fff;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:13px;transition:all 0.2s;flex-shrink:0}
 .dept-head-title{font-size:16px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
 .dept-head-sub{font-size:12px;color:rgba(232,237,242,0.4);margin-top:2px}
 .demo-cta{margin-top:32px;background:rgba(232,160,32,0.08);border:1px solid rgba(232,160,32,0.25);border-radius:14px;padding:24px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px}

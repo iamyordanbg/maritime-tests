@@ -89,5 +89,6 @@ def test_demo_page_starts_with_maritime_and_gets_tonnage_and_rating_section(db, 
     html = client.get('/demo').get_data(as_text=True)
     for need in ('id="libFlow"', 'showTonnages', 'selectTonnage', 'showDemoDept', 'libBack', 'tonCard-over_500'):
         assert need in html
-    assert 'Large vessels' not in html
+    assert 'Large vessels' not in html and 'dept-back' not in html
+    assert html.count('lib-back-btn') >= 3
     assert '"tonnage": "over_500"' in html and '"level_key": "support"' in html

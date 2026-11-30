@@ -21,8 +21,10 @@
 }
 @media (prefers-reduced-motion: reduce) { .lib-step, .lib-ton-card { transition: none; } }
 
-/* Back: an arrow button (tap area >= 36px) shown once Maritime is opened and in every department view */
-.lib-back-btn { display: flex; align-items: center; justify-content: center; width: 56px; height: 40px; margin: 0 auto;
+/* Back: a long arrow button (tap area >= 36px), right-aligned under the search row (same 600px width as the search box):
+   shown once Maritime is opened and in every department view, in the library and in the free demo */
+.lib-back-row { max-width: 600px; margin: 0 auto; display: flex; justify-content: flex-end; }
+.lib-back-btn { display: flex; align-items: center; justify-content: center; width: 84px; height: 40px; margin: 0;
   padding: 0; background: none; border: 0; border-radius: 10px; color: rgba(232, 237, 242, 0.55); cursor: pointer;
   transition: color .2s, background .2s; }
 .lib-back-btn svg { transition: transform .2s; }

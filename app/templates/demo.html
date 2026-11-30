@@ -38,8 +38,8 @@
   {{ tonnage_flow.tonnage_flow('showDemoDept', 'fade-in') }}
 
   <div id="deckDept" style="display:none" class="fade-in">
+    {{ tonnage_flow.back_button('hideDept') }}
     <div class="dept-head">
-      <button data-on-click='[["hideDept"]]' class="dept-back">← Back</button>
       <div>
         <div class="dept-head-title"><span>⚓</span> Deck Department</div>
         <div class="dept-head-sub">Choose your rank and level</div>
@@ -78,8 +78,8 @@
   </div>
 
   <div id="engineDept" style="display:none" class="fade-in">
+    {{ tonnage_flow.back_button('hideDept') }}
     <div class="dept-head">
-      <button data-on-click='[["hideDept"]]' class="dept-back">← Back</button>
       <div>
         <div class="dept-head-title"><span>⚙️</span> Engine Department</div>
         <div class="dept-head-sub">Choose your rank and level</div>
