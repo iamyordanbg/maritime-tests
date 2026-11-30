@@ -156,7 +156,8 @@ def google_callback():
             google_picture_url=google_picture,
             password=generate_password_hash(google_id + GOOGLE_CLIENT_SECRET[:8]),
             is_admin=False,
-            is_active=False
+            is_active=False,
+            email_verified=bool(user_info.get('email_verified'))   # Google has already confirmed the address
         )
         db.session.add(new_user)
         db.session.commit()

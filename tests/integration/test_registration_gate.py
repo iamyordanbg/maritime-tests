@@ -76,3 +76,32 @@ def test_library_hides_and_logs_a_test_with_unknown_level(db, basic_user, client
         html = client.get('/library').get_data(as_text=True)
     assert 'Fixture Test' not in html.split('window.TESTS')[1].split('window.LIB')[0]
     assert any('unknown level' in r.getMessage() for r in caplog.records)
+
+
+def _google_signup(client, monkeypatch, email, verified):
+    import importlib
+    auth_routes = importlib.import_module('app.routes.auth')
+
+    class Resp:
+        ok = True
+        def json(self):
+            return {'access_token': 'x', 'email': email, 'name': 'G New', 'sub': '123', 'email_verified': verified}
+
+    monkeypatch.setattr(auth_routes.http_requests, 'post', lambda *a, **k: Resp())
+    monkeypatch.setattr(auth_routes.http_requests, 'get', lambda *a, **k: Resp())
+    return client.get('/auth/google/callback?code=abc')
+
+
+def test_new_google_account_is_email_verified_when_google_confirms_the_address(db, client, monkeypatch):
+    r = _google_signup(client, monkeypatch, 'gok@test.bg', True)
+    assert r.status_code == 302
+    u = User.query.filter_by(email='gok@test.bg').one()
+    assert u.email_verified is True
+    db.session.delete(u); db.session.commit()
+
+
+def test_new_google_account_stays_unverified_when_google_does_not_confirm(db, client, monkeypatch):
+    _google_signup(client, monkeypatch, 'gno@test.bg', False)
+    u = User.query.filter_by(email='gno@test.bg').one()
+    assert u.email_verified is False
+    db.session.delete(u); db.session.commit()
