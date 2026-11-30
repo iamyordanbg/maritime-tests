@@ -411,3 +411,15 @@
 .tt-meta .image-count { color: #e2e8f0; font-weight: 800; }
 .tt-meta .font-medium { font-weight: 800; }
 @media (max-width: 480px) { .tt-meta { font-size: 12px; } }
+
+/* Админ Tests: брояч на въпроси и снимки в картата за импорт (#fileCount) */
+.tt-filecount { background: rgba(58,80,107,0.2); border: 1px solid rgba(100,116,139,0.3); border-radius: 10px; padding: 10px; }
+.tt-filecount-loading { color: #cbd5e1; font-size: 12px; display: flex; align-items: center; gap: 8px; }
+.tt-filecount-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.tt-filecount-box { background: rgba(11,19,43,0.7); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.tt-filecount-box b { display: block; color: #fff; font-size: 22px; line-height: 1.2; font-weight: 800; }
+.tt-filecount-box span { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.tt-filecount-note { color: #e2e8f0; font-size: 12px; line-height: 1.4; margin: 8px 0 0; overflow-wrap: anywhere; }
+.tt-filecount-note.is-error { color: #fbbf24; }
+@media (min-width: 480px) { .tt-filecount-grid { grid-template-columns: repeat(4, 1fr); } }
+.tt-filecount.hidden, .tt-filecount-loading.hidden, .tt-filecount-grid.hidden, .tt-filecount-note.hidden { display: none; }

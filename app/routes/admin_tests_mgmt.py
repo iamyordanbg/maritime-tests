@@ -297,6 +297,29 @@ def force_upload():
 
 # toggle_demo route removed - use /admin/demo/toggle/<id>
 
+@admin_tests_mgmt.route('/tests/preview', methods=['POST'])
+@admin_required
+def preview_upload():
+    """Брой въпроси и снимки в избрания файл — преди да се качи (нищо не се записва)."""
+    from app.services.upload_preview import count_import
+    file = request.files.get('file')
+    if not file:
+        return jsonify({'error': 'No file'}), 400
+    suffix = os.path.splitext(secure_filename(file.filename))[1].lower()
+    if suffix not in ('.xls', '.xlsx'):
+        return jsonify({'error': 'Only .xls and .xlsx files are supported'}), 400
+    fd, filepath = tempfile.mkstemp(suffix=suffix)
+    os.close(fd)
+    try:
+        file.save(filepath)
+        return jsonify({'success': True, **count_import(parse_xls_colors(filepath))})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+    finally:
+        try: os.remove(filepath)
+        except OSError: pass
+
+
 @admin_tests_mgmt.route('/tests/upload', methods=['POST'])
 @admin_required
 def upload_test():

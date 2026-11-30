@@ -40,6 +40,7 @@ function openUploadModal(cat) {
 function closeUploadModal() {
     document.getElementById('uploadModal').classList.remove('tt-modal-open');
     document.getElementById('fileInfo').classList.add('hidden');
+    resetFileCount();
     document.getElementById('uploadProgress').classList.add('hidden');
     document.getElementById('fileInput').value = '';
     document.getElementById('uploadTitle').value = '';
@@ -48,12 +49,56 @@ function closeUploadModal() {
     selectedFile = null;
 }
 
-document.getElementById('fileInput').addEventListener('change', (e) => {
-    if (e.target.files[0]) {
-        selectedFile = e.target.files[0];
-        document.getElementById('fileName').textContent = selectedFile.name;
-        document.getElementById('fileInfo').classList.remove('hidden');
+// Брояч в картата за импорт: колко въпроса и колко снимки (във въпросите и отговорите) има избраният файл
+let countRequestId = 0;
+function resetFileCount() {
+    countRequestId++;
+    document.getElementById('fileCount').classList.add('hidden');
+}
+async function countFilePictures(file) {
+    const myId = ++countRequestId;
+    const box = document.getElementById('fileCount');
+    const loading = document.getElementById('fileCountLoading');
+    const result = document.getElementById('fileCountResult');
+    const note = document.getElementById('fileCountNote');
+    box.classList.remove('hidden'); loading.classList.remove('hidden');
+    result.classList.add('hidden'); note.classList.add('hidden');
+    note.classList.remove('is-error');
+    const fd = new FormData();
+    fd.append('file', file);
+    let data = null;
+    try {
+        data = await (await fetch('/admin/tests/preview', { method: 'POST', body: fd })).json();
+    } catch (e) {
+        data = { error: 'Could not count the file' };
     }
+    if (myId !== countRequestId) return;      // междувременно е избран друг файл или картата е затворена
+    loading.classList.add('hidden');
+    if (!data.success) {
+        note.textContent = 'Could not count: ' + (data.error || 'unknown error');
+        note.classList.add('is-error'); note.classList.remove('hidden');
+        return;
+    }
+    document.getElementById('fcQuestions').textContent = data.questions;
+    document.getElementById('fcPictures').textContent = data.pictures_total;
+    document.getElementById('fcQPictures').textContent = data.question_pictures;
+    document.getElementById('fcAPictures').textContent = data.answer_pictures;
+    result.classList.remove('hidden');
+    if (data.pictures_unreadable > 0) {
+        note.textContent = data.pictures_unreadable + ' of ' + data.pictures_in_file + ' pictures in the file cannot be imported (unsupported format, a vector drawing, or several pictures on one question).';
+        note.classList.add('is-error'); note.classList.remove('hidden');
+    }
+}
+
+function fileChosen(file) {
+    selectedFile = file;
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileInfo').classList.remove('hidden');
+    countFilePictures(file);
+}
+
+document.getElementById('fileInput').addEventListener('change', (e) => {
+    if (e.target.files[0]) fileChosen(e.target.files[0]);
 });
 
 const dz = document.getElementById('dropZone');
@@ -61,11 +106,7 @@ dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('bor
 dz.addEventListener('dragleave', () => dz.classList.remove('border-[#34d399]/60'));
 dz.addEventListener('drop', e => {
     e.preventDefault(); dz.classList.remove('border-[#34d399]/60');
-    if (e.dataTransfer.files[0]) {
-        selectedFile = e.dataTransfer.files[0];
-        document.getElementById('fileName').textContent = selectedFile.name;
-        document.getElementById('fileInfo').classList.remove('hidden');
-    }
+    if (e.dataTransfer.files[0]) fileChosen(e.dataTransfer.files[0]);
 });
 
 // Делегиран listener за динамично инжектираните "duplicate note" бутони

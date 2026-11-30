@@ -230,6 +230,17 @@
             <span class="text-emerald-400 font-bold uppercase text-[8px] bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20">Ready</span>
         </div>
 
+        <div id="fileCount" class="tt-filecount hidden">
+            <div id="fileCountLoading" class="tt-filecount-loading hidden"><i class="fa-solid fa-spinner fa-spin"></i> Counting questions and pictures...</div>
+            <div id="fileCountResult" class="tt-filecount-grid hidden">
+                <div class="tt-filecount-box"><b id="fcQuestions"></b><span>questions</span></div>
+                <div class="tt-filecount-box"><b id="fcPictures"></b><span>pictures total</span></div>
+                <div class="tt-filecount-box"><b id="fcQPictures"></b><span>in questions</span></div>
+                <div class="tt-filecount-box"><b id="fcAPictures"></b><span>in answers</span></div>
+            </div>
+            <p id="fileCountNote" class="tt-filecount-note hidden"></p>
+        </div>
+
         <div id="uploadProgress" class="hidden">
             <div class="flex items-center gap-2 mb-1.5">
                 <i class="fa-solid fa-spinner fa-spin text-[#34d399] text-xs"></i>
