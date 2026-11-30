@@ -151,10 +151,7 @@ async function continueUpload(finalTitle) {
         }
 
         if (data.success) {
-            if (data.images_expected > data.images_saved) {
-                alert('Test saved, but only ' + data.images_saved + ' of ' + data.images_expected + ' images were stored. Delete the test and upload it again.');
-            }
-            warnUnreadablePictures(data.images_unreadable);
+            warnImageResult(data);
             closeUploadModal();
             location.reload();
         } else {
@@ -165,6 +162,16 @@ async function continueUpload(finalTitle) {
         alert('Error uploading file');
         closeUploadModal();
     }
+}
+
+// Резултат от качването на снимките: колко са записани от очакваните и кои въпроси са останали без снимка
+function warnImageResult(data) {
+    if (data.images_expected > data.images_saved) {
+        const q = (data.images_failed || []);
+        const list = q.length ? ' Questions without picture: ' + q.slice(0, 30).join(', ') + (q.length > 30 ? ' … (' + q.length + ' total)' : '') + '.' : '';
+        alert('Test saved, but only ' + data.images_saved + ' of ' + data.images_expected + ' images were stored.' + list + ' Delete the test and upload it again.');
+    }
+    warnUnreadablePictures(data.images_unreadable);
 }
 
 // Снимки във файла, които не са импортирани (непознат формат, векторна схема или няколко снимки на един въпрос)
@@ -201,7 +208,7 @@ async function uploadWithForce(newTitle) {
             body: JSON.stringify({ title: newTitle })
         });
         const data = await res.json();
-        if (data.success) { warnUnreadablePictures(data.images_unreadable); closeUploadModal(); location.reload(); }
+        if (data.success) { warnImageResult(data); closeUploadModal(); location.reload(); }
         else alert('Error: ' + (data.error || 'Unknown error'));
     } catch(e) { alert('Error uploading'); }
 }

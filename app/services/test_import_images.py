@@ -12,6 +12,8 @@
 import bisect
 from collections import defaultdict
 
+from app.services.image_format import prepare_image
+
 OPT_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
 
 
@@ -42,10 +44,6 @@ def _image_bytes(img):
             return img.ref.blob
         except Exception:
             return bytes(img.ref._data)
-
-
-def _fmt(data):
-    return 'jpg' if data[:2] == b'\xff\xd8' else 'png'
 
 
 def _images_by_row(ws, layout, extra=()):
@@ -103,13 +101,13 @@ def parse_image_layout(ws, layout, extra_images=()):
             continue
         q, entry = questions[idx], images[img_row]
         if entry['q']:
-            q['has_image'], q['_image_data'] = True, (entry['q'][0], _fmt(entry['q'][0]))
+            q['has_image'], q['_image_data'] = True, prepare_image(entry['q'][0])
         if entry['a'] and q_rows[idx] == img_row:
             for o_idx, opt in enumerate(q['options']):
                 data = entry['a'].get(opt['_ans_idx'])
                 if data:
                     opt['has_image'] = True
-                    q.setdefault('_option_images', []).append((o_idx, (data, _fmt(data))))
+                    q.setdefault('_option_images', []).append((o_idx, prepare_image(data)))
     for q in questions:
         for o in q['options']:
             o.pop('_ans_idx', None)

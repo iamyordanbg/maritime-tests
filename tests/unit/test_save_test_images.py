@@ -30,6 +30,7 @@ def test_r2_upload_is_parallel_and_records_only_successes(db, monkeypatch):
     monkeypatch.setattr(r2_storage, 'is_r2_configured', lambda: True)
     monkeypatch.setattr(r2_storage, '_get_client', lambda: None)
     monkeypatch.setattr(r2_storage, 'upload_image', fake_upload)
+    monkeypatch.setattr(img_mod, 'R2_RETRY_PAUSE', 0)         # повторните опити на q7 не бива да мерят време
     try:
         items = [(i, (b'x', 'png')) for i in range(1, 61)]
         start = time.time()

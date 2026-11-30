@@ -39,3 +39,24 @@ def test_vector_only_emf_is_reported_as_unreadable(db, admin_user, app, tmp_path
         assert d['success'] and d['images_expected'] == 0 and d['images_unreadable'] == 1
     finally:
         _cleanup(db, 'EmfVector')
+
+
+def test_gif_picture_is_imported_as_png_and_response_reports_no_failures(db, admin_user, app, tmp_path):
+    import io
+    import openpyxl
+    from openpyxl.drawing.image import Image as XImg
+    from PIL import Image
+    buf = io.BytesIO(); Image.new('P', (20, 20), 3).save(buf, 'GIF'); buf.seek(0)
+    wb = openpyxl.Workbook(); ws = wb.active
+    ws.append(['ИЗОБРАЖЕНИЕ', 'QUESTION', 'ANSWER_1', 'ANSWER_2'])
+    ws.append([None, 'Q with gif', 'a', 'b']); ws['C2'].font = openpyxl.styles.Font(bold=True)
+    img = XImg(buf); img.anchor = 'A2'; ws.add_image(img)
+    path = tmp_path / 'gif.xlsx'; wb.save(path)
+    c = _login_admin(app, admin_user)
+    try:
+        d = _post(c, str(path), 'GifTest')
+        assert d['success'] and d['images_expected'] == 1 and d['images_saved'] == 1 and d['images_failed'] == []
+        row = TestImage.query.filter_by(test_id=Test.query.filter_by(title='GifTest').one().id).one()
+        assert row.format == 'png'
+    finally:
+        _cleanup(db, 'GifTest')

@@ -19,6 +19,7 @@ admin_tests_mgmt = Blueprint("admin_tests_mgmt", __name__, url_prefix="/admin")
 
 
 from app.services.test_import_images import mark_correct_by_bold
+from app.services.image_format import prepare_image
 
 
 def parse_xls_colors(filepath):
@@ -80,8 +81,7 @@ def parse_xls_colors(filepath):
                         img_data = img.ref.blob
                     except:
                         img_data = bytes(img.ref._data)
-                fmt = 'jpg' if img_data[:2] == b'\xff\xd8' else 'png'
-                image_map[question_ws_row] = (img_data, fmt)
+                image_map[question_ws_row] = prepare_image(img_data)
                 print(f"PARSE: Image matched to worksheet row {question_ws_row} (anchor type: {type(anchor).__name__})")
             except Exception as e:
                 print(f"PARSE: Image error (anchor type {type(getattr(img, 'anchor', None)).__name__}): {e}")
@@ -253,14 +253,15 @@ def create_tests_for_levels(title, category, level, questions, images):
     ids = [t.id for t in tests]
     db.session.commit()
     created = []
+    failed = []     # въпроси, чиято снимка не е записана (първото ниво; копията повтарят същите снимки)
     for i, (tid, lv) in enumerate(zip(ids, levels)):
         if not images:
             saved = 0
         elif i == 0:
-            saved = save_test_images(tid, images)               # качва се само веднъж
+            saved = save_test_images(tid, images, failed)       # качва се само веднъж
         else:
             saved = copy_test_images(ids[0], tid)               # останалите нива — копие на вече качените
-        created.append({'id': tid, 'level': lv, 'images_saved': saved})
+        created.append({'id': tid, 'level': lv, 'images_saved': saved, 'images_failed': sorted(set(failed))})
     return created
 
 
@@ -289,6 +290,9 @@ def force_upload():
     session.pop('pending_upload', None)
     return jsonify({'success': True, 'title': new_title, 'total': pending['question_count'],
                     'tests_created': len(created), 'levels': [c['level'] for c in created],
+                    'images_expected': len(images_to_save) * len(created),
+                    'images_saved': sum(c['images_saved'] for c in created),
+                    'images_failed': created[0]['images_failed'],
                     'images_unreadable': pending.get('images_unreadable', 0)})
 
 # toggle_demo route removed - use /admin/demo/toggle/<id>
@@ -378,7 +382,8 @@ def upload_test():
 
         return jsonify({'success': True, 'total': len(questions), 'title': final_title,
                         'images_expected': len(images_to_save) * len(created),
-                        'images_saved': images_saved, 'images_unreadable': unreadable, 'tests_created': len(created),
+                        'images_saved': images_saved, 'images_failed': created[0]['images_failed'],
+                        'images_unreadable': unreadable, 'tests_created': len(created),
                         'levels': [c['level'] for c in created]})
     except Exception as e:
         try: os.remove(filepath)

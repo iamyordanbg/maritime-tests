@@ -14,6 +14,7 @@
 достъп, без да чупи нищо.
 """
 import base64
+import time
 from app.extensions import db
 from app.models.test import TestImage
 from app.utils import r2_storage
@@ -27,6 +28,11 @@ OPTION_IMAGE_BASE = 1_000_000
 
 def option_image_id(question_id, option_index):
     return OPTION_IMAGE_BASE + int(question_id) * 10 + int(option_index)
+
+
+def question_number(image_id):
+    """Номерът на въпроса, на който принадлежи снимката (за снимка на отговор — въпросът на отговора)."""
+    return (image_id - OPTION_IMAGE_BASE) // 10 if image_id >= OPTION_IMAGE_BASE else image_id
 
 
 def _image_url(test_id, image_id, row):
@@ -58,6 +64,8 @@ def inject_images(test_id, questions):
     return questions
 
 
+R2_UPLOAD_ATTEMPTS = 3   # опити за една снимка преди да се отчете като неуспешна
+R2_RETRY_PAUSE = 0.5     # секунди; пауза = R2_RETRY_PAUSE * номер на опита
 R2_UPLOAD_WORKERS = 12   # паралелни качвания към R2 (един-по-един 300+ снимки надвишава таймаута на заявката)
 
 
@@ -69,11 +77,16 @@ def _upload_to_r2_parallel(test_id, images):
 
     def one(item):
         q_id, (img_bytes, fmt) = item
-        try:
-            r2_storage.upload_image(test_id, q_id, img_bytes, fmt)
-            return q_id, None
-        except Exception as e:
-            return q_id, e
+        err = None
+        for attempt in range(1, R2_UPLOAD_ATTEMPTS + 1):
+            try:
+                r2_storage.upload_image(test_id, q_id, img_bytes, fmt)
+                return q_id, None
+            except Exception as e:
+                err = e
+                if attempt < R2_UPLOAD_ATTEMPTS:
+                    time.sleep(R2_RETRY_PAUSE * attempt)
+        return q_id, err
 
     ok = set()
     with ThreadPoolExecutor(max_workers=R2_UPLOAD_WORKERS) as pool:
@@ -85,10 +98,11 @@ def _upload_to_r2_parallel(test_id, images):
     return ok
 
 
-def save_test_images(test_id, images):
+def save_test_images(test_id, images, failed=None):
     """
     Записва/презаписва снимки за даден тест.
     images: списък от (question_id, (raw_bytes, format)) двойки.
+    failed: ако е подаден списък — в него се добавят номерата на въпросите, чиято снимка не е записана.
 
     Ако R2 е конфигуриран — качва в R2 (паралелно), базата пази само reference.
     Иначе (локална разработка без R2) — пада обратно на base64 в Postgres.
@@ -104,6 +118,8 @@ def save_test_images(test_id, images):
 
             if use_r2:
                 if q_id not in uploaded:
+                    if failed is not None:
+                        failed.append(question_number(q_id))
                     continue
                 key = r2_storage._key_for(test_id, q_id, fmt)
                 if existing:
@@ -128,6 +144,8 @@ def save_test_images(test_id, images):
             saved += 1
         except Exception as e:
             print(f"IMAGES: Save error q{q_id}: {e}")
+            if failed is not None:
+                failed.append(question_number(q_id))
     db.session.commit()
     dest = 'R2' if use_r2 else 'Postgres (R2 is not configured)'
     print(f"IMAGES: Saved {saved}/{len(images)} images to {dest} for test {test_id}")
