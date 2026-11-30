@@ -16,7 +16,7 @@ def expand_levels(level):
     return list(COMBINED_LEVELS.get(level, [level]))
 
 
-def apply_level_choice(test, level):
+def apply_level_choice(test, level, tonnage=None):
     """Прилага избраното в редактора ниво към съществуващ тест.
 
     Единично ниво -> само сменя нивото на теста. Комбинирана опция -> този тест остава на
@@ -27,21 +27,23 @@ def apply_level_choice(test, level):
     from app.models.test import Test
     from app.utils.images import copy_test_images
 
+    from app.services.tonnage import expand_tonnages, TONNAGES
     levels = expand_levels(level)
-    test.level = levels[0]
+    tonnages = expand_tonnages(tonnage or test.tonnage)
+    test.level, test.tonnage = levels[0], tonnages[0]
     db.session.commit()
     created = []
-    for lv in levels[1:]:
-        if Test.query.filter_by(title=test.title, level=lv, category=test.category).first():
+    for lv, tn in [(lv, tn) for lv in levels for tn in tonnages][1:]:
+        if Test.query.filter_by(title=test.title, level=lv, tonnage=tn, category=test.category).first():
             continue
         copy = Test(title=test.title, category=test.category, level=lv,
                     questions_json=test.questions_json, question_count=test.question_count,
-                    questions_at_upload=test.questions_at_upload, images_at_upload=test.images_at_upload, tonnage=test.tonnage,
+                    questions_at_upload=test.questions_at_upload, images_at_upload=test.images_at_upload, tonnage=tn,
                     is_demo=False)
         db.session.add(copy)
         db.session.commit()
         copy_test_images(test.id, copy.id)
-        created.append(lv)
+        created.append(lv if len(tonnages) == 1 else f'{lv} / {TONNAGES[tn]}')
     return created
 
 

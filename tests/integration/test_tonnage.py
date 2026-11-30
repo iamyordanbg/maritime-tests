@@ -92,3 +92,41 @@ def test_demo_page_starts_with_maritime_and_gets_tonnage_and_rating_section(db, 
     assert 'Large vessels' not in html and 'dept-back' not in html
     assert html.count('class="lib-back-btn"') == 1
     assert '"tonnage": "over_500"' in html and '"level_key": "support"' in html
+
+
+def test_both_tonnages_upload_creates_one_test_per_tonnage_with_images(db, admin_user, app):
+    c = _login_admin(app, admin_user)
+    r = _upload(c, 'TonE', tonnage='both')
+    assert r.status_code == 200 and r.get_json()['tests_created'] == 2
+    tests = Test.query.filter_by(title='TonE').all()
+    assert sorted(t.tonnage for t in tests) == ['over_500', 'up_to_500']
+    assert len({t.questions_json for t in tests}) == 1 and len({t.question_count for t in tests}) == 1
+    _cleanup(db, 'TonE')
+
+
+def test_both_tonnages_and_both_levels_make_four_tests(db, admin_user, app):
+    c = _login_admin(app, admin_user)
+    _upload(c, 'TonF', tonnage='both', level='Operational + Management Level')
+    got = {(t.level, t.tonnage) for t in Test.query.filter_by(title='TonF').all()}
+    assert got == {(lv, tn) for lv in ('Operational Level', 'Management Level') for tn in TONNAGES}
+    _cleanup(db, 'TonF')
+
+
+def test_editor_both_tonnages_copies_test_once(db, admin_user, app):
+    c = _login_admin(app, admin_user)
+    _upload(c, 'TonG', tonnage='over_500')
+    t = Test.query.filter_by(title='TonG').one()
+    body = {'title': 'TonG', 'level': t.level, 'tonnage': 'both'}
+    r = c.post(f'/admin/tests/{t.id}/update-info', json=body)
+    assert r.status_code == 200 and len(r.get_json()['created_levels']) == 1
+    assert sorted(x.tonnage for x in Test.query.filter_by(title='TonG').all()) == ['over_500', 'up_to_500']
+    c.post(f'/admin/tests/{t.id}/update-info', json=body)                      # повторно запазване не прави трети тест
+    assert Test.query.filter_by(title='TonG').count() == 2
+    _cleanup(db, 'TonG')
+
+
+def test_both_is_only_a_menu_choice_never_stored(db, admin_user, app):
+    c = _login_admin(app, admin_user)
+    _upload(c, 'TonH', tonnage='both')
+    assert all(t.tonnage in TONNAGES for t in Test.query.filter_by(title='TonH').all())
+    _cleanup(db, 'TonH')

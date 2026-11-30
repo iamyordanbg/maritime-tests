@@ -13,7 +13,7 @@ from app.utils.decorators import admin_required
 from datetime import datetime, timedelta
 import os, json
 
-from app.services.tonnage import TONNAGES
+from app.services.tonnage import TONNAGE_CHOICES
 admin = Blueprint("admin", __name__, url_prefix="/admin")
 
 @admin.route('/results/<int:result_id>')
@@ -352,7 +352,7 @@ def admin_tests():
         deck_tests=deck_tests, engine_tests=engine_tests,
         deck_q=deck_q, engine_q=engine_q,
         mistakes_ready=mistakes_ready, admin_user=admin_user,
-        card_counters=card_counters(deck_tests + engine_tests), tonnages=TONNAGES)
+        card_counters=card_counters(deck_tests + engine_tests), tonnages=TONNAGE_CHOICES)
 
 @admin.route('/demo')
 @admin_required

@@ -194,15 +194,16 @@ from app.utils.images import inject_images, save_test_images, copy_test_images
 
 
 from app.services.test_levels import expand_levels, apply_level_choice, invalid_levels
-from app.services.tonnage import is_valid as is_valid_tonnage, TONNAGES
+from app.services.tonnage import is_valid_choice as is_valid_tonnage, expand_tonnages, TONNAGES, TONNAGE_CHOICES
 
 
 def create_tests_for_levels(title, category, level, questions, images, tonnage):
-    """Създава по един Test за всяко реално ниво (комбинирана опция -> няколко) и записва снимките им."""
-    levels = expand_levels(level)
+    """Създава по един Test за всяка реална комбинация ниво × тонаж (комбинирана опция -> няколко) и записва снимките им."""
+    combos = [(lv, tn) for lv in expand_levels(level) for tn in expand_tonnages(tonnage)]
+    levels = [lv for lv, _tn in combos]
     tests = []
-    for lv in levels:
-        test = Test(title=title, category=category, level=lv, tonnage=tonnage,
+    for lv, tn in combos:
+        test = Test(title=title, category=category, level=lv, tonnage=tn,
                     questions_json=json.dumps(questions, ensure_ascii=False),
                     question_count=len(questions), is_demo=False,
                     questions_at_upload=len(questions),
@@ -221,7 +222,7 @@ def create_tests_for_levels(title, category, level, questions, images, tonnage):
             saved = save_test_images(tid, images, failed)       # качва се само веднъж
         else:
             saved = copy_test_images(ids[0], tid)               # останалите нива — копие на вече качените
-        created.append({'id': tid, 'level': lv, 'images_saved': saved, 'images_failed': sorted(set(failed))})
+        created.append({'id': tid, 'level': lv, 'tonnage': combos[i][1], 'images_saved': saved, 'images_failed': sorted(set(failed))})
     return created
 
 
@@ -325,7 +326,7 @@ def upload_test():
     if not file:
         return jsonify({'error': 'No file'}), 400
     if not is_valid_tonnage(tonnage):
-        return jsonify({'error': 'Choose the vessel tonnage (500 GT or more / Up to 500 GT)'}), 400
+        return jsonify({'error': 'Choose the vessel tonnage (500 GT or more / Up to 500 GT / both)'}), 400
     if invalid_levels(level):
         return jsonify({'error': f'Unknown level: {level}'}), 400
 
@@ -428,7 +429,7 @@ def edit_test(test_id):
     test = Test.query.get_or_404(test_id)
     questions = test.get_questions()
     questions = inject_images(test_id, questions)
-    return render_template('admin/edit_test.html', test=test, questions=questions, tonnages=TONNAGES)
+    return render_template('admin/edit_test.html', test=test, questions=questions, tonnages=TONNAGE_CHOICES)
 
 @admin_tests_mgmt.route('/tests/<int:test_id>/update-info', methods=['POST'])
 @admin_required
@@ -440,9 +441,8 @@ def update_test_info(test_id):
     if 'tonnage' in data and not is_valid_tonnage(data['tonnage']):
         return jsonify({'error': 'Invalid tonnage'}), 400
     test.title = data.get('title', test.title)
-    test.tonnage = data.get('tonnage', test.tonnage)
     db.session.commit()
-    created = apply_level_choice(test, data.get('level', test.level))
+    created = apply_level_choice(test, data.get('level', test.level), data.get('tonnage', test.tonnage))
     return jsonify({'success': True, 'level': test.level, 'created_levels': created})
 
 @admin_tests_mgmt.route('/tests/<int:test_id>/delete', methods=['POST'])
