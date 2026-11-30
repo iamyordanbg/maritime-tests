@@ -339,6 +339,7 @@ def admin_dashboard():
 @admin.route('/tests')
 @admin_required
 def admin_tests():
+    from app.services.test_image_counts import image_counts_by_test
     deck_tests = Test.query.filter_by(category='deck').order_by(Test.created_at.desc()).all()
     engine_tests = Test.query.filter_by(category='engine').order_by(Test.created_at.desc()).all()
     admin_user = User.query.filter_by(is_admin=True).first()
@@ -349,7 +350,8 @@ def admin_tests():
     return render_template('admin/tests.html',
         deck_tests=deck_tests, engine_tests=engine_tests,
         deck_q=deck_q, engine_q=engine_q,
-        mistakes_ready=mistakes_ready, admin_user=admin_user)
+        mistakes_ready=mistakes_ready, admin_user=admin_user,
+        image_counts=image_counts_by_test())
 
 @admin.route('/demo')
 @admin_required
