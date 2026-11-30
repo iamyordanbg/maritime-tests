@@ -408,8 +408,6 @@
 
 /* Админ Tests: ред с броя въпроси / снимки / ниво под заглавието на теста */
 .tt-meta { display: block; white-space: normal; overflow-wrap: anywhere; font-size: 13px; line-height: 1.4; font-weight: 600; color: #94a3b8; margin-top: 2px; }
-.tt-meta .image-count { color: #e2e8f0; font-weight: 800; }
-.tt-meta .font-medium { font-weight: 800; }
 @media (max-width: 480px) { .tt-meta { font-size: 12px; } }
 
 /* Админ Tests: брояч на въпроси и снимки в картата за импорт (#fileCount) */
