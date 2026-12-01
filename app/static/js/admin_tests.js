@@ -118,6 +118,12 @@ function renderSheets() {
         btn.innerHTML = '<i class="fa-solid fa-upload mr-1"></i> Import this sheet';
         btn.addEventListener('click', () => submitUpload([sh.index]));
         row.append(name, nums, btn);
+        if (sh.questions && sheetData.length > 1) {      // известието е само за този лист — стои под него, не в общо място
+            const own = document.createElement('div');
+            own.className = 'tt-sheet-notes hidden';
+            paintNotes(own, sheetNotes([sh]));
+            row.appendChild(own);
+        }
         list.appendChild(row);
     });
     resetSubmitBtn();
@@ -131,52 +137,9 @@ function renderCounts() {
     document.getElementById('fcAPictures').textContent = sum('answer_pictures');
     document.getElementById('fileCountResult').classList.remove('hidden');
     const note = document.getElementById('fileCountNote');
-    note.classList.add('hidden'); note.classList.remove('is-error'); note.textContent = '';
-    const merged = sum('pictures_merged'), unreadable = sum('pictures_unreadable');
-    if (merged > 0) {
-        note.textContent = merged + ' pictures sit together with another picture on the same question or answer. They are combined into one image, so ' + sum('images_stored') + ' images will be stored (nothing is lost).';
-        note.classList.remove('hidden');
-    }
-    const boxes = sum('text_boxes_in_file');
-    if (boxes > 0) {      // плаващи текстови кутийки (формули) над клетките: не са снимки и не са клетки
-        const txt = boxes + ' text boxes (formulas) are read from the file: ' + sum('text_boxes_in_answers') + ' added to answers, ' + sum('text_boxes_in_questions') + ' to questions. They are not counted as pictures.';
-        note.textContent = note.textContent ? note.textContent + ' ' + txt : txt;
-        note.classList.remove('hidden');
-    }
-    if (sum('text_boxes_unread') > 0) {
-        const lost = sum('text_boxes_unread') + ' text boxes cannot be placed (no question above them, or the question has no marked correct answer).';
-        note.textContent = note.textContent ? note.textContent + ' ' + lost : lost;
-        note.classList.add('is-error'); note.classList.remove('hidden');
-    }
-    const noCorrect = sum('questions_no_correct');
-    if (noCorrect > 0) {      // качват се; админът отбелязва верния отговор ръчно в редактора
-        const items = pick.flatMap(sh => (sh.no_correct || []).map(n => (pick.length > 1 ? sh.name + ': ' : '') + 'Question ' + n.id + ' (file row ' + n.row + ')'));
-        const nc = noCorrect + ' questions have no marked correct answer: ' + items.slice(0, 30).join(', ') + (items.length > 30 ? ' …' : '') + '. The number is the question number in the app (Edit shows the same number); the file row is in brackets. They are imported; open the test in Edit and choose the correct answer. Until then they are not shown to users.';
-        note.textContent = note.textContent ? note.textContent + ' ' + nc : nc;
-        note.classList.add('is-error'); note.classList.remove('hidden');
-    }
-    const few = sum('questions_few_answers');
-    if (few > 0) {        // по-малко отговори от обичайното за файла (или никакви): проверка във файла/в Edit
-        const items = pick.flatMap(sh => (sh.few_answers || []).map(n => (pick.length > 1 ? sh.name + ': ' : '') + fewAnswersItem(n)));
-        const fw = few + ' questions have fewer answers than usual for this file: ' + items.slice(0, 30).join(', ') + (items.length > 30 ? ' …' : '') + '. Check them in the file (a missing answer, or a question split over two rows) or add the answer in Edit after the upload.';
-        note.textContent = note.textContent ? note.textContent + ' ' + fw : fw;
-        note.classList.add('is-error'); note.classList.remove('hidden');
-    }
-    if (sum('questions_joined') > 0) {      // двуредови въпроси (слети клетки / рамка), залепени в един
-        const jn = sum('questions_joined') + ' questions are written on two rows in the file (merged cells or one frame) and are imported as one question each.';
-        note.textContent = note.textContent ? note.textContent + ' ' + jn : jn;
-        note.classList.remove('hidden');
-    }
-    if (sum('questions_skipped') > 0) {
-        const sk = sum('questions_skipped') + ' rows are not imported (a row number but no question) — nothing is guessed.';
-        note.textContent = note.textContent ? note.textContent + ' ' + sk : sk;
-        note.classList.add('is-error'); note.classList.remove('hidden');
-    }
-    if (unreadable > 0) {
-        const warn = unreadable + ' of ' + sum('pictures_in_file') + ' pictures in the file cannot be imported (unsupported format, a vector drawing, or a question without a marked correct answer).';
-        note.textContent = note.textContent ? note.textContent + ' ' + warn : warn;
-        note.classList.add('is-error'); note.classList.remove('hidden');
-    }
+    note.classList.remove('is-error');
+    // един лист: известията са общи под броячите; няколко листа: всеки лист има свои известия под себе си (виж renderSheets)
+    paintNotes(note, sheetData.length > 1 ? [] : sheetNotes(pick));
 }
 
 function fileChosen(file) {
