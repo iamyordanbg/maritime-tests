@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="{{ static_url('css/admin-pages.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/option-image.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/admin.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/admin-edit-item.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -77,15 +78,14 @@
                 {% for q in questions %}
                 {% set qIdx = loop.index0 %}
                 <div class="bg-[#0B132B] border border-slate-700/60 rounded-xl p-4 space-y-2" data-qidx="{{ qIdx }}" data-qid="{{ q.id }}">
-                    <p class="text-[13px] font-bold text-slate-400">Question {{ loop.index }}:</p>
+                    <div class="et-item-head">
+                        <p class="text-[13px] font-bold text-slate-400">Question {{ loop.index }}:</p>
+                        <button type="button" class="et-edit-btn" title="Edit the question text and picture"><i class="fa-solid fa-pen"></i><span>Edit</span></button>
+                    </div>
                     {% if not q.options|selectattr('isCorrect')|list %}<p class="et-nocorrect">No correct answer selected — choose one below. Until then this question is not shown to users.</p>{% endif %}
                     <input type="text" value="{{ q.question|e }}"
                         class="q-text w-full bg-[#1C2541] border border-slate-700/60 text-white rounded p-2.5 text-[17px] focus:outline-none focus:border-purple-500">
-                    {% if q.image %}
-                    <div class="mt-2">
-                        <img src="{{ q.image }}" alt="Image" class="rounded-xl max-h-64 border border-slate-700/40">
-                    </div>
-                    {% endif %}
+                    <div class="et-q-pic">{% if q.image %}<img src="{{ q.image }}" alt="Image" class="rounded-xl max-h-64 border border-slate-700/40">{% endif %}</div>
                     <div class="space-y-1.5 pt-1">
                         {% for opt in q.options %}
                         {% set oIdx = loop.index0 %}
@@ -99,6 +99,7 @@
                             <input type="text" value="{{ opt.text|e }}"
                                 class="opt-text flex-1 bg-transparent text-[15px] border-none focus:outline-none {% if opt.isCorrect %}text-emerald-400 font-bold{% else %}text-slate-300{% endif %}">
                             {% if opt.image %}<img src="{{ opt.image }}" alt="Answer image" class="opt-image shrink-0">{% endif %}
+                            <button type="button" class="et-edit-btn" title="Edit this answer text and picture"><i class="fa-solid fa-pen"></i><span>Edit</span></button>
                         </div>
                         {% endfor %}
                     </div>
@@ -109,8 +110,38 @@
     </div>
 </div>
 
+<!-- Edit one question or answer: text, and its picture (replace / remove / move) -->
+<div id="et-edit-modal" class="et-modal" role="dialog" aria-modal="true" aria-labelledby="et-edit-title" hidden>
+    <div class="et-modal-card">
+        <div class="et-modal-head">
+            <h3 id="et-edit-title" class="et-modal-title"></h3>
+            <button type="button" id="et-edit-x" class="et-modal-x" aria-label="Close">&times;</button>
+        </div>
+        <label class="et-modal-label" for="et-edit-text">Text</label>
+        <textarea id="et-edit-text" class="et-modal-text" rows="4"></textarea>
+        <div class="et-modal-label">Picture <span class="et-modal-hint">(picture changes are saved at once)</span></div>
+        <div id="et-edit-preview" class="et-modal-preview"></div>
+        <div class="et-modal-row">
+            <button type="button" id="et-edit-choose" class="et-modal-btn"><i class="fa-solid fa-image"></i> Choose picture</button>
+            <button type="button" id="et-edit-remove" class="et-modal-btn et-modal-danger"><i class="fa-solid fa-trash"></i> Remove picture</button>
+            <input type="file" id="et-edit-file" accept="image/*" class="hidden">
+        </div>
+        <div class="et-modal-row">
+            <label class="et-modal-move" for="et-edit-move-to">Move picture to</label>
+            <select id="et-edit-move-to" class="et-modal-select"></select>
+            <button type="button" id="et-edit-move" class="et-modal-btn">Move</button>
+        </div>
+        <p id="et-edit-msg" class="et-modal-msg" role="status"></p>
+        <div class="et-modal-foot">
+            <button type="button" id="et-edit-close" class="et-modal-btn">Close</button>
+            <button type="button" id="et-edit-save" class="et-modal-btn et-modal-primary">Save changes</button>
+        </div>
+    </div>
+</div>
+
 <script>
 window.TEST_DATA = { id: {{ test.id }}, isDemo: {{ 'true' if test.is_demo else 'false' }} };
 </script>
 <script src="{{ static_url('js/admin_edit_test.js') }}"></script>
+<script src="{{ static_url('js/admin_edit_item.js') }}"></script>
 {% endblock %}

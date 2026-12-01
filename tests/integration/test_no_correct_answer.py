@@ -83,7 +83,7 @@ def test_reported_number_is_the_question_number_shown_in_the_editor_and_preview(
         d = _upload(c, 'NoCorrC').get_json()
         t = Test.query.filter_by(title='NoCorrC').one()
         html = c.get(f'/admin/tests/{t.id}/edit').get_data(as_text=True)
-        flagged = [m.group(1) for m in re.finditer(r'Question (\d+):</p>\s*<p class="et-nocorrect"', html)]
+        flagged = [m.group(1) for m in re.finditer(r'Question (\d+):</p>\s*<button[^>]*>(?:(?!</button>).)*</button>\s*</div>\s*<p class="et-nocorrect"', html, re.S)]
         assert flagged == [str(n['id']) for n in d['no_correct']] == ['2']          # ред 3 в Excel = въпрос 2 в приложението
         assert d['no_correct'][0]['row'] == 3
         r = c.post('/admin/tests/preview', data={'file': (_xlsx(), 'x.xlsx')}, content_type='multipart/form-data').get_json()

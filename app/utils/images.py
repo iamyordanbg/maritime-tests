@@ -41,6 +41,12 @@ def _image_url(test_id, image_id, row):
     return f"/qimage/{test_id}/{image_id}.{row.format or 'jpg'}"
 
 
+def image_url(test_id, image_id):
+    """URL на една снимка (въпрос: q['id']; отговор: option_image_id) или None, ако няма такава."""
+    row = TestImage.query.filter_by(test_id=test_id, question_id=image_id).first()
+    return _image_url(test_id, image_id, row) if row else None
+
+
 def inject_images(test_id, questions):
     """Добавя URL към снимката на всеки въпрос (has_image=True) и към снимката на всеки отговор (option has_image=True)."""
     rows = TestImage.query.filter_by(test_id=test_id).all()

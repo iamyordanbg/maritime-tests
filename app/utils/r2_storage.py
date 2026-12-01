@@ -107,3 +107,11 @@ def public_url_for(key):
 
 def public_url_for_image(test_id, question_id, fmt):
     return public_url_for(_key_for(test_id, question_id, fmt))
+
+
+def move_image(test_id, from_id, to_id, fmt):
+    """Премества снимка в R2 под друг номер в същия тест: копира към новия ключ и чак тогава трие стария. Връща новия ключ."""
+    src, dst = _key_for(test_id, from_id, fmt), _key_for(test_id, to_id, fmt)
+    _get_client().copy_object(Bucket=_bucket(), Key=dst, CopySource={'Bucket': _bucket(), 'Key': src})
+    delete_key(src)
+    return dst

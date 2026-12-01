@@ -1,0 +1,41 @@
+/* Edit one question / answer (admin edit-test page): per-item Edit buttons and the edit window. */
+.et-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.et-q-pic { margin-top: 8px; }
+.et-q-pic:empty { display: none; }
+.et-edit-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; min-height: 36px; min-width: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, .35); background: rgba(148, 163, 184, .08); color: #cbd5e1; font-size: 11px; font-weight: 700; cursor: pointer; }
+.et-edit-btn:hover { background: rgba(168, 85, 247, .18); border-color: rgba(168, 85, 247, .55); color: #fff; }
+.opt-wrap { min-width: 0; }
+.opt-wrap .opt-text { min-width: 0; }
+/* Narrow screens: the answer picture drops to its own line under the text instead of pushing the row wider than the screen */
+@media (max-width: 640px) {
+    .opt-wrap { flex-wrap: wrap; }
+    .opt-wrap .opt-text { flex: 1 1 100px; }
+    .opt-wrap .et-edit-btn { order: 2; }
+    .opt-wrap .opt-image { order: 3; flex: 0 0 auto; max-width: 100%; }
+}
+
+.et-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(2, 6, 23, .72); }
+.et-modal[hidden] { display: none; }
+.et-modal-card { width: 100%; max-width: 560px; max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; padding: 16px; border-radius: 14px; border: 1px solid rgba(148, 163, 184, .3); background: #0B132B; color: #e2e8f0; display: flex; flex-direction: column; gap: 10px; }
+.et-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.et-modal-title { margin: 0; font-size: 15px; font-weight: 800; color: #fff; overflow-wrap: anywhere; }
+.et-modal-x { flex: 0 0 auto; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: #94a3b8; font-size: 22px; line-height: 1; cursor: pointer; }
+.et-modal-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #94a3b8; }
+.et-modal-hint { text-transform: none; letter-spacing: 0; font-weight: 500; color: #64748b; }
+.et-modal-text { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, .35); background: #1C2541; color: #fff; font-size: 15px; resize: vertical; }
+.et-modal-text:focus, .et-modal-select:focus { outline: none; border-color: #a855f7; }
+.et-modal-preview { display: flex; align-items: center; justify-content: center; min-height: 72px; padding: 8px; border-radius: 8px; border: 1px dashed rgba(148, 163, 184, .35); color: #64748b; font-size: 12px; }
+.et-modal-preview img { display: block; max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 6px; }
+.et-modal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.et-modal-move { font-size: 12px; color: #94a3b8; }
+.et-modal-select { flex: 1 1 140px; min-width: 0; min-height: 36px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, .35); background: #1C2541; color: #fff; font-size: 13px; }
+.et-modal-btn { min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, .35); background: rgba(148, 163, 184, .1); color: #e2e8f0; font-size: 12px; font-weight: 700; cursor: pointer; }
+.et-modal-btn:hover:not(:disabled) { background: rgba(148, 163, 184, .2); }
+.et-modal-btn:disabled { opacity: .45; cursor: not-allowed; }
+.et-modal-danger { border-color: rgba(244, 63, 94, .45); color: #fda4af; }
+.et-modal-primary { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+.et-modal-primary:hover:not(:disabled) { background: #6d28d9; }
+.et-modal-msg { margin: 0; min-height: 16px; font-size: 12px; font-weight: 600; color: #6ee7b7; overflow-wrap: anywhere; }
+.et-modal-msg.is-error { color: #fda4af; }
+.et-modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+@media (max-width: 480px) { .et-modal { align-items: flex-end; padding: 0; } .et-modal-card { max-width: none; max-height: 92vh; border-radius: 14px 14px 0 0; } .et-modal-foot .et-modal-btn { flex: 1 1 0; } }

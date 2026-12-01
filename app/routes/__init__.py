@@ -7,6 +7,7 @@ from .tests import tests
 from .all_mistakes import all_mistakes_bp
 from .admin import admin
 from .admin_tests_mgmt import admin_tests_mgmt
+from .admin_test_pictures import admin_test_pictures
 from .admin_users_mgmt import admin_users_mgmt
 from .admin_promos_mgmt import admin_promos_mgmt
 from .admin_reviews_mgmt import admin_reviews_mgmt
@@ -26,6 +27,7 @@ def register_blueprints(app):
     app.register_blueprint(all_mistakes_bp)
     app.register_blueprint(admin)
     app.register_blueprint(admin_tests_mgmt)
+    app.register_blueprint(admin_test_pictures)
     app.register_blueprint(admin_users_mgmt)
     app.register_blueprint(admin_promos_mgmt)
     app.register_blueprint(admin_reviews_mgmt)
