@@ -90,3 +90,16 @@ def test_reported_number_is_the_question_number_shown_in_the_editor_and_preview(
         assert r['sheets'][0]['no_correct'] == [{'id': 2, 'row': 3}]       # списъкът е по лист
     finally:
         _cleanup(db, 'NoCorrC')
+
+
+def test_editor_header_has_correction_button_first_among_the_action_buttons(db, admin_user, app):
+    c = _login_admin(app, admin_user)
+    try:
+        _upload(c, 'NoCorrD')
+        t = Test.query.filter_by(title='NoCorrD').one()
+        html = c.get(f'/admin/tests/{t.id}/edit').get_data(as_text=True)
+        order = [html.index(i) for i in ('id="et-correction-btn"', 'id="et-demo-btn"', 'id="et-delete-btn"', 'id="et-save-btn"')]
+        assert order == sorted(order)                                   # най-вляво, преди Demo / Delete / Save
+        assert 'Correction' in html[order[0]:order[1]]
+    finally:
+        _cleanup(db, 'NoCorrD')

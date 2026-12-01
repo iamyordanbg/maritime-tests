@@ -442,3 +442,10 @@
 /* Въпроси без отбелязан верен отговор (качени, чакат админа) */
 .tt-nocorrect { color: #fbbf24; font-weight: 700; }
 .et-nocorrect { color: #fbbf24; font-size: 13px; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+
+/* Edit test: бутон „Correction“ (най-вляво в хедъра). Блед = няма въпроси без верен отговор; жълт = има (цветът на предупрежденията) */
+.et-correction-btn { font-size: 10px; font-weight: 700; padding: 6px 12px; min-height: 32px; border-radius: 8px; border: 1px solid rgba(100,116,139,0.3); background: rgba(51,65,85,0.2); color: #64748b; opacity: 0.6; cursor: default; white-space: nowrap; transition: background 0.15s, color 0.15s; }
+.et-correction-btn.is-active { opacity: 1; cursor: pointer; background: rgba(251,191,36,0.15); border-color: rgba(251,191,36,0.5); color: #fbbf24; }
+.et-correction-btn.is-active:hover { background: rgba(251,191,36,0.28); }
+.et-flash { outline: 2px solid #fbbf24; outline-offset: 2px; transition: outline-color 0.3s; }
+@media (max-width: 640px) { .et-sticky-header { flex-wrap: wrap; gap: 8px; } .et-header-actions { flex-wrap: wrap; flex-basis: 100%; justify-content: flex-start; } }

@@ -12,10 +12,37 @@ document.getElementById('questionsContainer').addEventListener('change', functio
     if (e.target.classList.contains('q-correct-radio')) markCorrect(e.target);
 });
 
+// Бутон „Correction“: бледен, когато всички въпроси имат верен отговор; жълт, докато има въпроси без верен отговор;
+// всяко натискане скролва до следващия такъв въпрос (кръгово). Източник на истина е жълтото съобщение във всеки такъв въпрос.
+let lastCorrectionBox = null;
+function unansweredBoxes() {
+    return [...document.querySelectorAll('[data-qidx]')].filter(b => b.querySelector('.et-nocorrect'));
+}
+function refreshCorrection() {
+    const btn = document.getElementById('et-correction-btn');
+    const todo = unansweredBoxes().length > 0;
+    btn.disabled = !todo;
+    btn.classList.toggle('is-active', todo);
+    btn.title = todo ? btn.dataset.titleTodo : btn.dataset.titleOk;
+}
+function goToCorrection() {
+    const boxes = unansweredBoxes();
+    if (!boxes.length) return;
+    const after = lastCorrectionBox ? boxes.findIndex(b => b.compareDocumentPosition(lastCorrectionBox) & Node.DOCUMENT_POSITION_PRECEDING) : -1;
+    const box = boxes[after >= 0 ? after : 0];
+    lastCorrectionBox = box;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    box.classList.add('et-flash');
+    setTimeout(() => box.classList.remove('et-flash'), 1500);
+}
+document.getElementById('et-correction-btn').addEventListener('click', goToCorrection);
+refreshCorrection();
+
 function markCorrect(radio) {
     const box = radio.closest('[data-qidx]');
     const warn = box.querySelector('.et-nocorrect');
     if (warn) warn.remove();                    // верният е избран — предупреждението пада
+    refreshCorrection();
     box.querySelectorAll('.opt-wrap').forEach(wrap => {
         const r = wrap.querySelector('input[type="radio"]');
         const t = wrap.querySelector('.opt-text');
