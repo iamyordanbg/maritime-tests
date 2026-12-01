@@ -81,7 +81,10 @@ def parse_xls_colors(filepath, sheet=None):
         from app.services.test_import_images import is_marked_font
         from app.services.question_review import few_answers
         _blocks = xlsx_blocks(ws, _qcol, _acols, _first, {(_r, _c) for _r, _c, *_x in [*_pictures, *(_boxes or ())]})   # двуредов въпрос = един
-        _pictures = _blocks.remap(_pictures)
+        from app.services.picture_position import place_pictures, xlsx_axis
+        from app.services.row_blocks import question_rows
+        _qtext = lambda r: bool(str(ws.cell(r, _qcol + 1).value or '').strip())
+        _pictures = place_pictures(_pictures, question_rows(_first, ws.max_row, _qtext, _blocks), _blocks, xlsx_axis(ws))   # там, където се виждат
         _boxes = None if _boxes is None else _blocks.remap(_boxes)
         _ans_cells = {(_r, _c) for _r, _c, _d in _pictures if _by_header and _c in _acols}
         _ans_cells |= {(_r, _c) for _r, _c, _t in (_boxes or ()) if _c in _acols}      # отговор само с текстова кутийка
@@ -155,7 +158,7 @@ def parse_xls_colors(filepath, sheet=None):
         from app.services.row_blocks import xls_blocks, join_text
         from app.services.question_review import few_answers
         _blocks = xls_blocks(wb, ws, _qcol, _acols, _first, {(_r, _c) for _r, _c, *_x in [*_pictures, *(_boxes or ())]})   # двуредов въпрос = един
-        _pictures = _blocks.remap(_pictures)
+        _pictures = _blocks.remap(_pictures)       # .xls: редът е закачането (отместването на снимките в .xls не е проверено)
         _boxes = None if _boxes is None else _blocks.remap(_boxes)
         ans_cells = {(_r, _c) for _r, _c, _d in _pictures if _by_header and _c in _acols}
         ans_cells |= {(_r, _c) for _r, _c, _t in (_boxes or ()) if _c in _acols}       # отговор само с текстова кутийка

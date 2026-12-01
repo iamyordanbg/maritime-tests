@@ -113,3 +113,8 @@ def xls_blocks(wb, ws, qcol, acols, first, content_cells):
     return RowBlocks(find_continuations(
         first + 1, ws.nrows, lambda r: bool(str(ws.cell(r - 1, qcol).value or '').strip()), has_answer,
         lambda r: max((cover[(r, c)] for c in acols if (r, c) in cover), default=None), line_between, framed))
+
+
+def question_rows(first, last, has_question, blocks):
+    """Редовете на въпросите (без продълженията) от first до last, по ред."""
+    return [r for r in range(first, last + 1) if r not in blocks.continued and has_question(r)]

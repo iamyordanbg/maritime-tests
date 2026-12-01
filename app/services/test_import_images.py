@@ -17,6 +17,7 @@ from collections import defaultdict
 from PIL import Image
 
 from app.services.image_format import prepare_image
+from app.services.picture_position import EMU_PER_PX, located
 from app.services.text_boxes import attach_text_boxes, text_box_cells
 
 OPT_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
@@ -73,7 +74,7 @@ def sheet_pictures(ws, extra=()):
         try:
             anchor = img.anchor
             if getattr(anchor, '_from', None) is not None:
-                out.append((anchor._from.row + 1, anchor._from.col, _image_bytes(img)))
+                out.append(located((anchor._from.row + 1, anchor._from.col, _image_bytes(img)), _anchor_extent(anchor)))
             elif getattr(anchor, 'pos', None) is not None:
                 # AbsoluteAnchor: само Y в EMU -> приблизителен ред; колоната е неизвестна (-1 = снимка на въпроса)
                 out.append((int(anchor.pos.y / 190500) + 1, -1, _image_bytes(img)))
@@ -81,8 +82,19 @@ def sheet_pictures(ws, extra=()):
                 print(f"PARSE: image with unsupported anchor {type(anchor).__name__} skipped")
         except Exception as e:  # една лоша снимка не бива да спира целия файл
             print(f"PARSE: image error: {e}")
-    out.extend((row, col, data) for row, col, data, _fmt_unused in extra)
+    out.extend(located((item[0], item[1], item[2]), getattr(item, 'extent', None)) for item in extra)
     return out
+
+
+def _anchor_extent(anchor):
+    """extent (виж picture_position) на закачане от openpyxl: от ъгъл до ъгъл или ъгъл + височина; None, ако не е известно."""
+    frm, to, ext = anchor._from, getattr(anchor, 'to', None), getattr(anchor, 'ext', None)
+    top = (frm.row + 1, (frm.rowOff or 0) / EMU_PER_PX)
+    if to is not None:
+        return top + (to.row + 1, (to.rowOff or 0) / EMU_PER_PX, 'px')
+    if ext is not None and getattr(ext, 'height', None):
+        return top + (None, ext.height / EMU_PER_PX, 'px')
+    return None
 
 
 PICTURE_GAP = 8     # пиксели между снимки, слепени в една
@@ -176,7 +188,10 @@ def parse_image_layout(ws, layout, extra_images=(), boxes=None):
     answer_cols, qcol = layout['answer_cols'], layout['question_col']
     content = {(row, col) for row, col, _d in pictures} | {(row, col) for row, col, _t in boxes or ()}
     blocks = xlsx_blocks(ws, qcol, answer_cols, 2, content)       # двуредов въпрос = един (слети клетки / рамка)
-    pictures = blocks.remap(pictures)
+    from app.services.picture_position import place_pictures, xlsx_axis
+    from app.services.row_blocks import question_rows
+    pictures = place_pictures(pictures, question_rows(2, ws.max_row, lambda r: bool(str(ws.cell(r, qcol + 1).value or '').strip()), blocks),
+                              blocks, xlsx_axis(ws))                  # снимката е на въпроса, върху който реално се вижда
     boxes = None if boxes is None else blocks.remap(boxes)
     ans_cells = {(row, answer_cols.index(col)) for row, col, _d in pictures if col in answer_cols} | text_box_cells(boxes, answer_cols)
     questions, q_rows, skipped = ParsedQuestions(), [], set()

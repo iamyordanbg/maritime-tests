@@ -10,6 +10,7 @@ import zipfile
 from xml.etree import ElementTree as ET
 
 from app.services.metafile import metafile_to_image
+from app.services.picture_position import EMU_PER_PX, located
 
 _NS = {'xdr': 'http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing',
        'a': 'http://schemas.openxmlformats.org/drawingml/2006/main'}
@@ -46,6 +47,22 @@ def _sheet_drawing(zf, sheet_name):
     return (drawing, _rels(zf, drawing)) if drawing else (None, {})
 
 
+def _extent(anchor, frm):
+    """extent на снимка от drawing XML (виж picture_position): от ъгъл до ъгъл или ъгъл + височина (xdr:ext cy)."""
+    def off(node):
+        n = node.find('xdr:rowOff', _NS)
+        return int(n.text) / EMU_PER_PX if n is not None and n.text else 0
+    try:
+        top = (int(frm.find('xdr:row', _NS).text) + 1, off(frm))
+        to = anchor.find('xdr:to', _NS)
+        if to is not None:
+            return top + (int(to.find('xdr:row', _NS).text) + 1, off(to), 'px')
+        ext = anchor.find('xdr:ext', _NS)
+        return top + (None, int(ext.get('cy')) / EMU_PER_PX, 'px') if ext is not None else None
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
 def read_metafile_pictures(filepath, sheet_name=None):
     """[(ред 1-базиран, колона 0-базирана, bytes, fmt)] за EMF/WMF снимките на листа (който растерът вътре е четим)."""
     try:
@@ -64,7 +81,8 @@ def read_metafile_pictures(filepath, sheet_name=None):
                     continue
                 payload = metafile_to_image(zf.read(target))
                 if payload:
-                    found.append((int(frm.find('xdr:row', _NS).text) + 1, int(frm.find('xdr:col', _NS).text), *payload))
+                    found.append(located((int(frm.find('xdr:row', _NS).text) + 1, int(frm.find('xdr:col', _NS).text), *payload),
+                                         _extent(anchor, frm)))
             print(f"METAFILE-IMAGES: {len(found)} read")
             return found
     except Exception as e:
