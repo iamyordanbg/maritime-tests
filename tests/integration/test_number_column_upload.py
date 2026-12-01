@@ -91,3 +91,29 @@ def test_correct_answers_by_colour_and_nothing_is_missing():
     assert sorted(x['id'] for x in qs.no_correct) == [1, 2]            # първите два въпроса в примера нямат отбелязан верен
     counts = count_import(qs)
     assert counts['questions'] == 5
+
+
+def _post(c, url, path, **form):
+    with open(path, 'rb') as f:
+        return c.post(url, data={'file': (f, 'F-3_ENG_0.xlsx'), 'tonnage': 'over_500', **form}, content_type='multipart/form-data')
+
+
+def test_end_to_end_preview_upload_and_saved_questions(db, admin_user, app, tmp_path, monkeypatch):
+    import json
+    from app.models.test import Test
+    from tests.integration.test_option_images import _login_admin
+    path = tmp_path / 'numbered.xlsx'
+    _book().save(path)
+    c = _login_admin(app, admin_user)
+    d = _post(c, '/admin/tests/preview', path).get_json()
+    assert d['success'] and d['questions'] == 5 and d['pictures_total'] == 2 and d['question_pictures'] == 2
+    r = _post(c, '/admin/tests/upload', path, title='Numbered', category='deck', level='Operational Level')
+    assert r.status_code == 200 and r.get_json()['success'], r.get_data(as_text=True)
+    t = Test.query.filter_by(title='Numbered').first()
+    questions = json.loads(t.questions_json)
+    assert len(questions) == 5 and t.question_count == 5
+    assert [q['question'] for q in questions][1] == 'What is an emergency at sea threatened?'
+    assert [o['text'] for o in questions[1]['options']] == ['Hypothermia.', 'Flu.', 'A broken limb.', 'Cold.']
+    assert [q.get('has_image', False) for q in questions] == [False, False, True, True, False]
+    page = c.get(f'/admin/tests/{t.id}/edit')
+    assert page.status_code == 200 and b'What is an emergency at sea threatened?' in page.data
