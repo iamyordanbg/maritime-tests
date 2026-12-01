@@ -1,5 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% from 'admin/_test_counters.html' import counters %}
+{% from 'admin/_test_level.html' import level_tonnage %}
 {% block title %}Admin Tests | MARADTEST.COM
 
 {% endblock %}
@@ -63,7 +64,7 @@
                                 <i class="fa-solid fa-anchor text-xs text-blue-400 opacity-80"></i>
                                 <div class="truncate">
                                     <p class="tt-title truncate" data-tip="{{ test.title }}">{{ test.title }}</p>
-                                    <span class="tt-meta">{{ counters(card_counters[test.id]) }} | <span class="text-blue-400 font-medium">{{ test.level }}</span></span>
+                                    <span class="tt-meta">{{ counters(card_counters[test.id]) }} | {{ level_tonnage(test, tonnages) }}</span>
                                 </div>
                             </div>
                             <div class="flex flex-wrap gap-1 shrink-0">
@@ -118,10 +119,10 @@
                         {% for test in engine_tests %}
                         <div class="bg-[#1C2541] border border-slate-700/30 rounded-lg p-2.5 flex justify-between items-start gap-2 hover:border-slate-600/40 transition test-row" id="test_row_{{ test.id }}" data-title="{{ test.title | lower }}">
                             <div class="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
-                                <i class="fa-solid fa-bolt text-xs text-amber-400 opacity-80"></i>
+                                <i class="fa-solid fa-bolt text-xs text-blue-400 opacity-80"></i>
                                 <div class="truncate">
-                                    <p class="tt-title truncate">{{ test.title }}</p>
-                                    <span class="tt-meta">{{ counters(card_counters[test.id]) }} | <span class="text-amber-400 font-medium">{{ test.level }}</span></span>
+                                    <p class="tt-title truncate" data-tip="{{ test.title }}">{{ test.title }}</p>
+                                    <span class="tt-meta">{{ counters(card_counters[test.id]) }} | {{ level_tonnage(test, tonnages) }}</span>
                                 </div>
                             </div>
                             <div class="flex flex-wrap gap-1 shrink-0">

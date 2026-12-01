@@ -1,0 +1,6 @@
+{# Level + tonnage of a test card, shared by the Deck and Engine lists (one markup, so both always look the same).
+   Level is blue (amber is reserved for "needs attention"). Tonnage label comes from app.services.tonnage.TONNAGES;
+   a test without tonnage shows 'N/A' (never an invented value). #}
+{% macro level_tonnage(test, tonnages) -%}
+<span class="text-blue-400 font-medium">{{ test.level }}</span> | <span class="text-blue-400 font-medium tt-tonnage">{{ tonnages.get(test.tonnage, 'N/A') }}</span>
+{%- endmacro %}
