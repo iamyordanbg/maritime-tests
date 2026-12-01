@@ -77,6 +77,7 @@
         $('et-edit-title').textContent = wrap ? 'Edit answer ' + (LETTERS[oidx] || '?') + ') of question ' + number : 'Edit question ' + number;
         textBox.value = textInput().value;
         say('');
+        $('et-edit-delete-row').hidden = !!wrap;            // „Delete whole question“ е само при Edit на въпроса, не на отговор
         fillMoveTargets();
         refreshPreview();
         modal.hidden = false;
@@ -133,6 +134,33 @@
     $('et-edit-move').addEventListener('click', async () => {
         await send('/move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from: target(), to: moveTo.value }) });
         if (cur && !msg.classList.contains('is-error')) close();         // след успешно преместване показаното е вече на новото място
+    });
+    function renumber() {
+        document.querySelectorAll('#questionsContainer [data-qidx]').forEach((box, i) => {
+            box.dataset.qidx = i;
+            box.querySelector('.et-item-head p').textContent = 'Question ' + (i + 1) + ':';
+        });
+    }
+    $('et-edit-delete').addEventListener('click', async () => {
+        const number = cur.box.querySelector('.et-item-head p').textContent.replace(':', '').trim();
+        if (!confirm('Delete ' + number + ' completely from this test? It will not be kept as an empty place, and this cannot be undone.')) return;
+        const box = cur.box;
+        const buttons = modal.querySelectorAll('button');
+        buttons.forEach((b) => { b.disabled = true; });
+        say('Working…');
+        try {
+            const res = await fetch('/admin/tests/' + testId + '/questions/' + cur.qid + '/delete', { method: 'POST' });
+            const data = await res.json();
+            if (!res.ok || !data.success) { say(data.error || 'The question was not deleted.', true); return; }
+            box.remove();
+            renumber();
+            refreshCorrection();
+            close();
+        } catch (e) {
+            say('Connection problem. Nothing was changed.', true);
+        } finally {
+            buttons.forEach((b) => { b.disabled = false; });
+        }
     });
     $('et-edit-save').addEventListener('click', () => { applyText(); close(); saveAll(); });
     $('et-edit-close').addEventListener('click', close);

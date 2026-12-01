@@ -39,3 +39,5 @@
 .et-modal-msg.is-error { color: #fda4af; }
 .et-modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 @media (max-width: 480px) { .et-modal { align-items: flex-end; padding: 0; } .et-modal-card { max-width: none; max-height: 92vh; border-radius: 14px 14px 0 0; } .et-modal-foot .et-modal-btn { flex: 1 1 0; } }
+
+.et-modal-row[hidden] { display: none; }
