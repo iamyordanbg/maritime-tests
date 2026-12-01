@@ -199,6 +199,10 @@ def simulator(test_id):
     return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_free_plan=is_free_plan)
 
 
+# Реклами в публичното демо (Try free demo): изключени за сега. За да се върнат — True.
+DEMO_SHOWS_ADS = False
+
+
 @test_taking.route('/demo/test/<int:test_id>')
 def demo_test(test_id):
     """Демо тест - без регистрация"""
@@ -218,7 +222,7 @@ def demo_test(test_id):
     rnd.shuffle(questions)
     sim = simulator_for(test.level)
     questions = questions[:sim['questions']]
-    return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_demo=True, is_free_plan=True)
+    return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_demo=True, is_free_plan=DEMO_SHOWS_ADS)
 
 
 @test_taking.route('/demo/test/<int:test_id>/submit', methods=['POST'])

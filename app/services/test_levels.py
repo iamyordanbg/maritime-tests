@@ -21,7 +21,8 @@ def apply_level_choice(test, level, tonnage=None):
 
     Единично ниво -> само сменя нивото на теста. Комбинирана опция -> този тест остава на
     първото ниво, а за всяко останало се създава копие (въпроси + снимки), освен ако вече има
-    тест със същото заглавие и ниво. Връща списък със създадените нива.
+    тест със същото заглавие и ниво. Копието пази демо статуса на теста (демо тест -> демо копия).
+    Вече съществуващ тест не се пипа. Връща списък със създадените нива.
     """
     from app.extensions import db
     from app.models.test import Test
@@ -39,7 +40,7 @@ def apply_level_choice(test, level, tonnage=None):
         copy = Test(title=test.title, category=test.category, level=lv,
                     questions_json=test.questions_json, question_count=test.question_count,
                     questions_at_upload=test.questions_at_upload, images_at_upload=test.images_at_upload, tonnage=tn,
-                    is_demo=False)
+                    is_demo=test.is_demo)      # копие на демо тест е демо и то — демото излиза и за двата тонажа/нива
         db.session.add(copy)
         db.session.commit()
         copy_test_images(test.id, copy.id)

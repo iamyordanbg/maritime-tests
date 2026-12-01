@@ -1,0 +1,37 @@
+/* Рекламни карти (Free план): взимат цвета на картата на въпроса за избраната тема на четене (Dark / Light / Sepia / Ink),
+   а не собствен тъмен цвят. Симулатор: #adInterstitial (като #qBox). Списък с въпроси (Test/Mix/Mistakes): .ad-slot (като [id^="qbox_"]).
+   Цветовете са същите като на картата на въпроса в reading-theme.css. */
+
+/* Dark (или без избрана тема) */
+#simContent[data-theme="dark"] #adInterstitial,
+#mainContent[data-theme="dark"] .ad-slot,
+#mainContent:not([data-theme]) .ad-slot { background: #111A33 !important; }
+
+/* Light */
+#simContent[data-theme="light"] #adInterstitial,
+#mainContent[data-theme="light"] .ad-slot { background: #fdfcf9 !important; border-color: #e8e5dd !important; }
+#simContent[data-theme="light"] #adInterstitial > p,
+#mainContent[data-theme="light"] .ad-slot > p { color: #8b8578 !important; }
+#simContent[data-theme="light"] #adInterstitialBody p + p,
+#mainContent[data-theme="light"] .ad-slot-body p + p { color: #3d3a34 !important; }
+
+/* Sepia */
+#simContent[data-theme="sepia"] #adInterstitial,
+#mainContent[data-theme="sepia"] .ad-slot { background: #faf3e0 !important; border-color: #d8c9a3 !important; }
+#simContent[data-theme="sepia"] #adInterstitial > p,
+#mainContent[data-theme="sepia"] .ad-slot > p { color: #8a7650 !important; }
+#simContent[data-theme="sepia"] #adInterstitialBody p + p,
+#mainContent[data-theme="sepia"] .ad-slot-body p + p { color: #3b2f1e !important; }
+
+/* Ink: като картата на въпроса — без рамка и без фон, слива се със страницата */
+#simContent[data-theme="ink"] #adInterstitial,
+#mainContent[data-theme="ink"] .ad-slot { background: transparent !important; border: none !important; box-shadow: none !important; }
+#simContent[data-theme="ink"] #adInterstitial > p,
+#mainContent[data-theme="ink"] .ad-slot > p { color: #7a6f5d !important; }
+#simContent[data-theme="ink"] #adInterstitialBody p + p,
+#mainContent[data-theme="ink"] .ad-slot-body p + p { color: #2b2620 !important; }
+
+/* Вътрешната плочка на рекламата не е по-тъмна/светла от картата — само лек отенък */
+#simContent[data-theme="light"] #adInterstitialBody, #mainContent[data-theme="light"] .ad-slot-body,
+#simContent[data-theme="sepia"] #adInterstitialBody, #mainContent[data-theme="sepia"] .ad-slot-body,
+#simContent[data-theme="ink"] #adInterstitialBody, #mainContent[data-theme="ink"] .ad-slot-body { background: rgba(60,50,35,0.04) !important; }
