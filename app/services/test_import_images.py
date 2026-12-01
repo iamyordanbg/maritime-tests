@@ -34,6 +34,8 @@ class ParsedQuestions(list):
     def __init__(self, *args):
         super().__init__(*args)
         self.no_correct = []    # [{'id', 'row'}] въпроси без отбелязан верен отговор: качват се, админът ги отбелязва ръчно
+        self.few_answers = []   # [{'id', 'row', 'count', 'usual'}] въпроси с по-малко отговори от обичайното за файла (id None = ред без отговори, не се качва)
+        self.joined_rows = []   # [{'id', 'rows'}] двуредови въпроси, залепени в един (виж row_blocks)
 
     def mark_no_correct(self, question, row):
         """Запомня въпрос без верен отговор (вече добавен в списъка) и реда му във файла."""
@@ -168,33 +170,45 @@ def unread_text_boxes(questions):
 
 def parse_image_layout(ws, layout, extra_images=(), boxes=None):
     """Списък от въпроси като parse_xls_colors: {'id','question','options',['has_image','_image_data']}."""
+    from app.services.row_blocks import xlsx_blocks, join_text
+    from app.services.question_review import few_answers
     pictures = sheet_pictures(ws, extra_images)
-    answer_cols = layout['answer_cols']
+    answer_cols, qcol = layout['answer_cols'], layout['question_col']
+    content = {(row, col) for row, col, _d in pictures} | {(row, col) for row, col, _t in boxes or ()}
+    blocks = xlsx_blocks(ws, qcol, answer_cols, 2, content)       # двуредов въпрос = един (слети клетки / рамка)
+    pictures = blocks.remap(pictures)
+    boxes = None if boxes is None else blocks.remap(boxes)
     ans_cells = {(row, answer_cols.index(col)) for row, col, _d in pictures if col in answer_cols} | text_box_cells(boxes, answer_cols)
     questions, q_rows, skipped = ParsedQuestions(), [], set()
     for r in range(2, ws.max_row + 1):
-        q_text = str(ws.cell(r, layout['question_col'] + 1).value or '').strip()
+        if r in blocks.continued:
+            continue
+        rows = blocks.rows_of(r)
+        q_text = join_text(ws.cell(x, qcol + 1).value for x in rows)
         if not q_text:
             continue
         options = []
         for col in answer_cols:
-            cell = ws.cell(r, col + 1)
-            text = str(cell.value or '').strip()
+            cells = [ws.cell(x, col + 1) for x in rows]
+            text = join_text(c.value for c in cells)
             if not text and (r, answer_cols.index(col)) not in ans_cells:
                 continue
             options.append({'letter': OPT_LETTERS[len(options)] if len(options) < len(OPT_LETTERS) else 'x',
-                            'text': text, 'isCorrect': bool(cell.font and cell.font.bold),
+                            'text': text, 'isCorrect': any(bool(c.font and c.font.bold) for c in cells if c.value or c.row == r),
                             '_ans_idx': answer_cols.index(col)})
         if not options:
             skipped.add(r)
             continue
         q_rows.append(r)
         questions.append({'id': len(questions) + 1, 'question': q_text, 'options': options})
+        if len(rows) > 1:
+            questions.joined_rows.append({'id': len(questions), 'rows': rows})
         if not any(o['isCorrect'] for o in options):
             questions.mark_no_correct(questions[-1], r)          # качва се; верният се отбелязва ръчно
     questions.picture_stats = attach_pictures(questions, q_rows, pictures, answer_cols, '_ans_idx', skipped)
     questions.text_box_stats = attach_text_boxes(questions, q_rows, boxes, answer_cols, '_ans_idx', skipped)
     questions.text_boxes_in_file = None if boxes is None else len(boxes)
+    questions.few_answers = few_answers(questions, q_rows, sorted(skipped))
     for q in questions:
         for o in q['options']:
             o.pop('_ans_idx', None)
@@ -232,6 +246,16 @@ def first_data_row(rows):
         if marks >= 2:
             return max(i + 1, 1)
     return 1
+
+
+def is_marked_font(cell):
+    """Цветен (не черен) шрифт на клетка от .xlsx = верен отговор (стар формат)."""
+    color = cell.font.color if cell.font else None
+    if not color:
+        return False
+    if color.type == 'rgb':
+        return color.rgb not in ('00000000', 'FF000000', '000000')
+    return color.type == 'theme' and color.theme not in (0, 1)
 
 
 def mark_correct_by_bold(options):

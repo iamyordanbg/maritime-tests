@@ -155,6 +155,18 @@ function renderCounts() {
         note.textContent = note.textContent ? note.textContent + ' ' + nc : nc;
         note.classList.add('is-error'); note.classList.remove('hidden');
     }
+    const few = sum('questions_few_answers');
+    if (few > 0) {        // по-малко отговори от обичайното за файла (или никакви): проверка във файла/в Edit
+        const items = pick.flatMap(sh => (sh.few_answers || []).map(n => (pick.length > 1 ? sh.name + ': ' : '') + fewAnswersItem(n)));
+        const fw = few + ' questions have fewer answers than usual for this file: ' + items.slice(0, 30).join(', ') + (items.length > 30 ? ' …' : '') + '. Check them in the file (a missing answer, or a question split over two rows) or add the answer in Edit after the upload.';
+        note.textContent = note.textContent ? note.textContent + ' ' + fw : fw;
+        note.classList.add('is-error'); note.classList.remove('hidden');
+    }
+    if (sum('questions_joined') > 0) {      // двуредови въпроси (слети клетки / рамка), залепени в един
+        const jn = sum('questions_joined') + ' questions are written on two rows in the file (merged cells or one frame) and are imported as one question each.';
+        note.textContent = note.textContent ? note.textContent + ' ' + jn : jn;
+        note.classList.remove('hidden');
+    }
     if (sum('questions_skipped') > 0) {
         const sk = sum('questions_skipped') + ' rows are not imported (a row number but no question) — nothing is guessed.';
         note.textContent = note.textContent ? note.textContent + ' ' + sk : sk;
@@ -298,6 +310,20 @@ function warnImageResult(data) {
     }
     warnUnreadablePictures(data.images_unreadable, data.prefix);
     warnNoCorrect(data.no_correct, data.prefix);
+    warnFewAnswers(data.few_answers, data.prefix);
+}
+
+// Ред от списъка „по-малко отговори“: номер на въпроса в приложението (None = ред без отговори, който не се качва) и ред във файла
+function fewAnswersItem(n) {
+    if (n.id === null || n.id === undefined) return 'file row ' + n.row + ' (no answers, not imported)';
+    return 'Question ' + n.id + ' (file row ' + n.row + '): ' + n.count + ' of ' + n.usual + ' answers';
+}
+
+// Въпроси с по-малко отговори от обичайното за файла — след качването
+function warnFewAnswers(list, prefix) {
+    if (list && list.length) {
+        alert((prefix || '') + list.length + ' question(s) have fewer answers than usual for this file: ' + list.slice(0, 30).map(fewAnswersItem).join(', ') + (list.length > 30 ? ' …' : '') + '. The number is the question number in the app. Open the test in Edit to add the missing answer.');
+    }
 }
 
 // Въпроси, качени без верен отговор: кои са (ред във файла) — админът ги отбелязва ръчно в редактора

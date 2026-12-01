@@ -19,6 +19,7 @@ admin_tests_mgmt = Blueprint("admin_tests_mgmt", __name__, url_prefix="/admin")
 
 
 from app.services.test_import_images import mark_correct_by_bold
+from app.services.question_review import import_notes, saved_notes
 
 
 UPLOAD_SUFFIXES = ('.xls', '.xlsx', '.pdf')
@@ -55,7 +56,7 @@ def parse_xls_colors(filepath, sheet=None):
             questions.extend(_parsed)
             questions.picture_stats = _parsed.picture_stats
             questions.text_box_stats, questions.text_boxes_in_file = _parsed.text_box_stats, _parsed.text_boxes_in_file
-            questions.no_correct = _parsed.no_correct
+            questions.no_correct, questions.few_answers, questions.joined_rows = _parsed.no_correct, _parsed.few_answers, _parsed.joined_rows
             questions.pictures_in_file = count_pictures(filepath, ws.title)
             return questions
 
@@ -76,36 +77,35 @@ def parse_xls_colors(filepath, sheet=None):
         # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимки на въпроса
         from app.services.text_boxes import xlsx_text_boxes, attach_text_boxes
         _boxes = xlsx_text_boxes(filepath, ws.title)
+        from app.services.row_blocks import xlsx_blocks, join_text
+        from app.services.test_import_images import is_marked_font
+        from app.services.question_review import few_answers
+        _blocks = xlsx_blocks(ws, _qcol, _acols, _first, {(_r, _c) for _r, _c, *_x in [*_pictures, *(_boxes or ())]})   # двуредов въпрос = един
+        _pictures = _blocks.remap(_pictures)
+        _boxes = None if _boxes is None else _blocks.remap(_boxes)
         _ans_cells = {(_r, _c) for _r, _c, _d in _pictures if _by_header and _c in _acols}
         _ans_cells |= {(_r, _c) for _r, _c, _t in (_boxes or ()) if _c in _acols}      # отговор само с текстова кутийка
         for r_idx, row in enumerate(ws.iter_rows(min_row=_first), start=_first):
-            q_cell = row[_qcol]
-            if not q_cell.value or str(q_cell.value).strip() == '':
+            if r_idx in _blocks.continued:
+                continue                                    # продължение на въпроса от горния ред
+            _rows = _blocks.rows_of(r_idx)
+            q_text = join_text(ws.cell(x, _qcol + 1).value for x in _rows)
+            if not q_text:
                 continue
             q_rows_found.append(r_idx)
-            q_text = str(q_cell.value).strip()
             options = []
             opt_idx = 0
 
-            for _ai, _ci, cell in ((k, i, row[i]) for k, i in enumerate(_acols) if i < len(row)):
-                if (not cell.value or str(cell.value).strip() == '') and (r_idx, _ci) not in _ans_cells:
+            for _ai, _ci in ((k, i) for k, i in enumerate(_acols) if i < ws.max_column):
+                cells = [ws.cell(x, _ci + 1) for x in _rows]
+                text = join_text(c.value for c in cells)
+                if not text and (r_idx, _ci) not in _ans_cells:
                     continue
-                text = str(cell.value).strip() if cell.value else ''
-                is_correct = False
-                if cell.font and cell.font.color:
-                    color = cell.font.color
-                    if color.type == 'rgb':
-                        rgb = color.rgb
-                        if rgb not in ('00000000', 'FF000000', '000000'):
-                            is_correct = True
-                    elif color.type == 'theme':
-                        if color.theme not in (0, 1):
-                            is_correct = True
                 options.append({
                     'letter': OPT_LETTERS[opt_idx] if opt_idx < len(OPT_LETTERS) else 'x',
                     'text': text,
-                    'isCorrect': is_correct,
-                    '_bold': bool(cell.font and cell.font.bold),
+                    'isCorrect': any(is_marked_font(c) for c in cells if c.value or c.row == r_idx),
+                    '_bold': any(bool(c.font and c.font.bold) for c in cells if c.value or c.row == r_idx),
                     '_ai': _ai
                 })
                 opt_idx += 1
@@ -116,8 +116,11 @@ def parse_xls_colors(filepath, sheet=None):
             q_id = len(questions) + 1  # 1, 2, 3... последователно
             q = {'id': q_id, 'question': q_text, 'options': options}
             questions.append(q)
+            if len(_rows) > 1:
+                questions.joined_rows.append({'id': q_id, 'rows': _rows})
             if options and not any(o['isCorrect'] for o in options):
                 questions.mark_no_correct(q, r_idx)         # без верен: качва се, отбелязва се ръчно (не се налучква)
+        questions.few_answers = few_answers(questions, q_rows_found)
 
         print(f"PARSE: Question rows found: {q_rows_found}")
         # ВСИЧКИ снимки се свързват с въпросите/отговорите (най-близкия предхождащ ред; няколко на едно място се слепват)
@@ -149,32 +152,36 @@ def parse_xls_colors(filepath, sheet=None):
         # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимки на въпроса
         from app.services.text_boxes import xls_text_boxes, attach_text_boxes
         _boxes = xls_text_boxes(filepath, _sheet_idx)
+        from app.services.row_blocks import xls_blocks, join_text
+        from app.services.question_review import few_answers
+        _blocks = xls_blocks(wb, ws, _qcol, _acols, _first, {(_r, _c) for _r, _c, *_x in [*_pictures, *(_boxes or ())]})   # двуредов въпрос = един
+        _pictures = _blocks.remap(_pictures)
+        _boxes = None if _boxes is None else _blocks.remap(_boxes)
         ans_cells = {(_r, _c) for _r, _c, _d in _pictures if _by_header and _c in _acols}
         ans_cells |= {(_r, _c) for _r, _c, _t in (_boxes or ()) if _c in _acols}       # отговор само с текстова кутийка
         for r in range(_first, ws.nrows):
-            q_val = ws.cell(r, _qcol).value
-            if not q_val or str(q_val).strip() == '':
+            if r + 1 in _blocks.continued:
+                continue                                    # продължение на въпроса от горния ред
+            _rows = _blocks.rows_of(r + 1)                  # 1-базирани редове на въпроса и продължението му
+            q_text = join_text(ws.cell(x - 1, _qcol).value for x in _rows)
+            if not q_text:
                 continue
             q_rows_found.append(r + 1)          # 1-базиран ред в листа (като при .xlsx)
-            q_text = str(q_val).strip()
             options = []
             opt_idx = 0
 
             for _ai, c in enumerate(_acols):
-                cell = ws.cell(r, c)
+                text = join_text(ws.cell(x - 1, c).value for x in _rows)
                 has_img = (r + 1, c) in ans_cells
-                if (not cell.value or str(cell.value).strip() == '') and not has_img:
+                if not text and not has_img:
                     continue
-                text = str(cell.value).strip()
-                xf_idx = ws.cell_xf_index(r, c)
-                xf = wb.xf_list[xf_idx]
-                font = wb.font_list[xf.font_index]
-                is_correct = is_marked_xls_colour(font.colour_index)
+                fonts = [wb.font_list[wb.xf_list[ws.cell_xf_index(x - 1, c)].font_index]
+                         for x in _rows if str(ws.cell(x - 1, c).value or '').strip() or x == r + 1]
                 options.append({
                     'letter': OPT_LETTERS[opt_idx] if opt_idx < len(OPT_LETTERS) else 'x',
                     'text': text,
-                    'isCorrect': is_correct,
-                    '_bold': bool(font.bold) or font.weight >= 700,
+                    'isCorrect': any(is_marked_xls_colour(f.colour_index) for f in fonts),
+                    '_bold': any(bool(f.bold) or f.weight >= 700 for f in fonts),
                     '_ai': _ai
                 })
                 opt_idx += 1
@@ -184,8 +191,11 @@ def parse_xls_colors(filepath, sheet=None):
                 apply_correct_number(options, ws.cell(r, _ccol).value)
             q = {'id': len(questions) + 1, 'question': q_text, 'options': options}
             questions.append(q)
+            if len(_rows) > 1:
+                questions.joined_rows.append({'id': q['id'], 'rows': _rows})
             if options and not any(o['isCorrect'] for o in options):
                 questions.mark_no_correct(q, r + 1)         # без верен: качва се, отбелязва се ръчно (не се налучква)
+        questions.few_answers = few_answers(questions, q_rows_found)
 
         # Снимките в .xls не се четат от xlrd — вземат се директно от файла и се свързват както при .xlsx
         from app.services.test_import_images import attach_pictures
@@ -265,7 +275,7 @@ def force_upload():
                     'images_saved': sum(c['images_saved'] for c in created),
                     'images_failed': created[0]['images_failed'],
                     'images_unreadable': pending.get('images_unreadable', 0),
-                    'no_correct': pending.get('no_correct', [])})
+                    **saved_notes(pending)})
 
 # toggle_demo route removed - use /admin/demo/toggle/<id>
 
@@ -316,7 +326,7 @@ def upload_sheets(filepath, sheets, title, category, level, tonnage):
                           'images_saved': sum(c['images_saved'] for c in created),
                           'images_failed': created[0]['images_failed'],
                           'images_unreadable': unreadable_pictures(questions) or 0,
-                          'no_correct': questions.no_correct,
+                          **import_notes(questions),
                           'tests_created': len(created), 'levels': [c['level'] for c in created]})
     finally:
         try: os.remove(filepath)
@@ -393,7 +403,7 @@ def upload_test():
                     'title': final_title,
                     'images': images_to_save,
                     'images_unreadable': unreadable,
-                    'no_correct': questions.no_correct
+                    **import_notes(questions)
                 }
                 _pending_file = f'/tmp/pending_upload_{session.get("user_id","admin")}.json'
                 with open(_pending_file, 'w') as _pf:
@@ -433,7 +443,7 @@ def upload_test():
         return jsonify({'success': True, 'total': len(questions), 'title': final_title,
                         'images_expected': len(images_to_save) * len(created),
                         'images_saved': images_saved, 'images_failed': created[0]['images_failed'],
-                        'images_unreadable': unreadable, 'no_correct': questions.no_correct, 'tests_created': len(created),
+                        'images_unreadable': unreadable, **import_notes(questions), 'tests_created': len(created),
                         'levels': [c['level'] for c in created]})
     except Exception as e:
         try: os.remove(filepath)

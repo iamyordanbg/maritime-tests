@@ -47,6 +47,8 @@ def totals(sheets):
     for k in ('text_boxes_in_file', 'text_boxes_in_answers', 'text_boxes_in_questions', 'text_boxes_unread'):
         out[k] = sum(s.get(k) or 0 for s in used)
     out['questions_no_correct'] = sum(s.get('questions_no_correct') or 0 for s in used)
+    out['questions_few_answers'] = sum(s.get('questions_few_answers') or 0 for s in used)
+    out['questions_joined'] = sum(s.get('questions_joined') or 0 for s in used)
     out['questions_skipped'] = sum(s.get('questions_skipped') or 0 for s in used)
     out['pictures_unreadable'] = sum(s.get('pictures_unreadable') or 0 for s in used)
     return out
