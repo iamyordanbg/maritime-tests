@@ -37,3 +37,12 @@ def test_a_clean_sheet_has_no_notes_and_single_sheet_keeps_all_notes_together():
     clean, together = _notes([[{'name': 'X', 'questions': 10}], [A, B, C]])
     assert clean == []
     assert len(together) == 3                                       # един лист/общ изглед: същите известия, събрани
+
+
+def test_merged_pictures_notice_names_the_question_and_the_file_row():
+    s = {'name': 'S', 'questions': 10, 'pictures_merged': 2, 'images_stored': 8,
+         'merged_places': [{'id': 12, 'row': 345, 'where': 'question', 'count': 2}, {'id': 30, 'row': 402, 'where': 'b', 'count': 2}]}
+    (note,) = _notes([[s]])[0]
+    assert 'Question 12 (file row 345): the question, 2 pictures' in note['text']
+    assert 'Question 30 (file row 402): answer b), 2 pictures' in note['text']
+    assert 'number is the question number in the app' in note['text']

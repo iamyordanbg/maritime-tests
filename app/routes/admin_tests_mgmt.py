@@ -57,6 +57,7 @@ def parse_xls_colors(filepath, sheet=None):
             questions.picture_stats = _parsed.picture_stats
             questions.text_box_stats, questions.text_boxes_in_file = _parsed.text_box_stats, _parsed.text_boxes_in_file
             questions.no_correct, questions.few_answers, questions.joined_rows = _parsed.no_correct, _parsed.few_answers, _parsed.joined_rows
+            questions.merged_places = _parsed.merged_places
             questions.pictures_in_file = count_pictures(filepath, ws.title)
             return questions
 

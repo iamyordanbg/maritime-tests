@@ -15,6 +15,7 @@ def count_import(questions):
     return {
         'images_stored': stored,                                       # колко снимки (записи) ще бъдат записани в теста
         'pictures_merged': stats['question'] + stats['answer'] - stored,   # снимки, слепени с друга на същото място
+        'merged_places': list(getattr(questions, 'merged_places', ())),    # [{'id', 'row', 'where', 'count'}] къде точно (въпрос в приложението + ред във файла)
         'questions': len(questions),
         'question_pictures': stats['question'],
         'answer_pictures': stats['answer'],

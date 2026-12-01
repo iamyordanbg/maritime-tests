@@ -37,6 +37,7 @@ class ParsedQuestions(list):
         self.no_correct = []    # [{'id', 'row'}] въпроси без отбелязан верен отговор: качват се, админът ги отбелязва ръчно
         self.few_answers = []   # [{'id', 'row', 'count', 'usual'}] въпроси с по-малко отговори от обичайното за файла (id None = ред без отговори, не се качва)
         self.joined_rows = []   # [{'id', 'rows'}] двуредови въпроси, залепени в един (виж row_blocks)
+        self.merged_places = [] # [{'id', 'row', 'where', 'count'}] места с няколко снимки, слепени в една (where: 'question' или буква на отговор)
 
     def mark_no_correct(self, question, row):
         """Запомня въпрос без верен отговор (вече добавен в списъка) и реда му във файла."""
@@ -150,9 +151,12 @@ def attach_pictures(questions, q_rows, pictures, answer_cols=(), option_key='_ai
         else:
             q_pics[idx].append(data)
     stats = {'question': 0, 'answer': 0}
+    places = []         # къде няколко снимки са на едно място: номер на въпроса в приложението + ред във файла
     for idx, datas in q_pics.items():
         questions[idx]['has_image'], questions[idx]['_image_data'] = True, merge_pictures(datas)
         stats['question'] += len(datas)
+        if len(datas) > 1:
+            places.append({'id': questions[idx]['id'], 'row': q_rows[idx], 'where': 'question', 'count': len(datas)})
     for (idx, ans_i), datas in a_pics.items():
         q = questions[idx]
         for o_idx, opt in enumerate(q['options']):
@@ -160,7 +164,11 @@ def attach_pictures(questions, q_rows, pictures, answer_cols=(), option_key='_ai
                 opt['has_image'] = True
                 q.setdefault('_option_images', []).append((o_idx, merge_pictures(datas)))
                 stats['answer'] += len(datas)
+                if len(datas) > 1:
+                    places.append({'id': q['id'], 'row': q_rows[idx], 'where': OPT_LETTERS[o_idx] if o_idx < len(OPT_LETTERS) else '?', 'count': len(datas)})
                 break
+    if hasattr(questions, 'merged_places'):
+        questions.merged_places = sorted(places, key=lambda x: x['row'])
     return stats
 
 

@@ -11,7 +11,8 @@ function sheetNotes(sheets) {
     const listed = (arr) => arr.slice(0, 30).join(', ') + (arr.length > 30 ? ' …' : '');
 
     if (sum('pictures_merged') > 0) {
-        add(sum('pictures_merged') + ' pictures sit together with another picture on the same question or answer. They are combined into one image, so ' + sum('images_stored') + ' images will be stored (nothing is lost).');
+        const where = items('merged_places', n => 'Question ' + n.id + ' (file row ' + n.row + '): ' + (n.where === 'question' ? 'the question' : 'answer ' + n.where + ')') + ', ' + n.count + ' pictures');
+        add(sum('pictures_merged') + ' pictures sit together with another picture in the same place: ' + listed(where) + '. The number is the question number in the app (Edit shows the same number); the file row is in brackets. The pictures of one place are combined into one image, so ' + sum('images_stored') + ' images will be stored (nothing is lost).');
     }
     if (sum('text_boxes_in_file') > 0) {      // плаващи текстови кутийки (формули) над клетките: не са снимки и не са клетки
         add(sum('text_boxes_in_file') + ' text boxes (formulas) are read from the file: ' + sum('text_boxes_in_answers') + ' added to answers, ' + sum('text_boxes_in_questions') + ' to questions. They are not counted as pictures.');
@@ -42,7 +43,7 @@ function paintNotes(el, notes) {
     el.textContent = '';
     notes.forEach((n) => {
         const p = document.createElement('p');
-        p.className = 'tt-note-line' + (n.error ? ' is-error' : '');
+        p.className = 'tt-note-line';
         p.textContent = n.text;
         el.appendChild(p);
     });

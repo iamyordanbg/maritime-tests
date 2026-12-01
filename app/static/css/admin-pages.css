@@ -439,8 +439,7 @@
 .tt-sheet-btn:disabled { opacity: 0.4; cursor: default; }
 .tt-sheet-notes { flex: 1 1 100%; min-width: 0; }
 .tt-sheet-notes.hidden { display: none; }
-.tt-note-line { color: #e2e8f0; font-size: 12px; line-height: 1.4; margin: 6px 0 0; overflow-wrap: anywhere; }
-.tt-note-line.is-error { color: #fbbf24; }
+.tt-note-line { color: #fbbf24; font-size: 12px; line-height: 1.4; margin: 6px 0 0; overflow-wrap: anywhere; }
 .tt-sheets.hidden, .tt-filecount.hidden, .tt-filecount-loading.hidden, .tt-filecount-grid.hidden, .tt-filecount-note.hidden { display: none; }
 
 /* Въпроси без отбелязан верен отговор (качени, чакат админа) */
