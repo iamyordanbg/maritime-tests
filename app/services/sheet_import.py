@@ -10,8 +10,8 @@ def sheet_names(filepath):
     if filepath.lower().endswith('.pdf'):
         return [os.path.basename(filepath)]          # PDF е един „лист“ — таблицата във файла
     if filepath.endswith('.xlsx'):
-        import openpyxl
-        wb = openpyxl.load_workbook(filepath, read_only=True)
+        from app.services.xlsx_rich import open_workbook
+        wb = open_workbook(filepath, read_only=True)
         try:
             return [ws.title for ws in wb.worksheets]
         finally:

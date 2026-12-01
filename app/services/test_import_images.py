@@ -277,7 +277,8 @@ def is_marked_font(cell):
     if not color:
         return False
     if color.type == 'rgb':
-        return color.rgb not in ('00000000', 'FF000000', '000000')
+        from app.services.xlsx_rich import is_chromatic_rgb       # цвят = истински цвят; сивите/черното не отбелязват
+        return is_chromatic_rgb(color.rgb)
     return color.type == 'theme' and color.theme not in (0, 1)
 
 

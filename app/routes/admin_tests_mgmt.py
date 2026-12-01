@@ -41,8 +41,8 @@ def parse_xls_colors(filepath, sheet=None):
     questions = ParsedQuestions()
 
     if filepath.endswith('.xlsx'):
-        import openpyxl
-        wb = openpyxl.load_workbook(filepath)
+        from app.services.xlsx_rich import open_workbook, rich_marked_cells
+        wb = open_workbook(filepath)
         ws = wb.active if sheet is None else wb.worksheets[sheet]
 
         # Файл с отделна колона за снимки пред въпроса (ИЗОБРАЖЕНИЕ | QUESTION | ANSWER_1..): отделно четене,
@@ -85,6 +85,7 @@ def parse_xls_colors(filepath, sheet=None):
         from app.services.row_blocks import xlsx_blocks, join_text
         from app.services.test_import_images import is_marked_font
         from app.services.question_review import few_answers
+        _rich = rich_marked_cells(filepath, ws.title)     # оцветена само част от текста на клетката (шрифтът на клетката е черен)
         _blocks = xlsx_blocks(ws, _qcol, _acols, _first, {(_r, _c) for _r, _c, *_x in [*_pictures, *(_boxes or ())]})   # двуредов въпрос = един
         from app.services.picture_position import place_pictures, xlsx_axis
         from app.services.row_blocks import question_rows
@@ -112,7 +113,7 @@ def parse_xls_colors(filepath, sheet=None):
                 options.append({
                     'letter': OPT_LETTERS[opt_idx] if opt_idx < len(OPT_LETTERS) else 'x',
                     'text': text,
-                    'isCorrect': any(is_marked_font(c) for c in cells if c.value or c.row == r_idx),
+                    'isCorrect': any(is_marked_font(c) or (c.row, _ci) in _rich for c in cells if c.value or c.row == r_idx),
                     '_bold': any(bool(c.font and c.font.bold) for c in cells if c.value or c.row == r_idx),
                     '_ai': _ai
                 })
