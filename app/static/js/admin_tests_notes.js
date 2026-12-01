@@ -3,6 +3,11 @@
 // sheetNotes(sheets) -> [{ text, error }] САМО за подадените листове. При файл с няколко листа се вика поотделно за всеки лист
 // и известието се показва под самия лист (в него няма имена на листове — то е само за него); при един лист — общо под броячите.
 // Ползва fewAnswersItem() от admin_tests.js (вика се чак при показване).
+// Ред от списъка „несъответствия“: въпрос в приложението, ред във файла, какво е отбелязано в текста и какво казва колоната
+function conflictItem(n) {
+    return 'Question ' + n.id + ' (file row ' + n.row + '): marked ' + n.marked.join(' + ') + ', column says ' + n.column;
+}
+
 function sheetNotes(sheets) {
     const sum = (k) => sheets.reduce((n, sh) => n + (sh[k] || 0), 0);
     const notes = [];
@@ -25,6 +30,9 @@ function sheetNotes(sheets) {
     }
     if (sum('questions_few_answers') > 0) {        // по-малко отговори от обичайното за файла (или никакви): проверка във файла/в Edit
         add(sum('questions_few_answers') + ' questions have fewer answers than usual for this file: ' + listed(items('few_answers', fewAnswersItem)) + '. Check them in the file (a missing answer, or a question split over two rows) or add the answer in Edit after the upload.', true);
+    }
+    if (sum('questions_conflicts') > 0) {      // PDF: удебеленият/оцветеният отговор не е този от колоната „Correct answer“
+        add(sum('questions_conflicts') + ' questions: the answer marked in the text (bold or colour) is not the one in the "Correct answer" column: ' + listed(items('conflicts', conflictItem)) + '. The marked answer is imported. Check them in the file, or in Edit after the upload.', true);
     }
     if (sum('questions_joined') > 0) {      // двуредови въпроси (слети клетки / рамка), залепени в един
         add(sum('questions_joined') + ' questions are written on two rows in the file (merged cells or one frame) and are imported as one question each.');

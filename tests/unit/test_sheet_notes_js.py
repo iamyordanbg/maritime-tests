@@ -46,3 +46,12 @@ def test_merged_pictures_notice_names_the_question_and_the_file_row():
     assert 'Question 12 (file row 345): the question, 2 pictures' in note['text']
     assert 'Question 30 (file row 402): answer b), 2 pictures' in note['text']
     assert 'number is the question number in the app' in note['text']
+
+
+def test_conflict_between_marked_answer_and_correct_column_is_shown_per_sheet():
+    d = {'name': 'PDF', 'questions': 585, 'questions_conflicts': 2,
+         'conflicts': [{'id': 305, 'row': 309, 'marked': ['a'], 'column': 'b'}, {'id': 441, 'row': 445, 'marked': ['c'], 'column': 'a'}]}
+    (notes,) = _notes([[d]])
+    assert len(notes) == 1 and notes[0]['error']
+    assert 'Question 305 (file row 309): marked a, column says b' in notes[0]['text']
+    assert 'Question 441 (file row 445): marked c, column says a' in notes[0]['text']

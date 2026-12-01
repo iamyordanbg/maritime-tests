@@ -37,6 +37,7 @@ class ParsedQuestions(list):
         self.no_correct = []    # [{'id', 'row'}] въпроси без отбелязан верен отговор: качват се, админът ги отбелязва ръчно
         self.few_answers = []   # [{'id', 'row', 'count', 'usual'}] въпроси с по-малко отговори от обичайното за файла (id None = ред без отговори, не се качва)
         self.joined_rows = []   # [{'id', 'rows'}] двуредови въпроси, залепени в един (виж row_blocks)
+        self.conflicts = []     # [{'id', 'row', 'marked', 'column'}] PDF: отбелязаният отговор се различава от колоната „Correct answer“ (остава отбелязаният)
         self.merged_places = [] # [{'id', 'row', 'where', 'count'}] места с няколко снимки, слепени в една (where: 'question' или буква на отговор)
 
     def mark_no_correct(self, question, row):

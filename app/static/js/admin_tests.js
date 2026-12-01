@@ -274,6 +274,7 @@ function warnImageResult(data) {
     warnUnreadablePictures(data.images_unreadable, data.prefix);
     warnNoCorrect(data.no_correct, data.prefix);
     warnFewAnswers(data.few_answers, data.prefix);
+    warnConflicts(data.conflicts, data.prefix);
 }
 
 // Ред от списъка „по-малко отговори“: номер на въпроса в приложението (None = ред без отговори, който не се качва) и ред във файла
@@ -286,6 +287,13 @@ function fewAnswersItem(n) {
 function warnFewAnswers(list, prefix) {
     if (list && list.length) {
         alert((prefix || '') + list.length + ' question(s) have fewer answers than usual for this file: ' + list.slice(0, 30).map(fewAnswersItem).join(', ') + (list.length > 30 ? ' …' : '') + '. The number is the question number in the app. Open the test in Edit to add the missing answer.');
+    }
+}
+
+// PDF: отбелязаният в текста отговор се различава от колоната „Correct answer“ — след качването (остава отбелязаният)
+function warnConflicts(list, prefix) {
+    if (list && list.length) {
+        alert((prefix || '') + list.length + ' question(s): the answer marked in the text (bold or colour) is not the one in the "Correct answer" column: ' + list.slice(0, 30).map(conflictItem).join(', ') + (list.length > 30 ? ' …' : '') + '. The marked answer was imported. Open the test in Edit to check them.');
     }
 }
 

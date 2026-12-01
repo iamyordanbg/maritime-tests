@@ -26,6 +26,8 @@ def count_import(questions):
         'no_correct': list(getattr(questions, 'no_correct', ())),            # [{'id': номер на въпроса в приложението, 'row': ред във файла}]
         'questions_few_answers': len(getattr(questions, 'few_answers', ())),   # по-малко отговори от обичайното за файла
         'few_answers': list(getattr(questions, 'few_answers', ())),            # [{'id' (None = ред без отговори, не се качва), 'row', 'count', 'usual'}]
+        'questions_conflicts': len(getattr(questions, 'conflicts', ())),     # PDF: отбелязан отговор различен от колоната „Correct answer“
+        'conflicts': list(getattr(questions, 'conflicts', ())),              # [{'id', 'row', 'marked': [букви], 'column': буква}]
         'questions_joined': len(getattr(questions, 'joined_rows', ())),        # двуредови въпроси, залепени в един
         'joined_rows': list(getattr(questions, 'joined_rows', ())),            # [{'id', 'rows'}]
         'questions_skipped': getattr(questions, 'skipped_count', None),    # редове без въпрос/верен отговор (PDF); None = не се следи

@@ -4,7 +4,9 @@
 правоъгълници, а текстът е истински текст (не сканирано изображение). Оттам:
   * редове и колони = мрежата на таблицата (не се предполагат размери — взимат се от самия файл);
   * колона 0 = номер на реда, колона 1 = въпрос, останалите = отговори (а, б, в, г ...);
-  * верен отговор = текст с цвят, различен от черен (същото правило като при Excel);
+  * верен отговор = текст с цвят, различен от черен, а ако няма такъв — удебеленият (същото правило като при Excel);
+  * заглавният ред (Question / answer …) и редът „1 2 3 …“ не са въпроси; колоната „Correct answer“ не е отговор, а се сверява с
+    отбелязаното в текста (виж pdf_correct_column);
   * снимка = изображение в страницата, към клетката, в която е центърът ѝ: в колона на въпроса -> снимка на въпроса,
     в колона на отговор -> снимка на ТОЗИ отговор (attach_pictures — същото като при Excel).
 Нищо не се налучква: въпрос без отбелязан верен отговор се качва без верен (questions.no_correct) и се отбелязва ръчно;
@@ -13,7 +15,8 @@
 import io
 import re
 
-from app.services.test_import_images import OPT_LETTERS, ParsedQuestions, attach_pictures
+from app.services.pdf_correct_column import HEADER_SCAN_ROWS, find_header, reconcile
+from app.services.test_import_images import OPT_LETTERS, ParsedQuestions, attach_pictures, mark_correct_by_bold
 
 THIN = 1.5              # pt: правоъгълник по-тънък от това е линия на таблицата
 SNAP = 1.5              # pt: линии на по-малко разстояние са една и съща линия
@@ -64,15 +67,16 @@ def _cell_of(xs, ys, x, y):
 def _page_cells(page, xs, ys):
     """{(ред, колона): [думи]} — думите по клетки (по центъра на думата)."""
     cells = {}
-    for w in page.extract_words(extra_attrs=['non_stroking_color']):
+    for w in page.extract_words(extra_attrs=['non_stroking_color', 'fontname']):
         cell = _cell_of(xs, ys, (w['x0'] + w['x1']) / 2, (w['top'] + w['bottom']) / 2)
         if cell:
             cells.setdefault(cell, []).append(w)
     return cells
 
 
-def _text_and_mark(words):
-    """(текст, верен ли е): думите по редове отгоре надолу и отляво надясно; верен = поне половината знаци не са черни."""
+def _text_marks(words):
+    """(текст, оцветен ли е, удебелен ли е): думите по редове отгоре надолу и отляво надясно;
+    оцветен/удебелен = поне половината знаци са не-черни / с удебелен шрифт."""
     lines = []
     for w in sorted(words, key=lambda w: w['top'] + w['bottom']):
         mid = (w['top'] + w['bottom']) / 2
@@ -82,9 +86,16 @@ def _text_and_mark(words):
             lines.append((mid, [w]))
     words = [w for _mid, line in lines for w in sorted(line, key=lambda w: w['x0'])]
     text = re.sub(r'\s+', ' ', ' '.join(w['text'] for w in words)).strip()
-    marked = sum(len(w['text']) for w in words if not _is_black(w.get('non_stroking_color')))
     total = sum(len(w['text']) for w in words)
-    return text, bool(total) and marked * 2 >= total
+    marked = sum(len(w['text']) for w in words if not _is_black(w.get('non_stroking_color')))
+    bold = sum(len(w['text']) for w in words if 'bold' in str(w.get('fontname', '')).lower())
+    return text, bool(total) and marked * 2 >= total, bool(total) and bold * 2 >= total
+
+
+def _text_and_mark(words):
+    """(текст, верен ли е по цвят) — виж _text_marks."""
+    text, marked, _bold = _text_marks(words)
+    return text, marked
 
 
 def _page_pictures(pdfium_page, raw, xs, ys, page_height):
@@ -116,6 +127,7 @@ def parse_pdf(filepath, sheet=None):
 
     questions, q_rows, skipped_rows = ParsedQuestions(), [], set()
     pictures, answer_cols, row_base, in_file, text_seen = [], [], 0, 0, False
+    correct_col = None                      # колона „Correct answer“ (от заглавния ред; важи и за страниците без заглавие)
     pdf_plumber, pdf_render = pdfplumber.open(filepath), pdfium.PdfDocument(filepath)
     try:
         for page, rpage in zip(pdf_plumber.pages, pdf_render):
@@ -125,11 +137,17 @@ def parse_pdf(filepath, sheet=None):
             if len(xs) < FIRST_ANSWER_COL + 2 or len(ys) < 2:        # страница без таблица (напр. празна)
                 continue
             text_seen = text_seen or bool(page.chars)
-            cols = list(range(FIRST_ANSWER_COL, len(xs) - 1))
-            answer_cols = answer_cols or cols
             cells = _page_cells(page, xs, ys)
+            header = find_header([[_text_and_mark(cells.get((r, c), []))[0] for c in range(len(xs) - 1)]
+                                  for r in range(min(HEADER_SCAN_ROWS, len(ys) - 1))])
+            first_row = 0 if header is None else header[0] + 1       # заглавните редове не са въпроси
+            if header and header[1] is not None:
+                correct_col = header[1]
+            page_correct = correct_col if correct_col is not None and correct_col < len(xs) - 1 else None
+            cols = [c for c in range(FIRST_ANSWER_COL, len(xs) - 1) if c != page_correct]    # колоната с верните не е отговор
+            answer_cols = answer_cols or cols
             pic_cells = {(r, c) for r, c, _d in pics if r is not None}
-            for r in range(len(ys) - 1):
+            for r in range(first_row, len(ys) - 1):
                 row_no = row_base + r + 1
                 q_text, _m = _text_and_mark(cells.get((r, QUESTION_COL), []))
                 has_content = any(cells.get((r, c)) for c in range(len(xs) - 1)) or any(cell[0] == r for cell in pic_cells)
@@ -139,16 +157,22 @@ def parse_pdf(filepath, sheet=None):
                     continue
                 options = []
                 for ai, c in enumerate(cols):
-                    text, marked = _text_and_mark(cells.get((r, c), []))
+                    text, marked, bold = _text_marks(cells.get((r, c), []))
                     if not text and (r, c) not in pic_cells:
                         continue
                     options.append({'letter': OPT_LETTERS[len(options)] if len(options) < len(OPT_LETTERS) else 'x',
-                                    'text': text, 'isCorrect': marked, '_ai': ai})
+                                    'text': text, 'isCorrect': marked, '_bold': bold, '_ai': ai})
                 if not options:
                     skipped_rows.add(row_no)
                     continue
+                mark_correct_by_bold(options)                              # цвят има предимство; иначе удебеленият (ако не са всички)
+                q_id = len(questions) + 1
+                if page_correct is not None:                               # сверяване с колоната „Correct answer“
+                    conflict = reconcile(options, _text_and_mark(cells.get((r, page_correct), []))[0], q_id, row_no)
+                    if conflict:
+                        questions.conflicts.append(conflict)
                 q_rows.append(row_no)
-                questions.append({'id': len(questions) + 1, 'question': q_text, 'options': options})
+                questions.append({'id': q_id, 'question': q_text, 'options': options})
                 if not any(o['isCorrect'] for o in options):
                     questions.mark_no_correct(questions[-1], row_no)       # качва се; верният се отбелязва ръчно
             pictures.extend((row_base + r + 1, c, data) for r, c, data in pics if r is not None)
@@ -164,6 +188,7 @@ def parse_pdf(filepath, sheet=None):
     for q in questions:
         for o in q['options']:
             o.pop('_ai', None)
+            o.pop('_bold', None)
     print(f"PDF: {len(questions)} questions, {len(questions.no_correct)} without correct answer, {len(skipped_rows)} rows skipped, "
           f"{questions.picture_stats} of {in_file} pictures attached")
     return questions

@@ -40,11 +40,11 @@ def few_answers(questions, rows, extra_rows=()):
     return sorted(found, key=lambda n: n['row'])
 
 
-NOTE_KEYS = ('no_correct', 'few_answers', 'joined_rows')     # какво казва парсерът на админа след качване
+NOTE_KEYS = ('no_correct', 'few_answers', 'joined_rows', 'conflicts')     # какво казва парсерът на админа след качване
 
 
 def import_notes(questions):
-    """{'no_correct', 'few_answers', 'joined_rows'} от парснатите въпроси — за отговора на качването и за отложеното качване."""
+    """{'no_correct', 'few_answers', 'joined_rows', 'conflicts'} от парснатите въпроси — за отговора на качването и за отложеното качване."""
     return {k: list(getattr(questions, k, None) or ()) for k in NOTE_KEYS}
 
 
