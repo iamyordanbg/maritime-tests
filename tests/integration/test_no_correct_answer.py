@@ -73,3 +73,20 @@ def test_editor_shows_marker_and_saving_never_marks_the_first_answer(db, admin_u
         assert c.get(f'/admin/tests/{t.id}/edit').get_data(as_text=True).count('class="et-nocorrect"') == 0
     finally:
         _cleanup(db, 'NoCorrB')
+
+
+def test_reported_number_is_the_question_number_shown_in_the_editor_and_preview(db, admin_user, app):
+    """Номерът в известието е номерът на въпроса в приложението (редакторът показва „Question N:“), не редът в Excel."""
+    import re
+    c = _login_admin(app, admin_user)
+    try:
+        d = _upload(c, 'NoCorrC').get_json()
+        t = Test.query.filter_by(title='NoCorrC').one()
+        html = c.get(f'/admin/tests/{t.id}/edit').get_data(as_text=True)
+        flagged = [m.group(1) for m in re.finditer(r'Question (\d+):</p>\s*<p class="et-nocorrect"', html)]
+        assert flagged == [str(n['id']) for n in d['no_correct']] == ['2']          # ред 3 в Excel = въпрос 2 в приложението
+        assert d['no_correct'][0]['row'] == 3
+        r = c.post('/admin/tests/preview', data={'file': (_xlsx(), 'x.xlsx')}, content_type='multipart/form-data').get_json()
+        assert r['sheets'][0]['no_correct'] == [{'id': 2, 'row': 3}]       # списъкът е по лист
+    finally:
+        _cleanup(db, 'NoCorrC')

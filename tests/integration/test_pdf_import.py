@@ -34,7 +34,7 @@ def test_parse_questions_correct_answers_pictures_and_skips():
 def test_preview_counts_pictures_and_skipped_rows(db, admin_user, app):
     counts = count_import(parse_xls_colors(PDF))
     assert (counts['questions'], counts['pictures_total'], counts['pictures_unreadable'], counts['questions_skipped']) == (5, 2, 0, 1)
-    assert counts['questions_no_correct'] == 1 and len(counts['no_correct_rows']) == 1
+    assert counts['questions_no_correct'] == 1 and counts['no_correct'] == [{'id': 4, 'row': counts['no_correct'][0]['row']}]
     c = _login_admin(app, admin_user)
     with open(PDF, 'rb') as f:
         d = c.post('/admin/tests/preview', data={'file': (f, 'Тест.pdf')}, content_type='multipart/form-data').get_json()

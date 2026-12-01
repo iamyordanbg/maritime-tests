@@ -150,8 +150,8 @@ function renderCounts() {
     }
     const noCorrect = sum('questions_no_correct');
     if (noCorrect > 0) {      // качват се; админът отбелязва верния отговор ръчно в редактора
-        const rows = pick.flatMap(sh => sh.no_correct_rows || []);
-        const nc = noCorrect + ' questions have no marked correct answer (rows ' + rows.slice(0, 30).join(', ') + (rows.length > 30 ? ' …' : '') + '). They are imported; open the test in Edit and choose the correct answer. Until then they are not shown to users.';
+        const items = pick.flatMap(sh => (sh.no_correct || []).map(n => (pick.length > 1 ? sh.name + ': ' : '') + 'Question ' + n.id + ' (file row ' + n.row + ')'));
+        const nc = noCorrect + ' questions have no marked correct answer: ' + items.slice(0, 30).join(', ') + (items.length > 30 ? ' …' : '') + '. The number is the question number in the app (Edit shows the same number); the file row is in brackets. They are imported; open the test in Edit and choose the correct answer. Until then they are not shown to users.';
         note.textContent = note.textContent ? note.textContent + ' ' + nc : nc;
         note.classList.add('is-error'); note.classList.remove('hidden');
     }
@@ -303,7 +303,7 @@ function warnImageResult(data) {
 // Въпроси, качени без верен отговор: кои са (ред във файла) — админът ги отбелязва ръчно в редактора
 function warnNoCorrect(list, prefix) {
     if (list && list.length) {
-        alert((prefix || '') + list.length + ' question(s) were imported WITHOUT a correct answer (file rows: ' + list.slice(0, 30).map(n => n.row).join(', ') + (list.length > 30 ? ' …' : '') + '). Open the test in Edit and choose the correct answer. Until then these questions are not shown to users.');
+        alert((prefix || '') + list.length + ' question(s) were imported WITHOUT a correct answer: ' + list.slice(0, 30).map(n => 'Question ' + n.id + ' (file row ' + n.row + ')').join(', ') + (list.length > 30 ? ' …' : '') + '. The number is the question number in the app (Edit shows the same number). Open the test in Edit and choose the correct answer. Until then these questions are not shown to users.');
     }
 }
 
