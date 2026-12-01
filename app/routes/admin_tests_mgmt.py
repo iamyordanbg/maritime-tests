@@ -75,6 +75,10 @@ def parse_xls_colors(filepath, sheet=None):
         _qcol, _acols, _by_header = old_format_columns(_head[_first - 2] if _first >= 2 else None, ws.max_column)
         from app.services.test_import_images import correct_answer_column, apply_correct_number
         _ccol = correct_answer_column(_head[_first - 2]) if _by_header and _first >= 2 else None
+        from app.services.number_column import numbered_layout
+        _num = None if _by_header else numbered_layout(list(ws.iter_rows(values_only=True)), ws.max_column, _first - 1)
+        if _num:                                    # колона A = номера, въпросът е в B (без заглавен ред)
+            _first, _qcol, _acols, _by_header = _num[0] + 1, _num[1], _num[2], True
         # снимка в колона на отговор = снимка на ТОЗИ отговор (ред, колона); всички останали — снимки на въпроса
         from app.services.text_boxes import xlsx_text_boxes, attach_text_boxes
         _boxes = xlsx_text_boxes(filepath, ws.title)
@@ -150,6 +154,10 @@ def parse_xls_colors(filepath, sheet=None):
         _qcol, _acols, _by_header = old_format_columns(_head[_first - 1] if 1 <= _first <= len(_head) else None, ws.ncols)
         from app.services.test_import_images import correct_answer_column, apply_correct_number
         _ccol = correct_answer_column(_head[_first - 1]) if _by_header and 1 <= _first <= len(_head) else None
+        from app.services.number_column import numbered_layout
+        _num = None if _by_header else numbered_layout([ws.row_values(i) for i in range(ws.nrows)], ws.ncols, _first)
+        if _num:                                    # колона A = номера, въпросът е в B (без заглавен ред)
+            (_first, _qcol, _acols), _by_header = _num, True
         from app.services.xls_images import xls_pictures
         _found, _total_pictures = xls_pictures(filepath, _sheet_idx)
         _pictures = [(row0 + 1, col, data) for row0, data, _fmt_unused, col in _found]
