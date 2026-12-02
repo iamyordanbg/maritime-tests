@@ -71,3 +71,16 @@ def test_radar_info_boxes_script_is_loaded_before_radar(html):
     if shutil.which('node'):
         for f in ('radar-ships.js', 'radar-bg.js'):
             assert subprocess.run(['node', '--check', str(ROOT / 'app/static/js' / f)]).returncode == 0
+
+
+def test_modes_section_sits_between_radar_and_bridge(html):
+    radar, modes, bridge, plans = (html.index(f'id="{i}"') for i in ('radar', 'modes', 'bridge', 'plans'))
+    assert radar < modes < bridge < plans
+    block = html.split('id="modes"')[1].split('id="bridge"')[0]
+    assert block.count('modes-card') == 4 and 'lighthouse-clean.jpg' in block
+    for bad in (' onclick=', '<script', '<style', ' style=', 'Simulator ·', 'Mix ·'):
+        assert bad not in block, bad
+    for f in ('mode-1-light', 'mode-2-ink', 'mode-3-dark', 'mode-4-sepia'):
+        assert f + '.jpg' in block and (ROOT / 'app/static/img' / (f + '.jpg')).exists()
+    css = (ROOT / 'app/static/css/landing-modes.css').read_text()
+    assert 'min-height: 180svh' in css and '-0.4' in css      # 180% of the screen height, 40% overlap

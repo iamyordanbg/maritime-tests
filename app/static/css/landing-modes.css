@@ -1,0 +1,16 @@
+/* Landing: four real test screens stacked in a herringbone (alternating offset), each overlapping the previous by 40%, over the lighthouse background.
+   Wide screens: the section is 180% of the screen height, the stack runs to the right edge; the lighthouse stays visible on the left. The dark card sits inset, the light ones protrude to the left.
+   Narrow screens: the cards are cropped to their middle part and the section is as tall as its content. */
+.modes-sec { position: relative; overflow: hidden; background: #040a14; box-sizing: border-box; padding: 2svh 0; }
+.modes-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 26% center; display: block; }
+.modes-shade { position: absolute; inset: 0; background: rgba(4,10,20,0.55); }
+.modes-stack { --cw: 88vw; --ch: calc(var(--cw) * 0.625); position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+.modes-card { display: block; width: var(--cw); height: var(--ch); object-fit: cover; object-position: 50% 0; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 30px 60px rgba(0,0,0,0.65); margin-top: calc(var(--ch) * -0.4); }
+.modes-card:first-child { margin-top: 0; }
+.m1 { z-index: 1; transform: translateX(-6%); } .m2 { z-index: 2; transform: translateX(6%); } .m3 { z-index: 3; transform: translateX(-6%); } .m4 { z-index: 4; transform: translateX(6%); }
+@media (min-width: 900px) {
+  .modes-sec { min-height: 180vh; min-height: 180svh; display: flex; align-items: center; }
+  .modes-stack { --cw: min(66vw, 108svh); --ch: calc(var(--cw) * 796 / 1700); width: 100%; align-items: flex-end; padding-right: 0; }
+  .modes-card { object-position: 50% 50%; border-right: 0; border-radius: 14px 0 0 14px; }
+  .m1 { transform: translateX(-9vw); } .m2 { transform: translateX(-5vw); } .m3 { transform: translateX(4vw); } .m4 { transform: translateX(-9vw); }
+}
