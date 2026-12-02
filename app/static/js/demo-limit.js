@@ -1,11 +1,11 @@
-// app/static/js/simulator-demo.js
-// Публичното демо на симулатора (isDemo): свободно разглеждане и избор на отговори, но НЕ повече от window.SIMULATOR_DATA.demoLimit
-// отговора — след последния излиза прозорец с предложение за абонамент. Демото не праща нищо към сървъра и не записва нищо:
-// оценката и прегледът са функции на платения абонамент. Верните отговори не идват в страницата (виж app/services/demo.py).
-// Ползва глобалните answers и isDemo от simulator.js (зареден преди този файл).
+// app/static/js/demo-limit.js
+// Публичното демо (Try free demo: Test, Mix, Simulator) — общ лимит: свободно разглеждане и избор на отговори, но НЕ повече от
+// demoLimit отговора — след последния излиза прозорец с предложение за абонамент. Демото не праща нищо към сървъра и не записва
+// нищо: оценката и прегледът са функции на платения абонамент. Верните отговори не идват в страницата (виж app/services/demo.py).
+// Ползва глобалния answers (от simulator.js или test.js, зареден преди този файл); лимитът е в SIMULATOR_DATA / TEST_DATA.
 
 function demoLimit() {
-    return window.SIMULATOR_DATA.demoLimit;
+    return (window.SIMULATOR_DATA || window.TEST_DATA).demoLimit;
 }
 
 function demoAnsweredCount() {
@@ -19,14 +19,14 @@ function demoAllowsAnswer(qId) {
     return false;
 }
 
-// След избрания отговор: щом е достигнат лимитът (15-ият отговор), излиза прозорецът.
+// След избрания отговор: щом е достигнат лимитът (последният позволен отговор), излиза прозорецът.
 function demoAfterAnswer() {
     if (demoAnsweredCount() >= demoLimit()) showDemoLimitPopup();
 }
 
 // „Finish“ и краят на времето: в демото няма оценка — предлага се абонамент.
 function demoFinish() {
-    clearInterval(timerInterval);
+    if (typeof timerInterval !== 'undefined') clearInterval(timerInterval);      // само симулаторът има таймер
     showDemoLimitPopup();
 }
 

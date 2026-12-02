@@ -215,11 +215,19 @@ function applyPrefs(prefs) {
     }
 }
 
+const DEFAULT_PREFS = {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'dark', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5};
+
+// Публичното демо не праща нищо към сървъра: настройките за четене важат само в тази страница и не се пазят.
+function prefsDemoOnly() {
+    return !!((window.TEST_DATA || window.SIMULATOR_DATA || {}).isDemo);
+}
+
 async function setPref(key, value) {
-    const current = window._testPrefs || {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'dark', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5};
+    const current = window._testPrefs || Object.assign({}, DEFAULT_PREFS);
     current[key] = value;
     window._testPrefs = current;
     applyPrefs(current);
+    if (prefsDemoOnly()) return;
     try {
         await fetch('/api/test-preferences', {
             method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -232,6 +240,11 @@ async function setPref(key, value) {
 // стойностите по подразбиране (сървърът пази какви точно са те - виж
 // /api/test-preferences, reset:true клона).
 async function resetPrefsToDefault() {
+    if (prefsDemoOnly()) {
+        window._testPrefs = Object.assign({}, DEFAULT_PREFS);
+        applyPrefs(window._testPrefs);
+        return;
+    }
     try {
         await fetch('/api/test-preferences', {
             method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -250,6 +263,7 @@ function onSliderInput(key, value, labelId) {
 }
 
 async function loadPrefs() {
+    if (prefsDemoOnly()) return;
     try {
         const res = await fetch('/api/test-preferences');
         const prefs = await res.json();

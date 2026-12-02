@@ -26,40 +26,40 @@ const rankLevelMap = {master:'management',chief:'management',second:'operational
 function getRealTests(rankId, category) {
   category = category || 'deck';
   const levelKey = rankLevelMap[rankId] || 'operational';
-  return demoTests.filter(t => t.category === category && t.level_key === levelKey && libTonnageMatches(t)).sort((a,b) => (b.is_demo?1:0)-(a.is_demo?1:0));
+  return demoTests.filter(t => t.category === category && t.level_key === levelKey && libTonnageMatches(t));
 }
 
 function renderTestCard(t) {
-  if (t.is_demo) {
-    return `<div style="background:rgba(232,160,32,0.08);border:1.5px solid rgba(232,160,32,0.45);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+  return `<div style="background:rgba(232,160,32,0.08);border:1.5px solid rgba(232,160,32,0.45);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
       <div>
-        <span style="background:#e8a020;color:#071a2e;font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:0.05em">★ DEMO</span>
-        <div style="font-size:14px;font-weight:600;color:#fff;margin-top:4px">${t.title}</div>
-        <div style="font-size:11px;color:rgba(232,237,242,0.5);margin-top:3px">${t.question_count} questions · Free access</div>
+        <div style="font-size:14px;font-weight:600;color:#fff">${t.title}</div>
+        <div style="font-size:11px;color:rgba(232,237,242,0.5);margin-top:3px">${t.question_count} questions</div>
       </div>
       <div style="position:relative;flex-shrink:0;overflow:visible">
-        <button type="button" data-on-click='[["!stop"],["toggleDD","$this"]]' style="background:#e8a020;color:#071a2e;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;width:96px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px">
+        <button type="button" data-on-click='[["!stop"],["toggleDD","$this"]]' style="background:#e8a020;color:#071a2e;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;width:96px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px">
           Load <span style="font-size:9px;display:inline-block;transition:transform 0.2s">▾</span>
         </button>
         <div class="ddm" style="display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:9999;background:rgba(10,24,47,0.98);border:1px solid rgba(232,160,32,0.3);border-radius:12px;min-width:225px;box-shadow:0 20px 60px rgba(0,0,0,0.85)">
           <div style="padding:8px 14px 6px;border-bottom:1px solid rgba(255,255,255,0.06)"><p style="font-size:9px;color:rgba(232,160,32,0.75);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin:0">Choose Mode</p></div>
-          <div class="dml" style="opacity:0.35;cursor:not-allowed;pointer-events:none"><span class="dmi">📝</span><div><p class="dmt">Test</p><p class="dms">Subscription required</p></div></div>
-          <div class="dml" style="opacity:0.35;cursor:not-allowed;pointer-events:none"><span class="dmi">🔀</span><div><p class="dmt">Mix</p><p class="dms">Subscription required</p></div></div>
-          <div class="dml" style="opacity:0.35;cursor:not-allowed;pointer-events:none"><span class="dmi">❌</span><div><p class="dmt">Mistakes</p><p class="dms">Subscription required</p></div></div>
+          <a href="/demo/test/${t.id}?mode=test" class="dml"><span class="dmi">📝</span><div><p class="dmt">Test</p><p class="dms">All questions in order</p></div></a>
+          <a href="/demo/test/${t.id}?mode=mix" class="dml"><span class="dmi">🔀</span><div><p class="dmt">Mix</p><p class="dms">Questions shuffled</p></div></a>
+          <div class="dml" style="opacity:0.35;cursor:pointer" data-on-click='[["showDemoMistakesNotice"]]'><span class="dmi">❌</span><div><p class="dmt">Mistakes</p><p class="dms">Not available in the demo</p></div></div>
           <a href="/demo/test/${t.id}?mode=simulator" class="dml" style="border-bottom:none"><span class="dmi">🎯</span><div><p class="dmt">Simulator</p><p class="dms">${t.simulator_label}</p></div></a>
         </div>
       </div>
     </div>`;
-  } else {
-    return `<div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
-      <div style="opacity:0.5">
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><i class="fa-solid fa-lock" style="font-size:9px;color:#64748b"></i><span style="font-size:9px;color:#64748b;letter-spacing:0.05em;text-transform:uppercase">Subscription required</span></div>
-        <div style="font-size:13px;font-weight:500;color:#94a3b8">${t.title}</div>
-        <div style="font-size:11px;color:rgba(255,255,255,0.25);margin-top:3px">${t.question_count} questions</div>
-      </div>
-      <button type="button" data-on-click='[["goTo","/register"]]' data-on-mouseover='[["@style","$this","borderColor","#e8a020"],["@style","$this","color","#e8a020"]]' data-on-mouseout='[["@style","$this","borderColor","rgba(255,255,255,0.1)"],["@style","$this","color","#64748b"]]' style="background:transparent;color:#64748b;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all 0.2s;width:96px;box-sizing:border-box">Load</button>
-    </div>`;
-  }
+}
+
+// ERROR/Mistakes: тези данни се трупат с времето в акаунта — в демото няма какво да се покаже
+function showDemoMistakesNotice() {
+  var old = document.getElementById('demoMistakesNotice');
+  if (old) old.remove();
+  var el = document.createElement('div');
+  el.id = 'demoMistakesNotice';
+  el.textContent = 'Mistakes build up as you solve tests, so they cannot be tried in the demo at this stage.';
+  el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100000;background:#0d1f35;color:#fff;border:1px solid rgba(232,160,32,0.45);border-radius:12px;padding:12px 18px;font-size:13px;line-height:1.5;max-width:min(92vw,420px);box-shadow:0 20px 60px rgba(0,0,0,0.6)';
+  document.body.appendChild(el);
+  setTimeout(function(){ if (el.parentNode) el.remove(); }, 5000);
 }
 
 function renderDeckRanks(){
@@ -72,19 +72,19 @@ function renderDeckRanks(){
           <div class="epaulette">${stripes(r.stripes)}</div>
           <div>
             <div class="rank-title" style="font-size:14px;font-weight:600;color:#fff;transition:color 0.2s">${r.bg}</div>
-            <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}${r.level?' · '+r.level:''}${realTests.filter(t=>t.is_demo).length>0?' · <span style=\'color:#e8a020\'>'+realTests.filter(t=>t.is_demo).length+' demo</span>':''}</div>
+            <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}${r.level?' · '+r.level:''}</div>
           </div>
         </div>
         <div class="chevron">▾</div>
       </div>
       <div class="rank-body">
         <div class="rank-inner">
-          ${hasReal?`<div style="margin-bottom:14px"><div style="font-size:11px;color:#e8a020;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:#e8a020;display:inline-block"></span>Available demo tests</div><div style="display:flex;flex-direction:column;gap:8px">${realTests.map(t=>renderTestCard(t)).join('')}</div></div>`:'<div style="text-align:center;padding:24px;color:rgba(232,237,242,0.3);font-size:13px"><i class="fa-solid fa-lock" style="font-size:24px;margin-bottom:8px;display:block;opacity:0.3"></i>Demo test coming soon</div>'}
+          ${hasReal?`<div style="margin-bottom:14px"><div style="font-size:11px;color:#e8a020;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:#e8a020;display:inline-block"></span>Available tests</div><div style="display:flex;flex-direction:column;gap:8px">${realTests.map(t=>renderTestCard(t)).join('')}</div></div>`:'<div style="text-align:center;padding:24px;color:rgba(232,237,242,0.3);font-size:13px"><i class="fa-solid fa-lock" style="font-size:24px;margin-bottom:8px;display:block;opacity:0.3"></i>Tests coming soon</div>'}
         </div>
       </div>
     </div>`;
   }).join('');
-  renderRatings('deck');          // бадж „N demo“ на Ratings се показва веднага, не само след отваряне
+  renderRatings('deck');          // подзаглавието на Ratings се показва веднага, не само след отваряне
 }
 
 function renderEngineRanks(){
@@ -97,14 +97,14 @@ function renderEngineRanks(){
           <div class="epaulette">${stripes(r.stripes)}</div>
           <div>
             <div class="rank-title" style="font-size:14px;font-weight:600;color:#fff;transition:color 0.2s">${r.bg}</div>
-            <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}${r.level?' · '+r.level:''}${realTests.filter(t=>t.is_demo).length>0?' · <span style=\'color:#e8a020\'>'+realTests.filter(t=>t.is_demo).length+' demo</span>':''}</div>
+            <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}${r.level?' · '+r.level:''}</div>
           </div>
         </div>
         <div class="chevron">▾</div>
       </div>
       <div class="rank-body">
         <div class="rank-inner">
-          ${hasReal?`<div style="margin-bottom:14px"><div style="font-size:11px;color:#e8a020;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:#e8a020;display:inline-block"></span>Available demo tests</div><div style="display:flex;flex-direction:column;gap:8px">${realTests.map(t=>renderTestCard(t)).join('')}</div></div>`:'<div style="text-align:center;padding:24px;color:rgba(232,237,242,0.3);font-size:13px"><i class="fa-solid fa-lock" style="font-size:24px;margin-bottom:8px;display:block;opacity:0.3"></i>Demo test coming soon</div>'}
+          ${hasReal?`<div style="margin-bottom:14px"><div style="font-size:11px;color:#e8a020;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:#e8a020;display:inline-block"></span>Available tests</div><div style="display:flex;flex-direction:column;gap:8px">${realTests.map(t=>renderTestCard(t)).join('')}</div></div>`:'<div style="text-align:center;padding:24px;color:rgba(232,237,242,0.3);font-size:13px"><i class="fa-solid fa-lock" style="font-size:24px;margin-bottom:8px;display:block;opacity:0.3"></i>Tests coming soon</div>'}
         </div>
       </div>
     </div>`;
@@ -124,10 +124,8 @@ function renderRatings(cat) {
   const subId    = cat === 'deck' ? 'deckRatingsSub'    : 'engineRatingsSub';
   const subTxt   = cat === 'deck' ? 'Bosun · Able Seaman · Ordinary Seaman'
                                   : 'Motorman · Oiler · Wiper';
-  const demoCount = tests.filter(t => t.is_demo).length;
   const subEl = document.getElementById(subId);
-  if (subEl) subEl.innerHTML = subTxt + (demoCount > 0
-    ? ' · <span style="color:#e8a020">' + demoCount + ' demo</span>' : '');
+  if (subEl) subEl.textContent = subTxt;
   const el = document.getElementById(innerId);
   if (!el) return;
   if (!tests.length) {
@@ -167,7 +165,8 @@ function filterDemoTests(q){
   if(!q || q.length < 2){ el.style.display='none'; return; }
   var found = demoTests.filter(t => t.title.toLowerCase().includes(q.toLowerCase()));
   el.style.display = 'block';
-  el.innerHTML = found.length ? '<div class="search-grid">'+found.map(t=>'<div class="test-card" data-on-click=\'[["goTo","/demo/test/'+t.id+'"]]\' style="flex-direction:column;align-items:flex-start;gap:8px"><div style="font-size:13px;font-weight:500;color:#fff">'+t.title+'</div><div style="font-size:11px;color:rgba(232,237,242,0.4)">'+t.question_count+' questions</div></div>').join('')+'</div>' : '<p style="color:rgba(232,237,242,0.4);font-size:14px">No tests found</p>';
+  el.innerHTML = found.length ? '<div style="display:flex;flex-direction:column;gap:8px">' + found.map(renderTestCard).join('') + '</div>'
+    : '<p style="color:rgba(232,237,242,0.4);font-size:14px">No tests found</p>';
 }
 
 function toggleDD(btn) {

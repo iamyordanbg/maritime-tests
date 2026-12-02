@@ -279,7 +279,7 @@ function renderQuestion(idx, keepScroll) {
 // ИЗБОР НА OFГОВОР
 // ============================================================
 function selectAnswer(qId, oIdx) {
-    if (isDemo && !demoAllowsAnswer(qId)) return;          // simulator-demo.js: лимит на демото
+    if (isDemo && !demoAllowsAnswer(qId)) return;          // demo-limit.js: лимит на демото
     answers[qId] = oIdx;
     renderQuestion(currentIdx, true);
     updateDots();

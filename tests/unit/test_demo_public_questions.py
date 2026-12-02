@@ -16,4 +16,4 @@ def test_correct_answers_and_anything_revealing_them_are_removed():
 def test_original_questions_are_not_changed_and_limit_is_defined_once():
     public_questions(Q)
     assert Q[0]['options'][1]['isCorrect'] is True and 'conflict' in Q[0]
-    assert DEMO_ANSWER_LIMIT == 15
+    assert DEMO_ANSWER_LIMIT == 10

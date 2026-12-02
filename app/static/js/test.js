@@ -155,9 +155,11 @@ document.addEventListener('DOMContentLoaded', updateProgress);
 function onAnswer(radio) {
     const qId = parseInt(radio.dataset.qid);
     const oIdx = parseInt(radio.dataset.oidx);
+    if (isDemo && !demoAllowsAnswer(qId)) { radio.checked = false; return; }      // demo-limit.js: лимит на демото
     answers[qId] = oIdx;
     updateProgress();
     highlightSelected(qId, oIdx);
+    if (isDemo) demoAfterAnswer();
 }
 
 // ==== Keyboard навигация: Space = пропуска 2 въпроса напред (page-turn),
@@ -291,6 +293,7 @@ function setSubmitBtns(disabled, html) {
 }
 
 async function submitTest() {
+    if (isDemo) { demoFinish(); return; }      // в демото няма оценка и нищо не се праща — предлага се абонамент
     const unanswered = totalQuestions - Object.keys(answers).length;
     if (unanswered > 0) {
         // Намери първия неотговорен въпрос и скролни до него

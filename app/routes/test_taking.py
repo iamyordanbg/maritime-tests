@@ -13,7 +13,7 @@ from app.models.result import TestResult
 from app.utils.decorators import login_required
 from app.utils.images import inject_images
 from app.services.plans import simulator_for
-from app.services.demo import DEMO_ANSWER_LIMIT, public_questions
+from app.services.demo import DEMO_ANSWER_LIMIT, DEMO_MODES, public_questions
 from app.services.simulator_pick import pick_questions, seen_counts
 from app.permissions.roles import user_can_access_test
 
@@ -206,25 +206,24 @@ DEMO_SHOWS_ADS = False
 
 @test_taking.route('/demo/test/<int:test_id>')
 def demo_test(test_id):
-    """Демо тест - без регистрация"""
+    """Публично демо (Try free demo, без регистрация): Test, Mix или Simulator на ВСЕКИ тест.
+    Въпросите са без верните отговори, нищо не се праща към сървъра и не се записва; лимит DEMO_ANSWER_LIMIT отговора."""
     import random as rnd
     test = Test.query.get_or_404(test_id)
-    if not test.is_demo:
-        flash('This test is no longer available as a demo. Choose another test from the list.', 'warning')
+    mode = request.args.get('mode', 'simulator')
+    if mode not in DEMO_MODES:
         return redirect(url_for('auth.demo'))
-    mode = request.args.get('mode', 'test')
-    questions = test.get_playable_questions()
-    questions = inject_images(test_id, questions)
-
-    # Маркетингово решение: демото (публичната /demo секция, зареждана от
-    # landing страницата) показва САМО Simulator - НЕ Test/Mix/Mistakes.
-    # Заключено и тук на сървъра (не само скрито от UI-то), за да не може
-    # някой просто да редактира ?mode= в адреса и да заобиколи ограничението.
-    rnd.shuffle(questions)
-    sim = simulator_for(test.level)
-    questions = public_questions(questions[:sim['questions']])         # без верните отговори — в браузъра не стига нищо, което ги издава
-    return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_demo=True,
-                           is_free_plan=DEMO_SHOWS_ADS, demo_limit=DEMO_ANSWER_LIMIT)
+    questions = list(inject_images(test_id, test.get_playable_questions()))
+    if mode == 'simulator':
+        rnd.shuffle(questions)
+        sim = simulator_for(test.level)
+        questions = public_questions(questions[:sim['questions']])      # без верните отговори — в браузъра не стига нищо, което ги издава
+        return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_demo=True,
+                               is_free_plan=DEMO_SHOWS_ADS, demo_limit=DEMO_ANSWER_LIMIT)
+    if mode == 'mix':
+        rnd.shuffle(questions)
+    return render_template('user/test.html', test=test, questions=public_questions(questions), shuffle=(mode == 'mix'), test_type=mode,
+                           is_free_plan=DEMO_SHOWS_ADS, is_demo=True, demo_limit=DEMO_ANSWER_LIMIT)
 
 
 @test_taking.route('/qimage/<int:test_id>/<path:filename>')
