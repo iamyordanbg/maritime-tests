@@ -1,4 +1,4 @@
-"""Landing: радар фон + статичен изглед от дашборда между „How it works“ и плановете."""
+"""Landing: радар + телефон с изглед от дашборда и слоган между „How it works“ и плановете."""
 import pathlib
 import shutil
 import subprocess
@@ -25,12 +25,13 @@ def test_preview_is_decorative_inert_and_not_interactive(html):
     assert 'data-radar' in block and 'aria-hidden="true" inert' in block
     for bad in (' onclick=', ' href=', '<script', '<style', '<form', '<input', '<button'):
         assert bad not in block, bad
-    for text in ('Tests Completed', 'Available Tests', 'Last Results', 'Home', 'All Mistakes', 'Notifications'):
+    for text in ('Exam session dates announced', 'Tests completed', 'Navigation and Watchkeeping', 'Mistakes', 'Prepare'):
         assert text in block
+    assert block.count('lp-nav-i') >= 5          # долна навигация като на телефонния дашборд
 
 
 def test_assets_are_loaded_and_exist(html):
-    for asset in ('css/dashboard.css', 'css/dashboard-mobile.css', 'css/user-layout.css', 'css/landing-radar.css', 'js/radar-bg.js'):
+    for asset in ('css/landing-radar.css', 'js/radar-bg.js'):
         assert asset in html
         assert (ROOT / 'app/static' / asset).exists()
 
@@ -41,3 +42,9 @@ def test_radar_script_is_valid_js_and_respects_motion_and_visibility():
     subprocess.run(['node', '--check', str(js)], check=True)
     src = js.read_text(encoding='utf-8')
     assert 'prefers-reduced-motion' in src and 'IntersectionObserver' in src and 'visibilitychange' in src
+
+
+def test_section_is_full_screen_height_and_radar_is_wide():
+    css = (ROOT / 'app/static/css/landing-radar.css').read_text(encoding='utf-8')
+    assert 'height: 100svh' in css and 'height: 100vh' in css
+    assert '.radar-canvas { position: absolute; left: 0; top: var(--hdr); width: 100%' in css

@@ -1,5 +1,5 @@
 // app/static/js/radar-bg.js
-// Landing page: animated marine radar behind the dashboard preview (canvas[data-radar]). A sweep rotates around the centre;
+// Landing page: animated marine radar across the section; the phone preview covers the left half of it on wide screens (canvas[data-radar]). A sweep rotates around the centre;
 // ships are drawn only while the beam passes over them and then fade, their speed vectors differ in length. Decorative only:
 // the animation stops while the section is off screen or the tab is hidden, and is a still picture with "reduce motion".
 
@@ -36,7 +36,10 @@
     }
 
     function frame(t, dt) {
-        const cx = W / 2, cy = H / 2, R = Math.max(W, H) * 0.62 / 2 + Math.min(W, H) * 0.35;      // кръгът излиза извън секцията
+        // Широк екран: центърът на радара е в средата на секцията — дясната му половина е на открито, лявата е под телефона.
+        // Тесен екран (телефон): радарът е най-горе, телефонът е под него.
+        const wide = W >= 900;
+        const cx = W / 2, cy = wide ? H / 2 : H * 0.27, R = wide ? Math.min(H * 0.47, W * 0.34) : Math.min(W * 0.46, H * 0.25);
         ctx.clearRect(0, 0, W, H);
         ctx.fillStyle = '#06110a'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
         ctx.strokeStyle = `rgba(${GREEN},0.32)`; ctx.lineWidth = 1;

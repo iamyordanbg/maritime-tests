@@ -1,26 +1,62 @@
-/* Landing: radar background + static dashboard preview (templates/_landing_radar.html, js/radar-bg.js) */
-.radar-sec { position: relative; overflow: hidden; background: #040a14; padding: 56px 24px; }
-.radar-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.radar-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(4,10,20,0.1) 0%, rgba(4,10,20,0.4) 100%); pointer-events: none; }
-.radar-in { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; }
+/* Landing: radar across the section (right half in the open) + phone with the user dashboard over its left half, slogan under the phone, full screen height.
+   templates/_landing_radar.html, js/radar-bg.js. The phone is drawn in em units: its font-size follows its height (--ph), so the whole mock scales. */
+.radar-sec { --hdr: 104px; padding-top: var(--hdr); position: relative; overflow: hidden; background: #040a14; height: 100vh; height: 100svh; min-height: 520px; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+.radar-canvas { position: absolute; left: 0; top: var(--hdr); width: 100%; height: calc(100% - var(--hdr)); display: block; }      /* --hdr: the fixed site header covers the top of the section */
+.radar-in { grid-column: 1; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
 
-/* Window frame around the dashboard preview — not interactive (the markup is inert) */
-.lp-dash { border: 1px solid rgba(148,163,184,0.25); border-radius: 14px; overflow: hidden; background: #0B132B; box-shadow: 0 30px 80px rgba(0,0,0,0.65); user-select: none; pointer-events: none; text-align: left; }
-.lp-dash-bar { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; background: #141c33; border-bottom: 1px solid rgba(148,163,184,0.15); }
-.lp-dash-bar span { width: 10px; height: 10px; border-radius: 50%; background: rgba(148,163,184,0.35); }
-.lp-dash-bar em { margin-left: 10px; font-style: normal; font-size: 11px; color: rgba(148,163,184,0.7); }
-.lp-dash-body { display: flex; height: 560px; }
-.lp-dash-side { height: 100%; }
-.lp-dash-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.lp-dash-greeting { font-size: 15px; font-style: italic; color: rgba(6,214,160,0.9); margin: 0; }
-.lp-dash-greeting i { font-size: 11px; }
-.lp-dash-scroll { flex: 1; overflow: hidden; padding: 16px 24px 0; }
+.radar-slogan { margin: 22px 0 6px; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: clamp(24px, 3vw, 38px); line-height: 1.2; color: #fff; }
+.radar-slogan span { color: #e8a020; }
+.radar-slogan-sub { margin: 0; font-size: clamp(13px, 1.2vw, 16px); color: rgba(255,255,255,0.65); max-width: 440px; text-wrap: balance; }
 
-@media (max-width: 767px) {
-  .radar-sec { padding: 28px 12px; }
-  .lp-dash-side { display: none; }
-  .lp-dash-body { height: auto; }
-  .lp-dash-scroll { padding: 14px 12px 14px; }
-  .lp-dash-greeting { font-size: 13px; }
-  .lp-dash .dash-header { padding: 0 12px; }
+/* Phone */
+.lp-phone { --ph: clamp(300px, calc(100svh - var(--hdr) - 190px), 640px); position: relative; height: var(--ph); aspect-ratio: 9 / 18.5; font-size: calc(var(--ph) / 44); border: 0.45em solid #1f2a44; border-radius: 3.4em; background: #0B132B; box-shadow: 0 2em 5em rgba(0,0,0,0.65); overflow: hidden; user-select: none; pointer-events: none; text-align: left; color: #fff; }
+.lp-notch { position: absolute; top: 0.7em; left: 50%; transform: translateX(-50%); width: 30%; height: 1.5em; border-radius: 1em; background: #040a14; z-index: 2; }
+.lp-screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.lp-top { display: flex; align-items: center; justify-content: center; position: relative; height: 5.2em; padding-top: 2.4em; box-sizing: border-box; border-bottom: 1px solid rgba(148,163,184,0.15); flex-shrink: 0; }
+.lp-brand { font-size: 1.15em; font-weight: 700; letter-spacing: 0.1em; }
+.lp-avatar { position: absolute; right: 1em; bottom: 0.45em; width: 2.1em; height: 2.1em; border-radius: 50%; background: rgba(148,163,184,0.2); color: #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 0.9em; font-weight: 700; }
+.lp-body { flex: 1; min-height: 0; overflow: hidden; padding: 1em 1em 0; display: flex; flex-direction: column; gap: 0.9em; }
+.lp-news { display: flex; align-items: center; gap: 0.7em; background: rgba(28,37,65,0.55); border: 1px solid rgba(51,65,85,0.5); border-radius: 1em; padding: 0.7em 0.9em; }
+.lp-news i { font-size: 1.1em; color: #06D6A0; }
+.lp-news b { display: block; font-size: 0.78em; line-height: 1.3; }
+.lp-news small { font-size: 0.62em; color: #94a3b8; }
+.lp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6em; }
+.lp-stats div, .lp-card, .lp-res { background: rgba(28,37,65,0.5); border: 1px solid rgba(51,65,85,0.5); border-radius: 1em; }
+.lp-stats div { padding: 0.7em 0.7em 0.6em; min-width: 0; }
+.lp-stats small { display: block; font-size: 0.62em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #94a3b8; line-height: 1.25; min-height: 2.5em; }
+.lp-stats b { font-size: 1.7em; font-weight: 300; letter-spacing: -0.04em; }
+.lp-card { padding: 0.8em; }
+.lp-card-head { display: flex; align-items: center; justify-content: space-between; }
+.lp-code { font-family: monospace; font-weight: 700; font-size: 0.95em; color: rgba(76,201,240,0.9); background: rgba(76,201,240,0.1); border: 1px solid rgba(76,201,240,0.25); border-radius: 0.6em; padding: 0.35em 0.7em; }
+.lp-plan { font-size: 0.6em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 0.6em; padding: 0.5em 0.9em; }
+.lp-card-meta { display: flex; justify-content: space-between; font-size: 0.7em; color: #94a3b8; margin: 0.7em 0 0.8em; }
+.lp-card-meta b { color: #fff; }
+.lp-test { background: rgba(11,19,43,0.55); border-radius: 0.8em; padding: 0.8em; }
+.lp-test p { margin: 0; font-size: 0.95em; font-weight: 700; line-height: 1.3; }
+.lp-test small { display: block; font-size: 0.7em; color: #94a3b8; margin: 0.3em 0 0.8em; }
+.lp-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5em; }
+.lp-btns span { font-size: 0.62em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; text-align: center; padding: 0.9em 0; border-radius: 0.8em; border: 1px solid; }
+.lp-btns .blue { background: rgba(59,130,246,0.15); color: #60a5fa; border-color: rgba(59,130,246,0.35); }
+.lp-btns .purple { background: rgba(168,85,247,0.15); color: #c084fc; border-color: rgba(168,85,247,0.35); }
+.lp-btns .red { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.35); }
+.lp-btns .green { background: rgba(16,185,129,0.12); color: #34d399; border-color: rgba(16,185,129,0.3); }
+.lp-res { display: flex; align-items: center; justify-content: space-between; gap: 0.6em; padding: 0.7em 0.9em; }
+.lp-res b { display: block; font-size: 0.78em; line-height: 1.3; }
+.lp-res small { font-size: 0.62em; color: #94a3b8; }
+.lp-res em { font-style: normal; font-weight: 900; font-size: 1.05em; }
+.lp-res .ok { color: #34d399; }
+.lp-res .bad { color: #fb7185; }
+.lp-nav { display: flex; justify-content: space-around; align-items: center; height: 4.6em; flex-shrink: 0; border-top: 1px solid rgba(148,163,184,0.15); background: #1C2541; padding: 0 0.6em 0.4em; }
+.lp-nav-i { width: 3.4em; height: 3em; display: flex; align-items: center; justify-content: center; border-radius: 0.9em; color: #94a3b8; }
+.lp-nav-i.on { background: rgba(255,255,255,0.08); color: #fff; }
+.lp-nav-i svg { width: 1.8em; height: 1.8em; }
+
+@media (max-width: 899px) {
+  .radar-sec { --hdr: 62px; grid-template-columns: 1fr; }
+  .radar-in { padding: 10px 16px 16px; }
+  .lp-phone { --ph: clamp(300px, calc(100svh - var(--hdr) - 215px), 520px); }
+  .radar-slogan { margin-top: 14px; }
+}
+@media (max-width: 899px) and (max-height: 600px) {
+  .radar-sec { min-height: 600px; }
 }
