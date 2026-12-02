@@ -105,3 +105,47 @@ def test_end_to_end_card_edit_page_and_confirming(db, admin_user, app):
         assert 'not matching the answer column' not in c.get('/admin/tests').get_data(as_text=True)
     finally:
         _cleanup(db, 'LetterConf')
+
+
+# --- формат с колона „ИЗОБРАЖЕНИЕ“ ---------------------------------------------------------------
+BOLD = Font(bold=True)
+
+
+def _image_layout(rows, bold=()):
+    wb = openpyxl.Workbook(); ws = wb.active
+    ws.append(['ИЗОБРАЖЕНИЕ', 'QUESTION', 'ANSWER_1', 'ANSWER_2', 'ANSWER_3', 'ANSWER_4', 'CORRECT_ANSWER'])
+    for r in rows:
+        ws.append([None, *r])
+    for row, col in bold:
+        ws.cell(row, col).font = BOLD
+    fd, path = tempfile.mkstemp(suffix='.xlsx'); os.close(fd)
+    wb.save(path)
+    return path
+
+
+def _parse_path(path):
+    try:
+        return parse_xls_colors(path)
+    finally:
+        os.remove(path)
+
+
+IMG_ROWS = [['Q1', 'a', 'b', 'c', 'd', 'в'], ['Q2', 'a', 'b', 'c', 'd', 2], ['Q3', 'a', 'b', 'c', 'd', 'а'], ['Q4', 'a', 'b', 'c', 'd', None]]
+
+
+def test_image_layout_nothing_bold_column_decides():
+    qs = _parse_path(_image_layout(IMG_ROWS))
+    assert [_correct(q) for q in qs] == [['c'], ['b'], ['a'], []]
+    assert qs.conflicts == [] and all('_ai' not in o for q in qs for o in q['options'])
+
+
+def test_image_layout_bold_same_as_column_is_fine():
+    qs = _parse_path(_image_layout(IMG_ROWS[:1], bold=[(2, 5)]))        # колона E = отговор 3 (в)
+    assert _correct(qs[0]) == ['c'] and qs.conflicts == []
+
+
+def test_image_layout_bold_differs_keeps_bold_and_flags():
+    qs = _parse_path(_image_layout(IMG_ROWS[:3], bold=[(2, 3), (4, 5)]))   # Q1: bold А, колона В; Q3: bold В, колона А
+    assert [_correct(q) for q in qs] == [['a'], ['b'], ['c']]
+    assert [c['id'] for c in qs.conflicts] == [1, 3]
+    assert qs[0]['conflict'] == {'marked': ['a'], 'column': 'c'} and 'conflict' not in qs[1]

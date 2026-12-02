@@ -61,7 +61,8 @@ def detect_layout(ws):
     answer_cols = [i for i, h in enumerate(header) if h.startswith(_ANSWER_PREFIXES)]
     if image_col is None or question_col is None or not answer_cols:
         return None
-    return {'image_col': image_col, 'question_col': question_col, 'answer_cols': answer_cols}
+    return {'image_col': image_col, 'question_col': question_col, 'answer_cols': answer_cols,
+            'correct_col': correct_answer_column(header)}        # колона „верен отговор“ (или None) — сверява се с удебеленото
 
 
 def _image_bytes(img):
@@ -224,12 +225,17 @@ def parse_image_layout(ws, layout, extra_images=(), boxes=None):
                 continue
             options.append({'letter': OPT_LETTERS[len(options)] if len(options) < len(OPT_LETTERS) else 'x',
                             'text': text, 'isCorrect': any(bool(c.font and c.font.bold) for c in cells if c.value or c.row == r),
-                            '_ans_idx': answer_cols.index(col)})
+                            '_ans_idx': answer_cols.index(col), '_ai': answer_cols.index(col)})
         if not options:
             skipped.add(r)
             continue
         q_rows.append(r)
         questions.append({'id': len(questions) + 1, 'question': q_text, 'options': options})
+        if layout.get('correct_col') is not None:               # сверяване с колоната: нищо удебелено -> решава колоната; различие -> остава удебеленото и въпросът се маркира
+            from app.services.pdf_correct_column import reconcile
+            conflict = reconcile(options, ws.cell(r, layout['correct_col'] + 1).value, questions[-1]['id'], r)
+            if conflict:
+                questions.add_conflict(questions[-1], conflict)
         if len(rows) > 1:
             questions.joined_rows.append({'id': len(questions), 'rows': rows})
         if not any(o['isCorrect'] for o in options):
@@ -241,6 +247,7 @@ def parse_image_layout(ws, layout, extra_images=(), boxes=None):
     for q in questions:
         for o in q['options']:
             o.pop('_ans_idx', None)
+            o.pop('_ai', None)
     if skipped:
         print(f"PARSE: {len(skipped)} rows skipped (no answers): {sorted(skipped)[:20]}")
     if questions.no_correct:
