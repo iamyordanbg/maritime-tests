@@ -35,45 +35,52 @@ def is_tiny(bounds):
 
 
 def _drawn_mask(image):
-    import numpy as np
-    return np.array(image.convert('RGB')).min(axis=2) < WHITE
+    """Чернобяла маска (L): 255 там, където е нарисувано (някой канал е по-тъмен от WHITE). Само Pillow — без numpy."""
+    from PIL import ImageChops
+    red, green, blue = image.convert('RGB').split()
+    darkest = ImageChops.darker(ImageChops.darker(red, green), blue)
+    return darkest.point(lambda v: 255 if v < WHITE else 0)
+
+
+def _drawn(region):
+    return region.histogram()[255]
 
 
 def _is_plain_fill(region):
     """Плътно запълнена клетка (оцветен фон) не е картинка."""
-    return region.size > 0 and region.mean() > 0.97
+    area = region.width * region.height
+    return area > 0 and _drawn(region) / area > 0.97
 
 
 def graphic_cells(rpage_no_text, xs, ys):
-    """{(ред, колона): (x0, y0, x1, y1)} в точки на страницата (от горния ляв ъгъл) — клетките, в които има нарисувано,
-    с рамката на нарисуваното. Плътно запълнените клетки се връщат отделно като втори списък [(ред, колона)]."""
-    import numpy as np
+    """({(ред, колона): (x0, y0, x1, y1)}, [(ред, колона)]) — клетките, в които има нарисувано, с рамката на нарисуваното
+    (в точки на страницата от горния ляв ъгъл); вторият списък са плътно запълнените клетки (оцветен фон — не са картинки)."""
     mask = _drawn_mask(rpage_no_text.render(scale=DETECT_SCALE).to_pil())
     found, fills = {}, []
     for r in range(len(ys) - 1):
         for c in range(len(xs) - 1):
             x0, x1 = int((xs[c] + CELL_MARGIN) * DETECT_SCALE), int((xs[c + 1] - CELL_MARGIN) * DETECT_SCALE)
             y0, y1 = int((ys[r] + CELL_MARGIN) * DETECT_SCALE), int((ys[r + 1] - CELL_MARGIN) * DETECT_SCALE)
-            region = mask[y0:y1, x0:x1]
-            if region.size == 0 or region.sum() < MIN_DARK_PIXELS:
+            if x1 <= x0 or y1 <= y0:
+                continue
+            region = mask.crop((x0, y0, x1, y1))
+            if _drawn(region) < MIN_DARK_PIXELS:
                 continue
             if _is_plain_fill(region):
                 fills.append((r, c))
                 continue
-            rows, cols = np.where(region)
-            found[(r, c)] = ((x0 + cols.min()) / DETECT_SCALE, (y0 + rows.min()) / DETECT_SCALE,
-                             (x0 + cols.max() + 1) / DETECT_SCALE, (y0 + rows.max() + 1) / DETECT_SCALE)
+            bx0, by0, bx1, by1 = region.getbbox()
+            found[(r, c)] = ((x0 + bx0) / DETECT_SCALE, (y0 + by0) / DETECT_SCALE, (x0 + bx1) / DETECT_SCALE, (y0 + by1) / DETECT_SCALE)
     return found, fills
 
 
 def graphics_outside_table(rpage_no_text, xs, ys):
-    """Колко точки са нарисувани извън таблицата (над/под/отляво/отдясно, без полето на страницата 0–10 pt) — картинка извън клетка."""
-    import numpy as np
+    """Колко точки са нарисувани извън таблицата (над/под/отляво/отдясно) — картинка извън клетка."""
+    from PIL import ImageDraw
     mask = _drawn_mask(rpage_no_text.render(scale=DETECT_SCALE).to_pil())
-    inside = np.zeros_like(mask)
-    inside[int((ys[0] - CELL_MARGIN) * DETECT_SCALE):int((ys[-1] + CELL_MARGIN) * DETECT_SCALE),
-           int((xs[0] - CELL_MARGIN) * DETECT_SCALE):int((xs[-1] + CELL_MARGIN) * DETECT_SCALE)] = True
-    return int((mask & ~inside).sum())
+    ImageDraw.Draw(mask).rectangle([int((xs[0] - CELL_MARGIN) * DETECT_SCALE), int((ys[0] - CELL_MARGIN) * DETECT_SCALE),
+                                    int((xs[-1] + CELL_MARGIN) * DETECT_SCALE), int((ys[-1] + CELL_MARGIN) * DETECT_SCALE)], fill=0)
+    return _drawn(mask)
 
 
 def crop_png(full_render, box):
