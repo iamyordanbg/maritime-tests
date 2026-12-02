@@ -1,6 +1,10 @@
 {% extends 'layouts/base.html' %}
 {% block head %}
 <link rel="stylesheet" href="{{ static_url('css/landing.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/user-layout.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/landing-radar.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='lighthouse-beam.css') }}">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -104,6 +108,8 @@
     </div>
   </div>
 </section>
+
+{% include '_landing_radar.html' %}
 
 <section id="plans" class="cmp-sec">
   <div class="cmp-mtabs" id="cmpMTabs">
@@ -358,6 +364,7 @@
 <script>window.LANDING_DATA = { isLoggedIn: {{ 'true' if user else 'false' }} };</script>
 <script src="{{ static_url('js/landing.js') }}" defer></script>
 <script src="{{ static_url('js/landing-steps.js') }}" defer></script>
+<script src="{{ static_url('js/radar-bg.js') }}" defer></script>
 <script src="{{ static_url('js/landing-news.js') }}" defer></script>
 <script src="{{ static_url('js/avatars.js') }}" defer></script>
 <script src="{{ static_url('js/landing-reviews.js') }}" defer></script>
