@@ -28,7 +28,7 @@ def logged(client, db, free_user):
     client.post('/login', data={'email': 'free@test.bg', 'password': 'Test123'}, headers=AJAX)
     yield free_user
     u = User.query.get(free_user.id)
-    u.pref_theme, u.pref_bg_brightness, u.pref_font_weight = 'dark', 5, 5
+    u.pref_theme, u.pref_bg_brightness, u.pref_font_weight = 'light', 5, 5
     db.session.commit()
 
 
@@ -38,7 +38,7 @@ def _set(client, **kw):
 
 def test_defaults(client, logged):
     data = client.get('/api/test-preferences').get_json()
-    assert data['theme'] == 'dark' and data['bg_brightness'] == 5 and data['font_weight'] == 5
+    assert data['theme'] == 'light' and data['bg_brightness'] == 5 and data['font_weight'] == 5
 
 
 def test_brightness_weight_and_theme_persist(client, logged):
@@ -58,7 +58,7 @@ def test_reset_restores_all(client, logged):
     _set(client, theme='ink', bg_brightness=1, font_weight=9)
     client.post('/api/test-preferences', json={'reset': True})
     data = client.get('/api/test-preferences').get_json()
-    assert (data['theme'], data['bg_brightness'], data['font_weight']) == ('dark', 5, 5)
+    assert (data['theme'], data['bg_brightness'], data['font_weight']) == ('light', 5, 5)
 
 
 def test_theme_is_rendered_server_side_on_every_mode(client, db, logged, env_test):
@@ -96,3 +96,44 @@ def test_image_size_column_is_added_to_an_old_database(app):
             conn.commit()
         db_migrations.migrate_db(app)
         assert 'pref_image_size' in [c['name'] for c in inspect(_db.engine).get_columns('user')]
+
+
+def test_new_user_gets_light_theme_and_sliders_at_five(db):
+    import uuid
+    u = User(name='N', email=f'{uuid.uuid4().hex[:8]}@t.bg', password='x')
+    db.session.add(u)
+    db.session.commit()
+    assert u.pref_theme == 'light'
+    db.session.delete(u)
+    db.session.commit()
+
+
+def test_users_own_choice_stays_until_they_change_it(app, db, free_user):
+    """Промяната се пази в акаунта: нов вход (друг клиент) връща същата тема и слайдери, докато не бъдат сменени."""
+    def login():
+        c = app.test_client()
+        c.post('/login', data={'email': 'free@test.bg', 'password': 'Test123'}, headers=AJAX)
+        return c
+    a = login()
+    _set(a, theme='dark', q_font_size=8, bg_brightness=2)
+    b = login()
+    data = b.get('/api/test-preferences').get_json()
+    assert (data['theme'], data['q_font_size'], data['bg_brightness']) == ('dark', 8, 2)
+    _set(b, theme='sepia')
+    assert login().get('/api/test-preferences').get_json()['theme'] == 'sepia'
+    u = User.query.get(free_user.id)
+    u.pref_theme, u.pref_q_font_size, u.pref_bg_brightness = 'light', 5, 5
+    db.session.commit()
+
+
+def test_browser_defaults_match_the_server_default():
+    import pathlib, re
+    from app.services.reading_defaults import DEFAULT_THEME
+    js = (pathlib.Path(__file__).resolve().parents[2] / 'app/static/js/reading-prefs.js').read_text()
+    block = re.search(r'const DEFAULT_PREFS = \{(.*?)\};', js).group(1)
+    assert f"theme:'{DEFAULT_THEME}'" in block and block.count(':5') == 6      # слайдерите: средата
+
+
+def test_demo_and_anonymous_pages_open_in_light(db, demo_test, client):
+    html = client.get(f'/demo/test/{demo_test.id}?mode=test').get_data(as_text=True)
+    assert 'data-theme="light"' in html

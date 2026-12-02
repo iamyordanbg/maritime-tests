@@ -4,6 +4,7 @@ Moved out of app/__init__.py to keep that file small (CLAUDE.md rule 5).
 """
 from app.extensions import db
 from app.models import MonthlySnapshot
+from app.services.reading_defaults import DEFAULT_THEME
 
 
 def migrate_db(app):
@@ -203,7 +204,7 @@ def migrate_db(app):
                     ('pref_q_font_size', "ALTER TABLE \"user\" ADD COLUMN pref_q_font_size INTEGER DEFAULT 5"),
                     ('pref_a_font_size', "ALTER TABLE \"user\" ADD COLUMN pref_a_font_size INTEGER DEFAULT 5"),
                     ('pref_highlight_intensity', "ALTER TABLE \"user\" ADD COLUMN pref_highlight_intensity INTEGER DEFAULT 5"),
-                    ('pref_theme', "ALTER TABLE \"user\" ADD COLUMN pref_theme VARCHAR(10) DEFAULT 'dark'"),
+                    ('pref_theme', f"ALTER TABLE \"user\" ADD COLUMN pref_theme VARCHAR(10) DEFAULT '{DEFAULT_THEME}'"),
                     ('pref_bg_brightness', "ALTER TABLE \"user\" ADD COLUMN pref_bg_brightness INTEGER DEFAULT 5"),
                     ('pref_font_weight', "ALTER TABLE \"user\" ADD COLUMN pref_font_weight INTEGER DEFAULT 5"),
                     ('pref_image_size', "ALTER TABLE \"user\" ADD COLUMN pref_image_size INTEGER DEFAULT 5"),

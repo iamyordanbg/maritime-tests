@@ -3,6 +3,7 @@ import json
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash, jsonify
 from app.extensions import db
 from app.models.user import User
+from app.services.reading_defaults import DEFAULT_THEME
 from app.models.test import Test
 from app.models.result import TestResult
 from app.models.snapshot import MonthlySnapshot
@@ -399,7 +400,7 @@ def api_test_preferences():
             'q_font_size': user.pref_q_font_size if user.pref_q_font_size is not None else 5,
             'a_font_size': user.pref_a_font_size if user.pref_a_font_size is not None else 5,
             'highlight_intensity': user.pref_highlight_intensity if user.pref_highlight_intensity is not None else 5,
-            'theme': user.pref_theme or 'dark',
+            'theme': user.pref_theme or DEFAULT_THEME,
             'bg_brightness': user.pref_bg_brightness if user.pref_bg_brightness is not None else 5,
             'font_weight': user.pref_font_weight if user.pref_font_weight is not None else 5,
             'image_size': user.pref_image_size if user.pref_image_size is not None else 5,
@@ -414,12 +415,12 @@ def api_test_preferences():
     # Бутонът 'Reset to Default' в менюто - връща ВСИЧКИ настройки на
     # стойностите по подразбиране. Стойностите по подразбиране могат да
     # се сменят по-късно от потребителя (засега: средата на всеки слайдер,
-    # тъмна тема, стандартен шрифт, удебелен въпрос/неудебелени отговори).
+    # светла тема, стандартен шрифт, удебелен въпрос/неудебелени отговори).
     if data.get('reset'):
         user.pref_q_font_size = 5
         user.pref_a_font_size = 5
         user.pref_highlight_intensity = 5
-        user.pref_theme = 'dark'
+        user.pref_theme = DEFAULT_THEME
         user.pref_bg_brightness = 5
         user.pref_font_weight = 5
         user.pref_image_size = 5

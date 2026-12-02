@@ -85,7 +85,7 @@ function applyPrefs(prefs) {
     // текущата страница - #simContent/#fullReview (simulator pattern) или
     // #mainContent (list pattern). getElementById връща null безобидно,
     // ако елементът липсва на тази страница.
-    const theme = prefs.theme || 'dark';
+    const theme = prefs.theme || DEFAULT_PREFS.theme;
     const roots = ['simContent', 'fullReview', 'mainContent']
         .map(id => document.getElementById(id))
         .filter(Boolean);
@@ -215,7 +215,8 @@ function applyPrefs(prefs) {
     }
 }
 
-const DEFAULT_PREFS = {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'dark', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5};
+// Копие на app/services/reading_defaults.py (тема по подразбиране: светла) — тест следи да съвпадат
+const DEFAULT_PREFS = {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'light', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5};
 
 // Публичното демо не праща нищо към сървъра: настройките за четене важат само в тази страница и не се пазят.
 function prefsDemoOnly() {
@@ -263,7 +264,7 @@ function onSliderInput(key, value, labelId) {
 }
 
 async function loadPrefs() {
-    if (prefsDemoOnly()) return;
+    if (prefsDemoOnly()) { window._testPrefs = Object.assign({}, DEFAULT_PREFS); applyPrefs(window._testPrefs); return; }      // демо: настройките по подразбиране, нищо от сървъра
     try {
         const res = await fetch('/api/test-preferences');
         const prefs = await res.json();

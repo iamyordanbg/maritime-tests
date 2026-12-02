@@ -169,7 +169,8 @@ def create_app(config_name=None):
         # СЛЕД като страницата вече е показала default (dark) стила -
         # видим "флаш" на грешна тема при всяко зареждане, докато fetch-ът
         # не отговори. Сега темата е налична в самия HTML отговор.
-        user_pref_theme = 'dark'
+        from app.services.reading_defaults import DEFAULT_THEME
+        user_pref_theme = DEFAULT_THEME
         try:
             if session.get("user_id"):
                 u = User.query.get(session["user_id"])

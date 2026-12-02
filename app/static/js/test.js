@@ -242,7 +242,7 @@ function highlightSelected(qId, oIdx) {
     const hi = window._highlightIntensity !== undefined ? window._highlightIntensity : 5;
     const rowOpacity = (0.02 + (hi / 10) * 0.28).toFixed(3);
     const mainEl = document.getElementById('mainContent');
-    const theme = mainEl ? mainEl.dataset.theme : 'dark';
+    const theme = mainEl ? mainEl.dataset.theme : DEFAULT_PREFS.theme;
     const isLightish = theme === 'light' || theme === 'sepia' || theme === 'ink';
     const selectedBg = isLightish ? `rgba(180,83,9,${rowOpacity})` : `rgba(167,139,250,${rowOpacity})`;
     const selectedTextColor = isLightish ? (theme === 'sepia' || theme === 'ink' ? '#4a3c28' : '#3d2c1a') : '#ffffff';
