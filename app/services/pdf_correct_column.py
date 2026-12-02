@@ -32,13 +32,13 @@ def answer_index(value):
 def find_header(rows):
     """(индекс на последния заглавен ред, колона на верните отговори | None, колона на въпроса) или None, ако на страницата няма заглавие.
 
-    rows: текстовете на клетките на първите редове на страницата (списък от списъци). Заглавен ред = някоя колона от 1 нагоре е
+    rows: текстовете на клетките на първите редове на страницата (списък от списъци). Заглавен ред = някоя колона (и първата — файл без номер) е
     Question/Въпрос и след нея има колона, която започва с Answer/Отговор. Колоните между номера и въпроса (напр. Компетентност —
     категория, слята за много редове) не са нито въпрос, нито отговор. Заглавните редове са всичко до него (заглавия и таблица
     „1 2 3 …“ с номерата на колоните, ако следва)."""
     for i, row in enumerate(rows[:HEADER_SCAN_ROWS]):
         texts = [_norm(t) for t in row]
-        qcol = next((c for c in range(1, len(texts)) if texts[c] in _QUESTION_HEADERS), None)
+        qcol = next((c for c in range(len(texts)) if texts[c] in _QUESTION_HEADERS), None)      # колоната на въпроса може да е и първата (файл без колона с номер)
         if qcol is not None and any(t.startswith(_ANSWER_PREFIXES) for t in texts[qcol + 1:]):
             last = i
             nxt = [_norm(t) for t in rows[i + 1]] if i + 1 < len(rows) else []

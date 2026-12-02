@@ -10,15 +10,19 @@ def _esc(text):
     return text.replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
 
 
-def make_pdf(rows, images=()):
+def make_pdf(rows, images=(), edges=None, thick_lines=()):
     """rows: списък от редове; ред = 7 клетки; клетка = текст или (текст, стил) със стил 'bold', 'blue' или 'blue-bold'.
-    images: [(ред, колона)] — малка цветна картинка в тази клетка (0-базирани)."""
+    images: [(ред, колона)] — малка цветна картинка в тази клетка (0-базирани).
+    edges: свои x на вертикалните линии (по подразбиране X_EDGES); thick_lines: номера на хоризонтални линии, нарисувани с дебелина 2 pt
+    (както горната рамка на заглавния ред в реален PDF от Excel)."""
+    X_EDGES = edges or globals()['X_EDGES']
     n = len(rows)
     ops = ['0 g']
     for x in X_EDGES:
         ops.append(f'{x - 0.25} {TOP - n * ROW_H} 0.5 {n * ROW_H} re f')
     for i in range(n + 1):
-        ops.append(f'{X_EDGES[0]} {TOP - i * ROW_H - 0.25} {X_EDGES[-1] - X_EDGES[0]} 0.5 re f')
+        h = 2 if i in thick_lines else 0.5
+        ops.append(f'{X_EDGES[0]} {TOP - i * ROW_H - h / 2} {X_EDGES[-1] - X_EDGES[0]} {h} re f')
     for r, row in enumerate(rows):
         for c, cell in enumerate(row):
             text, style = cell if isinstance(cell, tuple) else (cell, None)

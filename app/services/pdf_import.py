@@ -19,7 +19,7 @@ import re
 from app.services.pdf_correct_column import HEADER_SCAN_ROWS, find_header, reconcile
 from app.services.test_import_images import OPT_LETTERS, ParsedQuestions, attach_pictures, mark_correct_by_bold
 
-THIN = 1.5              # pt: правоъгълник по-тънък от това е линия на таблицата
+THIN = 2.5              # pt: правоъгълник по-тънък от това е линия на таблицата
 SNAP = 1.5              # pt: линии на по-малко разстояние са една и съща линия
 LINE_GAP = 3.0          # pt: думи с центрове на такова разстояние (или по-малко) са на един ред (степен/индекс не чупят реда)
 QUESTION_COL = 1                        # колона на въпроса, когато няма заглавен ред (отговорите са след нея)
@@ -160,8 +160,9 @@ def parse_pdf(filepath, sheet=None):
                 has_content = any(cells.get((r, c)) for c in range(question_col, len(xs) - 1) if c != page_correct) \
                     or any(cell[0] == r for cell in pic_cells)
                 if not q_text and (r, question_col) not in pic_cells:      # въпрос само със снимка е въпрос; ред без въпрос — не
-                    if has_content and cells.get((r, 0)):
-                        skipped_rows.add(row_no)                           # има номер и отговори, но няма въпрос: пропуска се и се брои
+                    letter_only = question_col == 0 and page_correct is not None and bool(cells.get((r, page_correct)))
+                    if (has_content or letter_only) and (cells.get((r, 0)) or question_col == 0):
+                        skipped_rows.add(row_no)                           # има номер (или няма колона с номер) и отговори, но няма въпрос: пропуска се и се брои
                     continue                                               # иначе е празен ред — тих, не е грешка
                 options = []
                 for ai, c in enumerate(cols):
