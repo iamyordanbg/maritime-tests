@@ -209,16 +209,6 @@
         <p id="resultScore" class="text-4xl font-black"></p>
         <div id="resultStats" class="text-[12px] text-slate-400 space-y-1.5"></div>
         <div class="flex gap-2 justify-center pt-2" id="resultActions">
-            {% if is_demo %}
-            <a href="/demo"
-                class="bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-2.5 px-5 rounded-xl text-[11px] uppercase tracking-wider transition">
-                <i class="fa-solid fa-arrow-left mr-1"></i> Back
-            </a>
-            <button data-on-click='[["showLastSubscribePopup"]]'
-                class="bg-emerald-500 hover:bg-emerald-400 text-[#0B132B] font-bold py-2.5 px-5 rounded-xl text-[11px] uppercase tracking-wider transition">
-                <i class="fa-solid fa-eye mr-1"></i> Review
-            </button>
-            {% else %}
             <a href="{{ url_for('dashboard.user_dashboard') }}"
                 class="bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-2.5 px-5 rounded-xl text-[11px] uppercase tracking-wider transition">
                 <i class="fa-solid fa-arrow-left mr-1"></i> Back
@@ -227,7 +217,6 @@
                 class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 px-5 rounded-xl text-[11px] uppercase tracking-wider transition">
                 <i class="fa-solid fa-eye mr-1"></i> Review
             </a>
-            {% endif %}
         </div>
     </div>
 </div>
@@ -236,6 +225,7 @@
 window.SIMULATOR_DATA = {
     testId: {{ test.id }},
     isDemo: {{ "true" if is_demo else "false" }},
+    demoLimit: {{ (demo_limit if demo_limit is defined else none)|tojson }},
     totalQuestions: {{ questions|length }},
     minutes: {{ time_limit }},
     questions: {{ questions|tojson }},
@@ -249,5 +239,6 @@ window.SIMULATOR_DATA = {
 <script src="{{ static_url('js/image-lightbox.js') }}"></script>
 <script src="{{ static_url('js/option-image.js') }}"></script>
 <script src="{{ static_url('js/simulator.js') }}"></script>
+<script src="{{ static_url('js/simulator-demo.js') }}"></script>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 {% endblock %}

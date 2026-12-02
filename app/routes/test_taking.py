@@ -13,6 +13,7 @@ from app.models.result import TestResult
 from app.utils.decorators import login_required
 from app.utils.images import inject_images
 from app.services.plans import simulator_for
+from app.services.demo import DEMO_ANSWER_LIMIT, public_questions
 from app.services.simulator_pick import pick_questions, seen_counts
 from app.permissions.roles import user_can_access_test
 
@@ -221,30 +222,9 @@ def demo_test(test_id):
     # някой просто да редактира ?mode= в адреса и да заобиколи ограничението.
     rnd.shuffle(questions)
     sim = simulator_for(test.level)
-    questions = questions[:sim['questions']]
-    return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_demo=True, is_free_plan=DEMO_SHOWS_ADS)
-
-
-@test_taking.route('/demo/test/<int:test_id>/submit', methods=['POST'])
-def demo_submit(test_id):
-    """Оценяване на демо тест - без регистрация"""
-    test = Test.query.get_or_404(test_id)
-    all_questions = test.get_playable_questions()
-    answers = request.json.get('answers', {})
-    answers_norm = {str(k): int(v) for k, v in answers.items()}
-    score = 0
-    for q in all_questions:
-        selected = answers_norm.get(str(q['id']))
-        if selected is not None:
-            try:
-                if q['options'][int(selected)]['isCorrect']:
-                    score += 1
-            except (IndexError, KeyError):
-                pass
-    total = len(all_questions)
-    percent = round((score / total) * 100, 1) if total > 0 else 0
-    passed = percent >= 90
-    return jsonify({'score': score, 'total': total, 'percent': percent, 'passed': passed})
+    questions = public_questions(questions[:sim['questions']])         # без верните отговори — в браузъра не стига нищо, което ги издава
+    return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_demo=True,
+                           is_free_plan=DEMO_SHOWS_ADS, demo_limit=DEMO_ANSWER_LIMIT)
 
 
 @test_taking.route('/qimage/<int:test_id>/<path:filename>')

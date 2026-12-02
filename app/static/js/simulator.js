@@ -52,7 +52,6 @@ let timerInterval = null;
 const EXAM_SECONDS = window.SIMULATOR_DATA.minutes * 60;   // от app/services/plans.py: SIMULATOR
 let secondsLeft = EXAM_SECONDS;
 let examFinished = false;
-let _lastScore = 0, _lastTotal = 0, _lastPercent = 0;
 
 // Fade in
 document.addEventListener('DOMContentLoaded', function() {
@@ -280,9 +279,11 @@ function renderQuestion(idx, keepScroll) {
 // ИЗБОР НА OFГОВОР
 // ============================================================
 function selectAnswer(qId, oIdx) {
+    if (isDemo && !demoAllowsAnswer(qId)) return;          // simulator-demo.js: лимит на демото
     answers[qId] = oIdx;
     renderQuestion(currentIdx, true);
     updateDots();
+    if (isDemo) demoAfterAnswer();
 }
 
 // ============================================================
@@ -330,6 +331,7 @@ function updateDots() {
 // ============================================================
 async function finishExam() {
     if (examFinished) return;
+    if (isDemo) { demoFinish(); return; }                  // демото не праща нищо към сървъра: оценка и преглед са на платения абонамент
 
     const answerableTotal = totalQuestions - adSlotIndices.size;
     const unanswered = answerableTotal - Object.keys(answers).length;
@@ -374,7 +376,7 @@ async function finishExam() {
 
         const duration = EXAM_SECONDS - secondsLeft;
 
-        const submitUrl = isDemo ? `/demo/test/${testId}/submit` : `/test/${testId}/submit`;
+        const submitUrl = `/test/${testId}/submit`;
         const res = await fetch(submitUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -441,11 +443,6 @@ async function finishExam() {
             <p class="text-[10px] text-slate-600 mt-1">Minimum 90% to pass</p>
         `;
 
-        if (isDemo) {
-            _lastScore = data.score; _lastTotal = totalQuestions; _lastPercent = data.percent;
-            showSubscribePopup(data.score, totalQuestions, data.percent);
-            return;
-        }
         document.getElementById('resultModal').classList.remove('hidden');
         // Свързваме 'Review' бутона с реалния /result/<id> запис —
         // СЪЩИЯ pattern като test.js (viewMistakesBtn), result_id се
@@ -456,61 +453,8 @@ async function finishExam() {
         }
     } catch(e) {
         examFinished = false;
-        if (isDemo) {
-            showSubscribePopup();
-        } else {
-            alert('Error submitting the test: ' + (e && e.message ? e.message : e) + '\n\nPlease copy this message and send it for diagnostics.');
-        }
+        alert('Error submitting the test: ' + (e && e.message ? e.message : e) + '\n\nPlease copy this message and send it for diagnostics.');
     }
-}
-
-function closeSubscribePopup() {
-    const el = document.getElementById('subscribePopup');
-    if (el) el.remove();
-}
-
-// Блок с резултата — само когато резултатът е известен (при грешка няма измислени 0 от 0).
-function subscribeResultHTML(score, total, percent) {
-    if (![score, total, percent].every(Number.isFinite)) return '';
-    const circumference = 2 * Math.PI * 26; // r=26
-    const offset = circumference - (percent / 100) * circumference;
-    return `
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
-                <div>
-                    <p style="color:#0B132B;font-size:15px;font-weight:800;margin:0 0 4px;letter-spacing:0.02em">YOUR RESULT:</p>
-                    <p style="color:#0B132B;font-size:15px;font-weight:800;margin:0">${score} OF ${total} CORRECT</p>
-                </div>
-                <div style="position:relative;width:64px;height:64px;flex-shrink:0">
-                    <svg width="64" height="64" viewBox="0 0 64 64" style="transform:rotate(-90deg)">
-                        <circle cx="32" cy="32" r="26" fill="none" stroke="#e2e8f0" stroke-width="6"/>
-                        <circle cx="32" cy="32" r="26" fill="none" stroke="#6c5ce7" stroke-width="6"
-                            stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" stroke-linecap="round"/>
-                    </svg>
-                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0B132B">${percent}%</div>
-                </div>
-            </div>`;
-}
-
-function showSubscribePopup(score, total, percent) {
-    const overlay = document.createElement('div');
-    overlay.id = 'subscribePopup';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center';
-    overlay.innerHTML = `
-        <div style="background:#fff;border-radius:20px;padding:32px;max-width:380px;width:90%;box-shadow:0 30px 80px rgba(0,0,0,0.4);position:relative">
-            <button type="button" data-on-click='[["closeSubscribePopup"]]' style="position:absolute;top:14px;right:14px;background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;line-height:1;padding:4px;min-width:36px;min-height:36px">✕</button>
-            ${subscribeResultHTML(score, total, percent)}
-            <p style="color:#64748b;font-size:13px;line-height:1.6;margin:16px 0 20px">Choose your subscription to unlock all features and tests the platform offers.</p>
-            <a href="/register" style="background:#6c5ce7;color:#fff;border:none;border-radius:10px;padding:13px 24px;font-size:14px;font-weight:700;text-decoration:none;display:block;text-align:center;letter-spacing:0.05em">
-                CHOOSE SUBSCRIPTION
-            </a>
-            <div style="text-align:center;margin-top:12px">
-                <button type="button" data-on-click='[["closeSubscribePopup"]]' style="background:none;border:none;color:#94a3b8;font-size:12px;cursor:pointer;text-decoration:underline;min-height:36px">Close</button>
-            </div>
-        </div>`;
-    document.body.appendChild(overlay);
-    overlay.addEventListener('click', function(e) {
-        if (e.target === overlay) overlay.remove();
-    });
 }
 
 function reviewAnswers() {
@@ -615,10 +559,3 @@ document.addEventListener('keydown', function(e) {
         nextQuestion();
     }
 });
-
-
-// Used by the subscribe button in simulator.html (data-on-click) — replaces an
-// inline handler that read the module-level result variables directly.
-function showLastSubscribePopup() {
-    showSubscribePopup(_lastScore, _lastTotal, _lastPercent);
-}

@@ -325,7 +325,7 @@ async function submitTest() {
         // Прати ID-тата на заредените въпроси
         const questionIds = allQuestions.map(q => q.id);
 
-        const submitUrl = isDemo ? `/demo/test/${testId}/submit` : `/test/${testId}/submit`;
+        const submitUrl = `/test/${testId}/submit`;
         const res = await fetch(submitUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
