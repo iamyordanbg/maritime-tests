@@ -2,7 +2,7 @@
 
 Excel записва част от вмъкнатите снимки като EMF/WMF, който само обвива растерна картинка. Тя се изважда директно
 (без външни програми): EMF — от EMR_STRETCHDIBITS/EMR_SETDIBITSTODEVICE, WMF — от META_STRETCHDIB/META_DIBSTRETCHBLT.
-Метафайл с чисто векторно съдържание (линии, текст) няма растер -> връща None (извикващият го отчита като непрочетена снимка).
+Чисто векторен EMF (фигури) се рисува от emf_vector.py; ако съдържа нещо, което не се рисува точно (текст, щриховки …), или е WMF без растер -> None (непрочетена снимка, с предупреждение).
 """
 import io
 import struct
@@ -53,7 +53,8 @@ def emf_to_image(data):
             bits = data[pos + off_bits:pos + off_bits + cb_bits]
             return _bitmap_payload(bmi, bits)
         pos += size
-    return None
+    from app.services.emf_vector import render_emf         # чисто векторен метафайл (фигури) — рисува се, ако е напълно поддържан
+    return render_emf(data)
 
 
 def wmf_to_image(data):
