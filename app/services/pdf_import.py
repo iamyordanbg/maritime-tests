@@ -5,7 +5,8 @@
   * редове и колони = мрежата на таблицата (не се предполагат размери — взимат се от самия файл);
   * колона 0 = номер на реда, колона 1 = въпрос, останалите = отговори (а, б, в, г ...);
   * верен отговор = текст с цвят, различен от черен, а ако няма такъв — удебеленият (същото правило като при Excel);
-  * заглавният ред (Question / answer …) и редът „1 2 3 …“ не са въпроси; колоната „Correct answer“ не е отговор, а се сверява с
+  * заглавният ред (Question / answer …) и редът „1 2 3 …“ не са въпроси; колоната на въпроса е там, където е заглавието Question/Въпрос
+    (колона с категория преди него не е въпрос и не е отговор); ред само с номер е празен ред — не е грешка; колоната „Correct answer“ не е отговор, а се сверява с
     отбелязаното в текста (виж pdf_correct_column);
   * снимка = изображение в страницата, към клетката, в която е центърът ѝ: в колона на въпроса -> снимка на въпроса,
     в колона на отговор -> снимка на ТОЗИ отговор (attach_pictures — същото като при Excel).
@@ -21,7 +22,7 @@ from app.services.test_import_images import OPT_LETTERS, ParsedQuestions, attach
 THIN = 1.5              # pt: правоъгълник по-тънък от това е линия на таблицата
 SNAP = 1.5              # pt: линии на по-малко разстояние са една и съща линия
 LINE_GAP = 3.0          # pt: думи с центрове на такова разстояние (или по-малко) са на един ред (степен/индекс не чупят реда)
-QUESTION_COL, FIRST_ANSWER_COL = 1, 2
+QUESTION_COL = 1                        # колона на въпроса, когато няма заглавен ред (отговорите са след нея)
 
 
 class PdfLayoutError(ValueError):
@@ -128,33 +129,40 @@ def parse_pdf(filepath, sheet=None):
     questions, q_rows, skipped_rows = ParsedQuestions(), [], set()
     pictures, answer_cols, row_base, in_file, text_seen = [], [], 0, 0, False
     correct_col = None                      # колона „Correct answer“ (от заглавния ред; важи и за страниците без заглавие)
+    question_col = QUESTION_COL             # колона на въпроса (от заглавния ред: преди нея може да има колона с категория)
     pdf_plumber, pdf_render = pdfplumber.open(filepath), pdfium.PdfDocument(filepath)
     try:
         for page, rpage in zip(pdf_plumber.pages, pdf_render):
             xs, ys = grid(page)
             pics = _page_pictures(rpage, raw, xs, ys, page.height)
             in_file += len(pics)
-            if len(xs) < FIRST_ANSWER_COL + 2 or len(ys) < 2:        # страница без таблица (напр. празна)
+            if len(xs) < question_col + 3 or len(ys) < 2:            # страница без таблица (напр. празна)
                 continue
             text_seen = text_seen or bool(page.chars)
             cells = _page_cells(page, xs, ys)
             header = find_header([[_text_and_mark(cells.get((r, c), []))[0] for c in range(len(xs) - 1)]
                                   for r in range(min(HEADER_SCAN_ROWS, len(ys) - 1))])
             first_row = 0 if header is None else header[0] + 1       # заглавните редове не са въпроси
-            if header and header[1] is not None:
-                correct_col = header[1]
+            if header:
+                question_col = header[2]                             # колоните преди въпроса (категория) не са въпрос и не са отговор
+                if header[1] is not None:
+                    correct_col = header[1]
+                if len(xs) < question_col + 3:                       # заглавие, но без отговори: не е таблица с въпроси
+                    continue
             page_correct = correct_col if correct_col is not None and correct_col < len(xs) - 1 else None
-            cols = [c for c in range(FIRST_ANSWER_COL, len(xs) - 1) if c != page_correct]    # колоната с верните не е отговор
+            cols = [c for c in range(question_col + 1, len(xs) - 1) if c != page_correct]    # колоната с верните не е отговор
             answer_cols = answer_cols or cols
             pic_cells = {(r, c) for r, c, _d in pics if r is not None}
             for r in range(first_row, len(ys) - 1):
                 row_no = row_base + r + 1
-                q_text, _m = _text_and_mark(cells.get((r, QUESTION_COL), []))
-                has_content = any(cells.get((r, c)) for c in range(len(xs) - 1)) or any(cell[0] == r for cell in pic_cells)
-                if not q_text and (r, QUESTION_COL) not in pic_cells:      # въпрос само със снимка е въпрос; ред без въпрос — не
+                q_text, _m = _text_and_mark(cells.get((r, question_col), []))
+                # съдържание = въпрос, отговори или снимка; номерът, категорията и колоната „Correct answer“ не са съдържание
+                has_content = any(cells.get((r, c)) for c in range(question_col, len(xs) - 1) if c != page_correct) \
+                    or any(cell[0] == r for cell in pic_cells)
+                if not q_text and (r, question_col) not in pic_cells:      # въпрос само със снимка е въпрос; ред без въпрос — не
                     if has_content and cells.get((r, 0)):
-                        skipped_rows.add(row_no)                           # има номер, но няма въпрос: пропуска се и се брои
-                    continue
+                        skipped_rows.add(row_no)                           # има номер и отговори, но няма въпрос: пропуска се и се брои
+                    continue                                               # иначе е празен ред — тих, не е грешка
                 options = []
                 for ai, c in enumerate(cols):
                     text, marked, bold = _text_marks(cells.get((r, c), []))

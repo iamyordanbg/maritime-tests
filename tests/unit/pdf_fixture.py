@@ -10,8 +10,9 @@ def _esc(text):
     return text.replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
 
 
-def make_pdf(rows):
-    """rows: списък от редове; ред = 7 клетки; клетка = текст или (текст, стил) със стил 'bold', 'blue' или 'blue-bold'."""
+def make_pdf(rows, images=()):
+    """rows: списък от редове; ред = 7 клетки; клетка = текст или (текст, стил) със стил 'bold', 'blue' или 'blue-bold'.
+    images: [(ред, колона)] — малка цветна картинка в тази клетка (0-базирани)."""
     n = len(rows)
     ops = ['0 g']
     for x in X_EDGES:
@@ -27,14 +28,19 @@ def make_pdf(rows):
             colour = '{} {} {} rg'.format(*BLUE) if style in ('blue', 'blue-bold') else '0 g'
             x, y = X_EDGES[c] + 4, TOP - r * ROW_H - ROW_H / 2 - 3
             ops.append(f'BT /{font} 8 Tf {colour} 1 0 0 1 {x} {y} Tm ({_esc(text)}) Tj ET')
+    for r, c in images:
+        x, y = X_EDGES[c] + 6, TOP - r * ROW_H - ROW_H + 4
+        ops.append(f'q 30 0 0 20 {x} {y} cm /Im1 Do Q')
     stream = '\n'.join(ops).encode('latin-1')
     objs = [b'<< /Type /Catalog /Pages 2 0 R >>',
             b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
             b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 4 0 R '
-            b'/Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>',
+            b'/Resources << /Font << /F1 5 0 R /F2 6 0 R >> /XObject << /Im1 7 0 R >> >> >>',
             b'<< /Length %d >>\nstream\n' % len(stream) + stream + b'\nendstream',
             b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-            b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>']
+            b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',
+            b'<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length 12 >>\nstream\n'
+            + bytes([255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 0]) + b'\nendstream']
     out, offsets = bytearray(b'%PDF-1.4\n'), []
     for i, body in enumerate(objs, start=1):
         offsets.append(len(out))
@@ -55,3 +61,12 @@ HEADER = [['', 'FUNCTION', 'CONTROLLING THE SHIP', '', '', '', ''],
 def question(number, text, answers, column='', styles=(None, None, None, None)):
     """Ред на въпрос: номер, текст, 4 отговора със стилове и стойност на колоната с верния отговор."""
     return [str(number), text] + [(a, s) if s else a for a, s in zip(answers, styles)] + [column]
+
+
+CATEGORY_HEADER = [['', 'FUNCTION', '', '', '', '', ''],
+                   ['No', 'Competence', 'Question', 'answer (a)', 'answer (b)', 'answer (c)', 'answer (d)']]
+
+
+def category_question(number, category, text, answers, styles=(None, None, None, None)):
+    """Ред на таблица с колона „Competence“ преди въпроса (слята за много редове — празна след първия)."""
+    return [str(number), category, text] + [(a, s) if s else a for a, s in zip(answers, styles)]

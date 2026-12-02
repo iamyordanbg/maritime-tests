@@ -6,15 +6,15 @@ import pytest
 
 from app.routes.admin_tests_mgmt import parse_xls_colors
 from app.services.pdf_correct_column import answer_index, find_header, reconcile
-from tests.unit.pdf_fixture import HEADER, make_pdf, question
+from tests.unit.pdf_fixture import CATEGORY_HEADER, HEADER, category_question, make_pdf, question
 
 A = ['first', 'second', 'third', 'fourth']
 
 
-def _parse(rows):
+def _parse(rows, images=()):
     fd, path = tempfile.mkstemp(suffix='.pdf'); os.close(fd)
     with open(path, 'wb') as f:
-        f.write(make_pdf(rows))
+        f.write(make_pdf(rows, images))
     try:
         return parse_xls_colors(path)
     finally:
@@ -32,9 +32,9 @@ def test_answer_index_reads_numbers_and_letters():
 
 def test_find_header_returns_last_header_row_and_correct_column():
     rows = [['', 'FUNCTION', 'X'], ['LEVEL', '', 'OP'], ['№', 'Question', 'answer (a)', 'answer (b)', 'Correct\nanswer'], ['1', '2', '3', '4', '5']]
-    assert find_header(rows) == (3, 4)                                       # включва реда „1 2 3 …“
-    assert find_header(rows[:3]) == (2, 4)
-    assert find_header([['№', 'Question', 'answer (a)', 'answer (b)']]) == (0, None)
+    assert find_header(rows) == (3, 4, 1)                                     # включва реда „1 2 3 …“
+    assert find_header(rows[:3]) == (2, 4, 1)
+    assert find_header([['№', 'Question', 'answer (a)', 'answer (b)']]) == (0, None, 1)
     assert find_header([['1', 'What is it', 'a', 'b'], ['2', 'And', 'c', 'd']]) is None     # няма заглавие -> нищо не се пропуска
 
 
@@ -89,3 +89,39 @@ def test_pdf_without_header_and_without_column_behaves_as_before():
     qs = _parse(rows)
     assert len(qs) == 2 and _correct(qs) == [['a'], ['c']] and qs.conflicts == []
     assert [len(q['options']) for q in qs] == [4, 4]                         # празната 7-а клетка не е отговор
+
+
+def test_find_header_with_a_category_column_before_the_question():
+    bg = [['№', 'КОМПЕТЕНТНОСТ', 'ВЪПРОС', 'ОТГОВОР а)', 'ОТГОВОР б)', 'ОТГОВОР в)', 'ОТГОВОР г)']]
+    assert find_header(bg) == (0, None, 2)
+    assert find_header([['', 'ВЪПРОС', 'ОТГОВОР а)']]) == (0, None, 1)
+    assert find_header([['№', 'КОМПЕТЕНТНОСТ', 'ВЪПРОС']]) is None            # няма колона с отговори след въпроса
+
+
+def test_category_column_is_not_the_question_nor_an_answer_and_pictures_go_to_the_question():
+    rows = CATEGORY_HEADER + [category_question(1, 'Mechanics', 'Q one', A, (None, 'bold', None, None)),
+                              category_question(2, '', 'Q two', A, (None, None, None, 'bold')),
+                              category_question(3, '', 'Q three', A, ('bold', None, None, None))]
+    qs = _parse(rows, images=[(3, 2), (4, 2)])                             # снимка в колоната на въпроса на въпроси 2 и 3
+    assert [q['question'] for q in qs] == ['Q one', 'Q two', 'Q three']
+    assert [[o['text'] for o in q['options']] for q in qs] == [A, A, A]
+    assert _correct(qs) == [['b'], ['d'], ['a']] and qs.skipped_count == 0 and qs.no_correct == []
+    assert qs.pictures_in_file == 2 and qs.picture_stats == {'question': 2, 'answer': 0}
+    assert [bool(q.get('_image_data') or q.get('has_image')) for q in qs] == [False, True, True]
+
+
+def test_a_row_with_only_a_number_is_an_empty_row_not_an_error():
+    rows = HEADER + [question(1, 'Q one', A, '', ('bold', None, None, None)),
+                     ['2', '', '', '', '', '', ''],                           # само номер: празен ред
+                     question(3, 'Q three', A, '', (None, 'bold', None, None))]
+    qs = _parse(rows)
+    assert [q['question'] for q in qs] == ['Q one', 'Q three']
+    assert qs.skipped_count == 0 and qs.no_correct == []                      # нито „пропуснат ред“, нито „без верен отговор“
+
+
+def test_a_row_with_answers_but_no_question_is_still_reported_nothing_is_guessed():
+    rows = HEADER + [question(1, 'Q one', A, '', ('bold', None, None, None)),
+                     ['2', '', 'x1', 'x2', 'x3', 'x4', ''],                   # има отговори, няма въпрос
+                     question(3, 'Q three', A, '', (None, 'bold', None, None))]
+    qs = _parse(rows)
+    assert [q['question'] for q in qs] == ['Q one', 'Q three'] and qs.skipped_count == 1
