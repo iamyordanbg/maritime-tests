@@ -153,11 +153,13 @@ def test_session_check_is_cheap_and_not_activity(device, db, basic_user):
     a = device('windows')
     _login(a, basic_user)
     assert a.get('/session-check').status_code == 200
+    from datetime import datetime
+    recent = datetime.utcnow().timestamp() - 60
     with a.session_transaction() as s:
-        s['last_activity'] = 1.0
+        s['last_activity'] = recent
     assert a.get('/session-check').status_code == 200          # does not refresh last_activity
     with a.session_transaction() as s:
-        assert s['last_activity'] == 1.0
+        assert s['last_activity'] == recent
 
 
 def test_base_js_polls_session_check():

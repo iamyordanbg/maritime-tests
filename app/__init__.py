@@ -117,13 +117,14 @@ def create_app(config_name=None):
     @app.before_request
     def _enforce_inactivity_timeout():
         """
-        Автоматичен logout след N минути реална неактивност. /ping НЕ се брои
-        за активност (той е keep-alive от JS таймер, не истинско действие на
-        потребителя) — иначе сесията никога не би могла да изтече сама.
+        Automatic logout after N minutes of real inactivity. Background polls made by the open page itself do not
+        renew the timer (see app/services/session_activity.py) but are still refused once the time is over.
         """
-        from flask import session as _session, request as _request
+        from flask import session as _session, request as _request, jsonify as _jsonify, redirect as _redirect, url_for as _url_for
         from datetime import datetime as _dt
-        if _request.endpoint in ('auth.ping', 'auth.session_check', 'dashboard.ping') or _request.path.startswith('/static'):
+        from app.services.session_activity import counts_as_activity
+        from app.services.session_guard import _wants_json
+        if _request.path.startswith('/static'):
             return
 
         if 'user_id' in _session:
@@ -133,13 +134,12 @@ def create_app(config_name=None):
 
             if last and (now_ts - last) > timeout_seconds:
                 _session.clear()
-                if _request.path.startswith('/api/') or _request.endpoint in ('dashboard.support_unread',):
-                    from flask import jsonify as _jsonify
+                if _wants_json():
                     return _jsonify({'error': 'session_expired'}), 401
-                from flask import redirect as _redirect, url_for as _url_for
                 return _redirect(_url_for('auth.login'))
 
-            _session['last_activity'] = now_ts
+            if counts_as_activity(_request.path, _request.args):
+                _session['last_activity'] = now_ts
 
     from app.services.session_guard import enforce_single_session
     from app.services.device_signals import set_device_cookie

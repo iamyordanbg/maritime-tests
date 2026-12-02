@@ -22,7 +22,9 @@
             return;
         }
         // 401 = this account was signed in on another device -> back to the login with a notice
-        fetch('/ping').then(r => { if (r.status === 401) r.json().then(d => window.location.replace(d.error === 'account_deleted' ? '/' : '/?replaced=1' + (d.ip ? '&ip=' + encodeURIComponent(d.ip) : ''))); }).catch(() => {});
+        // renews the server's inactivity timer only if the user really did something since the last ping
+        const active = (Date.now() - lastActivity) < 4 * 60 * 1000;
+        fetch(active ? '/ping?active=1' : '/ping').then(r => { if (r.status === 401) r.json().then(d => window.location.replace(d.error === 'account_deleted' ? '/' : '/?replaced=1' + (d.ip ? '&ip=' + encodeURIComponent(d.ip) : ''))); }).catch(() => {});
     }, 4 * 60 * 1000);
 })();
 
@@ -38,6 +40,7 @@
     function handle(r) {
         if (leaving || r.status !== 401) return;
         r.clone().json().then(function(d) {
+            if (d && d.error === 'session_expired') { leaving = true; window.location.replace(LOGIN_URL); return; }
             if (d && (d.error === 'session_replaced' || d.error === 'account_deleted')) { leaving = true; leave(d); }
         }).catch(function() {});
     }
