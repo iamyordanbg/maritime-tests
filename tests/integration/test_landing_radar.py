@@ -59,3 +59,15 @@ def test_bridge_photo_section_sits_between_radar_and_plans(html):
         assert bad not in block, bad
     assert (ROOT / 'app/static/img/bridge-watch.jpg').exists()
     assert 'height: 85svh' in (ROOT / 'app/static/css/landing-bridge.css').read_text()
+
+
+def test_radar_info_boxes_script_is_loaded_before_radar(html):
+    assert html.index('js/radar-ships.js') < html.index('js/radar-bg.js')
+    ships = (ROOT / 'app/static/js/radar-ships.js').read_text()
+    bg = (ROOT / 'app/static/js/radar-bg.js').read_text()
+    assert 'window.RadarShips' in ships and 'MAX_LABELS = 2' in bg
+    for field in ('LOA', 'BEAM', 'DRAFT', 'kW', 'SOG'):
+        assert field in bg
+    if shutil.which('node'):
+        for f in ('radar-ships.js', 'radar-bg.js'):
+            assert subprocess.run(['node', '--check', str(ROOT / 'app/static/js' / f)]).returncode == 0

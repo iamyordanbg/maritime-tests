@@ -1,6 +1,6 @@
 // app/static/js/radar-bg.js
 // Landing page: animated marine radar filling the section; the phone preview covers its left half on wide screens (canvas[data-radar]). A sweep rotates around the centre;
-// ships are drawn only while the beam passes over them and then fade, their speed vectors differ in length. Decorative only:
+// ships are drawn only while the beam passes over them and then fade; their speed and vector length differ per ship; at most 2 temporary info boxes (name, type, route, size, draft, power, speed) appear for random ships. Decorative only:
 // the animation stops while the section is off screen or the tab is hidden, and is a still picture with "reduce motion".
 
 (function () {
@@ -10,22 +10,26 @@
     const GREEN = '95,217,138';
     const RANGE_NM = 12;                 // видим обхват (морски мили)
     const SHIPS = 22;
+    const KN_TO_NM_MS = 0.00003;         // on-screen NM per ms per knot
+    const MAX_LABELS = 2, LABEL_MIN_MS = 6500, LABEL_MAX_MS = 9500;
     const SWEEP_SPEED = 0.0016;          // rad/ms
     const FADE_MS = 3800;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let W = 0, H = 0, dpr = 1, ang = 0, last = performance.now(), running = false, visible = true;
-    const ships = [];
+    const ships = [], labels = [];
+    let nextLabel = 0;
 
     function makeShip(edge) {
         const a = Math.random() * Math.PI * 2;
         const r = edge ? RANGE_NM : 2 + Math.random() * 10;
+        const info = window.RadarShips.profile();
         return {
             x: Math.cos(a) * r, y: Math.sin(a) * r,
             hd: edge ? a + Math.PI + (Math.random() - 0.5) : Math.random() * Math.PI * 2,
-            sp: 0.00012 + Math.random() * 0.00048,        // NM/ms — slow, different per ship
-            vec: 8 + Math.random() * 62,       // vector length (px) — different for every ship
-            big: Math.random() < 0.4, seen: -1e9, hist: [],
+            info, sp: info.kn * KN_TO_NM_MS,                 // speed follows the ship's own knots (slow visual scale)
+            vec: info.kn * 3.4 * (0.75 + Math.random() * 0.5),   // vector length differs per ship
+            big: Math.random() < 0.4, seen: -1e9, hist: [], label: false, dead: false,
         };
     }
 
@@ -61,7 +65,8 @@
 
         ships.forEach((s, idx) => {
             s.x += Math.cos(s.hd) * s.sp * dt; s.y += Math.sin(s.hd) * s.sp * dt;
-            if (Math.hypot(s.x, s.y) > RANGE_NM + 0.5) { ships[idx] = makeShip(true); return; }
+            if (Math.hypot(s.x, s.y) > RANGE_NM + 0.5) { s.dead = true; ships[idx] = makeShip(true); return; }
+            if (s.label) s.seen = t;                 // a ship with an info box stays lit
             const sa = Math.atan2(s.y, s.x);
             const diff = ((sw - sa) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
             if (diff < 0.045) { s.seen = t; s.hist.push([s.x, s.y, t]); if (s.hist.length > 6) s.hist.shift(); }
@@ -78,6 +83,54 @@
             ctx.strokeStyle = `rgba(${GREEN},${(al * 0.8).toFixed(2)})`; ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(s.hd) * vl, py + Math.sin(s.hd) * vl); ctx.stroke();
         });
+        updateLabels(t, dt, cx, cy, R, wide);
+    }
+
+    // Info boxes: at most MAX_LABELS at once, temporary, for randomly chosen ships on the visible part of the radar.
+    function shipXY(s, cx, cy, R) { return [cx + s.x / RANGE_NM * R, cy + s.y / RANGE_NM * R]; }
+    function updateLabels(t, dt, cx, cy, R, wide) {
+        for (let i = labels.length - 1; i >= 0; i--) {
+            const l = labels[i];
+            if (l.ship.dead || t - l.start > l.life) { l.ship.label = false; labels.splice(i, 1); }
+        }
+        if (dt > 0 && labels.length < MAX_LABELS && t >= nextLabel) {
+            const minX = wide ? W * 0.52 : 40, minY = wide ? 40 : H * 0.62, maxY = wide ? H - 40 : H * 0.8, free = ships.filter(s => {
+                const p = shipXY(s, cx, cy, R);
+                if (s.label || p[0] <= minX || p[0] >= W - 30 || p[1] <= minY || p[1] >= maxY) return false;
+                return labels.every(l => { const q = shipXY(l.ship, cx, cy, R); return Math.hypot(q[0] - p[0], q[1] - p[1]) > 260; });   // keep boxes apart
+            });
+            if (free.length) {
+                const s = free[Math.floor(Math.random() * free.length)];
+                s.label = true; s.seen = t;
+                labels.push({ ship: s, start: t, life: LABEL_MIN_MS + Math.random() * (LABEL_MAX_MS - LABEL_MIN_MS), ph: Math.random() * 6 });
+                nextLabel = t + 1500 + Math.random() * 2500;
+            } else nextLabel = t + 800;
+        }
+        labels.forEach(l => drawLabel(l, t, cx, cy, R));
+    }
+    function drawLabel(l, t, cx, cy, R) {
+        const s = l.ship, i = s.info, age = t - l.start;
+        const al = Math.min(1, age / 500, (l.life - age) / 600);
+        if (al <= 0) return;
+        const kn = (i.kn + 0.25 * Math.sin(t / 900 + l.ph)).toFixed(1);
+        const lines = [i.name, i.type, i.from + ' > ' + i.to, 'LOA ' + i.loa + ' m  BEAM ' + i.beam + ' m',
+            'DRAFT ' + i.draft + ' m  ' + i.kw.toLocaleString('en-US') + ' kW', 'SOG ' + kn + ' kn  HDG ' + String(Math.round(((s.hd * 180 / Math.PI) + 90 + 360) % 360)).padStart(3, '0')];
+        const fs = Math.max(11, Math.min(14, W / 130)), lh = fs * 1.3, pad = fs * 0.7;
+        ctx.font = `${fs}px ui-monospace, Menlo, Consolas, monospace`;
+        const w = Math.max(...lines.map(x => ctx.measureText(x).width)) + pad * 2, h = lines.length * lh + pad * 2 - lh * 0.2;
+        const p = shipXY(s, cx, cy, R), px = p[0], py = p[1];
+        let bx = px + 24, by = py - h - 18;
+        if (bx + w > W - 8) bx = px - 24 - w;
+        if (by < 6) by = py + 18;
+        if (by + h > H - 6) by = H - 6 - h;
+        const ex = Math.min(Math.max(px, bx), bx + w), ey = Math.min(Math.max(py, by), by + h);
+        ctx.save(); ctx.globalAlpha = al;
+        ctx.strokeStyle = `rgba(${GREEN},0.8)`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(px, py, 9, 0, 7); ctx.moveTo(px, py); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillStyle = 'rgba(3,18,9,0.82)'; ctx.fillRect(bx, by, w, h); ctx.strokeRect(bx + 0.5, by + 0.5, w, h);
+        ctx.textBaseline = 'top';
+        lines.forEach((x, k) => { ctx.fillStyle = k === 0 ? 'rgb(190,255,205)' : `rgba(${GREEN},1)`; ctx.fillText(x, bx + pad, by + pad + k * lh); });
+        ctx.restore();
     }
 
     function loop(t) {
@@ -100,6 +153,10 @@
     if (reduceMotion) {      // неподвижна картина: няколко кораба, лъчът в едно положение
         ang = Math.PI * 1.2; ships.forEach(s => { s.seen = performance.now(); });
         frame(performance.now(), 0);
+        // one still info box for the picture
+        const wide = W >= 900, cx0 = wide ? W / 2 : W * 0.7, cy0 = wide ? H / 2 : H * 0.38, R0 = wide ? Math.max(H * 0.6, W / 2) : H * 0.4;
+        const c = ships.find(s => { const p = shipXY(s, cx0, cy0, R0); return p[0] > (wide ? W * 0.52 : 40) && p[0] < W - 30 && p[1] > (wide ? 40 : H * 0.62) && p[1] < (wide ? H - 40 : H * 0.8); });
+        if (c) { c.label = true; labels.push({ ship: c, start: performance.now() - 1000, life: 1e12, ph: 0 }); frame(performance.now(), 0); }
     } else {
         start();
     }
