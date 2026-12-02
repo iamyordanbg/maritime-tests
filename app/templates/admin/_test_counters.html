@@ -7,4 +7,5 @@
 {% macro counters(c) -%}
 {{ pair(c.questions, 'questions', 'Questions: at upload / now') }} | {{ pair(c.images, 'images', 'Images: at upload / now') }}
 {%- if c.no_correct %} | <span class="tt-nocorrect" data-tip="Open Edit and choose the correct answer. These questions are not shown to users until then.">{{ c.no_correct }} without correct answer</span>{% endif %}
+{%- if c.conflicts %} | <span class="tt-nocorrect" data-tip="The answer marked in the file differs from the answer column. Open Edit and use the Correction button to go to these questions.">{{ c.conflicts }} not matching the answer column</span>{% endif %}
 {%- endmacro %}

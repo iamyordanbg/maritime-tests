@@ -175,12 +175,13 @@ def parse_pdf(filepath, sheet=None):
                     continue
                 mark_correct_by_bold(options)                              # цвят има предимство; иначе удебеленият (ако не са всички)
                 q_id = len(questions) + 1
+                conflict = None
                 if page_correct is not None:                               # сверяване с колоната „Correct answer“
                     conflict = reconcile(options, _text_and_mark(cells.get((r, page_correct), []))[0], q_id, row_no)
-                    if conflict:
-                        questions.conflicts.append(conflict)
                 q_rows.append(row_no)
                 questions.append({'id': q_id, 'question': q_text, 'options': options})
+                if page_correct is not None and conflict:
+                    questions.add_conflict(questions[-1], conflict)
                 if not any(o['isCorrect'] for o in options):
                     questions.mark_no_correct(questions[-1], row_no)       # качва се; верният се отбелязва ръчно
             pictures.extend((row_base + r + 1, c, data) for r, c, data in pics if r is not None)

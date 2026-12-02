@@ -82,7 +82,7 @@
                         <p class="text-[13px] font-bold text-slate-400">Question {{ loop.index }}:</p>
                         <button type="button" class="et-edit-btn" title="Edit the question text and picture"><i class="fa-solid fa-pen"></i><span>Edit</span></button>
                     </div>
-                    {% if not q.options|selectattr('isCorrect')|list %}<p class="et-nocorrect">No correct answer selected — choose one below. Until then this question is not shown to users.</p>{% endif %}
+                    {% if not q.options|selectattr('isCorrect')|list %}<p class="et-nocorrect">No correct answer selected — choose one below. Until then this question is not shown to users.</p>{% elif q.conflict %}<p class="et-nocorrect et-conflict">The answer marked in the file ({{ q.conflict.marked|join(' + ')|upper }}) is not the one in the answer column ({{ q.conflict.column|upper }}). Choose the right one below{% if q.options|length > 1 %} (click it even if it is already selected){% endif %}.</p>{% endif %}
                     <input type="text" value="{{ q.question|e }}"
                         class="q-text w-full bg-[#1C2541] border border-slate-700/60 text-white rounded p-2.5 text-[17px] focus:outline-none focus:border-purple-500">
                     <div class="et-q-pic">{% if q.image %}<img src="{{ q.image }}" alt="Image" class="rounded-xl max-h-64 border border-slate-700/40">{% endif %}</div>

@@ -6,7 +6,7 @@
 """
 import json
 
-from app.services.question_review import without_correct
+from app.services.question_review import conflicted, without_correct
 from app.services.test_image_counts import image_counts_by_test
 
 
@@ -35,10 +35,19 @@ def _no_correct(test):
         return None
 
 
+def _conflicts(test):
+    """Колко въпроса на теста чакат проверка, защото отбелязаният отговор не съвпада с колоната „верен отговор“. None ако не се чете."""
+    try:
+        return len(conflicted(json.loads(test.questions_json)))
+    except (TypeError, ValueError):
+        return None
+
+
 def card_counters(tests):
     """{test_id: {'questions': пара, 'images': пара, 'no_correct': брой}} за списък от тестове."""
     images_now = image_counts_by_test()
     return {t.id: {'questions': _pair(t.questions_at_upload, _current_questions(t)),
                    'images': _pair(t.images_at_upload, images_now.get(t.id, 0)),
-                   'no_correct': _no_correct(t)}
+                   'no_correct': _no_correct(t),
+                   'conflicts': _conflicts(t)}
             for t in tests}

@@ -40,6 +40,11 @@ class ParsedQuestions(list):
         self.conflicts = []     # [{'id', 'row', 'marked', 'column'}] PDF: отбелязаният отговор се различава от колоната „Correct answer“ (остава отбелязаният)
         self.merged_places = [] # [{'id', 'row', 'where', 'count'}] места с няколко снимки, слепени в една (where: 'question' или буква на отговор)
 
+    def add_conflict(self, question, conflict):
+        """Запомня несъответствие (отбелязан отговор ≠ колоната с верния) и го записва ВЪРХУ самия въпрос — оттам го чете картата на теста и Edit."""
+        self.conflicts.append(conflict)
+        question['conflict'] = {'marked': conflict['marked'], 'column': conflict['column']}
+
     def mark_no_correct(self, question, row):
         """Запомня въпрос без верен отговор (вече добавен в списъка) и реда му във файла."""
         self.no_correct.append({'id': question['id'], 'row': row})

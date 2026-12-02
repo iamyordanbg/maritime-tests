@@ -73,7 +73,8 @@ def parse_xls_colors(filepath, sheet=None):
         _first = first_data_row(_head) + 1                  # 1-базиран ред на първия въпрос
         from app.services.test_import_images import old_format_columns
         _qcol, _acols, _by_header = old_format_columns(_head[_first - 2] if _first >= 2 else None, ws.max_column)
-        from app.services.test_import_images import correct_answer_column, apply_correct_number
+        from app.services.test_import_images import correct_answer_column
+        from app.services.pdf_correct_column import reconcile
         _ccol = correct_answer_column(_head[_first - 2]) if _by_header and _first >= 2 else None
         from app.services.number_column import numbered_layout
         _num = None if _by_header else numbered_layout(list(ws.iter_rows(values_only=True)), ws.max_column, _first - 1)
@@ -120,11 +121,12 @@ def parse_xls_colors(filepath, sheet=None):
                 opt_idx += 1
 
             mark_correct_by_bold(options)
-            if _ccol is not None and _ccol < len(row):
-                apply_correct_number(options, row[_ccol].value)
             q_id = len(questions) + 1  # 1, 2, 3... последователно
+            _conflict = reconcile(options, row[_ccol].value, q_id, r_idx) if _ccol is not None and _ccol < len(row) else None
             q = {'id': q_id, 'question': q_text, 'options': options}
             questions.append(q)
+            if _conflict:
+                questions.add_conflict(q, _conflict)            # отбелязаното остава; въпросът се показва за проверка
             if len(_rows) > 1:
                 questions.joined_rows.append({'id': q_id, 'rows': _rows})
             if options and not any(o['isCorrect'] for o in options):
@@ -153,7 +155,8 @@ def parse_xls_colors(filepath, sheet=None):
         _first = first_data_row(_head)
         from app.services.test_import_images import old_format_columns, is_marked_xls_colour
         _qcol, _acols, _by_header = old_format_columns(_head[_first - 1] if 1 <= _first <= len(_head) else None, ws.ncols)
-        from app.services.test_import_images import correct_answer_column, apply_correct_number
+        from app.services.test_import_images import correct_answer_column
+        from app.services.pdf_correct_column import reconcile
         _ccol = correct_answer_column(_head[_first - 1]) if _by_header and 1 <= _first <= len(_head) else None
         from app.services.number_column import numbered_layout
         _num = None if _by_header else numbered_layout([ws.row_values(i) for i in range(ws.nrows)], ws.ncols, _first)
@@ -200,10 +203,11 @@ def parse_xls_colors(filepath, sheet=None):
                 opt_idx += 1
 
             mark_correct_by_bold(options)
-            if _ccol is not None:
-                apply_correct_number(options, ws.cell(r, _ccol).value)
             q = {'id': len(questions) + 1, 'question': q_text, 'options': options}
+            _conflict = reconcile(options, ws.cell(r, _ccol).value, q['id'], r + 1) if _ccol is not None else None
             questions.append(q)
+            if _conflict:
+                questions.add_conflict(q, _conflict)            # отбелязаното остава; въпросът се показва за проверка
             if len(_rows) > 1:
                 questions.joined_rows.append({'id': q['id'], 'rows': _rows})
             if options and not any(o['isCorrect'] for o in options):
@@ -517,6 +521,10 @@ def save_test_questions(test_id):
             orig = original.get(str(q['id']))
             if orig and orig.get('has_image'):
                 q['has_image'] = True
+
+            # Разминаването с колоната на файла остава върху въпроса само докато админът не го потвърди в Edit
+            if q.pop('conflict', False) and (orig or {}).get('conflict'):
+                q['conflict'] = orig['conflict']
 
             # Възстанови has_image на отговорите (формата на редактора не го носи)
             orig_opts = (orig or {}).get('options') or []

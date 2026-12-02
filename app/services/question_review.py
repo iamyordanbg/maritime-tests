@@ -14,6 +14,11 @@ def without_correct(questions):
     return [q['id'] for q in questions if not has_correct(q)]
 
 
+def conflicted(questions):
+    """id-тата на въпросите, чийто отбелязан отговор не съвпада с колоната „верен отговор“ на файла (q['conflict']; пада при избор в Edit)."""
+    return [q['id'] for q in questions if q.get('conflict')]
+
+
 def playable(questions):
     """Въпросите, които могат да се дават на потребители (имат верен отговор). Останалите чакат админа."""
     return [q for q in questions if has_correct(q)]

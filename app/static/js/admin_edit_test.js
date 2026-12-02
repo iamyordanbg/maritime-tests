@@ -11,8 +11,11 @@ document.getElementById('et-save-btn').addEventListener('click', saveAll);
 document.getElementById('questionsContainer').addEventListener('change', function(e) {
     if (e.target.classList.contains('q-correct-radio')) markCorrect(e.target);
 });
+document.getElementById('questionsContainer').addEventListener('click', function(e) {
+    if (e.target.classList.contains('q-correct-radio')) markCorrect(e.target);     // и върху вече избрания: така админът потвърждава отговора при разминаване
+});
 
-// Бутон „Correction“: бледен, когато всички въпроси имат верен отговор; жълт, докато има въпроси без верен отговор;
+// Бутон „Correction“: бледен, когато всички въпроси имат верен отговор и няма разминаване с колоната на файла; жълт, докато има въпроси без верен отговор или с разминаване;
 // всяко натискане скролва до следващия такъв въпрос (кръгово). Източник на истина е жълтото съобщение във всеки такъв въпрос.
 let lastCorrectionBox = null;
 function unansweredBoxes() {
@@ -65,7 +68,7 @@ async function saveAll() {
             const textInput = wrap.querySelector('.opt-text');
             options.push({ letter: letters[oIdx] || 'x', text: textInput ? textInput.value : '', isCorrect: radio ? radio.checked : false });
         });
-        updated.push({ id: qId, question: qText, options });
+        updated.push({ id: qId, question: qText, options, conflict: !!box.querySelector('.et-conflict') });     // непотвърденото разминаване остава за проверка
     });
     try {
         const res = await fetch(`/admin/tests/${testId}/questions`, {
