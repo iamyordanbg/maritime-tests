@@ -9,7 +9,7 @@
     const ctx = canvas.getContext('2d');
     const GREEN = '95,217,138';
     const RANGE_NM = 12;                 // видим обхват (морски мили)
-    const SHIPS = 9;
+    const SHIPS = 22;
     const SWEEP_SPEED = 0.0016;          // rad/ms
     const FADE_MS = 3800;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,6 +24,7 @@
             x: Math.cos(a) * r, y: Math.sin(a) * r,
             hd: edge ? a + Math.PI + (Math.random() - 0.5) : Math.random() * Math.PI * 2,
             sp: 0.00012 + Math.random() * 0.00048,        // NM/ms — slow, different per ship
+            vec: 8 + Math.random() * 62,       // vector length (px) — different for every ship
             big: Math.random() < 0.4, seen: -1e9, hist: [],
         };
     }
@@ -73,7 +74,7 @@
             });
             ctx.fillStyle = `rgba(190,255,205,${al.toFixed(2)})`;
             ctx.beginPath(); ctx.arc(px, py, s.big ? 4.5 : 3, 0, 7); ctx.fill();
-            const vl = 6 + s.sp * 90000;      // дължината на вектора зависи от скоростта
+            const vl = s.vec;      // дължината на вектора е различна за всеки кораб
             ctx.strokeStyle = `rgba(${GREEN},${(al * 0.8).toFixed(2)})`; ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(s.hd) * vl, py + Math.sin(s.hd) * vl); ctx.stroke();
         });
