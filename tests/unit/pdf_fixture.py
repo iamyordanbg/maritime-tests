@@ -10,11 +10,11 @@ def _esc(text):
     return text.replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
 
 
-def make_pdf(rows, images=(), edges=None, thick_lines=()):
+def make_pdf(rows, images=(), edges=None, thick_lines=(), extra_ops=()):
     """rows: списък от редове; ред = 7 клетки; клетка = текст или (текст, стил) със стил 'bold', 'blue' или 'blue-bold'.
     images: [(ред, колона)] — малка цветна картинка в тази клетка (0-базирани).
     edges: свои x на вертикалните линии (по подразбиране X_EDGES); thick_lines: номера на хоризонтални линии, нарисувани с дебелина 2 pt
-    (както горната рамка на заглавния ред в реален PDF от Excel)."""
+    (както горната рамка на заглавния ред в реален PDF от Excel). extra_ops: още операции на съдържанието (напр. дребни картинки, чертежи)."""
     X_EDGES = edges or globals()['X_EDGES']
     n = len(rows)
     ops = ['0 g']
@@ -35,6 +35,7 @@ def make_pdf(rows, images=(), edges=None, thick_lines=()):
     for r, c in images:
         x, y = X_EDGES[c] + 6, TOP - r * ROW_H - ROW_H + 4
         ops.append(f'q 30 0 0 20 {x} {y} cm /Im1 Do Q')
+    ops.extend(extra_ops)
     stream = '\n'.join(ops).encode('latin-1')
     objs = [b'<< /Type /Catalog /Pages 2 0 R >>',
             b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',

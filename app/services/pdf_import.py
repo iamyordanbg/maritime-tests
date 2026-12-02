@@ -17,6 +17,7 @@ import io
 import re
 
 from app.services.pdf_correct_column import HEADER_SCAN_ROWS, find_header, reconcile
+from app.services.pdf_graphics import GRAPHIC_MODE_MIN, page_pictures, tiny_image_count
 from app.services.test_import_images import OPT_LETTERS, ParsedQuestions, attach_pictures, mark_correct_by_bold
 
 THIN = 2.5              # pt: правоъгълник по-тънък от това е линия на таблицата
@@ -99,25 +100,42 @@ def _text_and_mark(words):
     return text, marked
 
 
+def _decode_picture(obj):
+    """PNG на една картинка от страницата (прозрачният фон става бял) или None, ако не се чете."""
+    from PIL import Image
+    try:
+        img = obj.get_bitmap(render=True).to_pil().convert('RGBA')
+    except Exception as e:
+        print(f"PDF: cannot decode a picture: {e}")
+        return None
+    canvas = Image.new('RGB', img.size, 'white')           # прозрачният фон става бял (иначе е черен на тъмна тема)
+    canvas.paste(img, mask=img.split()[3])
+    out = io.BytesIO()
+    canvas.save(out, 'PNG')
+    return out.getvalue()
+
+
 def _page_pictures(pdfium_page, raw, xs, ys, page_height):
     """[(ред, колона|None, png_bytes)] на изображенията в страницата; колона/ред None = извън таблицата."""
-    from PIL import Image
     found = []
     for obj in pdfium_page.get_objects(filter=[raw.FPDF_PAGEOBJ_IMAGE]):
         left, bottom, right, top = obj.get_bounds()
-        try:
-            img = obj.get_bitmap(render=True).to_pil().convert('RGBA')
-        except Exception as e:
-            print(f"PDF: cannot decode a picture: {e}")
+        data = _decode_picture(obj)
+        if data is None:
             found.append((None, None, None))
             continue
-        canvas = Image.new('RGB', img.size, 'white')           # прозрачният фон става бял (иначе е черен на тъмна тема)
-        canvas.paste(img, mask=img.split()[3])
-        out = io.BytesIO()
-        canvas.save(out, 'PNG')
         cell = _cell_of(xs, ys, (left + right) / 2, page_height - (top + bottom) / 2)
-        found.append((cell[0] if cell else None, cell[1] if cell else None, out.getvalue()))
+        found.append((cell[0] if cell else None, cell[1] if cell else None, data))
     return found
+
+
+def _text_free_page(doc, index, raw):
+    """Страница на копие на документа без текстовите обекти (остават мрежата, снимките и чертежите) — за откриване на картинки."""
+    page = doc[index]
+    for obj in list(page.get_objects(filter=[raw.FPDF_PAGEOBJ_TEXT])):
+        page.remove_obj(obj)
+    page.gen_content()
+    return page
 
 
 def parse_pdf(filepath, sheet=None):
@@ -131,10 +149,16 @@ def parse_pdf(filepath, sheet=None):
     correct_col = None                      # колона „Correct answer“ (от заглавния ред; важи и за страниците без заглавие)
     question_col = QUESTION_COL             # колона на въпроса (от заглавния ред: преди нея може да има колона с категория)
     pdf_plumber, pdf_render = pdfplumber.open(filepath), pdfium.PdfDocument(filepath)
+    # файл с хиляди дребни картинки (векторна рисунка, разбита на парчета) се чете в „графичен режим“ (виж pdf_graphics); иначе — както винаги
+    graphic_mode = sum(tiny_image_count(p, raw) for p in pdf_render) >= GRAPHIC_MODE_MIN
+    pdf_no_text = pdfium.PdfDocument(filepath) if graphic_mode else None
     try:
-        for page, rpage in zip(pdf_plumber.pages, pdf_render):
+        for index, (page, rpage) in enumerate(zip(pdf_plumber.pages, pdf_render)):
             xs, ys = grid(page)
-            pics = _page_pictures(rpage, raw, xs, ys, page.height)
+            if graphic_mode and len(xs) >= 2 and len(ys) >= 2:
+                pics = page_pictures(_text_free_page(pdf_no_text, index, raw), xs, ys)
+            else:
+                pics = _page_pictures(rpage, raw, xs, ys, page.height)
             in_file += len(pics)
             if len(xs) < question_col + 3 or len(ys) < 2:            # страница без таблица (напр. празна)
                 continue
@@ -190,6 +214,8 @@ def parse_pdf(filepath, sheet=None):
     finally:
         pdf_plumber.close()
         pdf_render.close()
+        if pdf_no_text is not None:
+            pdf_no_text.close()
     if not text_seen:
         raise PdfLayoutError('The PDF has no table with readable text (a scanned PDF cannot be imported)')
     questions.picture_stats = attach_pictures(questions, q_rows, pictures, [c for c in answer_cols], '_ai', skipped_rows)
