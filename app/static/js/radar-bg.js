@@ -39,7 +39,7 @@
         // Радарът запълва екрана (кръгът излиза извън горния и долния ръб); телефонът е върху лявата му половина.
         // Тесен екран: центърът е вдясно и по-високо, телефонът се издава отляво.
         const wide = W >= 900;
-        const cx = wide ? W / 2 : W * 0.7, cy = wide ? H / 2 : H * 0.38, R = wide ? H * 0.6 : H * 0.4;
+        const cx = wide ? W / 2 : W * 0.7, cy = wide ? H / 2 : H * 0.38, R = wide ? Math.max(H * 0.6, W / 2) : H * 0.4;
         ctx.clearRect(0, 0, W, H);
         ctx.fillStyle = '#06110a'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
         ctx.strokeStyle = `rgba(${GREEN},0.32)`; ctx.lineWidth = 1;
