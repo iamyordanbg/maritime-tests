@@ -48,3 +48,14 @@ def test_section_is_full_screen_height_and_radar_is_wide():
     css = (ROOT / 'app/static/css/landing-radar.css').read_text(encoding='utf-8')
     assert 'height: 100svh' in css and 'height: 100vh' in css
     assert '.radar-canvas { position: absolute; left: 0; top: var(--hdr); width: 100%' in css
+
+
+def test_bridge_photo_section_sits_between_radar_and_plans(html):
+    radar, bridge, plans = html.index('id="radar"'), html.index('id="bridge"'), html.index('id="plans"')
+    assert radar < bridge < plans
+    block = html.split('id="bridge"')[1].split('id="plans"')[0]
+    assert 'bridge-watch.jpg' in block and 'maradtest.com' in block and 'storm' in block
+    for bad in (' onclick=', '<script', '<style', ' style='):
+        assert bad not in block, bad
+    assert (ROOT / 'app/static/img/bridge-watch.jpg').exists()
+    assert 'height: 85svh' in (ROOT / 'app/static/css/landing-bridge.css').read_text()
