@@ -35,7 +35,9 @@ def test_mistakes_entry_is_faded_and_only_shows_a_notice():
 def test_test_js_hooks_the_demo_limit_and_never_submits_in_the_demo():
     js = (JS / 'test.js').read_text(encoding='utf-8')
     assert 'isDemo && !demoAllowsAnswer(qId)' in js and 'demoAfterAnswer()' in js
-    assert js.index('if (isDemo) { demoFinish(); return; }') < js.index("fetch(submitUrl")
+    body = js.split('async function submitTest()')[1]
+    # Check работи както в платения Test: при неотговорени въпроси само води до първия такъв (без прозорец), демо прозорецът е чак след това
+    assert body.index('firstUnansweredIdx') < body.index('if (isDemo) { demoFinish(); return; }') < body.index("fetch(submitUrl")
 
 
 def test_reading_settings_do_not_call_the_server_in_the_demo():

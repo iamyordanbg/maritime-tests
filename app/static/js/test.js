@@ -293,7 +293,6 @@ function setSubmitBtns(disabled, html) {
 }
 
 async function submitTest() {
-    if (isDemo) { demoFinish(); return; }      // в демото няма оценка и нищо не се праща — предлага се абонамент
     const unanswered = totalQuestions - Object.keys(answers).length;
     if (unanswered > 0) {
         // Намери първия неотговорен въпрос и скролни до него
@@ -316,6 +315,8 @@ async function submitTest() {
         }
         return;
     }
+
+    if (isDemo) { demoFinish(); return; }      // всичко е отговорено, но в демото няма оценка и нищо не се праща — предлага се абонамент
 
     setSubmitBtns(true, '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking...');
 
