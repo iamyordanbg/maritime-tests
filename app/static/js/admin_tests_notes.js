@@ -8,6 +8,8 @@ function conflictItem(n) {
     return 'Question ' + n.id + ' (file row ' + n.row + '): marked ' + n.marked.join(' + ') + ', column says ' + n.column;
 }
 
+const FEW_ANSWERS_SHOWN = 60;      // най-много толкова реда в известието (останалите се броят)
+
 function sheetNotes(sheets) {
     const sum = (k) => sheets.reduce((n, sh) => n + (sh[k] || 0), 0);
     const notes = [];
@@ -29,7 +31,10 @@ function sheetNotes(sheets) {
         add(sum('questions_no_correct') + ' questions have no marked correct answer: ' + listed(items('no_correct', n => 'Question ' + n.id + ' (file row ' + n.row + ')')) + '. The number is the question number in the app (Edit shows the same number); the file row is in brackets. They are imported; open the test in Edit and choose the correct answer. Until then they are not shown to users.', true);
     }
     if (sum('questions_few_answers') > 0) {        // по-малко отговори от обичайното за файла (или никакви): проверка във файла/в Edit
-        add(sum('questions_few_answers') + ' questions have fewer answers than usual for this file: ' + listed(items('few_answers', fewAnswersItem)) + '. Check them in the file (a missing answer, or a question split over two rows) or add the answer in Edit after the upload.', true);
+        // Заглавие + по един ред за въпрос: „Question 5 (7): 2 of 4 answers“ = въпрос 5 в приложението (ред 7 във файла), намерени 2 отговора от обичайните 4
+        const rows = items('few_answers', fewAnswersItem);
+        add(sum('questions_few_answers') + ' questions have fewer answers than usual for this file. Each line: question number in the app (row in the file): answers found of the usual number. Check them in the file (a missing answer, or a question split over two rows) or add the answer in Edit after the upload.', true);
+        notes[notes.length - 1].lines = rows.slice(0, FEW_ANSWERS_SHOWN).concat(rows.length > FEW_ANSWERS_SHOWN ? ['… and ' + (rows.length - FEW_ANSWERS_SHOWN) + ' more'] : []);
     }
     if (sum('questions_conflicts') > 0) {      // PDF: удебеленият/оцветеният отговор не е този от колоната „Correct answer“
         add(sum('questions_conflicts') + ' questions: the answer marked in the text (bold or colour) is not the one in the "Correct answer" column: ' + listed(items('conflicts', conflictItem)) + '. The marked answer is imported. Check them in the file, or in Edit after the upload.', true);
@@ -54,6 +59,12 @@ function paintNotes(el, notes) {
         p.className = 'tt-note-line';
         p.textContent = n.text;
         el.appendChild(p);
+        (n.lines || []).forEach((line) => {        // списък: по един ред на въпрос, един под друг
+            const item = document.createElement('p');
+            item.className = 'tt-note-line tt-note-item';
+            item.textContent = line;
+            el.appendChild(item);
+        });
     });
     el.classList.toggle('hidden', !notes.length);
 }

@@ -280,13 +280,15 @@ function warnImageResult(data) {
 // Ред от списъка „по-малко отговори“: номер на въпроса в приложението (None = ред без отговори, който не се качва) и ред във файла
 function fewAnswersItem(n) {
     if (n.id === null || n.id === undefined) return 'file row ' + n.row + ' (no answers, not imported)';
-    return 'Question ' + n.id + ' (file row ' + n.row + '): ' + n.count + ' of ' + n.usual + ' answers';
+    return 'Question ' + n.id + ' (' + n.row + '): ' + n.count + ' of ' + n.usual + ' answers';
 }
 
 // Въпроси с по-малко отговори от обичайното за файла — след качването
 function warnFewAnswers(list, prefix) {
     if (list && list.length) {
-        alert((prefix || '') + list.length + ' question(s) have fewer answers than usual for this file: ' + list.slice(0, 30).map(fewAnswersItem).join(', ') + (list.length > 30 ? ' …' : '') + '. The number is the question number in the app. Open the test in Edit to add the missing answer.');
+        const shown = list.slice(0, FEW_ANSWERS_SHOWN).map(fewAnswersItem);
+        if (list.length > shown.length) shown.push('… and ' + (list.length - shown.length) + ' more');
+        alert((prefix || '') + list.length + ' question(s) have fewer answers than usual for this file.\nEach line: question number in the app (row in the file): answers found of the usual number.\n\n' + shown.join('\n') + '\n\nOpen the test in Edit to add the missing answer.');
     }
 }
 

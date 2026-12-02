@@ -452,3 +452,4 @@
 .et-correction-btn.is-active:hover { background: rgba(251,191,36,0.28); }
 .et-flash { outline: 2px solid #fbbf24; outline-offset: 2px; transition: outline-color 0.3s; }
 @media (max-width: 640px) { .et-sticky-header { flex-wrap: wrap; gap: 8px; } .et-header-actions { flex-wrap: wrap; flex-basis: 100%; justify-content: flex-start; } }
+.tt-note-item { margin: 2px 0 0 12px; }
