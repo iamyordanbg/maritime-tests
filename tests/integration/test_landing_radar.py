@@ -86,10 +86,11 @@ def test_modes_section_sits_between_radar_and_bridge(html):
     assert 'min-height: 180svh' in css and '-0.4' in css      # 180% of the screen height, 40% overlap
 
 
-def test_demo_cards_show_country_mark_but_library_does_not(client):
+def test_demo_has_one_flag_and_no_bg_badges(client):
     html = client.get('/demo').get_data(as_text=True)
     assert html.count('class="dept-flag"') == 1
-    assert html.count('class="dept-country">BG<') == 4
+    assert 'dept-country"' not in html
+    assert 'Questions from the Bulgarian Maritime Administration for engine command staff' in html
     assert 'dept-country.css' in html
     assert 'style=' not in html.split('id="libFlow"')[1].split('id="deptSelect"')[0]
 
