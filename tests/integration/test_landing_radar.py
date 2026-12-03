@@ -191,13 +191,13 @@ def test_desktop_radar_runs_under_a_slightly_transparent_phone():
     assert '@media (min-width: 900px) { .lp-phone { background: rgba(11,19,43,0.84); } }' in css
 
 
-def test_landing_has_no_news_section_and_header_news_opens_login(client):
+def test_landing_has_no_news_section_and_no_header_news_link(client):
     html = client.get('/').get_data(as_text=True)
     assert 'id="news"' not in html and 'newsGrid' not in html and 'landing-news.js' not in html
-    assert 'href="#news"' not in html
-    assert html.count('"newsHeaderClick"') == 2          # header strip + mobile menu
-    js = open('app/static/js/landing-notice.js', encoding='utf-8').read()
-    assert 'function newsHeaderClick' in js and 'openLoginModal();' in js.split('function newsHeaderClick')[1].split('}')[1]
+    assert 'href="#news"' not in html and 'newsHeaderClick' not in html
+    nav = html.split('id="navstrip"')[1].split('</nav>')[0] + html.split('id="mobileMenu"')[1].split('mobile-menu-btns')[0]
+    assert 'News' not in nav and 'Contact' in nav
+    assert '[["newsClick"],["!prevent"]]' in html                   # the footer News stays
     css = open('app/static/css/landing.css', encoding='utf-8').read()
     assert '.news-' not in css and '#news' not in css
 

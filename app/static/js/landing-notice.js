@@ -34,12 +34,6 @@ function closeContactModal() {
   document.getElementById('contactModal').style.display = 'none';
 }
 
-// Header "News": a visitor goes straight to the login popup; a logged-in user opens the feed.
-function newsHeaderClick() {
-  if (window.LANDING_DATA.isLoggedIn) { window.location.href = '/feed'; return; }
-  openLoginModal();
-}
-
 // Footer "Blog": counts the interest and tells the visitor the blog is under construction.
 function blogClick() {
   fetch('/blog/interest', { method: 'POST' }).catch(function () {});
