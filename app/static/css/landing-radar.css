@@ -30,6 +30,7 @@
 .lp-card-head { display: flex; align-items: center; justify-content: space-between; }
 .lp-code { font-family: monospace; font-weight: 700; font-size: 0.95em; color: rgba(76,201,240,0.9); background: rgba(76,201,240,0.1); border: 1px solid rgba(76,201,240,0.25); border-radius: 0.6em; padding: 0.35em 0.7em; }
 .lp-plan { font-size: 0.6em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 0.6em; padding: 0.5em 0.9em; }
+.lp-test + .lp-test { margin-top: 0.6em; }
 .lp-card-meta { display: flex; justify-content: space-between; font-size: 0.7em; color: #94a3b8; margin: 0.7em 0 0.8em; }
 .lp-card-meta b { color: #fff; }
 .lp-test { background: rgba(11,19,43,0.55); border-radius: 0.8em; padding: 0.8em; }
@@ -55,7 +56,8 @@
 @media (max-width: 899px) {
   .radar-sec { --hdr: 62px; grid-template-columns: 1fr; }
   .radar-in { padding: 10px 16px 5svh; }
-  .lp-phone { --ph: min(calc((100svh - var(--hdr)) * 0.8), calc(54vw * 2.0556)); right: 50%; top: calc(var(--hdr) + 3%); transform: none; --m1: 44%; --m2: 66%; }   /* phone fills the left half (right edge at the screen centre, a sliver may bleed off the left edge) - same on every phone / tablet width and height */
+  /* Phone / tablet: half the screen wide (right edge at the centre), tall enough to run from under the header down to the slogan, its lower part fading out above it; the mock scales with its WIDTH (1em = width / 21.4) */
+  .lp-phone { --sh: max(100svh, 600px); --ph: calc(var(--sh) * 0.97 - var(--hdr) - 112px); --pw: min(54vw, calc(var(--ph) * 0.4865)); width: var(--pw); height: var(--ph); aspect-ratio: auto; font-size: calc(var(--pw) / 21.4); right: 50%; top: calc(var(--hdr) + 3%); transform: none; --m1: 66%; --m2: 97%; }
   .radar-slogan { margin-top: 14px; }
 }
 @media (max-width: 899px) and (max-height: 600px) {
