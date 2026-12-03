@@ -216,3 +216,8 @@ def test_contact_is_a_standard_popup_without_the_support_center_note(client):
     assert 'Support Center' not in box and box.count('mailto:support@maradtest.com') == 1
     assert html.count('"openContactModal"') == 3 and '"openLegalModal","contact"' not in html
     assert client.get('/contact').status_code == 404
+
+
+def test_how_it_works_subtitle_says_four_steps(client):
+    html = client.get('/').get_data(as_text=True)
+    assert 'Four steps to a successful exam' in html and 'Three steps' not in html
