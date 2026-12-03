@@ -167,7 +167,7 @@ def test_footer_news_and_blog_open_the_small_notice_popup(client):
 
 def test_phone_runs_down_to_the_slogan_on_phones_and_shows_two_tests(html):
     css = (ROOT / 'app/static/css/landing-radar.css').read_text(encoding='utf-8')
-    mobile = css.split('@media (max-width: 899px) {')[1].split('}')[0]
+    mobile = css.split('@media (max-width: 899px) {')[1].split('\n}\n')[0]
     assert '--ph: calc(var(--sh) * 0.97 - var(--hdr) - 112px)' in mobile and 'font-size: calc(var(--pw) / 21.4)' in mobile
     block = html.split('id="radar"')[1].split('id="plans"')[0]
     assert block.count('class="lp-test"') == 2 and block.count('class="lp-res"') == 3
