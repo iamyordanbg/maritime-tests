@@ -137,3 +137,13 @@ def test_browser_defaults_match_the_server_default():
 def test_demo_and_anonymous_pages_open_in_light(db, demo_test, client):
     html = client.get(f'/demo/test/{demo_test.id}?mode=test').get_data(as_text=True)
     assert 'data-theme="light"' in html
+
+
+def test_prefs_panel_follows_theme_via_css_not_inline_colors():
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[2] / 'app'
+    tpl = (root / 'templates/layouts/_reading_prefs_panel.html').read_text()
+    assert '#1C2541' not in tpl and 'color:#94a3b8' not in tpl
+    css = (root / 'static/css/reading-theme.css').read_text()
+    for th in ('light', 'sepia', 'ink'):
+        assert f'[data-theme="{th}"] .prefs-panel' in css

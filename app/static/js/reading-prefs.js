@@ -202,9 +202,7 @@ function applyPrefs(prefs) {
 
     document.querySelectorAll('.pref-opt-btn').forEach(function(b) {
         const active = b.dataset.prefBtn === 'theme' && b.dataset.prefVal === theme;
-        b.style.background = active ? '#4CC9F0' : 'transparent';
-        b.style.color = active ? '#0B132B' : '#94a3b8';
-        b.style.borderColor = active ? '#4CC9F0' : 'rgba(255,255,255,0.15)';
+        b.classList.toggle('is-active', active);
     });
 
     // Page-specific довършителни действия (напр. симулаторът преизчертава

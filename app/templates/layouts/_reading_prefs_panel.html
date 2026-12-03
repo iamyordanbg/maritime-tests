@@ -1,41 +1,34 @@
 {# Панел 'Reading settings' (theme/шрифтове/яркост) - споделен от test.html, result_review.html и all_mistakes_review.html.
    Логиката е в static/js/reading-prefs.js. #}
-                <div id="prefsPanel" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:#1C2541;border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:16px;width:260px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,0.5)">
-                    <p style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px">Question Font Size <span id="qSizeVal" style="color:#4CC9F0">5</span>/10</p>
-                    <input type="range" id="qSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","q_font_size","$value","qSizeVal"]]'
-                        style="width:100%;margin-bottom:14px;accent-color:#4CC9F0">
+                <div id="prefsPanel" class="prefs-panel" style="display:none">
+                    <p class="prefs-label">Question Font Size <span id="qSizeVal">5</span>/10</p>
+                    <input type="range" id="qSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","q_font_size","$value","qSizeVal"]]' class="prefs-range">
 
-                    <p style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px">Answer Font Size <span id="aSizeVal" style="color:#4CC9F0">5</span>/10</p>
-                    <input type="range" id="aSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","a_font_size","$value","aSizeVal"]]'
-                        style="width:100%;margin-bottom:14px;accent-color:#4CC9F0">
+                    <p class="prefs-label">Answer Font Size <span id="aSizeVal">5</span>/10</p>
+                    <input type="range" id="aSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","a_font_size","$value","aSizeVal"]]' class="prefs-range">
 
-                    <p style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px">Answer Highlight Intensity <span id="hiVal" style="color:#4CC9F0">5</span>/10</p>
-                    <input type="range" id="hiSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","highlight_intensity","$value","hiVal"]]'
-                        style="width:100%;margin-bottom:14px;accent-color:#4CC9F0">
+                    <p class="prefs-label">Answer Highlight Intensity <span id="hiVal">5</span>/10</p>
+                    <input type="range" id="hiSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","highlight_intensity","$value","hiVal"]]' class="prefs-range">
 
-                    <p style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 8px">Background</p>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px">
+                    <p class="prefs-label m8">Background</p>
+                    <div class="prefs-theme-grid">
                         <button data-on-click='[["setPref","theme","dark"]]' data-pref-btn="theme" data-pref-val="dark" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">Dark</button>
                         <button data-on-click='[["setPref","theme","light"]]' data-pref-btn="theme" data-pref-val="light" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">Light</button>
                         <button data-on-click='[["setPref","theme","sepia"]]' data-pref-btn="theme" data-pref-val="sepia" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">Sepia</button>
                         <button data-on-click='[["setPref","theme","ink"]]' data-pref-btn="theme" data-pref-val="ink" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">Ink</button>
                     </div>
 
-                    <p style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px">Background Brightness <span id="brVal" style="color:#4CC9F0">5</span>/10</p>
-                    <input type="range" id="brSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","bg_brightness","$value","brVal"]]'
-                        style="width:100%;margin-bottom:14px;accent-color:#4CC9F0">
+                    <p class="prefs-label">Background Brightness <span id="brVal">5</span>/10</p>
+                    <input type="range" id="brSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","bg_brightness","$value","brVal"]]' class="prefs-range">
 
-                    <p style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px">Font Weight <span id="fwVal" style="color:#4CC9F0">5</span>/10</p>
-                    <input type="range" id="fwSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","font_weight","$value","fwVal"]]'
-                        style="width:100%;margin-bottom:14px;accent-color:#4CC9F0">
+                    <p class="prefs-label">Font Weight <span id="fwVal">5</span>/10</p>
+                    <input type="range" id="fwSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","font_weight","$value","fwVal"]]' class="prefs-range">
 
-                    <p style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px">Image Size <span id="imgSizeVal" style="color:#4CC9F0">5</span>/10</p>
-                    <input type="range" id="imgSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","image_size","$value","imgSizeVal"]]'
-                        style="width:100%;margin-bottom:14px;accent-color:#4CC9F0">
+                    <p class="prefs-label">Image Size <span id="imgSizeVal">5</span>/10</p>
+                    <input type="range" id="imgSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","image_size","$value","imgSizeVal"]]' class="prefs-range">
 
-                    <p style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 8px">Question Font</p>
-                    <select id="qFontFamilySelect" data-on-change='[["setPref","q_font_family","$value"]]'
-                        style="width:100%;background:#0B132B;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:7px 8px;color:#e2e8f0;font-size:12px;margin-bottom:8px">
+                    <p class="prefs-label m8">Question Font</p>
+                    <select id="qFontFamilySelect" data-on-change='[["setPref","q_font_family","$value"]]' class="prefs-select">
                         <option value="default">Default (Inter)</option>
                         <option value="roboto">Roboto</option>
                         <option value="opensans">Open Sans</option>
@@ -58,9 +51,8 @@
                         <option value="verdana">Verdana</option>
                         <option value="arial">Arial</option>
                     </select>
-                    <p style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 8px">Answer Font</p>
-                    <select id="aFontFamilySelect" data-on-change='[["setPref","a_font_family","$value"]]'
-                        style="width:100%;background:#0B132B;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:7px 8px;color:#e2e8f0;font-size:12px;margin-bottom:8px">
+                    <p class="prefs-label m8">Answer Font</p>
+                    <select id="aFontFamilySelect" data-on-change='[["setPref","a_font_family","$value"]]' class="prefs-select">
                         <option value="default">Default (Inter)</option>
                         <option value="roboto">Roboto</option>
                         <option value="opensans">Open Sans</option>
@@ -83,8 +75,7 @@
                         <option value="verdana">Verdana</option>
                         <option value="arial">Arial</option>
                     </select>
-                    <button data-on-click='[["resetPrefsToDefault"]]'
-                        style="width:100%;background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.25);border-radius:8px;padding:8px 0;font-size:11px;font-weight:700;cursor:pointer">
+                    <button data-on-click='[["resetPrefsToDefault"]]' class="prefs-reset">
                         Reset to Default
                     </button>
                 </div>

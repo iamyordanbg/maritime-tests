@@ -288,3 +288,20 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
    ========================================================================== */
 #simContent { height: 100vh; height: 100dvh; }
 #fullReview, #mainContent { min-height: 100vh; min-height: 100dvh; }
+
+/* ===== Панел "Reading settings" (#prefsPanel): следва избраната тема ===== */
+.prefs-panel { --pp-bg:#1C2541; --pp-border:rgba(255,255,255,0.12); --pp-label:#94a3b8; --pp-text:#e2e8f0; --pp-field:#0B132B; --pp-field-border:rgba(255,255,255,0.15); --pp-accent:#4CC9F0; --pp-btn-text:#94a3b8; --pp-btn-border:rgba(255,255,255,0.15); --pp-btn-active-text:#0B132B; --pp-shadow:rgba(0,0,0,0.5);
+  position:absolute; top:calc(100% + 8px); right:0; background:var(--pp-bg); border:1px solid var(--pp-border); border-radius:12px; padding:16px; width:260px; max-width:calc(100vw - 16px); max-height:calc(100vh - 90px); overflow-y:auto; z-index:9999; box-shadow:0 8px 30px var(--pp-shadow); }
+[data-theme="light"] .prefs-panel { --pp-bg:#fdfcf9; --pp-border:#e8e5dd; --pp-label:#8b8578; --pp-text:#2d2b26; --pp-field:#f5f4f0; --pp-field-border:#c3cdb3; --pp-accent:#6b7d54; --pp-btn-text:#6b7d54; --pp-btn-border:#c3cdb3; --pp-btn-active-text:#ffffff; --pp-shadow:rgba(45,43,38,0.18); }
+[data-theme="sepia"] .prefs-panel { --pp-bg:#ede0c8; --pp-border:#d8c9a3; --pp-label:#8a7a5c; --pp-text:#3b2f1e; --pp-field:#faf3e0; --pp-field-border:#d8c9a3; --pp-accent:#8a6a3a; --pp-btn-text:#6b5532; --pp-btn-border:#c9a876; --pp-btn-active-text:#ffffff; --pp-shadow:rgba(59,47,30,0.2); }
+[data-theme="ink"] .prefs-panel { --pp-bg:#f7f3ea; --pp-border:rgba(60,50,35,0.15); --pp-label:#8a8171; --pp-text:#2b2620; --pp-field:#ffffff; --pp-field-border:rgba(60,50,35,0.2); --pp-accent:#2b2620; --pp-btn-text:#5c5448; --pp-btn-border:rgba(60,50,35,0.2); --pp-btn-active-text:#f7f3ea; --pp-shadow:rgba(43,38,32,0.18); }
+.prefs-label { font-size:10px; font-weight:700; color:var(--pp-label); text-transform:uppercase; letter-spacing:0.05em; margin:0 0 6px; }
+.prefs-label.m8 { margin-bottom:8px; }
+.prefs-label span { color:var(--pp-accent); }
+.prefs-range { width:100%; margin-bottom:14px; accent-color:var(--pp-accent); }
+.prefs-theme-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:14px; }
+.prefs-panel .pref-opt-btn { background:transparent; color:var(--pp-btn-text); border-color:var(--pp-btn-border); cursor:pointer; }
+.prefs-panel .pref-opt-btn.is-active { background:var(--pp-accent); color:var(--pp-btn-active-text); border-color:var(--pp-accent); }
+.prefs-select { width:100%; background:var(--pp-field); border:1px solid var(--pp-field-border); border-radius:8px; padding:7px 8px; color:var(--pp-text); font-size:12px; margin-bottom:8px; }
+.prefs-reset { width:100%; background:rgba(239,68,68,0.1); color:#dc2626; border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:8px 0; font-size:11px; font-weight:700; cursor:pointer; }
+[data-theme="dark"] .prefs-reset { color:#f87171; border-color:rgba(239,68,68,0.25); }
