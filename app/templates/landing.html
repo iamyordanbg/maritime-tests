@@ -330,11 +330,23 @@
       <div class="f-contact"><span>✉ info@maradtest.com</span></div>
     </div>
     <div class="f-col"><h4>Platform</h4><a href="#">How it works</a><a href="#plans">Plans</a><a href="#">Demo</a><a href="#faq">FAQ</a></div>
-    <div class="f-col"><h4>Information</h4><a href="#" data-on-click='[["openLegalModal","about"],["!prevent"]]'>About us</a><a href="/feed">News</a><a href="#" data-on-click='[["blogClick"],["!prevent"]]'>Blog</a><a href="#" data-on-click='[["openLegalModal","contact"],["!prevent"]]'>Contact</a></div>
+    <div class="f-col"><h4>Information</h4><a href="#" data-on-click='[["openLegalModal","about"],["!prevent"]]'>About us</a><a href="/feed" data-on-click='[["newsClick"],["!prevent"]]'>News</a><a href="#" data-on-click='[["blogClick"],["!prevent"]]'>Blog</a><a href="#" data-on-click='[["openLegalModal","contact"],["!prevent"]]'>Contact</a></div>
     <div class="f-col"><h4>Legal</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Terms of Service</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Privacy &amp; Data</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Cookies</a></div>
   </div>
   <div class="fb"><div class="fb-copy">© 2026 MARADTEST.COM. All rights reserved.</div></div>
 </footer>
+
+<!-- Small notice popup: footer News (log in first) / Blog (under construction); js/landing-notice.js -->
+<div id="landingNoticeModal" class="auth-overlay" data-on-click='[["!ifSelf","closeLandingNotice"]]'>
+  <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="landingNoticeTitle" aria-describedby="landingNoticeText">
+    <button data-on-click='[["closeLandingNotice"]]' class="auth-close-btn" aria-label="Close">✕</button>
+    <div class="dn-icon" aria-hidden="true">!</div>
+    <h2 id="landingNoticeTitle" class="auth-title"></h2>
+    <p id="landingNoticeText" class="auth-subtitle dn-text"></p>
+    <button type="button" id="landingNoticeLogin" class="auth-submit-btn" data-on-click='[["landingNoticeLogin"]]'>Log in</button>
+    <button type="button" id="landingNoticeOk" class="auth-submit-btn" data-on-click='[["closeLandingNotice"]]'>OK</button>
+  </div>
+</div>
 
 <!-- Legal Modals: Terms / Privacy / Cookies -->
 <div id="legalModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(7,26,46,0.70);backdrop-filter:blur(3px)" data-on-click='[["!ifSelf","closeLegalModal"]]'>
@@ -366,6 +378,7 @@
 
 <script>window.LANDING_DATA = { isLoggedIn: {{ 'true' if user else 'false' }} };</script>
 <script src="{{ static_url('js/landing.js') }}" defer></script>
+<script src="{{ static_url('js/landing-notice.js') }}" defer></script>
 <script src="{{ static_url('js/demo-limit-popup.js') }}" defer></script>
 <script src="{{ static_url('js/landing-steps.js') }}" defer></script>
 <script src="{{ static_url('js/radar-ships.js') }}" defer></script>

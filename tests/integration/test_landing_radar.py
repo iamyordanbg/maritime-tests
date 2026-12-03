@@ -156,3 +156,10 @@ def test_faq_explains_test_and_mix(client):
     faq = html.split('Frequently Asked Questions')[1].split('</section>')[0]
     assert 'How do the Test and Mix modes work?' in faq
     assert faq.index('What is the simulator?') < faq.index('How do the Test and Mix modes work?') < faq.index('Can I try it before I pay?')
+
+
+def test_footer_news_and_blog_open_the_small_notice_popup(client):
+    html = client.get('/').get_data(as_text=True)
+    assert 'id="landingNoticeModal"' in html and 'js/landing-notice.js' in html
+    assert '[["newsClick"],["!prevent"]]' in html and '[["blogClick"],["!prevent"]]' in html
+    assert 'Under Construction</p>' not in html
