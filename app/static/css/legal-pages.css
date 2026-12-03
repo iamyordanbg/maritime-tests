@@ -28,3 +28,5 @@ tr:nth-child(even) td { background:#fafafa; }
 
 /* privacy page uses tighter paragraphs */
 .legal-privacy .content p { margin:4px 0; }
+/* long URLs must wrap instead of widening the page */
+.content a { overflow-wrap:anywhere; }
