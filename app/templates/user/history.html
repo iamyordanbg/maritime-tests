@@ -87,7 +87,7 @@
                             <td class="history-row-muted p-3 text-slate-500" data-label="Date">{{ r.taken_at.strftime('%d.%m.%Y %H:%M') }}</td>
                             <td class="history-cell-action p-3 text-right pr-4">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    <a href="{{ url_for('tests.view_result', result_id=r.id) }}" title="Review"
+                                    <a href="{{ url_for('tests.view_result', result_id=r.id) }}" title="Review"{% if review_locked %} data-on-click='[["openReviewLocked"],["!prevent"]]'{% endif %}
                                         class="history-action-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-1 px-2 rounded text-[9px] border border-slate-600/40 transition">
                                         <i class="fa-solid fa-eye text-[9px] text-[#4CC9F0]"></i><span class="history-action-text">Review</span>
                                     </a>
@@ -109,6 +109,16 @@
         </main>
         </div>
     </div>
+</div>
+<!-- Free plan: the review of a solved test is for paid plans (js/history.js); shared popup design -->
+<div id="reviewLockedModal" class="auth-overlay" data-on-click='[["!ifSelf","closeReviewLocked"]]'>
+  <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="reviewLockedTitle" aria-describedby="reviewLockedText">
+    <button data-on-click='[["closeReviewLocked"]]' class="auth-close-btn" aria-label="Close">✕</button>
+    <div class="dn-icon" aria-hidden="true">!</div>
+    <h2 id="reviewLockedTitle" class="auth-title">Subscription required</h2>
+    <p id="reviewLockedText" class="auth-subtitle dn-text">Reviewing a solved test is available to users with a subscription higher than Free. Choose a plan to unlock the review of every answer.</p>
+    <button type="button" id="reviewLockedPlans" class="auth-submit-btn" data-on-click='[["closeReviewLocked"],["openPlansModal"]]'>View plans</button>
+  </div>
 </div>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 <script src="{{ static_url('js/history.js') }}"></script>

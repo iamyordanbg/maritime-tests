@@ -351,7 +351,8 @@ def history():
         if result_visible(r, status, grant, now):
             results.append(r)
 
-    return render_template('user/history.html', user=user, results=results)
+    from app.services.review_access import review_locked
+    return render_template('user/history.html', user=user, results=results, review_locked=review_locked(user))
 
 # ============================================================
 #  TEST-TAKING ROUTES (Test/Mix/Mistakes/Simulator/Demo/Images) → app/routes/test_taking.py

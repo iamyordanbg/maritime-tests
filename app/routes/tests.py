@@ -34,6 +34,10 @@ def view_result(result_id):
         flash('You do not have access to this result.', 'error')
         return redirect(url_for('dashboard.user_dashboard'))
 
+    from app.services.review_access import review_locked
+    if review_locked(User.query.get(session['user_id'])):
+        return redirect(url_for('dashboard.history', review_locked=1))      # Free plan: the review is for paid plans (popup on History)
+
     test = Test.query.get_or_404(result.test_id)
     all_questions = test.get_playable_questions()
     q_map = {str(q['id']): q for q in all_questions}
