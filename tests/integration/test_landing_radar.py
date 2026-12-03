@@ -142,3 +142,10 @@ def test_phone_mock_sits_in_the_left_half_on_phones_and_tablets():
     css = (pathlib.Path(__file__).resolve().parents[2] / 'app' / 'static' / 'css' / 'landing-radar.css').read_text(encoding='utf-8')
     block = css.split('@media (max-width: 899px) {')[1].split('}')[0:3]
     assert any('right: 50%' in b for b in block)
+
+
+def test_faq_ends_with_the_all_mistakes_question(client):
+    html = client.get('/').get_data(as_text=True)
+    faq = html.split('Frequently Asked Questions')[1].split('</section>')[0]
+    assert faq.rindex('What is the "All Mistakes" mode?') > faq.rindex('How does the "Mistakes" mode work?')
+    assert faq.count('class="faq-item"') == 6 and 'no limit on how many times you can load them' in faq
