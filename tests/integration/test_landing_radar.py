@@ -21,7 +21,7 @@ def test_radar_section_sits_between_how_it_works_and_plans(html):
 
 
 def test_preview_is_decorative_inert_and_not_interactive(html):
-    block = html.split('id="radar"')[1].split('id="plans"')[0]
+    block = html.split('class="radar-flow"')[1].split('id="plans"')[0]
     assert 'data-radar' in block and 'aria-hidden="true" inert' in block
     for bad in (' onclick=', ' href=', '<script', '<style', '<form', '<input', '<button'):
         assert bad not in block, bad
@@ -221,3 +221,12 @@ def test_contact_is_a_standard_popup_without_the_support_center_note(client):
 def test_how_it_works_subtitle_says_four_steps(client):
     html = client.get('/').get_data(as_text=True)
     assert 'Four steps to a successful exam' in html and 'Three steps' not in html
+
+
+def test_radar_rings_and_sweep_flow_on_into_the_section_below(html):
+    flow = html.split('class="radar-flow"')[1].split('id="bridge"')[0]
+    assert flow.index('data-radar') < flow.index('id="radar"') < flow.index('class="modes-sec"')      # one canvas over both sections
+    css = (ROOT / 'app/static/css/landing-radar.css').read_text(encoding='utf-8')
+    assert 'z-index: 1; pointer-events: none' in css
+    js = (ROOT / 'app/static/js/radar-bg.js').read_text(encoding='utf-8')
+    assert 'ctx.rect(0, 0, W, Hp); ctx.clip()' in js and js.count('ctx.rect(0, 0, W, Hp)') == 2      # the disc fill and the ships/boxes are clipped to the radar section

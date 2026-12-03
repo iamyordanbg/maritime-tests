@@ -106,8 +106,12 @@
   </div>
 </section>
 
-{% include '_landing_radar.html' %}
-{% include '_landing_modes.html' %}
+{# The radar canvas spans the radar section and the top of the test-screens section below it: the rings and the sweep flow on over the lighthouse photo (css/landing-radar.css, js/radar-bg.js) #}
+<div class="radar-flow">
+  <canvas class="radar-canvas" data-radar aria-hidden="true"></canvas>
+  {% include '_landing_radar.html' %}
+  {% include '_landing_modes.html' %}
+</div>
 {% include '_landing_bridge.html' %}
 
 <section id="plans" class="cmp-sec">
