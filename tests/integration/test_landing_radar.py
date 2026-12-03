@@ -148,4 +148,11 @@ def test_faq_ends_with_the_all_mistakes_question(client):
     html = client.get('/').get_data(as_text=True)
     faq = html.split('Frequently Asked Questions')[1].split('</section>')[0]
     assert faq.rindex('What is the "All Mistakes" mode?') > faq.rindex('How does the "Mistakes" mode work?')
-    assert faq.count('class="faq-item"') == 6 and 'no limit on how many times you can load them' in faq
+    assert faq.count('class="faq-item"') == 7 and 'no limit on how many times you can load them' in faq
+
+
+def test_faq_explains_test_and_mix(client):
+    html = client.get('/').get_data(as_text=True)
+    faq = html.split('Frequently Asked Questions')[1].split('</section>')[0]
+    assert 'How do the Test and Mix modes work?' in faq
+    assert faq.index('What is the simulator?') < faq.index('How do the Test and Mix modes work?') < faq.index('Can I try it before I pay?')
