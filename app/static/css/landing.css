@@ -2,7 +2,7 @@
 :root{--navy:#071a2e;--navy2:#0a2540;--gold:#e8a020;--gold2:#f5b942;--muted:rgba(232,237,242,0.6);--light:#f0f4f8;--light2:#e8eef5}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;overflow-x:hidden}
-#how,#plans,#news,#faq,#contact{scroll-margin-top:104px}
+#how,#plans,#faq,#contact{scroll-margin-top:104px}
 body{font-family:'Inter',sans-serif;background:var(--navy);color:#e8edf2;overflow-x:hidden}
 /* TOPBAR */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;height:62px;background:rgba(7,26,46,0.93);border-bottom:1px solid rgba(232,160,32,0.15)}
@@ -35,7 +35,7 @@ body{font-family:'Inter',sans-serif;background:var(--navy);color:#e8edf2;overflo
   .navstrip{display:none}
   .hamburger-btn{display:flex}
   .mobile-menu{display:flex}
-  #how,#plans,#news,#faq,#contact{scroll-margin-top:62px}
+  #how,#plans,#faq,#contact{scroll-margin-top:62px}
 }
 @media (max-width:560px){
   .topbar{padding:0 0.8rem}
@@ -286,39 +286,6 @@ body{font-family:'Inter',sans-serif;background:var(--navy);color:#e8edf2;overflo
 .cmp-cta-btn{background:#142E47;color:var(--gold);border:1px solid rgba(232,160,32,0.4);font-weight:700;padding:13px 28px;border-radius:9px;text-decoration:none;font-size:14px;white-space:nowrap;transition:all 0.2s}
 .cmp-cta-btn:hover{background:linear-gradient(rgba(232,160,32,0.25),rgba(232,160,32,0.25)),#142E47;transform:translateY(-2px)}
 @media (max-width:768px){.cmp-cta-card{flex-direction:column;text-align:center}}
-/* NEWS */
-.news-bg{background:var(--light2);padding:80px 0}
-.news-in{max-width:900px;margin:0 auto;padding:0 3rem}
-.news-bg .sec-title{color:#1a2a3a}
-.news-bg .sec-sub{color:#4a6070}
-.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:26px}
-.news-card{background:#fff;border:1px solid rgba(13,59,110,0.1);border-radius:14px;padding:22px;box-shadow:0 2px 12px rgba(13,59,110,0.06);transition:transform 0.3s,box-shadow 0.3s}
-.news-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(13,59,110,0.12)}
-.news-tag{display:inline-block;background:rgba(13,59,110,0.08);color:#0d3b6e;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;padding:3px 11px;border-radius:20px;margin-bottom:11px}
-.news-card h3{font-size:16px;font-weight:600;color:#1a2a3a;margin-bottom:8px;line-height:1.5}
-.news-card p{font-size:14px;color:#5a7080;line-height:1.7;margin-bottom:14px}
-.news-foot{display:flex;justify-content:space-between;align-items:center}
-.news-date{font-size:13px;color:#8a9aa8}
-.news-read{font-size:14px;color:#0d3b6e;text-decoration:none;font-weight:500}
-.news-nav{display:flex;justify-content:center;gap:10px;align-items:center}
-.nav-arr{width:38px;height:38px;border-radius:9px;background:#fff;border:1px solid rgba(13,59,110,0.15);color:#0d3b6e;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
-.nav-arr:hover{background:#0d3b6e;color:#fff}
-.btn-load{background:transparent;color:#0d3b6e;border:1.5px solid #0d3b6e;padding:9px 22px;border-radius:9px;font-size:15px;cursor:pointer;transition:all 0.2s;font-weight:500}
-.btn-load:hover{background:#0d3b6e;color:#fff}
-/* Само телефон: новините са хоризонтална лента със snap - една карта + част от следващата */
-@media (max-width:560px){
-  .news-bg{padding:56px 0}
-  .news-in{padding:0}
-  .news-bg .sec-title,.news-bg .sec-sub{padding:0 1.2rem}
-  /* Една новина + съвсем малка част (24px) от следващата. Разстоянието между картите е
-     равно на левия отстъп (1.2rem), затова отляво предишната карта не се подава. */
-  .news-grid{display:flex;gap:1.2rem;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 1.2rem;padding:4px 1.2rem 20px;margin-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
-  .news-grid::-webkit-scrollbar{display:none}
-  .news-card{flex:0 0 calc(100% - 24px);scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
-  .news-card p{flex:1}
-  .news-tag{align-self:flex-start}
-  .btn-load{display:none}
-}
 /* Reviews - "What our customers say" (извлечено от inline стиловете в landing.html) */
 .rev-bg{background:#071a2e;padding:80px 3rem}
 .rev-in{max-width:1560px;margin:0 auto}

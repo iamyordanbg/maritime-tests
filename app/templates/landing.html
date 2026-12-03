@@ -37,7 +37,7 @@
   <a href="#how">How it works</a>
   <a href="#plans">Plans</a>
   <a href="#faq">FAQ</a>
-  <a href="#news">News</a>
+  <a href="#" data-on-click='[["newsHeaderClick"],["!prevent"]]'>News</a>
   <a href="#" data-on-click='[["openLegalModal","contact"],["!prevent"]]'>Contact</a>
 </nav>
 
@@ -46,7 +46,7 @@
     <a href="#how" data-on-click='[["closeMobileMenu"]]'>How it works</a>
     <a href="#plans" data-on-click='[["closeMobileMenu"]]'>Plans</a>
     <a href="#faq" data-on-click='[["closeMobileMenu"]]'>FAQ</a>
-    <a href="#news" data-on-click='[["closeMobileMenu"]]'>News</a>
+    <a href="#" data-on-click='[["closeMobileMenu"],["newsHeaderClick"],["!prevent"]]'>News</a>
     <a href="#" data-on-click='[["closeMobileMenu"],["openLegalModal","contact"],["!prevent"]]'>Contact</a>
   </div>
   <div class="mobile-menu-btns">
@@ -276,20 +276,6 @@
 
 
 
-<section id="news" class="news-bg">
-  <div class="news-in">
-    
-    <div class="sec-title">News &amp; Announcements</div>
-    <div class="sec-sub">Latest information for seafarers</div>
-    <div class="news-grid" id="newsGrid"></div>
-    <div class="news-nav">
-      <button class="nav-arr" id="prevBtn">←</button>
-      <button class="nav-arr" id="nextBtn">→</button>
-      <button class="btn-load">Load more →</button>
-    </div>
-  </div>
-</section>
-
 <section id="faq" class="faq-sec">
   <div class="faq-in">
     
@@ -383,7 +369,6 @@
 <script src="{{ static_url('js/landing-steps.js') }}" defer></script>
 <script src="{{ static_url('js/radar-ships.js') }}" defer></script>
 <script src="{{ static_url('js/radar-bg.js') }}" defer></script>
-<script src="{{ static_url('js/landing-news.js') }}" defer></script>
 <script src="{{ static_url('js/avatars.js') }}" defer></script>
 <script src="{{ static_url('js/landing-reviews.js') }}" defer></script>
 

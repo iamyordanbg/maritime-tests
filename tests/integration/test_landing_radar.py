@@ -189,3 +189,19 @@ def test_desktop_radar_runs_under_a_slightly_transparent_phone():
     css = (ROOT / 'app/static/css/landing-radar.css').read_text(encoding='utf-8')
     assert 'clip-path: inset(0 0 0 46%)' not in css
     assert '@media (min-width: 900px) { .lp-phone { background: rgba(11,19,43,0.84); } }' in css
+
+
+def test_landing_has_no_news_section_and_header_news_opens_login(client):
+    html = client.get('/').get_data(as_text=True)
+    assert 'id="news"' not in html and 'newsGrid' not in html and 'landing-news.js' not in html
+    assert 'href="#news"' not in html
+    assert html.count('"newsHeaderClick"') == 2          # header strip + mobile menu
+    js = open('app/static/js/landing-notice.js', encoding='utf-8').read()
+    assert 'function newsHeaderClick' in js and 'openLoginModal();' in js.split('function newsHeaderClick')[1].split('}')[1]
+    css = open('app/static/css/landing.css', encoding='utf-8').read()
+    assert '.news-' not in css and '#news' not in css
+
+
+def test_new_signups_are_open_by_default():
+    src = open('app/services/registration_gate.py', encoding='utf-8').read()
+    assert 'REGISTRATIONS_PAUSED = False' in src
