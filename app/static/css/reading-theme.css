@@ -299,6 +299,8 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 .prefs-label.m8 { margin-bottom:8px; }
 .prefs-label span { color:var(--pp-accent); }
 .prefs-range { width:100%; margin-bottom:14px; accent-color:var(--pp-accent); }
+/* Light, Sepia and Ink share one slider colour */
+[data-theme="light"] .prefs-range, [data-theme="sepia"] .prefs-range, [data-theme="ink"] .prefs-range { accent-color:#6B7D54; }
 .prefs-theme-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:14px; }
 .prefs-panel .pref-opt-btn { background:transparent; color:var(--pp-btn-text); border-color:var(--pp-btn-border); cursor:pointer; }
 .prefs-panel .pref-opt-btn.is-active { background:var(--pp-accent); color:var(--pp-btn-active-text); border-color:var(--pp-accent); }

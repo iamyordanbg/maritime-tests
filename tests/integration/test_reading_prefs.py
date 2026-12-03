@@ -147,3 +147,11 @@ def test_prefs_panel_follows_theme_via_css_not_inline_colors():
     css = (root / 'static/css/reading-theme.css').read_text()
     for th in ('light', 'sepia', 'ink'):
         assert f'[data-theme="{th}"] .prefs-panel' in css
+
+
+def test_prefs_sliders_share_one_colour_in_light_sepia_ink():
+    import pathlib
+    css = (pathlib.Path(__file__).resolve().parents[2] / 'app/static/css/reading-theme.css').read_text()
+    rule = [l for l in css.splitlines() if l.startswith('[data-theme="light"] .prefs-range')][0]
+    assert '[data-theme="sepia"] .prefs-range' in rule and '[data-theme="ink"] .prefs-range' in rule
+    assert 'accent-color:#6B7D54' in rule
