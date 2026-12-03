@@ -98,11 +98,9 @@ function buildLibDD(tid, isPremiumUser, isDemoTest, simLabel) {
 }
 
 // Title on ONE line (ellipsis); tapping it shows the full name, tapping again shortens it.
-function libEsc(v){ return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function libTitleHTML(t, locked){
   return '<div class="lib-title'+(locked?' lib-title--locked':'')+'" title="'+libEsc(t.title)+'" data-on-click=\'[["toggleLibTitle","$this"]]\'>'+libEsc(t.title)+'</div>';
 }
-function toggleLibTitle(el){ el.classList.toggle('is-expanded'); }
 
 function renderCard(t){
   var sel = (LIB.selected_test_ids || []).indexOf(t.id) !== -1;

@@ -76,3 +76,7 @@ function selectTonnage(key) {
 
 // Search jumps straight to a test: show the flow state of that test's tonnage.
 function libSetTonnage(key) { showTonnages(); selectTonnage(key); }
+
+// Shared by the library cards and the demo cards: HTML-escape a title, and expand/collapse a one-line (ellipsis) title on click.
+function libEsc(v){ return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function toggleLibTitle(el){ el.classList.toggle('is-expanded'); }

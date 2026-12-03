@@ -31,8 +31,8 @@ function getRealTests(rankId, category) {
 
 function renderTestCard(t) {
   return `<div style="background:rgba(232,160,32,0.08);border:1.5px solid rgba(232,160,32,0.45);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
-      <div>
-        <div style="font-size:14px;font-weight:600;color:#fff">${t.title}</div>
+      <div class="demo-test-info">
+        <div class="demo-test-title" title="${libEsc(t.title)}" data-on-click='[["toggleLibTitle","$this"]]'>${libEsc(t.title)}</div>
         <div style="font-size:11px;color:rgba(232,237,242,0.5);margin-top:3px">${t.question_count} questions</div>
       </div>
       <div style="position:relative;flex-shrink:0;overflow:visible">
@@ -71,7 +71,7 @@ function renderDeckRanks(){
         <div style="display:flex;align-items:center;gap:14px">
           <div class="epaulette">${stripes(r.stripes)}</div>
           <div>
-            <div class="rank-title" style="font-size:14px;font-weight:600;color:#fff;transition:color 0.2s">${r.bg}</div>
+            <div class="rank-title">${r.bg}</div>
             <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}${r.level?' · '+r.level:''}</div>
           </div>
         </div>
@@ -96,7 +96,7 @@ function renderEngineRanks(){
         <div style="display:flex;align-items:center;gap:14px">
           <div class="epaulette">${stripes(r.stripes)}</div>
           <div>
-            <div class="rank-title" style="font-size:14px;font-weight:600;color:#fff;transition:color 0.2s">${r.bg}</div>
+            <div class="rank-title">${r.bg}</div>
             <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}${r.level?' · '+r.level:''}</div>
           </div>
         </div>

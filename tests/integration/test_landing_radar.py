@@ -105,3 +105,15 @@ def test_demo_dept_titles_have_phone_short_form(client):
     html = client.get('/demo').get_data(as_text=True)
     assert '<span class="dept-title-short">Deck</span>' in html
     assert '<span class="dept-title-short">Engine</span>' in html
+
+
+def test_demo_test_titles_are_one_line_on_desktop_via_css_and_shared_js():
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[2] / 'app' / 'static'
+    css = (root / 'css' / 'demo.css').read_text(encoding='utf-8')
+    assert '@media (min-width:900px)' in css and 'text-overflow:ellipsis' in css
+    demo_js = (root / 'js' / 'demo.js').read_text(encoding='utf-8')
+    assert 'font-size:14px' not in demo_js.split('function renderTestCard')[1].split('function ')[0]
+    shared = (root / 'js' / 'library-tonnage.js').read_text(encoding='utf-8')
+    assert 'function libEsc' in shared and 'function toggleLibTitle' in shared
+    assert 'function libEsc' not in (root / 'js' / 'library.js').read_text(encoding='utf-8')
