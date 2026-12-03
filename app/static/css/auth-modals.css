@@ -268,6 +268,6 @@ a.ct-row .ct-value { color: #6366f1; }
     #contactModal .auth-panel { padding: 28px 20px 22px; max-height: 92vh; overflow-y: auto; }
 }
 @media (max-width: 480px) {
-    #deviceNoticeModal .auth-panel, #maintenanceModal .auth-panel, #landingNoticeModal .auth-panel { padding: 28px 20px 22px; max-height: 92vh; overflow-y: auto; }
+    #deviceNoticeModal .auth-panel, #maintenanceModal .auth-panel, #landingNoticeModal .auth-panel, #demoLimitModal .auth-panel { padding: 28px 20px 22px; max-height: 92vh; overflow-y: auto; }
 }
-#deviceNoticeModal .auth-close-btn, #maintenanceModal .auth-close-btn, #landingNoticeModal .auth-close-btn, #contactModal .auth-close-btn { min-width: 36px; min-height: 36px; }
+#deviceNoticeModal .auth-close-btn, #maintenanceModal .auth-close-btn, #landingNoticeModal .auth-close-btn, #contactModal .auth-close-btn, #demoLimitModal .auth-close-btn { min-width: 36px; min-height: 36px; }

@@ -154,14 +154,7 @@ def simulator(test_id):
     user = User.query.get(session['user_id'])
     test = Test.query.get_or_404(test_id)
 
-    # БЪГ ФИКС: демо тестовете (test.is_demo) трябва да са ВИНАГИ свободно
-    # достъпни за Simulator, без да минават през изискването "първо избери
-    # този тест в Library" - точно както вече работи за Test/Mix/Mistakes
-    # (виж user_can_access_test(), която изрично bypass-ва is_demo).
-    # Преди тази поправка симулаторът НЯМАШЕ този bypass и връщаше всеки
-    # опит за демо симулатор обратно към /library с грешка "не е твоят
-    # избран тест" - демото трябваше да е достъпно за всеки, без избор.
-    if user.is_admin or test.is_demo:
+    if user.is_admin:
         pass
     elif not user.has_active_plan():
         if user.library_refresh_if_expired():
@@ -209,6 +202,12 @@ def demo_test(test_id):
     """Публично демо (Try free demo, без регистрация): Test, Mix или Simulator на ВСЕКИ тест.
     Въпросите са без верните отговори, нищо не се праща към сървъра и не се записва; лимит DEMO_ANSWER_LIMIT отговора."""
     import random as rnd
+    if 'user_id' in session:
+        # The 10-answer demo and its sign-up popup are only for visitors without an account: a signed-in user gets the normal page (access by plan)
+        mode = request.args.get('mode', 'simulator')
+        if mode == 'simulator':
+            return redirect(url_for('test_taking.simulator', test_id=test_id))
+        return redirect(url_for('test_taking.take_test', test_id=test_id, shuffle='true' if mode == 'mix' else None))
     test = Test.query.get_or_404(test_id)
     mode = request.args.get('mode', 'simulator')
     if mode not in DEMO_MODES:

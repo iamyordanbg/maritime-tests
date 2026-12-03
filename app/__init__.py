@@ -106,6 +106,11 @@ def create_app(config_name=None):
         return dict(device_policy_notice=DEVICE_POLICY_NOTICE)
 
     @app.context_processor
+    def inject_free_plan_days():
+        from app.services.plans import FREE_PLAN      # single source of truth for the Free plan length (services/plans.py)
+        return dict(free_plan_days=FREE_PLAN['days'])
+
+    @app.context_processor
     def inject_turnstile():
         from app.services.turnstile import site_key
         return dict(turnstile_site_key=site_key())

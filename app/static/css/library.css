@@ -23,7 +23,6 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 .lib-dml { display: flex; align-items: center; gap: 12px; padding: 11px 16px; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background 0.15s; cursor: pointer; }
 .lib-dml:hover { background: rgba(232, 160, 32, 0.1); }
 .lib-dml.dim { opacity: 0.35; cursor: default; pointer-events: none; }
-.lib-dml.dim-click { opacity: 0.35; cursor: pointer; pointer-events: auto; }
 .lib-dmi { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
 .lib-dmt { font-size: 13px; font-weight: 600; color: #fff; margin: 0; }
 .lib-dms { font-size: 10px; color: rgba(255, 255, 255, 0.4); margin: 2px 0 0; }
@@ -34,11 +33,6 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
   padding: 2px 7px;
   border-radius: 20px;
   margin-right: 6px;
-}
-
-.lib-badge--demo {
-  background: #E8A020;
-  color: #071a2e;
 }
 
 .lib-badge--selected {
@@ -311,10 +305,6 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
   margin-right: 6px;
 }
 
-.lib-search-badge--demo {
-  background: #E8A020;
-  color: #071a2e;
-}
 
 .lib-search-badge--category {
   background: rgba(67, 158, 178, 0.2);

@@ -202,9 +202,9 @@ def test_landing_has_no_news_section_and_no_header_news_link(client):
     assert '.news-' not in css and '#news' not in css
 
 
-def test_new_signups_are_open_by_default():
+def test_new_signups_are_paused_by_default():
     src = open('app/services/registration_gate.py', encoding='utf-8').read()
-    assert 'REGISTRATIONS_PAUSED = False' in src
+    assert 'REGISTRATIONS_PAUSED = True' in src
 
 
 def test_contact_is_a_standard_popup_without_the_support_center_note(client):

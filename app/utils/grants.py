@@ -264,7 +264,7 @@ def find_active_grant_for_test(user, test_id, now=None):
     са изчерпани, връща (произволен) от тях — за коректно съобщение
     "лимитът е изчерпан".
 
-    Връща grant обект или None (напр. free план, demo тест, или тест извън
+    Връща grant обект или None (напр. free план или тест извън
     всеки grant).
     """
     from datetime import datetime
@@ -273,11 +273,6 @@ def find_active_grant_for_test(user, test_id, now=None):
     from app.models.gold_grant import GoldGrant
     from app.models.promo_grant import PromoGrant
     from app.models.plan_grant import PlanGrant
-    from app.models.test import Test
-
-    test = Test.query.get(test_id)
-    if test and test.is_demo:
-        return None  # demo — извън grant системата изцяло, винаги свободен
 
     gold_grants = (GoldGrant.query
                    .filter(GoldGrant.user_id == user.id, GoldGrant.expires_at > now)
@@ -331,11 +326,6 @@ def find_any_grant_ever_for_test(user, test_id):
     """
     from app.models.gold_grant import GoldGrant
     from app.models.plan_grant import PlanGrant
-    from app.models.test import Test
-
-    test = Test.query.get(test_id)
-    if test and test.is_demo:
-        return None
 
     gold_grants = GoldGrant.query.filter_by(user_id=user.id).all()
     plan_grants = PlanGrant.query.filter_by(user_id=user.id, library_test_id=test_id).all()

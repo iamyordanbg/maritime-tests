@@ -239,6 +239,6 @@ window.SIMULATOR_DATA = {
 <script src="{{ static_url('js/image-lightbox.js') }}"></script>
 <script src="{{ static_url('js/option-image.js') }}"></script>
 <script src="{{ static_url('js/simulator.js') }}"></script>
-<script src="{{ static_url('js/demo-limit.js') }}"></script>
+{% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 {% endblock %}

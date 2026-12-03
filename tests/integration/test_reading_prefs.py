@@ -14,7 +14,7 @@ AJAX = {'X-Requested-With': 'XMLHttpRequest'}
 def env_test(db):
     import json
     from app.models.test import Test
-    t = Test(title='RP', level='Operational Level', category='deck', is_demo=True,
+    t = Test(title='RP', level='Operational Level', category='deck', is_demo=False,
              questions_json=json.dumps([{'id': 1, 'question': 'Q', 'options': [{'text': 'a', 'isCorrect': True}]}]))
     db.session.add(t)
     db.session.commit()
@@ -29,6 +29,14 @@ def logged(client, db, free_user):
     yield free_user
     u = User.query.get(free_user.id)
     u.pref_theme, u.pref_bg_brightness, u.pref_font_weight = 'light', 5, 5
+    db.session.commit()
+
+
+def _select_for_free_user(db, user, test_id):
+    """The Free user opens a test only when it is the one selected in the Library (no test is free for everybody any more)."""
+    from datetime import datetime
+    u = User.query.get(user.id)
+    u.library_test_id, u.library_selected_at = test_id, datetime.utcnow()
     db.session.commit()
 
 
@@ -62,6 +70,7 @@ def test_reset_restores_all(client, logged):
 
 
 def test_theme_is_rendered_server_side_on_every_mode(client, db, logged, env_test):
+    _select_for_free_user(db, logged, env_test)
     _set(client, theme='light')
     for path in (f'/test/{env_test}', f'/test/{env_test}/simulator'):
         html = client.get(path).get_data(as_text=True)
@@ -80,6 +89,7 @@ def test_image_size_default_persist_invalid_and_reset(client, logged):
 
 
 def test_image_size_slider_is_in_the_panel_of_test_and_simulator(client, db, logged, env_test):
+    _select_for_free_user(db, logged, env_test)
     for path in (f'/test/{env_test}', f'/test/{env_test}/simulator'):
         html = client.get(path).get_data(as_text=True)
         assert html.count('id="imgSizeSlider"') == 1, path

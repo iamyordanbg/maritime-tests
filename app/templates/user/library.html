@@ -71,7 +71,7 @@
   <div class="modal lib-upgrade-modal">
     <div class="lib-upgrade-icon">⭐</div>
     <div class="lib-modal-title">Higher plan needed</div>
-    <p id="upgradeModalText" class="lib-modal-text">Your Free plan allows access to only 1 test for 1 week. To unlock all tests without limits, choose a paid subscription.</p>
+    <p id="upgradeModalText" class="lib-modal-text">Your Free plan allows access to only 1 test for {{ free_plan_days }} days. To unlock all tests without limits, choose a paid subscription.</p>
     <div class="lib-modal-btn-row">
       <button data-on-click='[["closeUpgradePopup"]]' class="lib-modal-btn lib-modal-btn--secondary lib-modal-btn--upgrade">Close</button>
       <button data-on-click='[["closeUpgradePopup"],["openPlansModal"]]' class="lib-modal-btn lib-modal-btn--primary lib-modal-btn--upgrade">Upgrade →</button>
@@ -85,7 +85,7 @@
       <i class="fa-solid fa-bookmark"></i>
     </div>
     <div class="lib-modal-title">You selected <span id="testName" class="lib-modal-highlight"></span></div>
-    <p class="lib-modal-text lib-modal-text--tight">You'll be able to solve 1 simulator test per day for 1 week.</p>
+    <p class="lib-modal-text lib-modal-text--tight">You'll be able to solve 1 simulator test per day for {{ free_plan_days }} days.</p>
     <p class="lib-modal-device-note"><i class="fa-solid fa-mobile-screen-button"></i> {{ device_policy_notice }}</p>
     <p class="lib-modal-eyebrow">Confirm your selection</p>
     <div class="lib-modal-btn-row">

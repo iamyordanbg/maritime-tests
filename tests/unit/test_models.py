@@ -91,8 +91,8 @@ class TestUserCanAccessTest:
     def test_active_user_can_access_any_test(self, basic_user, regular_test):
         assert user_can_access_test(basic_user, regular_test)
 
-    def test_free_user_can_access_demo(self, free_user, demo_test):
-        assert user_can_access_test(free_user, demo_test)
+    def test_demo_flag_opens_nothing_for_a_free_user(self, free_user, demo_test):
+        assert not user_can_access_test(free_user, demo_test)       # access is by plan only; the old "demo test" flag is ignored
 
     def test_free_user_cannot_access_regular(self, free_user, regular_test):
         assert not user_can_access_test(free_user, regular_test)

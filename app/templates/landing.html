@@ -336,6 +336,17 @@
   </div>
 </div>
 
+<!-- Demo limit popup: only for visitors without an account, after the 10th answer in the public demo (js/demo-limit-popup.js); same shared popup design -->
+<div id="demoLimitModal" class="auth-overlay" data-on-click='[["!ifSelf","closeDemoLimitPopup"]]'>
+  <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="demoLimitTitle" aria-describedby="demoLimitText">
+    <button data-on-click='[["closeDemoLimitPopup"]]' class="auth-close-btn" aria-label="Close">✕</button>
+    <div class="dn-icon" aria-hidden="true">!</div>
+    <h2 id="demoLimitTitle" class="auth-title">Demo limit reached</h2>
+    <p id="demoLimitText" class="auth-subtitle dn-text">You have answered <span id="demoLimitCount"></span> questions in the demo. To continue with the study plan, create an account and choose a suitable subscription. It unlocks all tests, your results and the review of every answer.</p>
+    <button type="button" id="demoLimitRegister" class="auth-submit-btn" data-on-click='[["closeDemoLimitPopup"],["openRegisterModal"]]'>Create account</button>
+  </div>
+</div>
+
 <!-- Contact popup: same shared popup design as the notice popups; js/landing-notice.js -->
 <div id="contactModal" class="auth-overlay" data-on-click='[["!ifSelf","closeContactModal"]]'>
   <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="contactTitle">

@@ -159,7 +159,7 @@ def _submit_test_impl(test_id):
         error, message, skip_quota = submit_decision(user, test_id)
         if error:
             return jsonify({'error': error, 'message': message}), 403
-    if user and not user.is_admin and not test.is_demo and user.has_active_plan() and not skip_quota:
+    if user and not user.is_admin and user.has_active_plan() and not skip_quota:
         from app.utils.grants import test_access_lock
         locked, owning_grant = test_access_lock(user, test_id)
         if locked:

@@ -111,9 +111,8 @@ def user_can_access_test(user, test) -> bool:
 
     Матрица:
         admin / активен план (PlanGrant/GoldGrant/PromoGrant) → всички тестове
-        demo тест             → всеки (включително free без избор)
         free с library избор  → само избраният тест в активен прозорец
-        free без избор        → само демо тестове
+        free без избор        → нищо
 
     ВАЖНО: гейтва по user.has_active_plan() (expires_at-базирана проверка
     на реалните grant записи), НЕ по is_active_user()/user.is_active -
@@ -147,7 +146,7 @@ def user_can_access_test(user, test) -> bool:
                 for g in grants:
                     allowed_ids.update(g.test_id_list())
                 if test.id not in allowed_ids:
-                    return getattr(test, "is_demo", False)
+                    return False
             # ако няма нито един активен grant (легаси данни отпреди GoldGrant) —
             # пада обратно към старото поле за обратна съвместимост
             elif getattr(user, "gold_test_ids", None):
@@ -157,10 +156,7 @@ def user_can_access_test(user, test) -> bool:
                 except Exception:
                     legacy_ids = set()
                 if legacy_ids and test.id not in legacy_ids:
-                    return getattr(test, "is_demo", False)
-        return True
-
-    if getattr(test, "is_demo", False):
+                    return False
         return True
 
     # Free план — проверяваме library прозореца

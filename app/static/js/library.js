@@ -56,41 +56,17 @@ var ENGINE_RATINGS = [
   {id:'er1',label:'Oiler · Motorman · Wiper',stripes:0,level:'rating_engine'}
 ];
 
-function buildLibDD(tid, isPremiumUser, isDemoTest, simLabel) {
-  // Demo тест = "Simulator only" (виж landing.html cmp-таблицата и
-  // demo.js renderTestCard) - Test/Mix/Mistakes ВИНАГИ заключени за demo,
-  // независимо дали потребителят е premium - демото е upsell преглед, не
-  // пълноценен режим. freeMode тук форсира заключения вид за Test/Mix/
-  // Mistakes и за demo тестове, огледално на landing демо картата.
-  var freeMode = !isPremiumUser || isDemoTest;
+function buildLibDD(tid, simLabel) {
+  // The dropdown of a Free-plan card: Test / Mix / Mistakes are for paid plans (dimmed), the Simulator opens the normal simulator
+  // of the selected test (1 per day); when today's simulator is already used a small inline toast explains it instead of a page that sends the user back.
   var rows = '';
-  // Test
-  rows += freeMode
-    ? '<div class="lib-dml dim"><span class="lib-dmi">📝</span><div><p class="lib-dmt">Test</p><p class="lib-dms">'+(isDemoTest?'Subscription required':'All questions in order')+'</p></div></div>'
-    : '<a href="/test/'+tid+'" class="lib-dml"><span class="lib-dmi">📝</span><div><p class="lib-dmt">Test</p><p class="lib-dms">All questions in order</p></div></a>';
-  // Mix
-  rows += freeMode
-    ? '<div class="lib-dml dim"><span class="lib-dmi">🔀</span><div><p class="lib-dmt">Mix</p><p class="lib-dms">'+(isDemoTest?'Subscription required':'Questions shuffled')+'</p></div></div>'
-    : '<a href="/test/'+tid+'?shuffle=true" class="lib-dml"><span class="lib-dmi">🔀</span><div><p class="lib-dmt">Mix</p><p class="lib-dms">Questions shuffled</p></div></a>';
-  // Mistakes — заключено за demo (огледално на landing), dim-click за free,
-  // активен за premium non-demo (errors се проверяват при клик)
-  rows += freeMode
-    ? '<div class="lib-dml dim"><span class="lib-dmi">❌</span><div><p class="lib-dmt">Mistakes</p><p class="lib-dms">'+(isDemoTest?'Subscription required':'Only questions you got wrong')+'</p></div></div>'
-    : '<div class="lib-dml dim-click" data-tid="'+tid+'" onclick="libMistakesClick(this)"><span class="lib-dmi">❌</span><div><p class="lib-dmt">Mistakes</p><p class="lib-dms">Only questions you got wrong</p></div></div>';
-  // Simulator — винаги активен, ОСВЕН за Free план потребител, който вече
-  // е изчерпал дневния си лимит (1 симулатор/ден) за истински (не demo)
-  // тест - вместо навигация към страница, която веднага го връща назад,
-  // показваме малък inline toast директно тук ("Daily limit reached").
-  // За DEMO тест води към /demo/test/.../mode=simulator (същия "upsell"
-  // flow като landing страницата - показва прост резултат + бутон
-  // "Choose Subscription", НЕ пълен детайлен report), не към обикновения
-  // /test/.../simulator (логнат, с пълен report) - демо трябва да подтиква
-  // към абонамент, дори за вече логнат потребител, достигнал го от Library.
-  var simUrl = isDemoTest ? ('/demo/test/'+tid+'?mode=simulator') : ('/test/'+tid+'/simulator');
-  var simLimitReached = !isDemoTest && !isPremiumUser && LIB.simulator_available_today === false;
+  rows += '<div class="lib-dml dim"><span class="lib-dmi">📝</span><div><p class="lib-dmt">Test</p><p class="lib-dms">All questions in order</p></div></div>';
+  rows += '<div class="lib-dml dim"><span class="lib-dmi">🔀</span><div><p class="lib-dmt">Mix</p><p class="lib-dms">Questions shuffled</p></div></div>';
+  rows += '<div class="lib-dml dim"><span class="lib-dmi">❌</span><div><p class="lib-dmt">Mistakes</p><p class="lib-dms">Only questions you got wrong</p></div></div>';
+  var simLimitReached = LIB.simulator_available_today === false;
   rows += simLimitReached
     ? '<div class="lib-dml lib-ddm-simulator" onclick="showLibInlineToast(event,\'Daily Limit Reached\',\'Your Free plan allows 1 simulator test per day. Please try again tomorrow.\')"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+simLabel+'</p></div></div>'
-    : '<a href="'+simUrl+'" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+simLabel+'</p></div></a>';
+    : '<a href="/test/'+tid+'/simulator" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+simLabel+'</p></div></a>';
 
   return '<div class="ddm lib-ddm">'
     + '<div class="lib-ddm-header"><p class="lib-ddm-header-title">Choose Mode</p></div>'
@@ -110,21 +86,11 @@ function renderCard(t){
     // Активиране на НОВ Gold/Custom код в момента (избор на 1-ви/2-ри тест
     // за самата активация) - отделен, еднократен flow, не browsing на вече
     // активна библиотека, затова остава непроменен: "Are you sure..."
-    // confirm през selectLibraryTest(), с изключение на demo тестовете,
-    // които директно отварят dropdown-а.
-    var pbadge = sel
-      ? '<span class="lib-badge lib-badge--selected">✓ SELECTED</span>'
-      : t.is_demo
-        ? '<span class="lib-badge lib-badge--demo">DEMO</span>'
-        : '';
+    // confirm през selectLibraryTest().
+    var pbadge = sel ? '<span class="lib-badge lib-badge--selected">✓ SELECTED</span>' : '';
     var pCardClass = sel ? 'lib-card--selected' : 'lib-card--premium';
     var pBtn;
-    if (t.is_demo) {
-      pBtn = '<div class="lib-dd-wrap">'
-        + '<button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">Open ▾</button>'
-        + buildLibDD(t.id, false, t.is_demo, t.simulator_label)
-        + '</div>';
-    } else if (sel && !LIB.awaiting_selection) {
+    if (sel && !LIB.awaiting_selection) {
       pBtn = '<button onclick="window.location.href=DASHBOARD_URL" class="lib-btn lib-btn--load">Load</button>';
     } else {
       pBtn = '<button onclick="selectLibraryTest('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">Load</button>';
@@ -138,25 +104,21 @@ function renderCard(t){
 
   if (LIB.is_premium) {
     // Тест, който НЕ е избран/активен за конкретния платен потребител и
-    // не е demo -> визуално ЗАКЛЮЧЕН (бледа карта, бадж "Premium", Load
+    // -> визуално ЗАКЛЮЧЕН (бледа карта, бадж "Premium", Load
     // бутон води към цените на плановете - upsell за допълнителен тест).
-    // Demo тестовете се държат точно както в самата demo секция - директен
-    // dropdown достъп (Test/Mix/Mistakes/Simulator), без нужда от избор.
     // Избраният/активен тест -> само зелен цвят на картата (без бадж
     // текст), Load отвежда директно към dashboard-а на потребителя.
     // Платен план, който още чака свой тест (LIB.has_unassigned_plan_grant):
     // нищо не се заключва - картите са отворени (зелен Load) за първия избор.
     var canPick = !!LIB.has_unassigned_plan_grant;
-    var pLocked = !sel && !t.is_demo && !canPick;
-    var pOpen = !sel && !t.is_demo && canPick;
+    var pLocked = !sel && !canPick;
+    var pOpen = !sel && canPick;
 
     var pbadge = sel
       ? ''
-      : t.is_demo
-        ? '<span class="lib-badge lib-badge--demo">DEMO</span>'
-        : pLocked
-          ? '<span class="lib-badge lib-badge--premium">Premium</span>'
-          : '';
+      : pLocked
+        ? '<span class="lib-badge lib-badge--premium">Premium</span>'
+        : '';
     var pCardClass = sel
       ? 'lib-card--selected'
       : pLocked
@@ -165,12 +127,7 @@ function renderCard(t){
           ? 'lib-card--open'
           : 'lib-card--premium';
     var pBtn;
-    if (t.is_demo) {
-      pBtn = '<div class="lib-dd-wrap">'
-        + '<button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">Open ▾</button>'
-        + buildLibDD(t.id, true, t.is_demo, t.simulator_label)
-        + '</div>';
-    } else if (pLocked) {
+    if (pLocked) {
       pBtn = '<button onclick="openUpgradePopup(\'This test is not included in your current plan. Choose a suitable plan to unlock it.\')" class="lib-btn lib-btn--locked">Load</button>';
     } else if (sel) {
       // Тестът е вече зареден в плана - Библиотеката е само информативна, без повторен избор.
@@ -185,17 +142,15 @@ function renderCard(t){
       +'</div>'+pBtn+'</div>';
   }
 
-  // ----- Free-план поток (непроменено legacy поведение, демо включено) -----
-  var locked = LIB.window_active && !sel && !t.is_demo;
+  // ----- Free-план поток -----
+  var locked = LIB.window_active && !sel;
 
   // Бадж
   var badge = sel
     ? '<span class="lib-badge lib-badge--selected">✓ SELECTED</span>'
-    : t.is_demo
-      ? '<span class="lib-badge lib-badge--demo">DEMO</span>'
-      : locked
-        ? '<span class="lib-badge lib-badge--locked-premium">🔒 PREMIUM</span>'
-        : '';
+    : locked
+      ? '<span class="lib-badge lib-badge--locked-premium">🔒 PREMIUM</span>'
+      : '';
 
   // Цвят на картата
   var cardClass = sel
@@ -208,18 +163,18 @@ function renderCard(t){
   if (locked) {
     // Заключен — само Premium бутон без dropdown
     btn = '<button onclick="openUpgradePopup()" class="lib-btn lib-btn--locked">Open</button>';
-  } else if (!LIB.window_active && !t.is_demo && !sel) {
-    // Няма активен прозорец и не е demo → Load за избор на тест
+  } else if (!LIB.window_active && !sel) {
+    // Няма активен прозорец → Load за избор на тест
     btn = '<button onclick="openModal('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">Load</button>';
   } else {
-    // Demo или избран/свободен (free) → бутон с dropdown (само за демо преглед)
+    // Избран тест (free) → бутон с dropdown
     var label = 'Open';
     // Заредения (sel) тест, чийто дневен лимит на симулатора вече е
     // изчерпан - кликването на "Open" вече НЕ отваря dropdown-а изобщо,
     // а директно показва известие за дневния лимит + препратка към избор
     // на план, вместо потребителят да трябва да влиза в Choose Mode и чак
     // после да научи от Simulator опцията.
-    var simLimitReachedForCard = sel && !t.is_demo && LIB.simulator_available_today === false;
+    var simLimitReachedForCard = sel && LIB.simulator_available_today === false;
     if (simLimitReachedForCard) {
       btn = '<button onclick="showLibInlineToast(event,\'Daily Limit Reached\',\'Your Free plan allows 1 simulator test per day. If you want full access, please choose a suitable plan for your needs.\')" class="lib-btn lib-btn--load">'
         + label + '</button>';
@@ -228,7 +183,7 @@ function renderCard(t){
         + '<button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">'
         + label
         + '</button>'
-        + buildLibDD(t.id, false, t.is_demo, t.simulator_label)
+        + buildLibDD(t.id, t.simulator_label)
         + '</div>';
     }
   }
@@ -410,7 +365,7 @@ function confirmSelect(){
 
 function openUpgradePopup(text){
   var t = document.getElementById('upgradeModalText');
-  if (t) t.textContent = text || 'Your Free plan allows access to only 1 test for 1 week. To unlock all tests without limits, choose a paid subscription.';
+  if (t) { if (!t.dataset.defaultText) t.dataset.defaultText = t.textContent; t.textContent = text || t.dataset.defaultText; }      // the default text is the one in library.html (it carries the Free plan length)
   document.getElementById('upgradeOverlay').style.display='flex';
 }
 function closeUpgradePopup(){
@@ -473,9 +428,7 @@ function filterTests(q){
         }
         el.innerHTML = '';
         found.forEach(function(t){
-          var badge = t.is_demo
-            ? '<span class="lib-search-badge lib-search-badge--demo">DEMO</span>'
-            : '<span class="lib-search-badge lib-search-badge--category">' + (t.category||'').toUpperCase() + '</span>';
+          var badge = '<span class="lib-search-badge lib-search-badge--category">' + (t.category||'').toUpperCase() + '</span>';
           var item = document.createElement('div');
           item.setAttribute('data-id', t.id);
           item.className = 'lib-search-item';
@@ -586,29 +539,6 @@ function libToggleDD(btn) {
   dd.style.display = 'block';
   dd.style.visibility = 'visible';
   _activeDD = dd;
-}
-
-// Mistakes клик — проверява дали има грешки
-async function libMistakesClick(el) {
-  var tid = el.getAttribute('data-tid');
-  if (!tid) return;
-  await loadErrorsData(parseInt(tid));
-  if (ERRORS_DATA[parseInt(tid)]) {
-    window.location.href = '/test/'+tid+'/mistakes';
-  } else {
-    el.innerHTML = '<span class="lib-dmi">❌</span><div><p class="lib-dmt lib-dmt--muted">No mistakes yet</p><p class="lib-dms">Solve at least 2 tests</p></div>';
-    setTimeout(function(){ document.querySelectorAll('.lib-ddm').forEach(function(d){d.style.display='none';}); }, 1800);
-  }
-}
-
-// helpers за errors статус
-var ERRORS_DATA = {};
-async function loadErrorsData(testId) {
-  try {
-    const res = await fetch('/dashboard/test-errors-status?test_id=' + testId);
-    const data = await res.json();
-    ERRORS_DATA[testId] = data.has_errors;
-  } catch(e) { ERRORS_DATA[testId] = false; }
 }
 
 // ── Обобщен (generic) inline toast за библиотеката - параметризиран по
