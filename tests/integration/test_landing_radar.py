@@ -92,3 +92,9 @@ def test_demo_cards_show_country_mark_but_library_does_not(client):
     assert html.count('class="dept-country">BG<') == 4
     assert 'dept-country.css' in html
     assert 'style=' not in html.split('id="libFlow"')[1].split('id="deptSelect"')[0]
+
+
+def test_demo_deck_header_names_the_bulgarian_administration(client):
+    html = client.get('/demo').get_data(as_text=True)
+    assert 'Въпроси от МА България за палубна команда' in html
+    assert 'Deck Department' not in html
