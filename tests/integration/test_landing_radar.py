@@ -99,3 +99,9 @@ def test_demo_deck_header_names_the_bulgarian_administration(client):
     html = client.get('/demo').get_data(as_text=True)
     assert 'Questions from the Bulgarian Maritime Administration for deck command staff' in html
     assert 'Deck Department' not in html
+
+
+def test_demo_dept_titles_have_phone_short_form(client):
+    html = client.get('/demo').get_data(as_text=True)
+    assert '<span class="dept-title-short">Deck</span>' in html
+    assert '<span class="dept-title-short">Engine</span>' in html
