@@ -176,3 +176,10 @@ def test_phone_runs_down_to_the_slogan_on_phones_and_shows_two_tests(html):
 def test_radar_has_fewer_blips():
     js = (ROOT / 'app/static/js/radar-bg.js').read_text(encoding='utf-8')
     assert 'const SHIPS = 12;' in js
+
+
+def test_desktop_phone_is_smaller_and_hugs_the_left_edge():
+    css = (ROOT / 'app/static/css/landing-radar.css').read_text(encoding='utf-8')
+    base = [l for l in css.splitlines() if l.startswith('.lp-phone {')][0]
+    assert 'calc(35vw * 2.0556)' in base and 'left: 0;' in base and 'right: 54%' not in base
+    assert 'left: auto; right: 50%' in css   # phones keep the right-anchored layout
