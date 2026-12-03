@@ -155,3 +155,11 @@ def test_prefs_sliders_share_one_colour_in_light_sepia_ink():
     rule = [l for l in css.splitlines() if l.startswith('[data-theme="light"] .prefs-range')][0]
     assert '[data-theme="sepia"] .prefs-range' in rule and '[data-theme="ink"] .prefs-range' in rule
     assert 'accent-color:#6B7D54' in rule
+
+
+def test_prefs_accent_colour_is_the_same_in_light_sepia_ink():
+    import pathlib, re
+    css = (pathlib.Path(__file__).resolve().parents[2] / 'app/static/css/reading-theme.css').read_text()
+    for th in ('light', 'sepia', 'ink'):
+        line = [l for l in css.splitlines() if l.startswith(f'[data-theme="{th}"] .prefs-panel')][0]
+        assert '--pp-accent:#6B7D54' in line or '--pp-accent:#6b7d54' in line, th
