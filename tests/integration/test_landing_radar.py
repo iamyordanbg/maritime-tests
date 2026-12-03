@@ -96,5 +96,5 @@ def test_demo_cards_show_country_mark_but_library_does_not(client):
 
 def test_demo_deck_header_names_the_bulgarian_administration(client):
     html = client.get('/demo').get_data(as_text=True)
-    assert 'Въпроси от МА България за палубна команда' in html
+    assert 'Questions from the Bulgarian Maritime Administration for deck command staff' in html
     assert 'Deck Department' not in html
