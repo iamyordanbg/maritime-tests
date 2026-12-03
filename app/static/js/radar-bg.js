@@ -56,10 +56,8 @@
         // Тесен екран: центърът е вдясно и по-високо, телефонът се издава отляво.
         const { wide, cx, cy, R } = geometry();
         ctx.clearRect(0, 0, W, H);
-        // the dark disc is filled only inside the radar section; below it only the rings, the axes and the sweep go on (over the photo)
-        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, Hp); ctx.clip();
+        // the dark disc goes on below the radar section too; the fade at the end of frame() melts it, the rings and the sweep into the photo
         ctx.fillStyle = '#06110a'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
-        ctx.restore();
         ctx.strokeStyle = `rgba(${GREEN},0.32)`; ctx.lineWidth = 1;
         for (let k = 1; k <= 6; k++) { ctx.beginPath(); ctx.arc(cx, cy, R * k / 6, 0, 7); ctx.stroke(); }
         ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
@@ -99,6 +97,11 @@
         });
         updateLabels(t, dt, cx, cy, R, wide);
         ctx.restore();
+        if (H > Hp) {      // below the radar section the disc, the rings and the sweep fade out gradually into the photo
+            const g = ctx.createLinearGradient(0, Hp, 0, H);
+            g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,0.45)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+            ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = g; ctx.fillRect(0, Hp, W, H - Hp); ctx.restore();
+        }
     }
 
     // Info boxes: at most MAX_LABELS at once, temporary, for randomly chosen ships on the visible part of the radar.

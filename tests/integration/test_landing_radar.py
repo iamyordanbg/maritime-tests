@@ -229,4 +229,10 @@ def test_radar_rings_and_sweep_flow_on_into_the_section_below(html):
     css = (ROOT / 'app/static/css/landing-radar.css').read_text(encoding='utf-8')
     assert 'z-index: 1; pointer-events: none' in css
     js = (ROOT / 'app/static/js/radar-bg.js').read_text(encoding='utf-8')
-    assert 'ctx.rect(0, 0, W, Hp); ctx.clip()' in js and js.count('ctx.rect(0, 0, W, Hp)') == 2      # the disc fill and the ships/boxes are clipped to the radar section
+    assert 'ctx.rect(0, 0, W, Hp); ctx.clip()' in js and js.count('ctx.rect(0, 0, W, Hp)') == 1 and "'destination-out'" in js      # the ships/boxes are clipped to the radar section; the disc and the rings fade out below it
+
+
+def test_dark_radar_background_melts_into_the_photo_below():
+    css = (ROOT / 'app/static/css/landing-modes.css').read_text(encoding='utf-8')
+    rule = css.split('.modes-shade::after')[1].split('}')[0]
+    assert 'linear-gradient(to bottom, #040a14' in rule and 'rgba(4,10,20,0) 100%' in rule and 'top: 0' in rule
