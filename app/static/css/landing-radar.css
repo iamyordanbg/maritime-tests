@@ -55,7 +55,7 @@
 @media (max-width: 899px) {
   .radar-sec { --hdr: 62px; grid-template-columns: 1fr; }
   .radar-in { padding: 10px 16px 5svh; }
-  .lp-phone { --ph: calc((100svh - var(--hdr)) * 0.8); right: 22%; top: calc(var(--hdr) + 3%); transform: none; --m1: 44%; --m2: 66%; }
+  .lp-phone { --ph: min(calc((100svh - var(--hdr)) * 0.8), calc(54vw * 2.0556)); right: 50%; top: calc(var(--hdr) + 3%); transform: none; --m1: 44%; --m2: 66%; }   /* phone fills the left half (right edge at the screen centre, a sliver may bleed off the left edge) - same on every phone / tablet width and height */
   .radar-slogan { margin-top: 14px; }
 }
 @media (max-width: 899px) and (max-height: 600px) {

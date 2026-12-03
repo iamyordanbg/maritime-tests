@@ -130,3 +130,15 @@ def test_phone_layouts_history_all_mistakes_and_library_flag():
     assert 'minmax(min(380px, 100%), 1fr)' in am and 'overflow-wrap: anywhere' in am
     lib = (root / 'templates' / 'user' / 'library.html').read_text(encoding='utf-8')
     assert "tonnage_flow('showDept', 'fi', true)" in lib and 'dept-country.css' in lib
+
+
+def test_landing_loads_the_demo_limit_popup_script(client):
+    html = client.get('/').get_data(as_text=True)
+    assert 'js/demo-limit-popup.js' in html
+
+
+def test_phone_mock_sits_in_the_left_half_on_phones_and_tablets():
+    import pathlib
+    css = (pathlib.Path(__file__).resolve().parents[2] / 'app' / 'static' / 'css' / 'landing-radar.css').read_text(encoding='utf-8')
+    block = css.split('@media (max-width: 899px) {')[1].split('}')[0:3]
+    assert any('right: 50%' in b for b in block)
