@@ -64,8 +64,9 @@
   .radar-sec { min-height: 600px; }
 }
 
-/* Desktop: the radar shows only on the right half; the left half stays plain background behind the phone */
-@media (min-width: 900px) { .radar-canvas { -webkit-clip-path: inset(0 0 0 46%); clip-path: inset(0 0 0 46%); } }
+/* Desktop / laptop */
+/* (the radar runs under the phone as well; the phone is slightly see-through so it only hints at the radar behind it) */
+@media (min-width: 900px) { .lp-phone { background: rgba(11,19,43,0.84); } }
 
 /* Desktop: the slogan sits on the right half (over the radar) and is a bit larger */
 @media (min-width: 900px) {

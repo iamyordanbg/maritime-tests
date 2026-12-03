@@ -183,3 +183,9 @@ def test_desktop_phone_is_smaller_and_hugs_the_left_edge():
     base = [l for l in css.splitlines() if l.startswith('.lp-phone {')][0]
     assert 'calc(35vw * 2.0556)' in base and 'left: 0;' in base and 'right: 54%' not in base
     assert 'left: auto; right: 50%' in css   # phones keep the right-anchored layout
+
+
+def test_desktop_radar_runs_under_a_slightly_transparent_phone():
+    css = (ROOT / 'app/static/css/landing-radar.css').read_text(encoding='utf-8')
+    assert 'clip-path: inset(0 0 0 46%)' not in css
+    assert '@media (min-width: 900px) { .lp-phone { background: rgba(11,19,43,0.84); } }' in css
