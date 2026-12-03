@@ -16,29 +16,32 @@
         <div class="flex-1 overflow-y-auto px-6 pb-4">
             <main class="am-main">
                 <a href="{{ url_for('all_mistakes.all_mistakes_page') }}" class="am-back">&larr; All Mistakes</a>
-                <div class="am-empty am-offer">
-                    {% if not_in_plan %}
-                    <p class="am-empty-title">All Mistakes is not included in your plan</p>
-                    <p class="am-card-level">{{ test.title }}</p>
-                    <p class="am-empty-text">Your mistakes are being collected. To view and solve them, unlock All Mistakes for this test:</p>
-                    {% else %}
-                    <p class="am-empty-title">Your subscription for this test has ended</p>
-                    <p class="am-card-level">{{ test.title }}</p>
-                    <p class="am-empty-text">You can still review your mistakes with the correct answers. To solve them again, unlock All Mistakes for this test:</p>
-                    {% endif %}
-                    <ul class="am-offer-list">
-                        <li>{{ cfg.days }} days of access to the All Mistakes test of this test</li>
-                        <li>{{ cfg.tests_quota }} solves included &ndash; every solve counts</li>
-                    </ul>
-                    <p class="am-price">{{ '%.2f'|format(cfg.price) }} &euro;</p>
-                    <form method="post" action="{{ url_for('all_mistakes.checkout', test_id=test.id) }}">
-                        <button type="submit" class="am-btn">Unlock for {{ '%.2f'|format(cfg.price) }} &euro;</button>
-                    </form>
-                    {% if not not_in_plan %}<a href="{{ url_for('all_mistakes.review_all_mistakes', test_id=test.id) }}" class="am-btn am-btn--ghost">Just view answers</a>{% endif %}
-                </div>
             </main>
         </div>
     </div>
 </div>
+<div id="amUnlockModal" class="auth-overlay" data-href="{{ url_for('all_mistakes.all_mistakes_page') }}" data-on-click='[["!ifSelf","closeAmUnlock"]]'>
+  <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="amUnlockTitle">
+    <a href="{{ url_for('all_mistakes.all_mistakes_page') }}" class="auth-close-btn" aria-label="Close">&#10005;</a>
+    <div class="dn-icon" aria-hidden="true">!</div>
+    {% if not_in_plan %}
+    <h2 id="amUnlockTitle" class="auth-title">All Mistakes is not included in your plan</h2>
+    <p class="auth-subtitle dn-text"><strong>{{ test.title }}</strong><br>Your mistakes are being collected. To view and solve them, unlock All Mistakes for this test:</p>
+    {% else %}
+    <h2 id="amUnlockTitle" class="auth-title">Your subscription for this test has ended</h2>
+    <p class="auth-subtitle dn-text"><strong>{{ test.title }}</strong><br>You can still review your mistakes with the correct answers. To solve them again, unlock All Mistakes for this test:</p>
+    {% endif %}
+    <ul class="am-offer-list">
+        <li>{{ cfg.days }} days of access to the All Mistakes test of this test</li>
+        <li>{{ cfg.tests_quota }} solves included &ndash; every solve counts</li>
+    </ul>
+    <p class="am-price">{{ '%.2f'|format(price) }} &euro;</p>
+    <form method="post" action="{{ url_for('all_mistakes.checkout', test_id=test.id) }}">
+        <button type="submit" class="auth-submit-btn">Unlock for {{ '%.2f'|format(price) }} &euro;</button>
+    </form>
+    {% if not not_in_plan %}<a href="{{ url_for('all_mistakes.review_all_mistakes', test_id=test.id) }}" class="dn-secondary-btn am-unlock-link">Just view answers</a>{% endif %}
+  </div>
+</div>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
+<script src="{{ static_url('js/all-mistakes-unlock.js') }}"></script>
 {% endblock %}

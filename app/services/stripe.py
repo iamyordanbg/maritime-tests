@@ -183,8 +183,8 @@ def _handle_checkout_completed(session: dict) -> tuple[bool, str]:
         if plan_name == 'all_mistakes':
             # Платен достъп до решаване на All Mistakes за един тест (не е абонаментен план).
             from app.services.all_mistakes_pass import grant_pass
-            from app.services.plans import ALL_MISTAKES
-            pay_row = _record_payment(user, plan_name, session, amount=ALL_MISTAKES['price'])
+            from app.services.all_mistakes_pass import price_for
+            pay_row = _record_payment(user, plan_name, session, amount=price_for(metadata.get('am_kind')))
             db.session.flush()
             test_id = int(metadata.get('test_id') or 0)
             if not test_id:

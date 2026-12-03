@@ -174,7 +174,8 @@ PLANS = {
 ALL_MISTAKES = {
     'name':         'All Mistakes access',
     'description':  '1 month access to solve the All Mistakes test of one test',
-    'price':        9.99,
+    'price':        9.99,   # подновяване: абонаментът на теста е изтекъл (Plus/Gold)
+    'price_offer':  19.99,  # плановете без функцията (Basic): доплащане за достъп
     'currency':     'eur',
     'days':         30,    # продължителност на платения достъп
     'tests_quota':  100,   # решавания, включени в платения достъп

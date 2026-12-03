@@ -121,8 +121,9 @@ def unlock_page(test_id):
     if not passes.can_buy(user, test_id):
         return redirect(url_for(PAGE))
     ent = svc.entitlement_for_test(user, test_id)
+    not_in_plan = ent['mode'] == 'offer'
     return render_template('user/all_mistakes_unlock.html', user=user, test=test, cfg=ALL_MISTAKES,
-                           not_in_plan=ent['mode'] == 'offer')
+                           not_in_plan=not_in_plan, price=passes.price_for('offer' if not_in_plan else 'renew'))
 
 
 @all_mistakes_bp.route('/all-mistakes/<int:test_id>/checkout', methods=['POST'])

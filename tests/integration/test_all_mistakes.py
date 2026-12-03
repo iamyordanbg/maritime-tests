@@ -395,7 +395,8 @@ def test_basic_offer_page_and_purchase_opens_without_ten_runs(db, client, env):
     assert passes.can_buy(u, env.test.id)
     html = client.get(f'/all-mistakes/{env.test.id}/unlock').get_data(as_text=True)
     assert 'not included in your plan' in html and 'Just view answers' not in html
-    assert f"{ALL_MISTAKES['price']:.2f}" in html and '9.99' in html
+    assert f"{ALL_MISTAKES['price_offer']:.2f}" in html and ALL_MISTAKES['price_offer'] == 19.99
+    assert 'id="amUnlockModal"' in html and 'auth-panel narrow center' in html
     passes.grant_pass(u, env.test.id)
     db.session.commit()
     ent = svc.entitlements(u)[env.test.id]
@@ -672,3 +673,22 @@ def test_admin_promo_requires_numbers_instead_of_guessing(client, db, admin_user
     assert PromoCode.query.filter_by(client_name='ACME').count() == 0
     resp = client.post('/admin/promos/create', data={**PROMO_NUMBERS, 'client_name': 'ACME', 'usage_limit_type': 'custom'})
     assert resp.status_code == 400
+
+
+def test_price_depends_on_case_and_popup_style(db, client, env, monkeypatch):
+    # Basic (offer) pays price_offer; expired Plus/Gold (review) pays the renewal price
+    u, _g = _expired_plus(db, env, 'pricecase')
+    _login(client, u)
+    html = client.get(f'/all-mistakes/{env.test.id}/unlock').get_data(as_text=True)
+    assert f"Unlock for {ALL_MISTAKES['price']:.2f}" in html and 'amUnlockModal' in html
+    assert passes.price_for('offer') == ALL_MISTAKES['price_offer'] != passes.price_for('renew') == ALL_MISTAKES['price']
+
+
+def test_offer_payment_records_offer_price(db, env, monkeypatch):
+    from app.services import stripe as stripe_service
+    monkeypatch.setattr(stripe_service, '_get_stripe_fee_and_net', lambda pi: (0.0, 0.0))
+    u = env.make_user('offerpaid')
+    sess = _paid_session(u, env.test.id, 'cs_offer')
+    sess['metadata']['am_kind'] = 'offer'
+    ok, _m = stripe_service._handle_checkout_completed(sess)
+    assert ok and Payment.query.filter_by(user_id=u.id).one().amount == ALL_MISTAKES['price_offer']

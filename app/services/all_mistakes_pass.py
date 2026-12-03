@@ -29,21 +29,28 @@ def can_buy(user, test_id):
     return ent['mode'] == 'offer' or (ent['mode'] == 'review' and am.is_open(user.id, test_id, ent))
 
 
+def price_for(kind):
+    """Цената на достъпа: kind 'offer' = планът няма функцията (Basic), иначе подновяване след изтекъл абонамент."""
+    return ALL_MISTAKES['price_offer'] if kind == 'offer' else ALL_MISTAKES['price']
+
+
 def create_checkout(user, test_id, success_url, cancel_url):
     """URL на Stripe Checkout или None при грешка."""
     from app.services.stripe import _stripe
     test = Test.query.get(test_id)
+    ent = am.entitlement_for_test(user, test_id)
+    kind = 'offer' if ent and ent['mode'] == 'offer' else 'renew'
     try:
         session = _stripe().checkout.Session.create(
             payment_method_types=['card'], mode='payment', customer_email=user.email,
             line_items=[{'price_data': {
                 'currency': ALL_MISTAKES['currency'],
-                'unit_amount': int(round(ALL_MISTAKES['price'] * 100)),
+                'unit_amount': int(round(price_for(kind) * 100)),
                 'product_data': {'name': f"MARADTEST.COM — {ALL_MISTAKES['name']}"
                                          f"{' — ' + test.title if test else ''}",
                                  'description': ALL_MISTAKES['description']},
             }, 'quantity': 1}],
-            metadata={'user_id': str(user.id), 'plan_name': PLAN_KEY, 'test_id': str(test_id)},
+            metadata={'user_id': str(user.id), 'plan_name': PLAN_KEY, 'test_id': str(test_id), 'am_kind': kind},
             success_url=success_url, cancel_url=cancel_url,
         )
         return session.url
