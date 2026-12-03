@@ -25,6 +25,15 @@ function newsClick() {
   openLandingNotice('Log in first', 'The news is available to registered users. Please log in to read it.', true);
 }
 
+// Contact popup (header / mobile menu / footer "Contact").
+function openContactModal() {
+  document.getElementById('contactModal').style.display = 'block';
+}
+
+function closeContactModal() {
+  document.getElementById('contactModal').style.display = 'none';
+}
+
 // Header "News": a visitor goes straight to the login popup; a logged-in user opens the feed.
 function newsHeaderClick() {
   if (window.LANDING_DATA.isLoggedIn) { window.location.href = '/feed'; return; }
@@ -38,5 +47,5 @@ function blogClick() {
 }
 
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') closeLandingNotice();
+  if (e.key === 'Escape') { closeLandingNotice(); closeContactModal(); }
 });

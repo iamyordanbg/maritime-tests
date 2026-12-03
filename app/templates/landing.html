@@ -38,7 +38,7 @@
   <a href="#plans">Plans</a>
   <a href="#faq">FAQ</a>
   <a href="#" data-on-click='[["newsHeaderClick"],["!prevent"]]'>News</a>
-  <a href="#" data-on-click='[["openLegalModal","contact"],["!prevent"]]'>Contact</a>
+  <a href="#" data-on-click='[["openContactModal"],["!prevent"]]'>Contact</a>
 </nav>
 
 <div class="mobile-menu" id="mobileMenu">
@@ -47,7 +47,7 @@
     <a href="#plans" data-on-click='[["closeMobileMenu"]]'>Plans</a>
     <a href="#faq" data-on-click='[["closeMobileMenu"]]'>FAQ</a>
     <a href="#" data-on-click='[["closeMobileMenu"],["newsHeaderClick"],["!prevent"]]'>News</a>
-    <a href="#" data-on-click='[["closeMobileMenu"],["openLegalModal","contact"],["!prevent"]]'>Contact</a>
+    <a href="#" data-on-click='[["closeMobileMenu"],["openContactModal"],["!prevent"]]'>Contact</a>
   </div>
   <div class="mobile-menu-btns">
     <a href="/demo" class="btn-hero btn-hero-gold" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Try free demo</a>
@@ -316,7 +316,7 @@
       <div class="f-contact"><span>✉ info@maradtest.com</span></div>
     </div>
     <div class="f-col"><h4>Platform</h4><a href="#">How it works</a><a href="#plans">Plans</a><a href="#">Demo</a><a href="#faq">FAQ</a></div>
-    <div class="f-col"><h4>Information</h4><a href="#" data-on-click='[["openLegalModal","about"],["!prevent"]]'>About us</a><a href="/feed" data-on-click='[["newsClick"],["!prevent"]]'>News</a><a href="#" data-on-click='[["blogClick"],["!prevent"]]'>Blog</a><a href="#" data-on-click='[["openLegalModal","contact"],["!prevent"]]'>Contact</a></div>
+    <div class="f-col"><h4>Information</h4><a href="#" data-on-click='[["openLegalModal","about"],["!prevent"]]'>About us</a><a href="/feed" data-on-click='[["newsClick"],["!prevent"]]'>News</a><a href="#" data-on-click='[["blogClick"],["!prevent"]]'>Blog</a><a href="#" data-on-click='[["openContactModal"],["!prevent"]]'>Contact</a></div>
     <div class="f-col"><h4>Legal</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Terms of Service</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Privacy &amp; Data</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Cookies</a></div>
   </div>
   <div class="fb"><div class="fb-copy">© 2026 MARADTEST.COM. All rights reserved.</div></div>
@@ -331,6 +331,21 @@
     <p id="landingNoticeText" class="auth-subtitle dn-text"></p>
     <button type="button" id="landingNoticeLogin" class="auth-submit-btn" data-on-click='[["landingNoticeLogin"]]'>Log in</button>
     <button type="button" id="landingNoticeOk" class="auth-submit-btn" data-on-click='[["closeLandingNotice"]]'>OK</button>
+  </div>
+</div>
+
+<!-- Contact popup: same shared popup design as the notice popups; js/landing-notice.js -->
+<div id="contactModal" class="auth-overlay" data-on-click='[["!ifSelf","closeContactModal"]]'>
+  <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+    <button data-on-click='[["closeContactModal"]]' class="auth-close-btn" aria-label="Close">✕</button>
+    <div class="dn-icon" aria-hidden="true">✉</div>
+    <h2 id="contactTitle" class="auth-title">Contact</h2>
+    <p class="auth-subtitle dn-text">For questions, suggestions or technical support — get in touch with us.</p>
+    <div class="ct-list">
+      <a class="ct-row" href="mailto:info@maradtest.com"><span class="ct-label">General enquiries</span><span class="ct-value">info@maradtest.com</span></a>
+      <a class="ct-row" href="mailto:support@maradtest.com"><span class="ct-label">Technical support</span><span class="ct-value">support@maradtest.com</span></a>
+      <div class="ct-row"><span class="ct-label">Response time</span><span class="ct-value">Within 24 hours on business days</span></div>
+    </div>
   </div>
 </div>
 

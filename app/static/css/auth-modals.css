@@ -254,7 +254,20 @@
     border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s;
 }
 .dn-secondary-btn:hover { background: #f3f4f6; }
+/* Contact popup rows (landing): label 13px + value 14px, the same sizes as the other popups */
+.ct-list { display: flex; flex-direction: column; gap: 10px; }
+.ct-row {
+    display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; text-decoration: none;
+    background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; min-height: 36px;
+}
+.ct-label { font-size: 13px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+.ct-value { font-size: 14px; font-weight: 600; color: #111827; overflow-wrap: anywhere; }
+a.ct-row:hover { background: #f3f4f6; }
+a.ct-row .ct-value { color: #6366f1; }
+@media (max-width: 480px) {
+    #contactModal .auth-panel { padding: 28px 20px 22px; max-height: 92vh; overflow-y: auto; }
+}
 @media (max-width: 480px) {
     #deviceNoticeModal .auth-panel, #maintenanceModal .auth-panel, #landingNoticeModal .auth-panel { padding: 28px 20px 22px; max-height: 92vh; overflow-y: auto; }
 }
-#deviceNoticeModal .auth-close-btn, #maintenanceModal .auth-close-btn, #landingNoticeModal .auth-close-btn { min-width: 36px; min-height: 36px; }
+#deviceNoticeModal .auth-close-btn, #maintenanceModal .auth-close-btn, #landingNoticeModal .auth-close-btn, #contactModal .auth-close-btn { min-width: 36px; min-height: 36px; }

@@ -264,8 +264,7 @@ const legalTitles = {
   terms:   'Terms of Service',
   privacy: 'Privacy & Data',
   cookies: 'Cookie Policy',
-  about:   'About us',
-  contact: 'Contact'
+  about:   'About us'
 };
 
 async function openLegalModal(type) {

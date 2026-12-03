@@ -205,3 +205,14 @@ def test_landing_has_no_news_section_and_header_news_opens_login(client):
 def test_new_signups_are_open_by_default():
     src = open('app/services/registration_gate.py', encoding='utf-8').read()
     assert 'REGISTRATIONS_PAUSED = False' in src
+
+
+def test_contact_is_a_standard_popup_without_the_support_center_note(client):
+    html = client.get('/').get_data(as_text=True)
+    box = html.split('id="contactModal"')[1].split('<!-- Legal Modals')[0]
+    assert 'class="auth-overlay"' in html.split('id="contactModal"')[1][:80] or 'auth-overlay' in html.split('id="contactModal"')[1][:80]
+    assert 'auth-panel narrow center' in box and 'dn-icon' in box
+    assert 'info@maradtest.com' in box and 'support@maradtest.com' in box and 'Within 24 hours' in box
+    assert 'Support Center' not in box and box.count('mailto:support@maradtest.com') == 1
+    assert html.count('"openContactModal"') == 3 and '"openLegalModal","contact"' not in html
+    assert client.get('/contact').status_code == 404
