@@ -9,7 +9,7 @@
     const ctx = canvas.getContext('2d');
     const GREEN = '95,217,138';
     const RANGE_NM = 12;                 // видим обхват (морски мили)
-    const SHIPS = 22;
+    const SHIPS = 12;                  // radar blips on screen (fewer = calmer)
     const KN_TO_NM_MS = 0.00003;         // on-screen NM per ms per knot
     const MAX_LABELS = 2, LABEL_MIN_MS = 6500, LABEL_MAX_MS = 9500;
     const SWEEP_SPEED = 0.0016;          // rad/ms

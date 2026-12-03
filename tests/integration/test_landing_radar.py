@@ -171,3 +171,8 @@ def test_phone_runs_down_to_the_slogan_on_phones_and_shows_two_tests(html):
     assert '--ph: calc(var(--sh) * 0.97 - var(--hdr) - 112px)' in mobile and 'font-size: calc(var(--pw) / 21.4)' in mobile
     block = html.split('id="radar"')[1].split('id="plans"')[0]
     assert block.count('class="lp-test"') == 2 and block.count('class="lp-res"') == 3
+
+
+def test_radar_has_fewer_blips():
+    js = (ROOT / 'app/static/js/radar-bg.js').read_text(encoding='utf-8')
+    assert 'const SHIPS = 12;' in js
