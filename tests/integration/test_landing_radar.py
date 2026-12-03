@@ -84,3 +84,11 @@ def test_modes_section_sits_between_radar_and_bridge(html):
         assert f + '.jpg' in block and (ROOT / 'app/static/img' / (f + '.jpg')).exists()
     css = (ROOT / 'app/static/css/landing-modes.css').read_text()
     assert 'min-height: 180svh' in css and '-0.4' in css      # 180% of the screen height, 40% overlap
+
+
+def test_demo_cards_show_country_mark_but_library_does_not(client):
+    html = client.get('/demo').get_data(as_text=True)
+    assert html.count('class="dept-flag"') == 1
+    assert html.count('class="dept-country">BG<') == 4
+    assert 'dept-country.css' in html
+    assert 'style=' not in html.split('id="libFlow"')[1].split('id="deptSelect"')[0]

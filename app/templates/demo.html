@@ -3,6 +3,7 @@
 {% block head %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="{{ static_url('css/dept-cards.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/dept-country.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/rank-badge.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/demo.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/library-tonnage.css') }}">
@@ -37,7 +38,7 @@
 
   {{ tonnage_flow.back_arrow() }}
 
-  {{ tonnage_flow.tonnage_flow('showDemoDept', 'fade-in') }}
+  {{ tonnage_flow.tonnage_flow('showDemoDept', 'fade-in', true) }}
 
   <div id="deckDept" style="display:none" class="fade-in">
     <div class="dept-head">
