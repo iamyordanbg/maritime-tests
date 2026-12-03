@@ -117,3 +117,16 @@ def test_demo_test_titles_are_one_line_on_desktop_via_css_and_shared_js():
     shared = (root / 'js' / 'library-tonnage.js').read_text(encoding='utf-8')
     assert 'function libEsc' in shared and 'function toggleLibTitle' in shared
     assert 'function libEsc' not in (root / 'js' / 'library.js').read_text(encoding='utf-8')
+
+
+def test_phone_layouts_history_all_mistakes_and_library_flag():
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[2] / 'app'
+    hist = (root / 'templates' / 'user' / 'history.html').read_text(encoding='utf-8')
+    assert hist.count('data-label=') >= 4 and 'history-action-text' in hist
+    rm = (root / 'static' / 'css' / 'results-mobile.css').read_text(encoding='utf-8')
+    assert 'tr.history-row' in rm and 'min-height: 44px' in rm and 'min-width: 36px' in rm
+    am = (root / 'static' / 'css' / 'all-mistakes.css').read_text(encoding='utf-8')
+    assert 'minmax(min(380px, 100%), 1fr)' in am and 'overflow-wrap: anywhere' in am
+    lib = (root / 'templates' / 'user' / 'library.html').read_text(encoding='utf-8')
+    assert "tonnage_flow('showDept', 'fi', true)" in lib and 'dept-country.css' in lib

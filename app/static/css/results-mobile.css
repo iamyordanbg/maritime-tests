@@ -6,3 +6,26 @@
     .history-page .text-rose-400, .dash-hist-pct.text-rose-400 { color: #F87171; }
     .history-page .bg-rose-500:not([class*="bg-rose-500/"]) { background-color: #F87171; }
 }
+
+/* History on phones: every result becomes a card (no sideways scroll) with the title on top, labelled rows, and a full-width Review button */
+.history-action-text { display: none; }
+.history-action-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; }   /* tap target >= 36px on every screen */
+.history-action-btn i { font-size: 13px !important; }
+@media (max-width: 767px) {
+    .history-table-wrap table, .history-table-wrap tbody, .history-table-wrap tr, .history-table-wrap td { display: block; width: 100%; box-sizing: border-box; }
+    .history-table-wrap thead { display: none; }
+    .history-table-wrap tbody.divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 0; }
+    .history-table-wrap tr.history-row { margin: 10px; width: auto; padding: 10px 12px; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 12px; background: rgba(11, 19, 43, 0.35); }
+    .history-table-wrap tr.history-row td { padding: 4px 0; text-align: right; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .history-table-wrap tr.history-row td[data-label]::before { content: attr(data-label); flex: 0 0 auto; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; }
+    .history-table-wrap tr.history-row td[data-label="Progress"] > div { flex: 1 1 auto; max-width: 70%; }
+    .history-table-wrap tr.history-row td.history-cell-test { display: block; text-align: left; padding-bottom: 8px; }
+    .history-table-wrap tr.history-row td.history-cell-test .history-row-title { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+    .history-table-wrap tr.history-row td.history-cell-test .history-row-muted { font-size: 11px; }
+    .history-table-wrap tr.history-row td.history-cell-action { display: block; padding-top: 10px; }
+    .history-table-wrap tr.history-row td.history-cell-action > div { display: block; }
+    .history-table-wrap tr.history-row .history-action-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; width: 100%; font-size: 12px; border-radius: 10px; }
+    .history-table-wrap tr.history-row .history-action-btn i { font-size: 13px; }
+    .history-action-text { display: inline; }
+    .history-table-wrap tr:not(.history-row) td { display: table-cell; width: auto; }
+}

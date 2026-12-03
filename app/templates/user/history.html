@@ -55,20 +55,20 @@
                     </thead>
                     <tbody class="divide-y divide-slate-700/30 text-[11px]">
                         {% for r in results %}
-                        <tr class="hover:bg-[#1C2541]/20 transition">
-                            <td class="p-3 pl-4">
+                        <tr class="history-row hover:bg-[#1C2541]/20 transition">
+                            <td class="history-cell-test p-3 pl-4">
                                 <p class="history-row-title font-bold text-white">{{ r.test.title[:45] }}{% if r.test.title|length > 45 %}...{% endif %}</p>
                                 <p class="history-row-muted text-[9px] text-slate-500 mt-0.5">{{ r.test.level }}</p>
                             </td>
-                            <td class="p-3">
+                            <td class="p-3" data-label="ID">
                                 <span class="history-id-copy text-slate-400 font-mono text-[10px] cursor-pointer" data-copy="{{ r.display_id }}" title="Click to copy">
                                     {{ r.display_id }}
                                 </span>
                             </td>
-                            <td class="p-3 font-bold {% if r.passed %}text-emerald-400{% else %}text-rose-400{% endif %}">
+                            <td class="p-3 font-bold {% if r.passed %}text-emerald-400{% else %}text-rose-400{% endif %}" data-label="Score">
                                 {{ r.score }} / {{ r.total }}
                             </td>
-                            <td class="p-3">
+                            <td class="p-3" data-label="Progress">
                                 <div class="flex items-center gap-2">
                                     <div class="flex-1 bg-[#0B132B] rounded-full h-1.5">
                                         <div class="h-1.5 rounded-full {% if r.passed %}bg-emerald-500{% else %}bg-rose-500{% endif %}"
@@ -77,19 +77,19 @@
                                     <span class="{% if r.passed %}text-emerald-400{% else %}text-rose-400{% endif %} font-bold text-[10px] w-8 text-right">{{ r.percent }}%</span>
                                 </div>
                             </td>
-                            <td class="p-3">
+                            <td class="p-3" data-label="Status">
                                 {% if r.passed %}
                                 <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Passed</span>
                                 {% else %}
                                 <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Failed</span>
                                 {% endif %}
                             </td>
-                            <td class="history-row-muted p-3 text-slate-500">{{ r.taken_at.strftime('%d.%m.%Y %H:%M') }}</td>
-                            <td class="p-3 text-right pr-4">
+                            <td class="history-row-muted p-3 text-slate-500" data-label="Date">{{ r.taken_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td class="history-cell-action p-3 text-right pr-4">
                                 <div class="flex items-center justify-end gap-1.5">
                                     <a href="{{ url_for('tests.view_result', result_id=r.id) }}" title="Review"
                                         class="history-action-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-1 px-2 rounded text-[9px] border border-slate-600/40 transition">
-                                        <i class="fa-solid fa-eye text-[9px] text-[#4CC9F0]"></i>
+                                        <i class="fa-solid fa-eye text-[9px] text-[#4CC9F0]"></i><span class="history-action-text">Review</span>
                                     </a>
                                 </div>
                             </td>
