@@ -300,3 +300,8 @@ def test_language_menu_is_a_flag_dropdown_and_the_choice_is_remembered(client):
     client.set_cookie('landing_lang', 'bg')
     assert client.get('/').status_code == 200 and client.get('/en').status_code == 200
     client.delete_cookie('landing_lang')
+
+
+def test_reviews_title_says_users_not_customers(client):
+    html = client.get('/').get_data(as_text=True)
+    assert 'Какво казват нашите потребители' in html and 'нашите клиенти' not in html
