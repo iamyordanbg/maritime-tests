@@ -280,3 +280,23 @@ def test_english_landing_is_kept_at_en_with_a_language_switch(client):
         assert 'hreflang="bg"' in page and 'hreflang="en"' in page and 'hreflang="x-default"' in page
     assert 'rel="canonical" href="' in en and '/en"' in en.split('rel="canonical"')[1][:80]
     assert '/en</loc>' in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_language_menu_is_a_flag_dropdown_and_the_choice_is_remembered(client):
+    bg = client.get('/').get_data(as_text=True)
+    head = bg.split('<header')[1].split('</header>')[0]
+    assert 'id="langBtn"' in head and 'id="langMenu"' in head and 'hidden' in head.split('id="langMenu"')[1][:80]
+    assert head.count('class="lang-flag"') == 3                      # current flag + two in the list
+    en_head = client.get('/en').get_data(as_text=True).split('<header')[1].split('</header>')[0]
+    assert 'id="langBtn"' in en_head and en_head.count('class="lang-flag"') == 3   # the picker is on both languages
+    menu = head.split('id="langMenu"')[1]
+    assert 'href="/"' in menu and 'href="/en"' in menu and 'Български' in menu and 'English' in menu
+    assert 'js/lang-switch.js' in bg and 'css/lang-switch.css' in bg
+    assert ' onclick=' not in head and '<script' not in head and '<style' not in head
+    # choosing English is remembered: "/" then opens the English landing
+    client.set_cookie('landing_lang', 'en')
+    r = client.get('/')
+    assert r.status_code == 302 and r.headers['Location'].endswith('/en')
+    client.set_cookie('landing_lang', 'bg')
+    assert client.get('/').status_code == 200 and client.get('/en').status_code == 200
+    client.delete_cookie('landing_lang')

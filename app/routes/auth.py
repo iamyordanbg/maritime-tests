@@ -172,6 +172,9 @@ def google_callback():
 
 @auth.route('/')
 def index():
+    # a visitor who picked English in the language menu gets the English landing (cookie set by js/lang-switch.js)
+    if request.cookies.get('landing_lang') == 'en' and 'user_id' not in session:
+        return redirect(url_for('auth.index_en'))
     return _landing('bg')
 
 

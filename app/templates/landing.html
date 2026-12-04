@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ static_url('css/landing-radar.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/landing-modes.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/landing-bridge.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/lang-switch.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='lighthouse-beam.css') }}">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -31,7 +32,6 @@
     MARADTEST.COM
   </a>
   <div class="topbar-btns">
-    <a href="{{ '/en' if lang == 'bg' else '/' }}" class="btn-top" style="text-decoration:none" hreflang="{{ 'en' if lang == 'bg' else 'bg' }}" lang="{{ 'en' if lang == 'bg' else 'bg' }}" aria-label="{{ 'English version' if lang == 'bg' else 'Българска версия' }}">{{ 'EN' if lang == 'bg' else 'BG' }}</a>
 {% if lang == 'bg' %}
     <button class="btn-top" data-on-click='[["openLoginModal"]]'>Вход</button>
     <a href="/demo" class="btn-top" style="text-decoration:none">Демо</a>
@@ -40,6 +40,7 @@
     <a href="/demo" class="btn-top" style="text-decoration:none">Demo</a>
 {% endif %}
   </div>
+  {% include '_landing_lang.html' %}
 {% if lang == 'bg' %}
   <button class="hamburger-btn" id="hamburgerBtn" data-on-click='[["toggleMobileMenu"]]' aria-label="Меню">
 {% else %}
@@ -80,7 +81,6 @@
 {% endif %}
   </div>
   <div class="mobile-menu-btns">
-    <a href="{{ '/en' if lang == 'bg' else '/' }}" class="btn-hero btn-hero-out" style="text-decoration:none;display:flex;align-items:center;justify-content:center" hreflang="{{ 'en' if lang == 'bg' else 'bg' }}" lang="{{ 'en' if lang == 'bg' else 'bg' }}">{{ 'English' if lang == 'bg' else 'Български' }}</a>
 {% if lang == 'bg' %}
     <a href="/demo" class="btn-hero btn-hero-gold" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Пробвай демото безплатно</a>
     <button class="btn-hero btn-hero-out" data-on-click='[["closeMobileMenu"],["openLoginModal"]]'>Вход</button>
@@ -686,6 +686,7 @@
 <script>window.LANDING_DATA = { isLoggedIn: {{ 'true' if user else 'false' }} };</script>
 <script src="{{ static_url('js/landing.js') }}" defer></script>
 <script src="{{ static_url('js/landing-notice.js') }}" defer></script>
+<script src="{{ static_url('js/lang-switch.js') }}" defer></script>
 <script src="{{ static_url('js/demo-limit-popup.js') }}" defer></script>
 <script src="{{ static_url('js/landing-steps.js') }}" defer></script>
 <script src="{{ static_url('js/radar-ships.js') }}" defer></script>
