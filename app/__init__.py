@@ -116,6 +116,11 @@ def create_app(config_name=None):
         return dict(turnstile_site_key=site_key())
 
     @app.context_processor
+    def inject_seo():
+        from app.services import seo
+        return dict(seo_absolute=seo.absolute, seo_site_description=seo.site_description, seo_site_jsonld=seo.site_jsonld)
+
+    @app.context_processor
     def inject_recaptcha():
         return dict(recaptcha_site_key=app.config.get("RECAPTCHA_SITE_KEY", ""))
 

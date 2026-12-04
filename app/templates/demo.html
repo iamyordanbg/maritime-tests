@@ -1,5 +1,7 @@
 {% extends 'layouts/base.html' %}
-{% block title %}Demo — MARADTEST.COM{% endblock %}
+{% from 'layouts/_seo_meta.html' import seo_meta with context %}
+{% block title %}Free Maritime Exam Demo Tests | MARADTEST.COM{% endblock %}
+{% block seo %}{{ seo_meta('Free Maritime Exam Demo Tests | MARADTEST.COM', 'Try free maritime exam tests without registering: deck and engine officers and ratings, with questions from the Bulgarian Maritime Administration.', '/demo') }}{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="{{ static_url('css/dept-cards.css') }}">
@@ -11,16 +13,7 @@
 {% block body %}
 {% import 'layouts/_tonnage_flow.html' as tonnage_flow %}
 
-<div style="position:fixed;inset:0;z-index:0;background-image:url('{{ url_for("static", filename="img/lighthouse.png") }}');background-size:cover;background-position:center;filter:blur(4px) brightness(0.4);transform:scale(1.05)"></div>
-<div style="position:fixed;inset:0;z-index:0;background:rgba(7,26,46,0.65)"></div>
-
-<header class="demo-hdr">
-  <a href="/" class="demo-logo">MARADTEST.COM</a>
-  <div class="demo-hdr-actions">
-    <a href="#" data-on-click='[["openLoginModal"],["!prevent"]]' class="demo-btn demo-btn--out">Login</a>
-    <a href="#" data-on-click='[["openRegisterModal"],["!prevent"]]' class="demo-btn demo-btn--gold">Sign Up</a>
-  </div>
-</header>
+{% include 'layouts/_public_header.html' %}
 
 <main class="demo-main">
 

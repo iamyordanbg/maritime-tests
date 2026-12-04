@@ -1,0 +1,11 @@
+{# Public pages (free demo, test and position pages): blurred lighthouse background + header with Login / Sign Up. Styles: css/demo.css #}
+<div class="demo-bg" style="background-image:url('{{ url_for("static", filename="img/lighthouse.png") }}')"></div>
+<div class="demo-bg-shade"></div>
+
+<header class="demo-hdr">
+  <a href="/" class="demo-logo">MARADTEST.COM</a>
+  <div class="demo-hdr-actions">
+    <a href="#" data-on-click='[["openLoginModal"],["!prevent"]]' class="demo-btn demo-btn--out">Login</a>
+    <a href="#" data-on-click='[["openRegisterModal"],["!prevent"]]' class="demo-btn demo-btn--gold">Sign Up</a>
+  </div>
+</header>

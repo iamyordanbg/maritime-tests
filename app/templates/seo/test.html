@@ -1,0 +1,48 @@
+{# Public page of one test: its name as the free demo lists it, the positions that hold it, and a link to that position's card in the demo. #}
+{% extends 'layouts/base.html' %}
+{% from 'layouts/_seo_meta.html' import seo_meta with context %}
+{% block title %}{{ test.title }} | MARADTEST.COM{% endblock %}
+{% block seo %}{{ seo_meta(test.title ~ ' | MARADTEST.COM', description, path, jsonld) }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ static_url('css/demo.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/seo-pages.css') }}">
+{% endblock %}
+{% block body %}
+{% include 'layouts/_public_header.html' %}
+
+<main class="demo-main seo-main">
+  <nav class="seo-crumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span><a href="/demo">Free demo</a>{% if positions %}<span>/</span>
+    <a href="{{ seo.position_path(category, positions[0][0], test.tonnage) }}">{{ positions[0][1] }}</a>{% endif %}
+  </nav>
+
+  <div class="demo-hero">
+    <h1 class="seo-h1">{{ test.title }}</h1>
+    <p class="demo-lead">{{ test.question_count }} questions &middot; {{ department }} &middot; {{ tonnage_label }}</p>
+  </div>
+
+  <section class="seo-card">
+    <p class="seo-text">{{ description }}</p>
+    {% if positions %}
+    <h2 class="seo-h2">Positions that use this test</h2>
+    <ul class="seo-chips">
+      {% for pid, pname in positions %}
+      <li><a href="{{ seo.position_path(category, pid, test.tonnage) }}">{{ pname }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <a class="demo-cta-btn seo-open" href="{{ seo.demo_link(test=test) }}">{% if positions %}Open {{ positions[0][1] }} in the free demo{% else %}Open in the free demo{% endif %}</a>
+  </section>
+
+  {% if related %}
+  <section class="seo-card">
+    <h2 class="seo-h2">More tests for {{ positions[0][1] }}</h2>
+    <ul class="seo-list">
+      {% for t in related %}
+      <li><a href="{{ seo.test_path(t) }}">{{ t.title }}</a><small>{{ t.question_count }} questions</small></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}

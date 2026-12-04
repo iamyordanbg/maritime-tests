@@ -1,4 +1,7 @@
 {% extends 'layouts/base.html' %}
+{% from 'layouts/_seo_meta.html' import seo_meta with context %}
+{% block title %}Maritime Exam Preparation Tests | MARADTEST.COM{% endblock %}
+{% block seo %}{{ seo_meta('Maritime Exam Preparation Tests | MARADTEST.COM', seo_site_description(), '/', seo_site_jsonld()) }}{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ static_url('css/landing.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/landing-radar.css') }}">

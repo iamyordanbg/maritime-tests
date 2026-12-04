@@ -612,28 +612,13 @@ def demo():
     except Exception:
         pass
 
+    from app.services.demo import level_key, category_key
     demo_tests_raw = Test.query.order_by(Test.category, Test.level).all()
-    level_map = {
-        'Operational Level': 'operational', 'operational level': 'operational',
-        'operational': 'operational', 'Оперативно ниво': 'operational',
-        'Management Level': 'management', 'management level': 'management',
-        'management': 'management', 'Мениджърско ниво': 'management',
-        'ETO': 'eto', 'eto': 'eto',
-        'Master Level': 'master', 'master level': 'master',
-        'master': 'master', 'Капитанско ниво': 'master',
-        'Support Level': 'support', 'support level': 'support',
-        'support': 'support',
-        'Rating Level': 'support',   # demo ratings section
-    }
     tests_data = []
     for t in demo_tests_raw:
-        level_key = level_map.get(t.level) or level_map.get((t.level or '').strip()) or 'operational'
-        cat = t.category.lower().strip()
-        if cat not in ('deck', 'engine'):
-            cat = 'deck' if 'deck' in cat or 'палуб' in cat.lower() else 'engine'
         tests_data.append({
-            'id': t.id, 'title': t.title, 'category': cat,
-            'level_key': level_key, 'question_count': t.question_count,
+            'id': t.id, 'title': t.title, 'category': category_key(t.category),
+            'level_key': level_key(t.level), 'question_count': t.question_count,
             'simulator_label': simulator_label(t.level),
             'tonnage': t.tonnage
         })

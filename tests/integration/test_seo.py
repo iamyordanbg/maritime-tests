@@ -1,0 +1,107 @@
+"""SEO: robots.txt, sitemap.xml, per-page meta, public test/position pages, noindex for private pages, demo deep link."""
+import json
+import re
+
+import pytest
+
+from app.extensions import db as _db
+from app.models.test import Test
+from app.services import seo
+
+
+@pytest.fixture
+def seo_tests(db):
+    q = json.dumps([{'id': 1, 'question': 'Q', 'options': [{'text': 'A', 'isCorrect': True}]}])
+    a = Test(title='A-II-2 - Masters and Chief mates on ships 500 GT or more – F2-Cargo BG', category='deck', level='Management Level',
+             tonnage='over_500', question_count=1, questions_json=q)
+    b = Test(title='Deck Ratings Basics', category='deck', level='Support Level', tonnage='up_to_500', question_count=1, questions_json=q)
+    c = Test(title='No tonnage', category='deck', level='Management Level', question_count=1, questions_json=q)
+    db.session.add_all([a, b, c])
+    db.session.commit()
+    yield a, b, c
+    for t in (a, b, c):
+        db.session.delete(t)
+    db.session.commit()
+
+
+def test_positions_follow_the_demo_js():
+    js = open('app/static/js/demo.js', encoding='utf-8').read()
+    for cat, const in (('deck', 'RANKS'), ('engine', 'ENGINE_RANKS')):
+        block = re.search(r'const %s = \[(.*?)\n\];' % const, js, re.S).group(1)
+        demo_ids = [m for m in re.findall(r"\{id:'(\w+)'", block)]
+        mine = [p[0] for p in seo.POSITIONS[cat] if p[0] != 'ratings']
+        assert demo_ids == mine
+    level_map = dict(re.findall(r"(\w+):'(\w+)'", re.search(r'const rankLevelMap = \{(.*?)\};', js).group(1)))
+    for cat in seo.POSITIONS:
+        for pid, _n, lvl in seo.POSITIONS[cat]:
+            if pid != 'ratings':
+                assert level_map[pid] == lvl
+
+
+def test_robots_blocks_everything_outside_production(client, monkeypatch):
+    monkeypatch.delenv('RAILWAY_ENVIRONMENT_NAME', raising=False)
+    assert 'Disallow: /\n' in client.get('/robots.txt').get_data(as_text=True)
+
+
+def test_robots_in_production_points_to_sitemap_and_hides_private(client, monkeypatch):
+    monkeypatch.setenv('RAILWAY_ENVIRONMENT_NAME', 'production')
+    body = client.get('/robots.txt').get_data(as_text=True)
+    assert 'Sitemap:' in body and 'Disallow: /admin' in body and 'Disallow: /\n' not in body
+
+
+def test_sitemap_lists_only_tests_with_tonnage(client, seo_tests):
+    a, b, c = seo_tests
+    xml = client.get('/sitemap.xml').get_data(as_text=True)
+    assert seo.test_path(a) in xml and seo.test_path(b) in xml and seo.test_path(c) not in xml
+    assert '/positions/deck-master-over-500' in xml and '/positions/deck-chief-over-500' in xml and '/positions/deck-ratings-up-to-500' in xml
+
+
+def test_test_page_has_exact_title_meta_and_demo_button(client, seo_tests):
+    a = seo_tests[0]
+    r = client.get(seo.test_path(a))
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200
+    assert f'<h1 class="seo-h1">{a.title}</h1>' in html
+    assert '<meta name="description"' in html and 'rel="canonical"' in html and 'og:title' in html and 'application/ld+json' in html
+    assert f'href="/demo?test={a.id}"' in html
+    assert '/positions/deck-master-over-500' in html and 'Captain / Master Mariner' in html
+
+
+def test_test_page_wrong_slug_redirects_and_unknown_is_404(client, seo_tests):
+    a = seo_tests[0]
+    assert client.get(f'/tests/{a.id}-wrong').status_code == 301
+    assert client.get('/tests/999999-x').status_code == 404
+    assert client.get(f'/tests/{seo_tests[2].id}-no-tonnage').status_code == 404
+
+
+def test_position_page(client, seo_tests):
+    r = client.get('/positions/deck-master-over-500')
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200 and seo_tests[0].title in html
+    assert 'href="/demo?category=deck&amp;position=master&amp;tonnage=over_500"' in html or 'href="/demo?category=deck&position=master&tonnage=over_500"' in html
+    assert client.get('/positions/deck-master-up-to-500').status_code == 404      # no tests there
+    assert client.get('/positions/deck-nobody-over-500').status_code == 404
+
+
+def test_private_pages_are_noindex_public_are_not_in_production(client, monkeypatch, seo_tests):
+    monkeypatch.setenv('RAILWAY_ENVIRONMENT_NAME', 'production')
+    assert 'noindex' not in client.get('/').headers.get('X-Robots-Tag', '')
+    assert 'noindex' not in client.get(seo.test_path(seo_tests[0])).headers.get('X-Robots-Tag', '')
+    assert 'noindex' in client.get('/login').headers.get('X-Robots-Tag', '')
+    assert 'noindex' in client.get('/dashboard').headers.get('X-Robots-Tag', '')
+
+
+def test_previews_are_noindex_everywhere(client, monkeypatch):
+    monkeypatch.setenv('RAILWAY_ENVIRONMENT_NAME', 'pr-20')
+    assert 'noindex' in client.get('/').headers.get('X-Robots-Tag', '')
+
+
+def test_landing_and_demo_have_own_title_and_meta(client):
+    for path in ('/', '/demo'):
+        html = client.get(path).get_data(as_text=True)
+        assert '<meta name="description"' in html and 'rel="canonical"' in html and 'twitter:card' in html
+
+
+def test_demo_js_handles_deep_link():
+    js = open('app/static/js/demo.js', encoding='utf-8').read()
+    assert 'demoDeepLink' in js and "q.get('test')" in js

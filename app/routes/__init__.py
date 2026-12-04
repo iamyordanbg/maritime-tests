@@ -16,6 +16,7 @@ from .feed import feed
 from .notifications import notifications
 from .billing import billing
 from .activate import activate_bp
+from .seo import seo_bp
 
 def register_blueprints(app):
     app.register_blueprint(auth)
@@ -36,3 +37,4 @@ def register_blueprints(app):
     app.register_blueprint(notifications)
     app.register_blueprint(billing)
     app.register_blueprint(activate_bp)
+    app.register_blueprint(seo_bp)

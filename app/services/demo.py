@@ -17,3 +17,28 @@ def public_questions(questions):
     return [{**{k: q[k] for k in _QUESTION_KEYS if k in q},
              'options': [{k: o[k] for k in _OPTION_KEYS if k in o} for o in q.get('options') or ()]}
             for q in questions]
+
+
+# Level / department keys of a test, as the free demo groups it into position cards (one source for the demo page and the SEO pages).
+LEVEL_KEYS = {
+    'Operational Level': 'operational', 'operational level': 'operational',
+    'operational': 'operational', 'Оперативно ниво': 'operational',
+    'Management Level': 'management', 'management level': 'management',
+    'management': 'management', 'Мениджърско ниво': 'management',
+    'ETO': 'eto', 'eto': 'eto',
+    'Master Level': 'master', 'master level': 'master',
+    'master': 'master', 'Капитанско ниво': 'master',
+    'Support Level': 'support', 'support level': 'support',
+    'support': 'support',
+    'Rating Level': 'support',   # demo ratings section
+}
+
+
+def level_key(level):
+    return LEVEL_KEYS.get(level) or LEVEL_KEYS.get((level or '').strip()) or 'operational'
+
+
+def category_key(category):
+    """'deck' or 'engine'."""
+    cat = (category or '').lower().strip()
+    return cat if cat in ('deck', 'engine') else ('deck' if 'deck' in cat or 'палуб' in cat else 'engine')

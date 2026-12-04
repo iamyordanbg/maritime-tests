@@ -1,0 +1,20 @@
+/* Public test and position pages (templates/seo/*.html); shares the free demo's header and colours (css/demo.css) */
+.seo-main { padding-top: 36px; }
+.seo-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 13px; color: rgba(232,237,242,0.55); }
+.seo-crumbs a { color: rgba(232,237,242,0.8); text-decoration: none; }
+.seo-crumbs a:hover { color: #e8a020; }
+.seo-h1 { font-family: Georgia, serif; font-size: clamp(22px, 4.2vw, 34px); line-height: 1.25; color: #e8a020; font-weight: 700; margin: 0 0 12px; overflow-wrap: anywhere; }
+.seo-card { margin-bottom: 20px; padding: 24px 28px; background: rgba(232,160,32,0.06); border: 1px solid rgba(232,160,32,0.22); border-radius: 14px; }
+.seo-text { margin: 0 0 18px; font-size: 15px; line-height: 1.7; color: rgba(232,237,242,0.85); }
+.seo-h2 { margin: 18px 0 10px; font-size: 15px; font-weight: 600; color: #fff; }
+.seo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+.seo-chips a { display: inline-block; padding: 8px 14px; min-height: 36px; box-sizing: border-box; border: 1px solid rgba(232,160,32,0.4); border-radius: 20px; color: #fff; font-size: 13px; text-decoration: none; }
+.seo-chips a:hover { background: rgba(232,160,32,0.15); }
+.seo-list { margin: 0 0 20px; padding: 0; list-style: none; }
+.seo-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.seo-list li:last-child { border-bottom: 0; }
+.seo-list a { flex: 1 1 260px; min-width: 0; color: #fff; font-size: 14px; text-decoration: none; overflow-wrap: anywhere; }
+.seo-list a:hover { color: #e8a020; }
+.seo-list small { font-size: 12px; color: rgba(232,237,242,0.5); white-space: nowrap; }
+.seo-open { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; max-width: 100%; white-space: normal; text-align: center; }
+@media (max-width: 480px) { .seo-card { padding: 18px 16px; } .seo-open { width: 100%; } }

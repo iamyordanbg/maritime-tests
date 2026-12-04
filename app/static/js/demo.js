@@ -30,7 +30,7 @@ function getRealTests(rankId, category) {
 }
 
 function renderTestCard(t) {
-  return `<div style="background:rgba(232,160,32,0.08);border:1.5px solid rgba(232,160,32,0.45);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+  return `<div id="demo-test-${t.id}" style="background:rgba(232,160,32,0.08);border:1.5px solid rgba(232,160,32,0.45);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
       <div class="demo-test-info">
         <div class="demo-test-title" title="${libEsc(t.title)}" data-on-click='[["toggleLibTitle","$this"]]'>${libEsc(t.title)}</div>
         <div style="font-size:11px;color:rgba(232,237,242,0.5);margin-top:3px">${t.question_count} questions</div>
@@ -191,3 +191,36 @@ function toggleDD(btn) {
 document.addEventListener('click', function() {
   document.querySelectorAll('.ddm').forEach(function(d){ d.style.display='none'; });
 });
+
+// Deep link from the public pages (/tests/..., /positions/...): /demo?test=<id> or /demo?category=deck&position=master&tonnage=over_500
+// opens the tonnage, the department and the card of that position (the first one of the level for a test) and marks the test.
+function demoDeepLink() {
+  var q = new URLSearchParams(window.location.search);
+  var test = null, category = q.get('category'), position = q.get('position'), tonnage = q.get('tonnage');
+  if (q.get('test')) {
+    test = demoTests.filter(function (t) { return String(t.id) === q.get('test'); })[0];
+    if (!test) return;
+    category = test.category; tonnage = test.tonnage;
+    position = null;
+    if (test.level_key === 'support') position = 'ratings';
+    else (category === 'engine' ? ENGINE_RANKS : RANKS).some(function (r) { if (rankLevelMap[r.id] === test.level_key) { position = r.id; return true; } });
+  }
+  if (!LIB_TONNAGE_LABELS[tonnage] || (category !== 'deck' && category !== 'engine') || !position) return;
+  libSetTonnage(tonnage);
+  showDemoDept(category);
+  var cardId;
+  if (position === 'ratings') {
+    cardId = category === 'engine' ? 'engineRatingsCard' : 'ratingsCard';
+    if (category === 'engine') toggleEngineRatings(); else toggleRatings();
+  } else {
+    openRanks[position] = true;
+    renderDeckRanks(); renderEngineRanks();
+    cardId = 'card-' + position;
+  }
+  var card = document.getElementById(cardId);
+  if (!card) return;
+  card.scrollIntoView({ block: 'start' });
+  var mark = test && document.getElementById('demo-test-' + test.id);
+  if (mark) mark.classList.add('is-target');
+}
+document.addEventListener('DOMContentLoaded', demoDeepLink);   // after common.js (stripes, hideDept) is loaded

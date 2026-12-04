@@ -178,7 +178,7 @@ def test_every_page_renders_without_server_error(app, client, world):
                     failures.append(f'{key:9} <style> block in {url}')
                 for sm in _INLINE_SCRIPT.finditer(body):
                     code = sm.group(2).strip()
-                    if 'src=' not in sm.group(1) and code and not _DATA_ONLY.match(code):
+                    if 'src=' not in sm.group(1) and 'application/ld+json' not in sm.group(1) and code and not _DATA_ONLY.match(code):
                         failures.append(f'{key:9} inline script logic in {url}: {code[:60]!r}')
                 if 'data-on-' in body and 'js/ui-actions.js' not in body:
                     failures.append(f'{key:9} data-on-* without ui-actions.js in {url}')

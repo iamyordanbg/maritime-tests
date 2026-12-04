@@ -1,0 +1,33 @@
+{# Public page of one position (department + tonnage): the tests its card holds in the free demo. #}
+{% extends 'layouts/base.html' %}
+{% from 'layouts/_seo_meta.html' import seo_meta with context %}
+{% block title %}{{ name }} exam tests, {{ department }}, {{ tonnage_label }} | MARADTEST.COM{% endblock %}
+{% block seo %}{{ seo_meta(name ~ ' exam tests, ' ~ department ~ ', ' ~ tonnage_label ~ ' | MARADTEST.COM', description, path) }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ static_url('css/demo.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/seo-pages.css') }}">
+{% endblock %}
+{% block body %}
+{% include 'layouts/_public_header.html' %}
+
+<main class="demo-main seo-main">
+  <nav class="seo-crumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a><span>/</span><a href="/demo">Free demo</a><span>/</span><span>{{ name }}</span>
+  </nav>
+
+  <div class="demo-hero">
+    <h1 class="seo-h1">{{ name }} exam tests</h1>
+    <p class="demo-lead">{{ department }} &middot; {{ tonnage_label }} &middot; {{ tests|length }} test{{ '' if tests|length == 1 else 's' }}</p>
+  </div>
+
+  <section class="seo-card">
+    <p class="seo-text">{{ description }}</p>
+    <ul class="seo-list">
+      {% for t in tests %}
+      <li><a href="{{ seo.test_path(t) }}">{{ t.title }}</a><small>{{ t.question_count }} questions</small></li>
+      {% endfor %}
+    </ul>
+    <a class="demo-cta-btn seo-open" href="{{ demo_link }}">Open {{ name }} in the free demo</a>
+  </section>
+</main>
+{% endblock %}
