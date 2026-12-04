@@ -3,7 +3,7 @@
 Switch: set REGISTRATIONS_PAUSED to False to open registration again.
 """
 
-REGISTRATIONS_PAUSED = True
+REGISTRATIONS_PAUSED = False
 
 MAINTENANCE_TITLE = 'Temporary maintenance'
 MAINTENANCE_TEXT = ('The site is temporarily under maintenance, so new subscriptions are paused. '
