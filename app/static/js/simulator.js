@@ -118,7 +118,7 @@ function dismissAdInterstitial() {
 async function showAdInterstitial(idx) {
     const adCard = document.getElementById('adInterstitial');
     document.getElementById('qBox').style.display = 'none';
-    await fillUpgradeAd(document.getElementById('adInterstitialBody'), window.SIMULATOR_DATA.upgradePlans, window.SIMULATOR_DATA.dashboardUpgradeUrl);
+    await fillUpgradeAd(document.getElementById('adInterstitialBody'), window.SIMULATOR_DATA.upgradePlans, window.SIMULATOR_DATA.upgradeUrl);
     if (currentIdx === idx && !dismissedAds.has(idx)) adCard.style.display = 'block';
 }
 

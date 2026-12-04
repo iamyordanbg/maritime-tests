@@ -157,7 +157,7 @@ window.TEST_DATA = {
     isFreePlanJs: {{ "true" if is_free_plan is defined and is_free_plan else "false" }},
     isShuffleJs: {{ "true" if shuffle is defined and shuffle else "false" }},
     testType: '{{ test_type|default("mix" if shuffle else "test") }}',
-    dashboardUpgradeUrl: '{{ url_for("dashboard.user_dashboard") }}#upgrade',
+    upgradeUrl: '{{ url_for("billing.plans") }}',
     upgradePlans: {{ upgrade_ad_plans()|tojson if is_free_plan is defined and is_free_plan else "[]" }}
 };
 </script>

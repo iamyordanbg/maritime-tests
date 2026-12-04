@@ -117,7 +117,10 @@ def test_upgrade_card_data_comes_from_plans_py_and_pages_load_it(db, demo_test, 
     plans = {p['key']: p for p in upgrade_ad_plans()}
     assert set(plans) == {'basic', 'plus', 'gold'}
     assert plans['plus']['price'] == PLANS['plus']['price'] and plans['gold']['tests'] == PLANS['gold']['tests_quota']
+    assert plans['gold']['codes'] == PLANS['gold']['promo_codes']
     js = read('app/static/js/upgrade-ad.js')
+    assert "cta.target = '_blank'" in js and "link.target = '_blank'" in js and 'location.href' not in js      # CLAUDE.md rule 13: the test is never lost
+    assert 'UPGRADE_WEIGHTS = { overview: 1, basic: 1, plus: 3 }' in js and 'Gold only inside the overview' in js
     assert 'onclick' not in js and 'innerHTML' not in js                    # built with DOM calls: ad text from the admin cannot inject markup
     for tpl in ('app/templates/user/test.html', 'app/templates/user/simulator.html'):
         html = read(tpl)

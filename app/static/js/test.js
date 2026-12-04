@@ -25,7 +25,7 @@ const totalQuestions = window.TEST_DATA.totalQuestions;
 function loadAdsForNewSlots() {
     document.querySelectorAll('.ad-slot:not([data-ad-loaded])').forEach(slot => {
         slot.setAttribute('data-ad-loaded', '1');
-        fillUpgradeAd(slot.querySelector('.ad-slot-body'), window.TEST_DATA.upgradePlans, window.TEST_DATA.dashboardUpgradeUrl);
+        fillUpgradeAd(slot.querySelector('.ad-slot-body'), window.TEST_DATA.upgradePlans, window.TEST_DATA.upgradeUrl);
     });
 }
 loadAdsForNewSlots();

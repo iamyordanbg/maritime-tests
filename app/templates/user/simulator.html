@@ -223,7 +223,7 @@ window.SIMULATOR_DATA = {
     minutes: {{ time_limit }},
     questions: {{ questions|tojson }},
     isFreePlanJs: {{ "true" if is_free_plan is defined and is_free_plan else "false" }},
-    dashboardUpgradeUrl: '{{ url_for("dashboard.user_dashboard") }}#upgrade',
+    upgradeUrl: '{{ url_for("billing.plans") }}',
     upgradePlans: {{ upgrade_ad_plans()|tojson if is_free_plan is defined and is_free_plan else "[]" }}
 };
 </script>
