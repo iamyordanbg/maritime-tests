@@ -59,7 +59,7 @@ def test_comment_json_carries_the_commenters_current_avatar(app, world):
     assert cid['avatar'] == ''                                          # no photo -> UI shows the initial
     buf = io.BytesIO(); Image.new('RGB', (64, 64), (200, 30, 30)).save(buf, 'PNG'); buf.seek(0)
     assert a.post('/settings/avatar', data={'avatar': (buf, 'a.png')}, content_type='multipart/form-data').status_code == 200
-    comments = app.test_client().get(f'/feed/post/{pid}/comments').get_json()['comments']
+    comments = a.get(f'/feed/post/{pid}/comments').get_json()['comments']
     url = comments[0]['avatar']
     assert url.startswith('/feed/avatar/') and '?v=' in url           # new photo is picked up straight away
     assert app.test_client().get(url).mimetype == 'image/jpeg'

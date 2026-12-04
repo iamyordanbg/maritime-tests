@@ -140,12 +140,19 @@ def test_new_post_remembers_its_author_and_latest_exposes_the_current_avatar(cli
         db.session.commit()
 
 
-def test_post_without_author_has_no_avatar_fields_filled(client, db, post):
+def _sign_in(client, user):
+    with client.session_transaction() as s:
+        s['user_id'] = user.id
+
+
+def test_post_without_author_has_no_avatar_fields_filled(client, db, post, free_user):
+    _sign_in(client, free_user)
     row = next(p for p in client.get('/feed/latest?limit=50').get_json() if p['id'] == post.id)
     assert row['author'] == '' and row['author_avatar'] == ''
 
 
-def test_opened_post_without_author_has_empty_author_fields(client, db, post):
+def test_opened_post_without_author_has_empty_author_fields(client, db, post, free_user):
+    _sign_in(client, free_user)
     opened = client.get(f'/feed/post/{post.id}').get_json()
     assert opened['author'] == '' and opened['author_avatar'] == ''
 

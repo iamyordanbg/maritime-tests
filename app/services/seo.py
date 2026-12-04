@@ -155,7 +155,7 @@ def _provider():
 def site_jsonld():
     """Organization + website of the landing page (schema.org)."""
     return {'@context': 'https://schema.org', '@graph': [
-        {'@type': 'Organization', 'name': 'MARADTEST.COM', 'url': site_url(), 'logo': absolute('/static/favicon.ico')},
+        {'@type': 'Organization', 'name': 'MARADTEST.COM', 'url': site_url(), 'logo': absolute('/static/img/favicon-192.png')},
         {'@type': 'WebSite', 'name': 'MARADTEST.COM', 'url': site_url(), 'description': site_description()},
     ]}
 

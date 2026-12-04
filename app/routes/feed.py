@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, jsonify, session, url_for, current_app
+from flask import Blueprint, render_template, request, jsonify, session, url_for, current_app, redirect
 from ..extensions import db
 from ..models import Post, PostComment, PostLike, PostCommentLike, PostShare, PostView, Notification, User
 from ..services import feed as feed_service
@@ -10,6 +10,21 @@ feed = Blueprint('feed', __name__)
 
 from ..utils.image_upload import UPLOAD_FOLDER, R2_PREFIX, ImageUploadError, allowed_image as allowed, save_webp, delete_uploaded
 from ..utils import r2_storage
+
+# The news are for signed-in users: visitors are sent to the login page (pages) or get 401 (JSON). Pictures and avatars stay open (<img>).
+_LOGIN_PAGES = {'feed.index'}
+_LOGIN_JSON = {'feed.latest', 'feed.view_post', 'feed.post_comments'}
+
+
+@feed.before_request
+def require_login_to_read_news():
+    if 'user_id' in session:
+        return None
+    if request.endpoint in _LOGIN_PAGES:
+        return redirect(url_for('auth.login'))
+    if request.endpoint in _LOGIN_JSON:
+        return jsonify({'error': 'login_required'}), 401
+    return None
 
 BLOG_COUNTER_FILE = Path(__file__).parent.parent / 'static' / 'blog_interest.json'
 

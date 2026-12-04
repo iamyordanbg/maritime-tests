@@ -60,14 +60,16 @@ def test_views_are_unique_per_viewer_and_comments_endpoint_does_not_count(client
     from app.models import Post
     post, users = setup
     views = lambda: Post.query.get(post.id).views     # the API shows views to admins only; they are still counted for everybody
+    assert client.get(f'/feed/post/{post.id}').status_code == 401          # visitors do not read the news and are not counted
+    assert views() == 0
+    _login(client, users[0])
     client.get(f'/feed/post/{post.id}'); client.get(f'/feed/post/{post.id}')
     assert views() == 1
     client.get(f'/feed/post/{post.id}/comments')
-    _login(client, users[0])
-    client.get(f'/feed/post/{post.id}')
+    assert views() == 1
+    other = app.test_client(); _login(other, users[1])
+    other.get(f'/feed/post/{post.id}')
     assert views() == 2
-    app.test_client().get(f'/feed/post/{post.id}')
-    assert views() == 3
 
 
 def test_comment_notifies_previous_commenters_only(client, app, setup):
@@ -104,7 +106,7 @@ def test_reply_to_comment_is_threaded_and_notifies_its_author(client, app, setup
         assert r['parent_id'] == root['id']
         assert Notification.query.filter_by(user_id=a.id, kind='reply').count() == 1
         assert Notification.query.filter_by(user_id=b.id, kind='comment').count() == 1
-        comments = client.get(f'/feed/post/{post.id}/comments').get_json()['comments']
+        comments = cc.get(f'/feed/post/{post.id}/comments').get_json()['comments']
         assert [x['parent_id'] for x in comments] == [None, None, root['id']]
         assert cc.post(f'/feed/comment/{post.id}', json={'body': 'x', 'parent_id': 99999}).status_code == 400
 

@@ -137,3 +137,28 @@ def test_site_address_comes_from_base_url_variable_like_the_emails(client, monke
     assert 'localhost' not in client.get('/sitemap.xml').get_data(as_text=True)
     monkeypatch.delenv('BASE_URL')
     assert 'localhost' not in client.get('/sitemap.xml').get_data(as_text=True)
+
+
+def test_news_pages_need_login_but_pictures_stay_open(client):
+    r = client.get('/feed')
+    assert r.status_code == 302 and '/login' in r.headers['Location']
+    for url in ('/feed/latest', '/feed/post/1', '/feed/post/1/comments'):
+        r = client.get(url)
+        assert r.status_code == 401 and r.get_json()['error'] == 'login_required'
+    assert client.get('/feed/avatar/1').status_code != 401
+
+
+def test_signed_in_user_still_reads_the_news(client, free_user):
+    with client.session_transaction() as s:
+        s['user_id'] = free_user.id
+    assert client.get('/feed').status_code == 200
+    assert client.get('/feed/latest').status_code == 200
+
+
+def test_pages_declare_real_icon_files_and_they_load(client):
+    html = client.get('/').get_data(as_text=True)
+    assert 'img/favicon-48.png' in html and 'img/favicon-192.png' in html and 'href=""' not in html.split('</head>')[0]
+    for url in ('/favicon.ico', '/static/img/favicon-48.png', '/static/img/favicon-192.png'):
+        r = client.get(url)
+        assert r.status_code == 200 and len(r.data) > 100
+        assert 'noindex' not in r.headers.get('X-Robots-Tag', '')

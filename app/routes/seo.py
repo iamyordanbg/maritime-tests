@@ -1,11 +1,16 @@
 """SEO: robots.txt, sitemap.xml and the public pages of tests and positions (names as the free demo lists them)."""
-from flask import Blueprint, Response, abort, redirect, render_template, request
+from flask import Blueprint, Response, abort, current_app, redirect, render_template, request, send_from_directory
 
 from app.models.test import Test
 from app.services import seo
 from app.services.tonnage import TONNAGES
 
 seo_bp = Blueprint('seo', __name__)
+
+
+@seo_bp.route('/favicon.ico')
+def favicon():
+    return send_from_directory(current_app.static_folder, 'favicon.ico', mimetype='image/x-icon')
 
 
 @seo_bp.route('/robots.txt')
@@ -72,7 +77,7 @@ def position_page(slug):
 @seo_bp.after_app_request
 def noindex_private_pages(response):
     """Search engines may index only the public pages (and only in production); everything else is marked "noindex"."""
-    if request.path.startswith('/static') or request.path in ('/robots.txt', '/sitemap.xml'):
+    if request.path.startswith('/static') or request.path in ('/robots.txt', '/sitemap.xml', '/favicon.ico'):
         return response
     if not (seo.indexing_allowed() and seo.is_indexable_path(request.path)) or response.status_code >= 400:
         response.headers['X-Robots-Tag'] = 'noindex, nofollow'

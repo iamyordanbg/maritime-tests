@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{% block title %}MARADTEST.COM{% endblock %}</title>
-    <link rel="icon" id="dynFav" type="image/png" href="">
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    {# Real icon files: search engines do not run JavaScript, so they only see these. base.js animates the tab icon (dynFav) for people. #}
+    <link rel="icon" id="dynFav" type="image/png" sizes="48x48" href="{{ url_for('static', filename='img/favicon-48.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='img/favicon-192.png') }}">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/favicon-192.png') }}">
     <link rel="stylesheet" href="{{ static_url('css/output.css') }}">
     <link rel="stylesheet" href="{{ static_url('css/user-layout.css') }}">
     <link rel="stylesheet" href="{{ static_url('css/settings-modal.css') }}">

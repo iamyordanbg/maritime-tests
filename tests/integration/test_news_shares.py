@@ -34,7 +34,7 @@ def test_views_only_for_admin(app, world):
     u, a = _login(app, 'r1@test.bg'), _login(app, 'adm1@test.bg')
     assert 'views' not in u.get(f'/feed/post/{pid}').get_json()
     assert 'views' not in u.get('/feed/latest?limit=5').get_json()[0]
-    assert 'views' not in app.test_client().get('/feed/latest?limit=5').get_json()[0]
+    assert app.test_client().get('/feed/latest?limit=5').status_code == 401        # visitors do not read the news
     assert a.get('/feed/latest?limit=5').get_json()[0]['views'] >= 1        # views are still counted
     assert a.get(f'/feed/post/{pid}').get_json()['views'] >= 1
 
