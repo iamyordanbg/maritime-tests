@@ -411,3 +411,8 @@ footer{background:rgba(0,0,0,0.45);border-top:1px solid rgba(255,255,255,0.07);p
 .rev-modal-by{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:#e8a020;margin-bottom:4px}
 .rev-modal-text{margin:0;font-size:14px;line-height:1.7;color:rgba(232,237,242,0.9);overflow-wrap:anywhere;white-space:pre-wrap}
 body.rev-modal-open{overflow:hidden}
+/* Section transitions: the blurred chart of "How it works" melts into the lighthouse photo above; the dark plans background flows down into the light FAQ (dark at the top, fading to light) */
+.how-sec::after{content:'';position:absolute;left:0;right:0;top:0;height:min(40vh,320px);background:linear-gradient(to bottom,#03030c 0%,rgba(3,3,12,0.55) 45%,rgba(3,3,12,0) 100%);z-index:0;pointer-events:none}
+.faq-sec{position:relative;padding-top:330px}
+.faq-sec::before{content:'';position:absolute;left:0;right:0;top:0;height:320px;background:linear-gradient(to bottom,rgba(10,37,64,1.000) 0%,rgba(10,37,64,0.972) 10%,rgba(10,37,64,0.896) 20%,rgba(10,37,64,0.784) 30%,rgba(10,37,64,0.648) 40%,rgba(10,37,64,0.500) 50%,rgba(10,37,64,0.352) 60%,rgba(10,37,64,0.216) 70%,rgba(10,37,64,0.104) 80%,rgba(10,37,64,0.028) 90%,rgba(10,37,64,0.000) 100%);pointer-events:none}
+@media (max-width:899px){.faq-sec{padding-top:210px}.faq-sec::before{height:200px}}

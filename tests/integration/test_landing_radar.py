@@ -249,3 +249,9 @@ def test_radar_rings_continue_up_and_fade_into_how_it_works():
     js = (ROOT / 'app/static/js/radar-bg.js').read_text(encoding='utf-8')
     assert '--up: 100px' in css
     assert "getPropertyValue('--up')" in js and 'ctx.translate(0, O)' in js and "'destination-over'" in js
+
+
+def test_how_it_works_and_faq_have_soft_section_transitions():
+    css = (ROOT / 'app/static/css/landing.css').read_text(encoding='utf-8')
+    assert '.how-sec::after' in css and '.faq-sec::before' in css
+    assert '.cmp-sec::after' not in css      # the plans section itself is not covered; the dark flows down into the FAQ instead
