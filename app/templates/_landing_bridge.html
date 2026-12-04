@@ -1,10 +1,20 @@
 {# Landing: photo of a ship's bridge with a slogan, between the radar section and the plans (css/landing-bridge.css) #}
+{% if lang == 'bg' %}
 <section id="bridge" class="bridge-sec" aria-label="Подготви се за бурята">
   <img class="bridge-img" src="{{ static_url('img/bridge-watch.jpg') }}" alt="Вахтен офицер оглежда хоризонта с бинокъл на мостика на кораб" loading="lazy" decoding="async">
+{% else %}
+<section id="bridge" class="bridge-sec" aria-label="Prepare for the storm">
+  <img class="bridge-img" src="{{ static_url('img/bridge-watch.jpg') }}" alt="Officer of the watch scanning the horizon with binoculars on a ship's bridge" loading="lazy" decoding="async">
+{% endif %}
   <div class="bridge-shade" aria-hidden="true"></div>
   <div class="bridge-in">
+{% if lang == 'bg' %}
     <p class="bridge-slogan">Вземи бъдещето си в свои ръце</p>
     <p class="bridge-sub">Подготви се за бурята — за да се насладиш на спокойствието.</p>
+{% else %}
+    <p class="bridge-slogan">Take your future into your own hands</p>
+    <p class="bridge-sub">Prepare for the storm — so you can enjoy the calm.</p>
+{% endif %}
   </div>
   <span class="bridge-mark" aria-hidden="true">maradtest.com</span>
 </section>

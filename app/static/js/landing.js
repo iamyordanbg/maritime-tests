@@ -260,17 +260,23 @@ function closeMobileMenu(){
 })();
 
 // ---------- legal modal ----------
-const legalTitles = {
+const LANDING_BG = document.documentElement.lang === 'bg';
+const legalTitles = LANDING_BG ? {
   terms:   'Общи условия',
   privacy: 'Поверителност и данни',
   cookies: 'Политика за бисквитки',
   about:   'За нас'
+} : {
+  terms:   'Terms of Service',
+  privacy: 'Privacy & Data',
+  cookies: 'Cookie Policy',
+  about:   'About us'
 };
 
 async function openLegalModal(type) {
   const title = legalTitles[type] || '';
   document.getElementById('legalModalTitle').textContent = title;
-  document.getElementById('legalModalBody').innerHTML = '<p style="color:#9ca3af;text-align:center;padding:32px 0">Зареждане...</p>';
+  document.getElementById('legalModalBody').innerHTML = '<p style="color:#9ca3af;text-align:center;padding:32px 0">' + (LANDING_BG ? 'Зареждане...' : 'Loading...') + '</p>';
   document.getElementById('legalModal').style.display = 'block';
   document.body.style.overflow = 'hidden';
   try {
@@ -279,7 +285,7 @@ async function openLegalModal(type) {
     document.getElementById('legalModalBody').innerHTML = html;
     document.getElementById('legalModalBody').scrollTop = 0;
   } catch(e) {
-    document.getElementById('legalModalBody').innerHTML = '<p style="color:#dc2626;text-align:center;padding:32px 0">Грешка при зареждането на съдържанието.</p>';
+    document.getElementById('legalModalBody').innerHTML = '<p style="color:#dc2626;text-align:center;padding:32px 0">' + (LANDING_BG ? 'Грешка при зареждането на съдържанието.' : 'Error loading content.') + '</p>';
   }
 }
 

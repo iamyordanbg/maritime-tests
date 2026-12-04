@@ -1,40 +1,81 @@
 {# Landing page: full-height section — the radar fills the screen, an oversized phone with the user dashboard bleeds off the screen over its left half, the slogan sits at the bottom left.
    Decorative and static: css/landing-radar.css, js/radar-bg.js. The figures are illustrative sample data. #}
+{% if lang == 'bg' %}
 <section id="radar" class="radar-sec" aria-label="Учи навсякъде">
+{% else %}
+<section id="radar" class="radar-sec" aria-label="Study anywhere">
+{% endif %}
   <div class="lp-phone" aria-hidden="true" inert>
       <div class="lp-notch"></div>
       <div class="lp-screen">
         <div class="lp-top"><span class="lp-brand">MARADTEST.COM</span><span class="lp-avatar">S</span></div>
         <div class="lp-body">
+{% if lang == 'bg' %}
           <div class="lp-news"><i class="fa-solid fa-newspaper"></i><div><b>Обявени са датите на изпитната сесия</b><small>преди 2 часа · 12 коментара</small></div></div>
+{% else %}
+          <div class="lp-news"><i class="fa-solid fa-newspaper"></i><div><b>Exam session dates announced</b><small>2 hours ago · 12 comments</small></div></div>
+{% endif %}
           <div class="lp-stats">
+{% if lang == 'bg' %}
             <div><small>Завършени тестове</small><b>24</b></div>
             <div><small>Издържани</small><b>19</b></div>
             <div><small>Успеваемост</small><b>79%</b></div>
+{% else %}
+            <div><small>Tests completed</small><b>24</b></div>
+            <div><small>Passed</small><b>19</b></div>
+            <div><small>Success rate</small><b>79%</b></div>
+{% endif %}
           </div>
           <div class="lp-card">
             <div class="lp-card-head"><span class="lp-code">MT-4F7A-92C1</span><span class="lp-plan">Plus</span></div>
+{% if lang == 'bg' %}
             <div class="lp-card-meta"><span>остават 24 дни</span><span>Тестове <b>76/100</b></span></div>
+{% else %}
+            <div class="lp-card-meta"><span>24 days left</span><span>Tests <b>76/100</b></span></div>
+{% endif %}
             <div class="lp-test">
+{% if lang == 'bg' %}
               <p>Навигация и навигационна вахта</p>
               <small>412 въпроса · Оперативно ниво</small>
               <div class="lp-btns"><span class="blue">Тест</span><span class="purple">Микс</span><span class="red">Грешки</span><span class="green">Сим</span></div>
+{% else %}
+              <p>Navigation and Watchkeeping</p>
+              <small>412 questions · Operational Level</small>
+              <div class="lp-btns"><span class="blue">Test</span><span class="purple">Mix</span><span class="red">Mistakes</span><span class="green">Sim</span></div>
+{% endif %}
             </div>
             <div class="lp-test">
+{% if lang == 'bg' %}
               <p>Товарни операции и стивидорство</p>
               <small>268 въпроса · Управленско ниво</small>
               <div class="lp-btns"><span class="blue">Тест</span><span class="purple">Микс</span><span class="red">Грешки</span><span class="green">Сим</span></div>
+{% else %}
+              <p>Cargo Handling and Stowage</p>
+              <small>268 questions · Management Level</small>
+              <div class="lp-btns"><span class="blue">Test</span><span class="purple">Mix</span><span class="red">Mistakes</span><span class="green">Sim</span></div>
+{% endif %}
             </div>
           </div>
+{% if lang == 'bg' %}
           <div class="lp-res"><div><b>№24 Навигация и навигационна вахта</b><small>02.12.2026 · Симулатор</small></div><em class="ok">84%</em></div>
           <div class="lp-res"><div><b>№23 Товарни операции и стивидорство</b><small>30.11.2026 · Тест</small></div><em class="ok">78%</em></div>
           <div class="lp-res"><div><b>№22 Навигация и навигационна вахта</b><small>27.11.2026 · Микс</small></div><em class="bad">61%</em></div>
+{% else %}
+          <div class="lp-res"><div><b>#24 Navigation and Watchkeeping</b><small>02 Dec 2026 · Simulator</small></div><em class="ok">84%</em></div>
+          <div class="lp-res"><div><b>#23 Cargo Handling and Stowage</b><small>30 Nov 2026 · Test</small></div><em class="ok">78%</em></div>
+          <div class="lp-res"><div><b>#22 Navigation and Watchkeeping</b><small>27 Nov 2026 · Mix</small></div><em class="bad">61%</em></div>
+{% endif %}
         </div>
         <div class="lp-nav"><span class="lp-nav-i on"><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10"/></svg></span><span class="lp-nav-i"><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M9.5 12.5l5 5 M14.5 12.5l-5 5"/></svg></span><span class="lp-nav-i"><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 6v6l4 2"/></svg></span><span class="lp-nav-i"><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span><span class="lp-nav-i"><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M4 12h16 M4 17h16"/></svg></span></div>
       </div>
     </div>
   <div class="radar-in">
+{% if lang == 'bg' %}
     <p class="radar-slogan">Подготвяй се <span>навсякъде</span>, където си</p>
     <p class="radar-slogan-sub">Твоите тестове, грешки и напредък — винаги в джоба ти.</p>
+{% else %}
+    <p class="radar-slogan">Prepare <span>anywhere</span> you can</p>
+    <p class="radar-slogan-sub">Your tests, mistakes and progress — always in your pocket.</p>
+{% endif %}
   </div>
 </section>

@@ -38,7 +38,7 @@ LEVEL_NAMES = {'management': 'Management Level', 'operational': 'Operational Lev
                'support': 'Ratings'}
 
 # Pages search engines may index. Everything else (account, admin, tests being taken, API) answers with "noindex".
-INDEXABLE_PATHS = ('/', '/demo', '/about', '/terms', '/privacy', '/cookies')
+INDEXABLE_PATHS = ('/', '/en', '/demo', '/about', '/terms', '/privacy', '/cookies')
 INDEXABLE_PREFIXES = ('/tests/', '/positions/')
 
 _CYRILLIC = dict(zip('абвгдежзийклмнопрстуфхцчшщъьюя',
@@ -131,7 +131,10 @@ PRIVATE_PREFIXES = ('/admin', '/dashboard', '/library', '/history', '/all-mistak
                     '/demo/test/', '/login', '/register', '/logout', '/activate', '/billing', '/support', '/notifications', '/news')
 
 
-def site_description():
+def site_description(lang='bg'):
+    if lang == 'en':
+        return ('Practice tests and exam simulators for maritime certification: deck and engine officers and ratings, with questions from the '
+                'Bulgarian Maritime Administration. Try the free demo.')
     return ('Тестове МА за степен: решавай тестове Морска администрация за палуба и машина. Безплатно демо, симулатор на изпита '
             'и анализ на грешките – Марад тест.')
 
@@ -152,11 +155,11 @@ def _provider():
     return {'@type': 'Organization', 'name': 'MARADTEST.COM', 'url': site_url()}
 
 
-def site_jsonld():
+def site_jsonld(lang='bg'):
     """Organization + website of the landing page (schema.org)."""
     return {'@context': 'https://schema.org', '@graph': [
         {'@type': 'Organization', 'name': 'MARADTEST.COM', 'url': site_url(), 'logo': absolute('/static/img/favicon-192.png')},
-        {'@type': 'WebSite', 'name': 'MARADTEST.COM', 'url': site_url(), 'description': site_description()},
+        {'@type': 'WebSite', 'name': 'MARADTEST.COM', 'url': site_url(), 'description': site_description(lang), 'inLanguage': lang},
     ]}
 
 
