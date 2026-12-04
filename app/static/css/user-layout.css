@@ -145,3 +145,6 @@ html, body, * { touch-action: manipulation; }
     #userSidebar, #adminSidebar { cursor: default; }
 }
 #userSidebar.sb-hover, #adminSidebar.sb-hover { position: relative; z-index: 60; box-shadow: 10px 0 28px rgba(0,0,0,0.4); }
+
+/* Menu entries that do nothing for now (Conventions): same look, no pointer cursor */
+.sidebar-nav-link--inactive, .mobile-more-item--inactive { cursor: default; }
