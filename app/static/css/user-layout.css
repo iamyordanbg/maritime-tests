@@ -154,7 +154,9 @@ html, body, * { touch-action: manipulation; }
    4 + 10 + 24 + 10 + 4 = 52px. Touch devices keep the old sizes. The profile button at the bottom is not part of this. */
 @media (hover: hover) and (pointer: fine) {
     #userSidebar[data-collapsed] { width: 52px; }
-    #userSidebar[data-collapsed="false"] { width: 230px; }
+    /* open: as wide as the longest button label; the header and the profile button do not widen it */
+    #userSidebar[data-collapsed="false"] { width: max-content; }
+    #userSidebar #sidebarHeader, #userSidebar .sidebar-bottom { contain: inline-size; }
     #userSidebar[data-collapsed] nav.sidebar-nav { padding: 8px 4px; }
     #userSidebar[data-collapsed] .sidebar-nav-link { height: 40px; padding: 0 10px; justify-content: flex-start; gap: 10px; font-size: 18px; }
     #userSidebar[data-collapsed="true"] .sidebar-nav-link { gap: 0; }
