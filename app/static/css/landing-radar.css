@@ -1,8 +1,8 @@
 /* Landing: full-height section — the radar fills the screen, an oversized phone with the user dashboard bleeds off the screen over its left half, the slogan sits at the bottom left.
    templates/_landing_radar.html, js/radar-bg.js. The phone is drawn in em units: its font-size follows its height (--ph), so the whole mock scales. */
-.radar-flow { --hdr: 104px; position: relative; }      /* wraps the radar section + the test-screens section; the canvas is its first child */
+.radar-flow { --hdr: 104px; --up: 100px; position: relative; }      /* wraps the radar section + the test-screens section; the canvas is its first child */
 .radar-sec { padding-top: var(--hdr); position: relative; overflow: hidden; background: #040a14; height: 100vh; height: 100svh; min-height: 520px; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
-.radar-canvas { position: absolute; left: 0; top: var(--hdr); width: 100%; z-index: 1; pointer-events: none; display: block; }      /* height set by js/radar-bg.js: the radar section + as far down as the rings reach; --hdr: the fixed site header covers the top */
+.radar-canvas { position: absolute; left: 0; top: calc(0px - var(--up)); width: 100%; z-index: 1; pointer-events: none; display: block; }      /* height set by js/radar-bg.js: the radar section + as far down as the rings reach; --hdr: the fixed site header covers the top */
 .radar-in { grid-column: 1; align-self: stretch; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 24px 24px 8svh; text-align: center; text-shadow: 0 2px 18px rgba(0,0,0,0.85); }
 
 .radar-in::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(to bottom, rgba(4,10,20,0), rgba(4,10,20,0.88)); z-index: -1; pointer-events: none; }

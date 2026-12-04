@@ -16,7 +16,7 @@
     const FADE_MS = 3800;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let W = 0, H = 0, Hp = 0, dpr = 1, ang = 0, last = performance.now(), running = false, visible = true;
+    let W = 0, H = 0, Hp = 0, O = 0, U = 0, dpr = 1, ang = 0, last = performance.now(), running = false, visible = true;
     const ships = [], labels = [];
     let nextLabel = 0;
 
@@ -43,11 +43,15 @@
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         const sec = document.getElementById('radar'), flow = canvas.parentElement;
         W = canvas.clientWidth;
-        Hp = sec.offsetHeight - canvas.offsetTop;
-        const g = geometry(), maxH = flow.offsetHeight - canvas.offsetTop;
+        // The canvas starts UP px above the radar section (over the bottom of "How it works"); O = distance from the canvas top to the disc's origin (the radar section below the header)
+        U = parseFloat(getComputedStyle(flow).getPropertyValue('--up')) || 0;
+        const hdr = parseFloat(getComputedStyle(flow).getPropertyValue('--hdr')) || 0;
+        O = hdr + U;
+        Hp = sec.offsetHeight - hdr;
+        const g = geometry(), maxH = flow.offsetHeight - hdr;
         H = Math.ceil(Math.min(maxH, g.wide ? Math.max(Hp, g.cy + g.R + 2) : Hp));
-        canvas.style.height = H + 'px';
-        canvas.width = W * dpr; canvas.height = H * dpr;
+        canvas.style.height = (O + H) + 'px';
+        canvas.width = W * dpr; canvas.height = (O + H) * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
@@ -55,7 +59,8 @@
         // Радарът запълва екрана (кръгът излиза извън горния и долния ръб); телефонът е върху лявата му половина.
         // Тесен екран: центърът е вдясно и по-високо, телефонът се издава отляво.
         const { wide, cx, cy, R } = geometry();
-        ctx.clearRect(0, 0, W, H);
+        ctx.clearRect(0, 0, W, O + H);
+        ctx.save(); ctx.translate(0, O);
         // the dark disc goes on below the radar section too; the fade at the end of frame() melts it, the rings and the sweep into the photo
         ctx.fillStyle = '#06110a'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
         ctx.strokeStyle = `rgba(${GREEN},0.32)`; ctx.lineWidth = 1;
@@ -101,6 +106,15 @@
             const g = ctx.createLinearGradient(0, Hp, 0, H);
             g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,0.45)'); g.addColorStop(1, 'rgba(0,0,0,1)');
             ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = g; ctx.fillRect(0, Hp, W, H - Hp); ctx.restore();
+        }
+        ctx.restore();
+        if (U > 0) {      // above the radar section the rings fade out gradually into "How it works"
+            const g2 = ctx.createLinearGradient(0, 0, 0, U);
+            g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = g2; ctx.fillRect(0, 0, W, U); ctx.restore();
+            const g3 = ctx.createLinearGradient(0, 0, 0, U);      // the photo above darkens down to the radar section's colour, so there is no hard edge
+            g3.addColorStop(0, 'rgba(4,10,20,0)'); g3.addColorStop(0.6, 'rgba(4,10,20,0.5)'); g3.addColorStop(1, 'rgba(4,10,20,1)');
+            ctx.save(); ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = g3; ctx.fillRect(0, 0, W, U); ctx.restore();
         }
     }
 

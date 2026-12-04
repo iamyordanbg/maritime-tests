@@ -47,7 +47,7 @@ def test_radar_script_is_valid_js_and_respects_motion_and_visibility():
 def test_section_is_full_screen_height_and_radar_is_wide():
     css = (ROOT / 'app/static/css/landing-radar.css').read_text(encoding='utf-8')
     assert 'height: 100svh' in css and 'height: 100vh' in css
-    assert '.radar-canvas { position: absolute; left: 0; top: var(--hdr); width: 100%' in css
+    assert '.radar-canvas { position: absolute; left: 0; top: calc(0px - var(--up)); width: 100%' in css
 
 
 def test_bridge_photo_section_sits_between_radar_and_plans(html):
@@ -242,3 +242,10 @@ def test_bridge_photo_fades_into_the_plans_background():
     css = open('app/static/css/landing-bridge.css', encoding='utf-8').read()
     assert '.bridge-sec::after' in css and '#0a2540' in css
     assert '--navy2:#0a2540' in open('app/static/css/landing.css', encoding='utf-8').read()
+
+
+def test_radar_rings_continue_up_and_fade_into_how_it_works():
+    css = (ROOT / 'app/static/css/landing-radar.css').read_text(encoding='utf-8')
+    js = (ROOT / 'app/static/js/radar-bg.js').read_text(encoding='utf-8')
+    assert '--up: 100px' in css
+    assert "getPropertyValue('--up')" in js and 'ctx.translate(0, O)' in js and "'destination-over'" in js
