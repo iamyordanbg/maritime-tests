@@ -138,3 +138,10 @@
 
 /* Phones: the app must never zoom (no double-tap zoom; pinch/input-focus zoom is blocked by the viewport meta + base.js) */
 html, body, * { touch-action: manipulation; }
+
+/* ---- Devices with a mouse: no toggle button; the menu is always collapsed and opens over the page on hover (js/sidebar-hover.js) ---- */
+@media (hover: hover) and (pointer: fine) {
+    .sidebar-toggle-btn, #adminSidebarToggleBtn { display: none !important; }
+    #userSidebar, #adminSidebar { cursor: default; }
+}
+#userSidebar.sb-hover, #adminSidebar.sb-hover { position: relative; z-index: 60; box-shadow: 10px 0 28px rgba(0,0,0,0.4); }

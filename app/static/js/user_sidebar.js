@@ -2,6 +2,7 @@
 // User Sidebar (toggle + свързани функции) — извлечена от app/templates/layouts/user_sidebar.html (Правило 1).
 
 function toggleUserSidebar() {
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;     // with a mouse the menu opens on hover (js/sidebar-hover.js)
         const sidebar = document.getElementById('userSidebar');
         const isCollapsed = sidebar.getAttribute('data-collapsed') === 'true';
         const newCollapsed = !isCollapsed;
