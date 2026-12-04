@@ -36,3 +36,11 @@ def test_pages_render_with_the_hover_script(client, free_user, admin_user):
     client.get('/logout')
     client.post('/login', data={'email': 'admin@test.bg', 'password': 'Admin123'}, headers=ajax)
     assert 'js/sidebar-hover.js' in client.get('/admin').get_data(as_text=True)
+
+
+def test_admin_menu_icons_are_20px_for_mouse_only_and_rows_do_not_change_when_it_opens():
+    css = read('app/static/css/admin-sidebar.css')
+    block = css.split('@media (hover: hover) and (pointer: fine) {')[1].split('\n}')[0]
+    assert 'font-size: 20px' in block and 'height: 40px' in block and 'padding: 0 10px' in block
+    assert '.admin-avatar' not in block and 'adminSidebarAccountWrap' not in block      # the profile button is untouched
+    assert '4 + 10 + 24 + 10 + 4 = 52px' in css                                          # the collapsed width the rows must fill
