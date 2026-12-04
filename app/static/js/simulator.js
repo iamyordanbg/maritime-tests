@@ -101,24 +101,25 @@ function preloadImage(idx) {
 
 const isFreePlanJs = window.SIMULATOR_DATA.isFreePlanJs;
 
-// The promo card is part of the page, not a step: on every 10th question (free plan) it shows above the question, which stays answerable.
+// On every 10th question (free plan) an upgrade card takes the place of the question until the user continues (js/upgrade-ad.js).
+const dismissedAds = new Set();
+
 function shouldShowAd(idx) {
     const loopIndex = idx + 1;
-    return isFreePlanJs && loopIndex > 1 && loopIndex % 10 === 1;
+    return isFreePlanJs && loopIndex > 1 && loopIndex % 10 === 1 && !dismissedAds.has(idx);
 }
 
-async function loadAdInterstitialContent() {
-    try {
-        const res = await fetch('/api/random-ad');
-        const data = await res.json();
-        if (!data.ad) return;
-        const ad = data.ad;
-        const body = document.getElementById('adInterstitialBody');
-        const imgHtml = ad.image_url ? `<img src="${ad.image_url}" style="max-width:100%;max-height:120px;border-radius:8px;margin-bottom:10px">` : '';
-        const linkOpen = ad.link_url ? `<a href="${ad.link_url}" target="_blank" rel="noopener" onclick="fetch('/api/ad-click/${ad.id}',{method:'POST'})" style="text-decoration:none;color:inherit">` : '<div>';
-        const linkClose = ad.link_url ? '</a>' : '</div>';
-        body.innerHTML = `${linkOpen}${imgHtml}<p style="font-size:16px;font-weight:700;color:#E8A020;margin-bottom:6px">${ad.title}</p>${ad.body ? `<p style="font-size:13px;color:rgba(232,237,242,0.6)">${ad.body}</p>` : ''}${linkClose}`;
-    } catch (e) {}
+function dismissAdInterstitial() {
+    dismissedAds.add(currentIdx);
+    document.getElementById('adInterstitial').style.display = 'none';
+    document.getElementById('qBox').style.display = '';
+}
+
+async function showAdInterstitial(idx) {
+    const adCard = document.getElementById('adInterstitial');
+    document.getElementById('qBox').style.display = 'none';
+    await fillUpgradeAd(document.getElementById('adInterstitialBody'), window.SIMULATOR_DATA.upgradePlans, window.SIMULATOR_DATA.dashboardUpgradeUrl);
+    if (currentIdx === idx && !dismissedAds.has(idx)) adCard.style.display = 'block';
 }
 
 function renderQuestion(idx, keepScroll) {
@@ -140,11 +141,12 @@ function renderQuestion(idx, keepScroll) {
     const mainEl = document.getElementById('simMain');
     if (mainEl && !keepScroll) mainEl.scrollTop = 0;
 
-    const adCard = document.getElementById('adInterstitial');
-    if (adCard) {
-        const show = shouldShowAd(idx);
-        adCard.style.display = show ? 'block' : 'none';
-        if (show && !keepScroll) loadAdInterstitialContent();
+    document.getElementById('adInterstitial').style.display = 'none';
+    document.getElementById('qBox').style.display = '';
+    if (shouldShowAd(idx)) {
+        showAdInterstitial(idx);
+        document.getElementById('questionCounter').textContent = `${idx + 1} / ${totalQuestions}`;
+        return;
     }
 
     const q = questions[idx];

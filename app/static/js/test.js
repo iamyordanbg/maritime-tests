@@ -20,23 +20,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
 const totalQuestions = window.TEST_DATA.totalQuestions;
 
-// Зарежда реални реклами (от admin панела) в слотовете на всеки 10-ти въпрос.
-// data-ad-loaded маркира вече обработените слотове, за да не се дублира
-// извикването при новодобавените слотове от progressive rendering-а.
+// Fills the upgrade card (js/upgrade-ad.js) in the ad slots of every 10th question.
+// data-ad-loaded marks the slots already handled, so the progressive rendering does not fill a slot twice.
 function loadAdsForNewSlots() {
-    document.querySelectorAll('.ad-slot:not([data-ad-loaded])').forEach(async (slot) => {
+    document.querySelectorAll('.ad-slot:not([data-ad-loaded])').forEach(slot => {
         slot.setAttribute('data-ad-loaded', '1');
-        try {
-            const res = await fetch('/api/random-ad');
-            const data = await res.json();
-            if (!data.ad) return;
-            const ad = data.ad;
-            const body = slot.querySelector('.ad-slot-body');
-            const imgHtml = ad.image_url ? `<img src="${ad.image_url}" style="max-width:100%;max-height:120px;border-radius:8px;margin-bottom:10px">` : '';
-            const linkOpen = ad.link_url ? `<a href="${ad.link_url}" target="_blank" rel="noopener" onclick="fetch('/api/ad-click/${ad.id}',{method:'POST'})" style="text-decoration:none;color:inherit">` : '<div>';
-            const linkClose = ad.link_url ? '</a>' : '</div>';
-            body.innerHTML = `${linkOpen}${imgHtml}<p style="font-size:15px;font-weight:700;color:#E8A020;margin-bottom:6px">${ad.title}</p>${ad.body ? `<p style="font-size:13px;color:rgba(232,237,242,0.6)">${ad.body}</p>` : ''}${linkClose}`;
-        } catch(e) {}
+        fillUpgradeAd(slot.querySelector('.ad-slot-body'), window.TEST_DATA.upgradePlans, window.TEST_DATA.dashboardUpgradeUrl);
     });
 }
 loadAdsForNewSlots();
@@ -73,15 +62,9 @@ function buildQuestionHtml(q, i) {
     const loopIndex = i + 1;
     if (loopIndex > 1 && loopIndex % 10 === 1 && isFreePlanJs) {
         html += `
-        <div class="ad-slot" id="ad-slot-${loopIndex}" style="background:linear-gradient(135deg,rgba(232,160,32,0.08),rgba(232,160,32,0.03));border:1px solid rgba(232,160,32,0.25);border-radius:14px;padding:20px 24px;text-align:center;margin:8px 0">
-            <p style="font-size:10px;color:rgba(232,237,242,0.35);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Advertisement</p>
-            <div class="ad-slot-body" style="background:rgba(255,255,255,0.04);border-radius:10px;padding:24px;min-height:80px;display:flex;align-items:center;justify-content:center">
-                <div>
-                    <p style="font-size:15px;font-weight:700;color:#E8A020;margin-bottom:6px">Want unlimited access?</p>
-                    <p style="font-size:13px;color:rgba(232,237,242,0.6);margin-bottom:14px">Switch to a paid plan and solve all tests without limits</p>
-                    <a href="${window.TEST_DATA.dashboardUpgradeUrl}" style="background:#E8A020;color:#071a2e;padding:8px 24px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none">Upgrade now →</a>
-                </div>
-            </div>
+        <div class="ad-slot" id="ad-slot-${loopIndex}">
+            <p>Advertisement</p>
+            <div class="ad-slot-body"></div>
         </div>`;
     }
 

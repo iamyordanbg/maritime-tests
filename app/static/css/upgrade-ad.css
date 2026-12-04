@@ -1,0 +1,55 @@
+/* Upgrade card (free plan, every 10th question) - js/upgrade-ad.js. Built from the shared popup design (auth-modals.css: .auth-title,
+   .auth-subtitle, .auth-submit-btn, .dn-icon): white panel, 22px title, 14px text, 12px small. Basic is plain, Plus indigo, Gold golden. */
+.ad-slot, #adInterstitial { text-align: center; border: 1px solid rgba(148,163,184,0.25); border-radius: 16px; padding: 16px; }
+.ad-slot { margin: 8px 0; }
+.ad-slot > p, #adInterstitial > p { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; color: rgba(232,237,242,0.35); }
+
+.upg-card {
+    position: relative; max-width: 520px; margin: 0 auto; padding: 32px 28px; background: #fff; text-align: left;
+    border: 2px solid #e5e7eb; border-radius: 20px; box-shadow: 0 18px 50px rgba(0,0,0,0.35); overflow: hidden;
+}
+.upg-card .dn-icon { margin-bottom: 12px; }
+.upg-card .auth-title { text-align: center; }
+.upg-card .auth-subtitle { text-align: center; font-size: 14px; margin-bottom: 14px; }
+.upg-price { text-align: center; font-size: 22px; font-weight: 800; color: #111827; margin-bottom: 14px; }
+.upg-price-note { font-size: 12px; font-weight: 600; color: #6b7280; }
+.upg-features { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.upg-features li { position: relative; padding-left: 26px; font-size: 14px; color: #374151; line-height: 1.4; }
+.upg-features li::before { content: "\2713"; position: absolute; left: 0; top: 0; font-weight: 800; color: #6b7280; }
+.upg-cta { display: block; width: 100%; box-sizing: border-box; text-align: center; text-decoration: none; min-height: 44px; line-height: 20px; }
+.upg-ad-image { display: block; max-width: 100%; max-height: 140px; margin: 0 auto 14px; border-radius: 10px; }
+
+/* Plus: indigo, with the "Most popular" ribbon */
+.upg-plus { border-color: #635BFF; box-shadow: 0 18px 50px rgba(99,91,255,0.35); }
+.upg-plus .dn-icon { background: #eef2ff; color: #635BFF; border-color: #c7d2fe; }
+.upg-plus .upg-features li::before { color: #635BFF; }
+.upg-badge {
+    position: absolute; top: 14px; right: -34px; width: 140px; padding: 4px 0; text-align: center; transform: rotate(40deg);
+    background: #635BFF; color: #fff; font-size: 12px; font-weight: 700;
+}
+
+/* Gold: golden panel with a moving shine */
+.upg-gold { background: linear-gradient(135deg, #fffbeb 0%, #fde68a 55%, #fbbf24 100%); border-color: #d97706; box-shadow: 0 18px 50px rgba(217,119,6,0.45); }
+.upg-gold .dn-icon { background: #fff7d6; color: #b45309; border-color: #f59e0b; }
+.upg-gold .auth-title, .upg-gold .upg-price { color: #78350f; }
+.upg-gold .auth-subtitle, .upg-gold .upg-features li { color: #92400e; }
+.upg-gold .upg-features li::before { color: #b45309; }
+.upg-gold .upg-cta { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+.upg-gold .upg-cta:hover { background: linear-gradient(135deg, #d97706, #b45309); }
+.upg-gold::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent); transform: skewX(-20deg);
+    animation: upg-shine 3.5s ease-in-out infinite;
+}
+@keyframes upg-shine { 0% { left: -60%; } 60%, 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .upg-gold::after { animation: none; display: none; } }
+
+#adInterstitial .dn-secondary-btn { max-width: 520px; margin: 12px auto 0; display: block; }
+
+@media (max-width: 480px) {
+    .upg-card { padding: 24px 16px; }
+    .ad-slot, #adInterstitial { padding: 10px; }
+}
+
+/* the card brings its own white panel: the reading theme must not paint a second box behind it */
+#simContent[data-theme] #adInterstitialBody, #mainContent[data-theme] .ad-slot-body { background: transparent !important; padding: 0 !important; }

@@ -7,7 +7,9 @@
 <link rel="stylesheet" href="{{ static_url('css/image-lightbox.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/option-image.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/reading-theme.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/auth-modals.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/ad-theme.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/upgrade-ad.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/simulator-page.css') }}">
 {% endblock %}
 {% block body %}
@@ -78,16 +80,12 @@
         <div class="w-full space-y-6" id="questionCardWrap" style="max-width:888px;position:relative">
 
             <!-- Question -->
-            <!-- Promo card on every 10th question - free plan only, source /api/random-ad (Admin -> Ads) or the upgrade text below.
-                 It is part of the page (above the question, which stays answerable), not a step that hides the question. -->
-            <div id="adInterstitial" class="bg-[#1C2541]/60 border border-slate-700/40 rounded-2xl p-4 mb-4" style="display:none;text-align:center;margin-top:24px">
-                <p style="font-size:10px;color:rgba(232,237,242,0.35);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Advertisement</p>
-                <div id="adInterstitialBody" style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:center">
-                    <div>
-                        <p style="font-size:16px;font-weight:700;color:#E8A020;margin-bottom:6px">Want unlimited access?</p>
-                        <p style="font-size:13px;color:rgba(232,237,242,0.6)">Upgrade to a paid plan and remove ads completely</p>
-                    </div>
-                </div>
+            <!-- Upgrade card on every 10th question - free plan only (js/upgrade-ad.js). It takes the place of the question until
+                 the user continues; the question itself is never lost. -->
+            <div id="adInterstitial" style="display:none;margin-top:24px">
+                <p>Advertisement</p>
+                <div id="adInterstitialBody"></div>
+                <button type="button" class="dn-secondary-btn" data-on-click='[["dismissAdInterstitial"]]'>Continue to the question →</button>
             </div>
 
             <!-- Единна карта: въпрос + отговорите вътре (не отделни карти).
@@ -224,7 +222,9 @@ window.SIMULATOR_DATA = {
     totalQuestions: {{ questions|length }},
     minutes: {{ time_limit }},
     questions: {{ questions|tojson }},
-    isFreePlanJs: {{ "true" if is_free_plan is defined and is_free_plan else "false" }}
+    isFreePlanJs: {{ "true" if is_free_plan is defined and is_free_plan else "false" }},
+    dashboardUpgradeUrl: '{{ url_for("dashboard.user_dashboard") }}#upgrade',
+    upgradePlans: {{ upgrade_ad_plans()|tojson if is_free_plan is defined and is_free_plan else "[]" }}
 };
 </script>
 
@@ -233,6 +233,7 @@ window.SIMULATOR_DATA = {
 {% include 'layouts/_image_lightbox.html' %}
 <script src="{{ static_url('js/image-lightbox.js') }}"></script>
 <script src="{{ static_url('js/option-image.js') }}"></script>
+<script src="{{ static_url('js/upgrade-ad.js') }}"></script>
 <script src="{{ static_url('js/simulator.js') }}"></script>
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>

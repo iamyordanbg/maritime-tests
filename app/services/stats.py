@@ -11,8 +11,8 @@ from app.models.snapshot import MonthlySnapshot
 from datetime import datetime, timedelta
 from app.services.demo import limit_popup_count
 
-# Admin dashboard, Promo Codes -> Passive: paid plans that ran out on or after this moment (the counter was zeroed then).
-PASSIVE_COUNT_FROM = datetime(2026, 12, 4, 13, 0)
+# Admin dashboard, Promo Codes (All, Passive): counted from this moment on - the counters were zeroed then.
+STATS_COUNT_FROM = datetime(2026, 12, 4, 13, 0)
 
 def record_monthly_snapshot():
     """Записва snapshot за текущия месец"""
@@ -75,7 +75,7 @@ def get_admin_stats():
                      db.func.count(User.id),
                      db.func.sum(db.case((User.is_active == True, 1), else_=0)),
                      db.func.sum(db.case((
-                         User.plan.in_(['basic', 'plus', 'gold']) & (User.plan_expires_at < now_dt) & (User.plan_expires_at >= PASSIVE_COUNT_FROM), 1), else_=0)),
+                         User.plan.in_(['basic', 'plus', 'gold']) & (User.plan_expires_at < now_dt) & (User.plan_expires_at >= STATS_COUNT_FROM), 1), else_=0)),
                    ).filter(User.is_admin == False).first())
     total_users = _user_stats[0] or 0
     active_users = _user_stats[1] or 0
@@ -91,7 +91,7 @@ def get_admin_stats():
     # вместо 3 последователни round-trips (реален performance проблем на
     # Railway, където всяка отделна заявка плаща пълен мрежов latency).
     _promo_counts = db.session.query(
-        db.func.sum(db.case((PromoCode.access_type != 'gold', 1), else_=0)),
+        db.func.sum(db.case(((PromoCode.access_type != 'gold') & (PromoCode.created_at >= STATS_COUNT_FROM), 1), else_=0)),
         db.func.sum(db.case((
             (PromoCode.is_active == True) & (PromoCode.is_used == False) &
             (db.or_(PromoCode.expires_at == None, PromoCode.expires_at > now_dt)), 1), else_=0)),
@@ -102,7 +102,7 @@ def get_admin_stats():
     other_promos = _promo_counts[0] or 0
     active_promos = _promo_counts[1] or 0
     promo_standby = _promo_counts[2] or 0
-    gold_payments = Payment.query.filter_by(plan='gold').count()
+    gold_payments = Payment.query.filter(Payment.plan == 'gold', Payment.paid_at >= STATS_COUNT_FROM).count()
     promo_all     = (gold_payments * 10) + other_promos
 
     # Брой решени тестове (от TestResult) — deck и engine в ЕДНА заявка вместо 2

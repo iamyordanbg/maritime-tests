@@ -8,7 +8,9 @@
 <link rel="stylesheet" href="{{ static_url('css/image-lightbox.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/option-image.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/reading-theme.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/auth-modals.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/ad-theme.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/upgrade-ad.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/solve-mobile.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/test-page.css') }}">
 {% endblock %}
@@ -75,15 +77,9 @@
     <main class="flex-1 w-2/3 mx-auto px-4 py-6 space-y-5 solve-main" id="questionsContainer">
         {% for q in questions[:12] %}
         {% if loop.index > 1 and loop.index % 10 == 1 and is_free_plan %}
-        <div class="ad-slot" id="ad-slot-{{ loop.index }}" style="background:linear-gradient(135deg,rgba(232,160,32,0.08),rgba(232,160,32,0.03));border:1px solid rgba(232,160,32,0.25);border-radius:14px;padding:20px 24px;text-align:center;margin:8px 0">
-            <p style="font-size:10px;color:rgba(232,237,242,0.35);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Advertisement</p>
-            <div class="ad-slot-body" style="background:rgba(255,255,255,0.04);border-radius:10px;padding:24px;min-height:80px;display:flex;align-items:center;justify-content:center">
-                <div>
-                    <p style="font-size:15px;font-weight:700;color:#E8A020;margin-bottom:6px">Want unlimited access?</p>
-                    <p style="font-size:13px;color:rgba(232,237,242,0.6);margin-bottom:14px">Switch to a paid plan and solve all tests without limits</p>
-                    <a href="{{ url_for('dashboard.user_dashboard') }}#upgrade" style="background:#E8A020;color:#071a2e;padding:8px 24px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none">Upgrade now →</a>
-                </div>
-            </div>
+        <div class="ad-slot" id="ad-slot-{{ loop.index }}">
+            <p>Advertisement</p>
+            <div class="ad-slot-body"></div>
         </div>
         {% endif %}
         <div class="bg-[#1C2541]/60 border border-slate-700/40 rounded-2xl p-8 space-y-3" id="qbox_{{ loop.index0 }}">
@@ -161,7 +157,8 @@ window.TEST_DATA = {
     isFreePlanJs: {{ "true" if is_free_plan is defined and is_free_plan else "false" }},
     isShuffleJs: {{ "true" if shuffle is defined and shuffle else "false" }},
     testType: '{{ test_type|default("mix" if shuffle else "test") }}',
-    dashboardUpgradeUrl: '{{ url_for("dashboard.user_dashboard") }}#upgrade'
+    dashboardUpgradeUrl: '{{ url_for("dashboard.user_dashboard") }}#upgrade',
+    upgradePlans: {{ upgrade_ad_plans()|tojson if is_free_plan is defined and is_free_plan else "[]" }}
 };
 </script>
 
@@ -172,6 +169,7 @@ window.TEST_DATA = {
 <script src="{{ static_url('js/option-image.js') }}"></script>
 {% if test_type == 'all_mistakes' %}<script src="{{ static_url('js/all-mistakes-solve.js') }}"></script>{% endif %}
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
+<script src="{{ static_url('js/upgrade-ad.js') }}"></script>
 <script src="{{ static_url('js/test.js') }}"></script>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 {% endblock %}

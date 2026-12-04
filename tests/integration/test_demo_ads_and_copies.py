@@ -75,10 +75,10 @@ def test_passive_promos_count_only_plans_that_ended_after_the_zeroing_moment(app
     from datetime import timedelta
     from app.extensions import db
     from app.models.user import User
-    from app.services.stats import get_admin_stats, PASSIVE_COUNT_FROM
+    from app.services.stats import get_admin_stats, STATS_COUNT_FROM
     from werkzeug.security import generate_password_hash
     assert get_admin_stats()['used_promos'] == 0
-    for i, ended in enumerate((PASSIVE_COUNT_FROM - timedelta(days=30), PASSIVE_COUNT_FROM + timedelta(minutes=1))):
+    for i, ended in enumerate((STATS_COUNT_FROM - timedelta(days=30), STATS_COUNT_FROM + timedelta(minutes=1))):
         db.session.add(User(name=f'p{i}', email=f'p{i}@test.bg', password=generate_password_hash('x'), plan='plus', plan_expires_at=ended))
     db.session.commit()
     try:
@@ -88,8 +88,37 @@ def test_passive_promos_count_only_plans_that_ended_after_the_zeroing_moment(app
         db.session.commit()
 
 
-def test_simulator_promo_card_is_part_of_the_page_not_a_blocking_step():
+def test_simulator_upgrade_card_takes_the_question_place_but_is_not_a_step():
     js = read('app/static/js/simulator.js')
     html = read('app/templates/user/simulator.html')
-    assert 'dismissAdInterstitial' not in js + html and 'adSlotIndices' not in js
-    assert "getElementById('qBox').style.display = 'none'" not in js        # the question stays visible and answerable
+    assert 'adSlotIndices' not in js and 'questions.map(q => q.id)' in js      # the ad is not a step: it never counts as a question
+    assert 'upgrade-ad.js' in html and "dismissAdInterstitial" in js           # it takes the place of the question until the user continues
+
+
+def test_promo_all_counts_only_codes_created_after_the_zeroing_moment(app):
+    from datetime import timedelta
+    from app.extensions import db
+    from app.models.promo import PromoCode
+    from app.services.stats import get_admin_stats, STATS_COUNT_FROM
+    before = get_admin_stats()['promo_all']
+    db.session.add_all([PromoCode(code='OLD-ZERO-1', access_type='Regular tests', created_at=STATS_COUNT_FROM - timedelta(days=5)),
+                        PromoCode(code='NEW-ZERO-1', access_type='Regular tests', created_at=STATS_COUNT_FROM + timedelta(minutes=1))])
+    db.session.commit()
+    try:
+        assert get_admin_stats()['promo_all'] == before + 1
+    finally:
+        PromoCode.query.filter(PromoCode.code.in_(['OLD-ZERO-1', 'NEW-ZERO-1'])).delete(synchronize_session=False)
+        db.session.commit()
+
+
+def test_upgrade_card_data_comes_from_plans_py_and_pages_load_it(db, demo_test, client, free_user):
+    from app.services.plans import PLANS
+    from app.services.upgrade_ads import upgrade_ad_plans
+    plans = {p['key']: p for p in upgrade_ad_plans()}
+    assert set(plans) == {'basic', 'plus', 'gold'}
+    assert plans['plus']['price'] == PLANS['plus']['price'] and plans['gold']['tests'] == PLANS['gold']['tests_quota']
+    js = read('app/static/js/upgrade-ad.js')
+    assert 'onclick' not in js and 'innerHTML' not in js                    # built with DOM calls: ad text from the admin cannot inject markup
+    for tpl in ('app/templates/user/test.html', 'app/templates/user/simulator.html'):
+        html = read(tpl)
+        assert 'js/upgrade-ad.js' in html and 'css/upgrade-ad.css' in html and 'upgrade_ad_plans()|tojson' in html and 'is_free_plan' in html

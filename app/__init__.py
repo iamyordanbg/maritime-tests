@@ -49,6 +49,8 @@ def create_app(config_name=None):
         return f"{_url_for('static', filename=filename)}?v={v}"
     app.jinja_env.globals['static_url'] = static_url
     from app.services.registration_gate import is_paused, MAINTENANCE_TITLE, MAINTENANCE_TEXT
+    from app.services.upgrade_ads import upgrade_ad_plans
+    app.jinja_env.globals['upgrade_ad_plans'] = upgrade_ad_plans   # the paid plans offered by the free-plan upgrade card (services/upgrade_ads.py)
     app.jinja_env.globals['registrations_paused'] = is_paused   # temporary stop for new sign-ups (services/registration_gate.py)
     app.jinja_env.globals['maintenance_title'] = MAINTENANCE_TITLE
     app.jinja_env.globals['maintenance_text'] = MAINTENANCE_TEXT
