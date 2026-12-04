@@ -9,7 +9,7 @@
     {{ flag(lang) }}
   </button>
   <div class="lang-menu" id="langMenu" role="menu">
-    <a href="/" role="menuitem" class="lang-opt{{ ' on' if lang == 'bg' }}" hreflang="bg" lang="bg" data-lang="bg" data-on-click='[["chooseLandingLang","$this"]]'>{{ flag('bg') }}<span>Български</span></a>
-    <a href="/en" role="menuitem" class="lang-opt{{ ' on' if lang == 'en' }}" hreflang="en" lang="en" data-lang="en" data-on-click='[["chooseLandingLang","$this"]]'>{{ flag('en') }}<span>English</span></a>
+    <a href="/" role="menuitem" class="lang-opt{{ ' on' if lang == 'bg' }}" hreflang="bg" lang="bg" data-lang="bg" title="Български" aria-label="Български" data-on-click='[["chooseLandingLang","$this"]]'>{{ flag('bg') }}</a>
+    <a href="/en" role="menuitem" class="lang-opt{{ ' on' if lang == 'en' }}" hreflang="en" lang="en" data-lang="en" title="English" aria-label="English" data-on-click='[["chooseLandingLang","$this"]]'>{{ flag('en') }}</a>
   </div>
 </div>
