@@ -1,16 +1,16 @@
 /* Landing language picker (templates/_landing_lang.html, css/lang-switch.css).
    The choice is saved in the cookie "landing_lang"; "/" then opens the English landing for visitors who picked English. */
 function setLangMenu(open) {
-  var menu = document.getElementById('langMenu');
+  var pick = document.getElementById('langPick');
   var btn = document.getElementById('langBtn');
-  if (!menu || !btn) return;
-  menu.hidden = !open;
+  if (!pick || !btn) return;
+  pick.classList.toggle('open', open);
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
 function toggleLangMenu() {
-  var menu = document.getElementById('langMenu');
-  if (menu) setLangMenu(menu.hidden);
+  var pick = document.getElementById('langPick');
+  if (pick) setLangMenu(!pick.classList.contains('open'));
 }
 
 function chooseLandingLang(el) {

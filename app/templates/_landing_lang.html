@@ -1,4 +1,4 @@
-{# Landing: language picker in the header — the flag of the current language opens a drop-down (css/lang-switch.css, js/lang-switch.js).
+{# Landing: language picker in the header — the flag of the current language opens a drop-down (css/lang-switch.css, js/lang-switch.js): just the flag, the list opens on hover (click/tap on touch screens).
    Choosing a language is remembered in the cookie "landing_lang" so the landing opens in it next time. #}
 {% macro flag(code) %}
 {% if code == 'bg' %}<svg class="lang-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#00966e"/><rect y="13.33" width="30" height="6.67" fill="#d62612"/></svg>
@@ -6,9 +6,9 @@
 {% endmacro %}
 <div class="lang-pick" id="langPick">
   <button type="button" class="lang-btn" id="langBtn" data-on-click='[["toggleLangMenu"]]' aria-haspopup="true" aria-expanded="false" aria-label="{{ 'Език' if lang == 'bg' else 'Language' }}">
-    {{ flag(lang) }}<svg class="lang-caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    {{ flag(lang) }}
   </button>
-  <div class="lang-menu" id="langMenu" role="menu" hidden>
+  <div class="lang-menu" id="langMenu" role="menu">
     <a href="/" role="menuitem" class="lang-opt{{ ' on' if lang == 'bg' }}" hreflang="bg" lang="bg" data-lang="bg" data-on-click='[["chooseLandingLang","$this"]]'>{{ flag('bg') }}<span>Български</span></a>
     <a href="/en" role="menuitem" class="lang-opt{{ ' on' if lang == 'en' }}" hreflang="en" lang="en" data-lang="en" data-on-click='[["chooseLandingLang","$this"]]'>{{ flag('en') }}<span>English</span></a>
   </div>

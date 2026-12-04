@@ -285,7 +285,7 @@ def test_english_landing_is_kept_at_en_with_a_language_switch(client):
 def test_language_menu_is_a_flag_dropdown_and_the_choice_is_remembered(client):
     bg = client.get('/').get_data(as_text=True)
     head = bg.split('<header')[1].split('</header>')[0]
-    assert 'id="langBtn"' in head and 'id="langMenu"' in head and 'hidden' in head.split('id="langMenu"')[1][:80]
+    assert 'id="langBtn"' in head and 'id="langMenu"' in head and 'lang-caret' not in head
     assert head.count('class="lang-flag"') == 3                      # current flag + two in the list
     en_head = client.get('/en').get_data(as_text=True).split('<header')[1].split('</header>')[0]
     assert 'id="langBtn"' in en_head and en_head.count('class="lang-flag"') == 3   # the picker is on both languages

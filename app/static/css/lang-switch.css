@@ -1,14 +1,15 @@
 /* Landing language picker (templates/_landing_lang.html): flag button + drop-down */
 .lang-pick{position:relative;display:flex;align-items:center}
-.lang-btn{display:flex;align-items:center;gap:6px;height:40px;min-width:48px;padding:0 10px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;transition:background .2s}
-.lang-btn:hover,.lang-btn[aria-expanded="true"]{background:rgba(255,255,255,.18)}
-.lang-flag{width:26px;height:17px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.25);flex:none;display:block}
-.lang-caret{width:10px;height:6px;flex:none}
-.lang-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:170px;padding:6px;border-radius:12px;background:#0b2340;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:300}
-.lang-menu[hidden]{display:none}
+.lang-btn{display:flex;align-items:center;justify-content:center;height:40px;min-width:44px;padding:0 6px;cursor:pointer;border:0;background:none}
+.lang-btn:focus-visible{outline:2px solid #e8a020;outline-offset:2px;border-radius:6px}
+.lang-flag{width:28px;height:19px;border-radius:2px;flex:none;display:block}
+.lang-menu{display:none;position:absolute;right:0;top:100%;min-width:170px;margin-top:8px;padding:6px;border-radius:12px;background:#0b2340;border:0;box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:300}
+.lang-menu::before{content:'';position:absolute;left:0;right:0;top:-10px;height:10px}  /* keeps the hover while the mouse crosses the gap */
+.lang-pick.open .lang-menu{display:block}
+@media (hover:hover){.lang-pick:hover .lang-menu{display:block}}
 .lang-opt{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:8px;color:#fff;font-size:14px;text-decoration:none}
 .lang-opt:hover{background:rgba(255,255,255,.12)}
-.lang-opt.on{background:rgba(232,160,32,.22);font-weight:600}
+.lang-opt.on{color:#e8a020;font-weight:600}
 
 /* inside the landing header: logo left, the rest pushed to the right edge */
 .topbar .nav-logo{margin-right:auto}
