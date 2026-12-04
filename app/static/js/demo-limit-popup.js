@@ -24,4 +24,5 @@ document.addEventListener('keydown', function (e) {
     if (!(n > 0)) return;
     history.replaceState(null, '', window.location.pathname + window.location.hash);
     showDemoLimitPopup(n);
+    fetch('/demo/limit-reached', { method: 'POST' }).catch(() => {});      // counted once per popup (admin dashboard, Tests -> Demo)
 })();

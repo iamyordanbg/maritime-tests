@@ -9,16 +9,10 @@ from app.models.promo import PromoCode
 from app.models.payment import Payment
 from app.models.snapshot import MonthlySnapshot
 from datetime import datetime, timedelta
-import json
-from pathlib import Path
+from app.services.demo import limit_popup_count
 
-_DEMO_COUNTER = Path(__file__).parent.parent / 'static' / 'demo_counter.json'
-
-def _get_demo_count():
-    try:
-        return json.loads(_DEMO_COUNTER.read_text()).get('count', 0) if _DEMO_COUNTER.exists() else 0
-    except Exception:
-        return 0
+# Admin dashboard, Promo Codes -> Passive: paid plans that ran out on or after this moment (the counter was zeroed then).
+PASSIVE_COUNT_FROM = datetime(2026, 12, 4, 13, 0)
 
 def record_monthly_snapshot():
     """Записва snapshot за текущия месец"""
@@ -33,7 +27,7 @@ def record_monthly_snapshot():
     snap.total_users   = total
     snap.active_users  = User.query.filter_by(is_admin=False, is_active=True, deleted_at=None).count()
     snap.passive_users = total - snap.active_users
-    snap.demo_users    = _get_demo_count()
+    snap.demo_users    = limit_popup_count()
     db.session.commit()
     return snap
 
@@ -81,13 +75,13 @@ def get_admin_stats():
                      db.func.count(User.id),
                      db.func.sum(db.case((User.is_active == True, 1), else_=0)),
                      db.func.sum(db.case((
-                         User.plan.in_(['basic', 'plus', 'gold']) & (User.plan_expires_at < now_dt), 1), else_=0)),
+                         User.plan.in_(['basic', 'plus', 'gold']) & (User.plan_expires_at < now_dt) & (User.plan_expires_at >= PASSIVE_COUNT_FROM), 1), else_=0)),
                    ).filter(User.is_admin == False).first())
     total_users = _user_stats[0] or 0
     active_users = _user_stats[1] or 0
     demo_users   = total_users - active_users
     used_promos  = _user_stats[2] or 0
-    demo_sessions = _get_demo_count()
+    demo_sessions = limit_popup_count()
 
     # 4 - Demo тестове в платформата
     demo_tests_count = Test.query.filter_by(is_demo=True).count()

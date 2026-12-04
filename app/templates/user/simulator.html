@@ -78,21 +78,16 @@
         <div class="w-full space-y-6" id="questionCardWrap" style="max-width:888px;position:relative">
 
             <!-- Question -->
-            <!-- Реклама на всеки 10-ти въпрос - само за Free план, източник
-                 /api/random-ad (управлявана от admin панела, Ads секция).
-                 Показва се като interstitial ПРЕДИ въпроса, с бутон
-                 'Continue' за продължаване към реалния въпрос. -->
-            <div id="adInterstitial" class="bg-[#1C2541]/60 border border-slate-700/40 rounded-2xl p-8 mb-6" style="display:none;text-align:center;min-height:380px;flex-direction:column;align-items:center;justify-content:center;margin-top:24px">
-                <p style="font-size:10px;color:rgba(232,237,242,0.35);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:14px">Advertisement</p>
-                <div id="adInterstitialBody" style="background:rgba(255,255,255,0.04);border-radius:16px;padding:24px;width:100%;flex:1;display:flex;align-items:center;justify-content:center;margin-bottom:18px">
+            <!-- Promo card on every 10th question - free plan only, source /api/random-ad (Admin -> Ads) or the upgrade text below.
+                 It is part of the page (above the question, which stays answerable), not a step that hides the question. -->
+            <div id="adInterstitial" class="bg-[#1C2541]/60 border border-slate-700/40 rounded-2xl p-4 mb-4" style="display:none;text-align:center;margin-top:24px">
+                <p style="font-size:10px;color:rgba(232,237,242,0.35);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Advertisement</p>
+                <div id="adInterstitialBody" style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:center">
                     <div>
                         <p style="font-size:16px;font-weight:700;color:#E8A020;margin-bottom:6px">Want unlimited access?</p>
                         <p style="font-size:13px;color:rgba(232,237,242,0.6)">Upgrade to a paid plan and remove ads completely</p>
                     </div>
                 </div>
-                <button data-on-click='[["dismissAdInterstitial"]]' style="background:#E8A020;color:#071a2e;padding:9px 28px;border-radius:8px;font-size:12px;font-weight:700;border:none;cursor:pointer">
-                    Continue →
-                </button>
             </div>
 
             <!-- Единна карта: въпрос + отговорите вътре (не отделни карти).

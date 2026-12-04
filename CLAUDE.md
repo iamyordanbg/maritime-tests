@@ -196,7 +196,6 @@ maritime-tests/
 ---
 
 ## РАБОТНИ НАВИЦИ
-- Преди commit: `git checkout app/static/demo_counter.json` (сървърът/тестовете го пипат).
 - Локален сървър: `python3 -I scratchpad/serve.py` (порт 5056, admin@maritime.bg/admin123); Playwright с `NODE_PATH=$(npm root -g)`; тест на 320/390/768/1280.
 - Чакане на CI: `timeout 100 bash -c 'until [ "$(gh run list --limit 2 --json status -q "[.[]|select(.status!=\"completed\")]|length")" = 0 ]; do sleep 5; done'`.
 - След деплой старите страници в браузъра са кеширани → Ctrl+F5 (скрийншот без списък с листове = стар JS).

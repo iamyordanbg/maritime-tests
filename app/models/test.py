@@ -29,7 +29,7 @@ class Test(db.Model):
 
 
 class DemoVisit(db.Model):
-    """Посещения на демо страницата"""
+    """Всяко показване на демо попъпа за абонамент (след лимита от отговори в публичното демо)"""
     id = db.Column(db.Integer, primary_key=True)
     ip_hash = db.Column(db.String(64), nullable=False)  # SHA256 на IP - GDPR safe
     visited_at = db.Column(db.DateTime, default=datetime.utcnow)

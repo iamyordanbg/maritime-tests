@@ -121,7 +121,7 @@
                         <span class="kpi-label">Engine</span>
                         <span class="kpi-trend">{{ '+' if te >= 0 else '' }}{{ te }}% this month</span>
                     </div>
-                    <div class="kpi-box" data-metric="tests_demo" data-title="Demo Sessions">
+                    <div class="kpi-box" data-metric="tests_demo" data-title="Demo subscribe popups">
                         <i class="fa-solid fa-chevron-{{ 'up' if tds >= 0 else 'down' }} kpi-chevron {{ 'kpi-trend-up' if tds >= 0 else 'kpi-trend-down' }}"></i>
                         <span class="kpi-value">{{ demo_sessions|default(0) }}</span>
                         <span class="kpi-label">Demo</span>

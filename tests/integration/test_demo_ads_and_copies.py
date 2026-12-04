@@ -53,3 +53,43 @@ def test_copy_of_a_normal_test_is_not_demo(db, admin_user, app):
     c.post(f'/admin/tests/{t.id}/update-info', json={'title': 'NoDemoCopy', 'level': t.level, 'tonnage': 'both'})
     assert [x.is_demo for x in Test.query.filter_by(title='NoDemoCopy').all()] == [False, False]
     _cleanup(db, 'NoDemoCopy')
+
+
+def read(path):
+    from pathlib import Path
+    return (Path(__file__).resolve().parents[2] / path).read_text(encoding='utf-8')
+
+
+def test_demo_popup_counter_counts_each_shown_popup_and_starts_at_zero(client):
+    from app.services.stats import get_admin_stats
+    assert get_admin_stats()['demo_sessions'] == 0
+    client.get('/demo')                                           # opening the demo page is not counted any more
+    assert get_admin_stats()['demo_sessions'] == 0
+    assert client.post('/demo/limit-reached').status_code == 204
+    assert client.post('/demo/limit-reached').status_code == 204
+    assert get_admin_stats()['demo_sessions'] == 2
+    assert "fetch('/demo/limit-reached'" in read('app/static/js/demo-limit-popup.js')
+
+
+def test_passive_promos_count_only_plans_that_ended_after_the_zeroing_moment(app):
+    from datetime import timedelta
+    from app.extensions import db
+    from app.models.user import User
+    from app.services.stats import get_admin_stats, PASSIVE_COUNT_FROM
+    from werkzeug.security import generate_password_hash
+    assert get_admin_stats()['used_promos'] == 0
+    for i, ended in enumerate((PASSIVE_COUNT_FROM - timedelta(days=30), PASSIVE_COUNT_FROM + timedelta(minutes=1))):
+        db.session.add(User(name=f'p{i}', email=f'p{i}@test.bg', password=generate_password_hash('x'), plan='plus', plan_expires_at=ended))
+    db.session.commit()
+    try:
+        assert get_admin_stats()['used_promos'] == 1
+    finally:
+        User.query.filter(User.email.in_(['p0@test.bg', 'p1@test.bg'])).delete(synchronize_session=False)
+        db.session.commit()
+
+
+def test_simulator_promo_card_is_part_of_the_page_not_a_blocking_step():
+    js = read('app/static/js/simulator.js')
+    html = read('app/templates/user/simulator.html')
+    assert 'dismissAdInterstitial' not in js + html and 'adSlotIndices' not in js
+    assert "getElementById('qBox').style.display = 'none'" not in js        # the question stays visible and answerable

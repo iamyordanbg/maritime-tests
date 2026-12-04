@@ -42,3 +42,18 @@ def category_key(category):
     """'deck' or 'engine'."""
     cat = (category or '').lower().strip()
     return cat if cat in ('deck', 'engine') else ('deck' if 'deck' in cat or 'палуб' in cat else 'engine')
+
+
+def record_limit_popup(ip, user_agent):
+    """One row = one time the public demo showed the "Demo limit reached" (subscribe) popup. The IP is stored only as a hash."""
+    import hashlib
+    from app.extensions import db
+    from app.models.test import DemoVisit
+    db.session.add(DemoVisit(ip_hash=hashlib.sha256((ip or '').encode()).hexdigest(), user_agent=(user_agent or '')[:200]))
+    db.session.commit()
+
+
+def limit_popup_count():
+    """How many times the demo subscribe popup was shown (admin dashboard Tests -> Demo)."""
+    from app.models.test import DemoVisit
+    return DemoVisit.query.count()

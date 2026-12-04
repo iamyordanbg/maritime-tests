@@ -600,18 +600,17 @@ def ping():
     note_ip_change()
     return 'ok', 200
 
+@auth.route('/demo/limit-reached', methods=['POST'])
+def demo_limit_reached():
+    """The landing page shows the demo "limit reached" popup: count it (admin dashboard, Tests -> Demo)."""
+    from app.services.demo import record_limit_popup
+    record_limit_popup(request.headers.get('X-Forwarded-For', request.remote_addr or '').split(',')[0].strip(),
+                       request.headers.get('User-Agent'))
+    return '', 204
+
+
 @auth.route('/demo')
 def demo():
-    import json
-    from pathlib import Path
-    counter_file = Path(__file__).parent.parent / 'static' / 'demo_counter.json'
-    try:
-        data = json.loads(counter_file.read_text()) if counter_file.exists() else {'count': 0}
-        data['count'] = data.get('count', 0) + 1
-        counter_file.write_text(json.dumps(data))
-    except Exception:
-        pass
-
     from app.services.demo import level_key, category_key
     demo_tests_raw = Test.query.order_by(Test.category, Test.level).all()
     tests_data = []

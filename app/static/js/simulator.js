@@ -100,20 +100,11 @@ function preloadImage(idx) {
 }
 
 const isFreePlanJs = window.SIMULATOR_DATA.isFreePlanJs;
-const dismissedAdSlots = new Set();
 
-// Фиксиран списък от индексите на рекламните слотове (независимо дали са
-// били "dismiss-нати" или не) - рекламата НЕ Е въпрос и не трябва да се
-// брои като "неотговорен" при проверка дали изпитът е завършен.
-const adSlotIndices = new Set();
-for (let i = 0; i < totalQuestions; i++) {
-    const loopIndex = i + 1;
-    if (isFreePlanJs && loopIndex > 1 && loopIndex % 10 === 1) adSlotIndices.add(i);
-}
-
-function shouldShowAdSlot(idx) {
+// The promo card is part of the page, not a step: on every 10th question (free plan) it shows above the question, which stays answerable.
+function shouldShowAd(idx) {
     const loopIndex = idx + 1;
-    return isFreePlanJs && loopIndex > 1 && loopIndex % 10 === 1 && !dismissedAdSlots.has(idx);
+    return isFreePlanJs && loopIndex > 1 && loopIndex % 10 === 1;
 }
 
 async function loadAdInterstitialContent() {
@@ -128,14 +119,6 @@ async function loadAdInterstitialContent() {
         const linkClose = ad.link_url ? '</a>' : '</div>';
         body.innerHTML = `${linkOpen}${imgHtml}<p style="font-size:16px;font-weight:700;color:#E8A020;margin-bottom:6px">${ad.title}</p>${ad.body ? `<p style="font-size:13px;color:rgba(232,237,242,0.6)">${ad.body}</p>` : ''}${linkClose}`;
     } catch (e) {}
-}
-
-function dismissAdInterstitial() {
-    dismissedAdSlots.add(currentIdx);
-    document.getElementById('adInterstitial').style.display = 'none';
-    document.getElementById('qBox').style.display = '';
-    document.getElementById('navRow').style.display = '';
-    document.getElementById('finishWrap').style.display = 'block';
 }
 
 function renderQuestion(idx, keepScroll) {
@@ -157,15 +140,12 @@ function renderQuestion(idx, keepScroll) {
     const mainEl = document.getElementById('simMain');
     if (mainEl && !keepScroll) mainEl.scrollTop = 0;
 
-    if (shouldShowAdSlot(idx)) {
-        document.getElementById('adInterstitial').style.display = 'flex';
-        document.getElementById('qBox').style.display = 'none';
-        loadAdInterstitialContent();
-        document.getElementById('questionCounter').textContent = `${idx + 1} / ${totalQuestions}`;
-        return;
+    const adCard = document.getElementById('adInterstitial');
+    if (adCard) {
+        const show = shouldShowAd(idx);
+        adCard.style.display = show ? 'block' : 'none';
+        if (show && !keepScroll) loadAdInterstitialContent();
     }
-    document.getElementById('adInterstitial').style.display = 'none';
-    document.getElementById('qBox').style.display = '';
 
     const q = questions[idx];
 
@@ -252,12 +232,12 @@ function renderQuestion(idx, keepScroll) {
     // END EXAM бутонът е ВИНАГИ видим (на постоянното си място), но стилът
     // му се сменя динамично: блед (като заключения Mistakes бутон в
     // картата), докато НЕ всички въпроси са отговорени; зелен/активен,
-    // само щом ВСИЧКИ (без рекламните слотове) са отговорени - НЕ просто
+    // само щом ВСИЧКИ въпроси са отговорени - НЕ просто
     // защото потребителят е стигнал до последния въпрос (предишно
     // поведение, поправено - бутонът светваше подвеждащо на #45, дори с
     // неотговорени по-рано въпроси).
     const finishBtn = document.getElementById('finishExamBtn');
-    const answerableTotal = totalQuestions - adSlotIndices.size;
+    const answerableTotal = totalQuestions;
     const allAnswered = Object.keys(answers).length >= answerableTotal;
     if (allAnswered) {
         // Пастелен/мек зелен, не плътен bg-emerald-500 (беше твърде ярко,
@@ -303,7 +283,6 @@ function buildDots() {
     const container = document.getElementById('dotIndicators');
     container.innerHTML = '';
     questions.forEach((q, idx) => {
-        if (adSlotIndices.has(idx)) return;
         const dot = document.createElement('button');
         dot.id = `dot_${idx}`;
         dot.className = 'w-2 h-2 rounded-full bg-slate-700 transition';
@@ -333,17 +312,15 @@ async function finishExam() {
     if (examFinished) return;
     if (isDemo) { demoFinish(); return; }                  // демото не праща нищо към сървъра: оценка и преглед са на платения абонамент
 
-    const answerableTotal = totalQuestions - adSlotIndices.size;
+    const answerableTotal = totalQuestions;
     const unanswered = answerableTotal - Object.keys(answers).length;
     if (unanswered > 0) {
         // Намери първия неотговорен въпрос и навигирай директно до него -
         // симулаторът показва по 1 въпрос наведнъж (не скролваща страница
         // като обикновения тест), затова тук "отиване до въпроса" означава
-        // renderQuestion(idx), не scrollIntoView. Прескачаме рекламните
-        // слотове - те не са въпроси и не се броят.
+        // renderQuestion(idx), не scrollIntoView.
         let firstUnansweredIdx = -1;
         for (let i = 0; i < questions.length; i++) {
-            if (adSlotIndices.has(i)) continue;
             if (answers[questions[i].id] === undefined) {
                 firstUnansweredIdx = i;
                 break;
@@ -369,10 +346,8 @@ async function finishExam() {
         const answersPayload = {};
         Object.entries(answers).forEach(([k, v]) => { answersPayload[String(k)] = v; });
 
-        // ID-тата на РЕАЛНИТЕ въпроси (без рекламните слотове - те не са
-        // въпроси и не бива да участват в total/score изчислението никъде,
-        // нито на клиента, нито на сървъра).
-        const questionIds = questions.filter((q, i) => !adSlotIndices.has(i)).map(q => q.id);
+        // ID-тата на въпросите на теста.
+        const questionIds = questions.map(q => q.id);
 
         const duration = EXAM_SECONDS - secondsLeft;
 
