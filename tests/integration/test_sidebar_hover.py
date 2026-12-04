@@ -46,11 +46,9 @@ def test_admin_menu_icons_are_20px_for_mouse_only_and_rows_do_not_change_when_it
     assert '4 + 10 + 24 + 10 + 4 = 52px' in css                                          # the collapsed width the rows must fill
 
 
-def test_user_menu_icons_20px_text_18px_for_mouse_only_and_rows_do_not_change_when_it_opens():
+def test_user_menu_keeps_its_original_sizes_and_only_admin_menu_is_resized():
     css = read('app/static/css/user-layout.css')
-    block = css.split('@media (hover: hover) and (pointer: fine) {')[-1].split('\n}')[0]
-    assert 'width: 20px; height: 20px' in block and 'height: 40px' in block and 'padding: 0 10px' in block
-    assert 'font-size: 18px' in block and '.sidebar-user-btn' not in block      # the profile button is untouched
-    assert '4 + 10 + 24 + 10 + 4 = 52px' in css
+    assert '4 + 10 + 24 + 10 + 4 = 52px' not in css and 'height: 40px' not in css
+    assert '#userSidebar { width: 132px; }' in css
     admin = read('app/static/css/admin-sidebar.css')
     assert '.admin-st { font-size: 18px; }' in admin

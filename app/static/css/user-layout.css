@@ -148,18 +148,3 @@ html, body, * { touch-action: manipulation; }
 
 /* Menu entries that do nothing for now (Conventions): same look, no pointer cursor */
 .sidebar-nav-link--inactive, .mobile-more-item--inactive { cursor: default; }
-
-/* Devices with a mouse (PC, laptop): menu icons 20px, menu text 18px. Collapsed and open rows are identical (same height, same icon box,
-   same left offset), so the icons do not move or change size when the menu opens over the page. Width check (collapsed):
-   4 + 10 + 24 + 10 + 4 = 52px. Touch devices keep the old sizes. The profile button at the bottom is not part of this. */
-@media (hover: hover) and (pointer: fine) {
-    #userSidebar[data-collapsed] { width: 52px; }
-    /* open: as wide as the longest button label; the header and the profile button do not widen it */
-    #userSidebar[data-collapsed="false"] { width: max-content; }
-    #userSidebar #sidebarHeader, #userSidebar .sidebar-bottom { contain: inline-size; }
-    #userSidebar[data-collapsed] nav.sidebar-nav { padding: 8px 4px; }
-    #userSidebar[data-collapsed] .sidebar-nav-link { height: 40px; padding: 0 10px; justify-content: flex-start; gap: 10px; font-size: 18px; }
-    #userSidebar[data-collapsed="true"] .sidebar-nav-link { gap: 0; }
-    #userSidebar .sidebar-nav-link svg { width: 20px; height: 20px; margin: 0 2px; }
-    #userSidebar[data-collapsed] .sidebar-divider { margin: 4px 6px; }
-}
