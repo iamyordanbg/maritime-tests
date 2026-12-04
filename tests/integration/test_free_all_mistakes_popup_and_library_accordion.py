@@ -25,3 +25,11 @@ def test_library_rank_panel_has_no_fixed_height_limit():
     css = (ROOT / 'app/static/css/library.css').read_text(encoding='utf-8')
     assert 'max-height: 1000px' not in css
     assert 'grid-template-rows: 0fr' in css and 'grid-template-rows: 1fr' in css
+
+
+def test_library_rank_panel_column_can_shrink_so_long_titles_do_not_widen_it():
+    css = (ROOT / 'app/static/css/library.css').read_text(encoding='utf-8')
+    body = [l for l in css.splitlines() if l.startswith('.rank-body {')][0]
+    inner = [l for l in css.splitlines() if l.startswith('.rank-inner {')][0]
+    assert 'grid-template-columns: minmax(0, 1fr)' in body
+    assert 'min-width: 0' in inner

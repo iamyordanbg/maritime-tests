@@ -10,9 +10,9 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 .rank-card.open { border-color: rgba(232, 160, 32, 0.3); }
 .rank-header { padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
 /* The panel grows to its real content height (grid 0fr -> 1fr): a rank with many tests never spills over the next rank */
-.rank-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s ease; }
+.rank-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 0fr; transition: grid-template-rows 0.4s ease; }
 .rank-card.open .rank-body { grid-template-rows: 1fr; }
-.rank-inner { min-height: 0; overflow: hidden; padding: 0 20px; border-top: 1px solid transparent; transition: padding 0.4s ease, border-color 0.4s ease; }
+.rank-inner { min-width: 0; min-height: 0; overflow: hidden; padding: 0 20px; border-top: 1px solid transparent; transition: padding 0.4s ease, border-color 0.4s ease; }
 .rank-card.open .rank-inner { overflow: visible; padding: 16px 20px 20px; border-top-color: rgba(255, 255, 255, 0.06); transition: padding 0.4s ease, border-color 0.4s ease, overflow 0s 0.4s; }
 .chevron { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.4); transition: transform 0.3s; }
 .rank-card.open .chevron { transform: rotate(180deg); color: #E8A020; border-color: rgba(232, 160, 32, 0.4); }
