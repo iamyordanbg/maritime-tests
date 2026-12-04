@@ -25,7 +25,7 @@ def test_preview_is_decorative_inert_and_not_interactive(html):
     assert 'data-radar' in block and 'aria-hidden="true" inert' in block
     for bad in (' onclick=', ' href=', '<script', '<style', '<form', '<input', '<button'):
         assert bad not in block, bad
-    for text in ('Exam session dates announced', 'Tests completed', 'Navigation and Watchkeeping', 'Mistakes', 'Prepare'):
+    for text in ('Обявени са датите на изпитната сесия', 'Завършени тестове', 'Навигация и навигационна вахта', 'Грешки', 'Подготвяй се'):
         assert text in block
     assert block.count('lp-nav-i') >= 5          # долна навигация като на телефонния дашборд
 
@@ -54,7 +54,7 @@ def test_bridge_photo_section_sits_between_radar_and_plans(html):
     radar, bridge, plans = html.index('id="radar"'), html.index('id="bridge"'), html.index('id="plans"')
     assert radar < bridge < plans
     block = html.split('id="bridge"')[1].split('id="plans"')[0]
-    assert 'bridge-watch.jpg' in block and 'maradtest.com' in block and 'storm' in block
+    assert 'bridge-watch.jpg' in block and 'maradtest.com' in block and 'бурята' in block
     for bad in (' onclick=', '<script', '<style', ' style='):
         assert bad not in block, bad
     assert (ROOT / 'app/static/img/bridge-watch.jpg').exists()
@@ -146,16 +146,16 @@ def test_phone_mock_sits_in_the_left_half_on_phones_and_tablets():
 
 def test_faq_ends_with_the_all_mistakes_question(client):
     html = client.get('/').get_data(as_text=True)
-    faq = html.split('Frequently Asked Questions')[1].split('</section>')[0]
-    assert faq.rindex('What is the "All Mistakes" mode?') > faq.rindex('How does the "Mistakes" mode work?')
-    assert faq.count('class="faq-item"') == 7 and 'no limit on how many times you can load them' in faq
+    faq = html.split('Често задавани въпроси')[1].split('</section>')[0]
+    assert faq.rindex('Какво е режимът „Всички грешки“?') > faq.rindex('Как работи режимът „Грешки“?')
+    assert faq.count('class="faq-item"') == 7 and 'без ограничение колко пъти ги зареждаш' in faq
 
 
 def test_faq_explains_test_and_mix(client):
     html = client.get('/').get_data(as_text=True)
-    faq = html.split('Frequently Asked Questions')[1].split('</section>')[0]
-    assert 'How do the Test and Mix modes work?' in faq
-    assert faq.index('What is the simulator?') < faq.index('How do the Test and Mix modes work?') < faq.index('Can I try it before I pay?')
+    faq = html.split('Често задавани въпроси')[1].split('</section>')[0]
+    assert 'Как работят режимите Тест и Микс?' in faq
+    assert faq.index('Какво е симулаторът?') < faq.index('Как работят режимите Тест и Микс?') < faq.index('Мога ли да пробвам, преди да платя?')
 
 
 def test_footer_news_and_blog_open_the_small_notice_popup(client):
@@ -212,7 +212,7 @@ def test_contact_is_a_standard_popup_without_the_support_center_note(client):
     box = html.split('id="contactModal"')[1].split('<!-- Legal Modals')[0]
     assert 'class="auth-overlay"' in html.split('id="contactModal"')[1][:80] or 'auth-overlay' in html.split('id="contactModal"')[1][:80]
     assert 'auth-panel narrow center' in box and 'dn-icon' in box
-    assert 'info@maradtest.com' in box and 'support@maradtest.com' in box and 'Within 24 hours' in box
+    assert 'info@maradtest.com' in box and 'support@maradtest.com' in box and 'До 24 часа' in box
     assert 'Support Center' not in box and box.count('mailto:support@maradtest.com') == 1
     assert html.count('"openContactModal"') == 3 and '"openLegalModal","contact"' not in html
     assert client.get('/contact').status_code == 404
@@ -220,7 +220,7 @@ def test_contact_is_a_standard_popup_without_the_support_center_note(client):
 
 def test_how_it_works_subtitle_says_four_steps(client):
     html = client.get('/').get_data(as_text=True)
-    assert 'Four steps to a successful exam' in html and 'Three steps' not in html
+    assert 'Четири стъпки до успешния изпит' in html and 'Three steps' not in html
 
 
 def test_radar_rings_and_sweep_flow_on_into_the_section_below(html):
@@ -255,3 +255,15 @@ def test_how_it_works_and_faq_have_soft_section_transitions():
     css = (ROOT / 'app/static/css/landing.css').read_text(encoding='utf-8')
     assert '.how-sec::after' in css and '.faq-sec::before' in css
     assert '.cmp-sec::after' not in css      # the plans section itself is not covered; the dark flows down into the FAQ instead
+
+
+def test_landing_is_bulgarian_and_carries_the_search_keywords(client):
+    html = client.get('/').get_data(as_text=True)
+    assert '<html lang="bg">' in html
+    title = html.split('<title>')[1].split('</title>')[0]
+    assert 'Тестове за степен Морска администрация' in title and 'Марад тест' in title
+    h1 = html.split('<h1>')[1].split('</h1>')[0]
+    assert 'Тестове за степен Морска администрация' in h1
+    hero = html.split('class="hero-sub"')[1].split('</p>')[0]
+    assert 'тестове ма' in hero.lower() and 'тестове Морска администрация' in hero and 'Марад тест' in hero
+    assert 'name="description"' in html and 'Тестове МА' in html.split('name="description"')[1][:300]

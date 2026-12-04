@@ -1,7 +1,8 @@
 {% extends 'layouts/base.html' %}
 {% from 'layouts/_seo_meta.html' import seo_meta with context %}
-{% block title %}Maritime Exam Preparation Tests | MARADTEST.COM{% endblock %}
-{% block seo %}{{ seo_meta('Maritime Exam Preparation Tests | MARADTEST.COM', seo_site_description(), '/', seo_site_jsonld()) }}{% endblock %}
+{% block html_lang %}bg{% endblock %}
+{% block title %}Тестове за степен Морска администрация | Марад тест{% endblock %}
+{% block seo %}{{ seo_meta('Тестове за степен Морска администрация | Марад тест', seo_site_description(), '/', seo_site_jsonld()) }}{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ static_url('css/landing.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/landing-radar.css') }}">
@@ -26,10 +27,10 @@
     MARADTEST.COM
   </a>
   <div class="topbar-btns">
-    <button class="btn-top" data-on-click='[["openLoginModal"]]'>Login</button>
-    <a href="/demo" class="btn-top" style="text-decoration:none">Demo</a>
+    <button class="btn-top" data-on-click='[["openLoginModal"]]'>Вход</button>
+    <a href="/demo" class="btn-top" style="text-decoration:none">Демо</a>
   </div>
-  <button class="hamburger-btn" id="hamburgerBtn" data-on-click='[["toggleMobileMenu"]]' aria-label="Menu">
+  <button class="hamburger-btn" id="hamburgerBtn" data-on-click='[["toggleMobileMenu"]]' aria-label="Меню">
     <span class="hb-line"></span>
     <span class="hb-line"></span>
     <span class="hb-line"></span>
@@ -37,22 +38,22 @@
 </header>
 
 <nav class="navstrip" id="navstrip">
-  <a href="#how">How it works</a>
-  <a href="#plans">Plans</a>
-  <a href="#faq">FAQ</a>
-  <a href="#" data-on-click='[["openContactModal"],["!prevent"]]'>Contact</a>
+  <a href="#how">Как работи</a>
+  <a href="#plans">Планове</a>
+  <a href="#faq">Въпроси</a>
+  <a href="#" data-on-click='[["openContactModal"],["!prevent"]]'>Контакти</a>
 </nav>
 
 <div class="mobile-menu" id="mobileMenu">
   <div class="mobile-menu-links">
-    <a href="#how" data-on-click='[["closeMobileMenu"]]'>How it works</a>
-    <a href="#plans" data-on-click='[["closeMobileMenu"]]'>Plans</a>
-    <a href="#faq" data-on-click='[["closeMobileMenu"]]'>FAQ</a>
-    <a href="#" data-on-click='[["closeMobileMenu"],["openContactModal"],["!prevent"]]'>Contact</a>
+    <a href="#how" data-on-click='[["closeMobileMenu"]]'>Как работи</a>
+    <a href="#plans" data-on-click='[["closeMobileMenu"]]'>Планове</a>
+    <a href="#faq" data-on-click='[["closeMobileMenu"]]'>Въпроси</a>
+    <a href="#" data-on-click='[["closeMobileMenu"],["openContactModal"],["!prevent"]]'>Контакти</a>
   </div>
   <div class="mobile-menu-btns">
-    <a href="/demo" class="btn-hero btn-hero-gold" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Try free demo</a>
-    <button class="btn-hero btn-hero-out" data-on-click='[["closeMobileMenu"],["openLoginModal"]]'>Login</button>
+    <a href="/demo" class="btn-hero btn-hero-gold" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Пробвай демото безплатно</a>
+    <button class="btn-hero btn-hero-out" data-on-click='[["closeMobileMenu"],["openLoginModal"]]'>Вход</button>
   </div>
 </div>
 
@@ -67,11 +68,11 @@
     <img class="beam" src="{{ url_for('static', filename='img/beam-asset.png') }}" alt="">
   </div>
   <div class="hero-content">
-    <h1>Prepare for your exam<em> with confidence</em></h1>
-    <p class="hero-sub">Solve exam-style tests, train in a real simulator and track your mistakes. Self-study, at your own pace.</p>
+    <h1>Тестове за степен Морска администрация<em> — подготви се уверено</em></h1>
+    <p class="hero-sub">Тестове МА и тестове Морска администрация за всяка длъжност: решавай изпитни тестове, тренирай в истински симулатор и следи грешките си. Самоподготовка с Марад тест, в твоето темпо.</p>
     <div class="hero-actions">
-      <a href="/demo" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" class="btn-hero btn-hero-gold">Try the demo free</a>
-      <button class="btn-hero btn-hero-out" data-on-click='[["openRegisterModal"]]'>Sign up →</button>
+      <a href="/demo" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" class="btn-hero btn-hero-gold">Пробвай демото безплатно</a>
+      <button class="btn-hero btn-hero-out" data-on-click='[["openRegisterModal"]]'>Регистрация →</button>
     </div>
   </div>
 </section>
@@ -82,28 +83,28 @@
   <div class="how-overlay"></div>
   <div class="how-in">
     
-    <div class="sec-title">How it works</div>
-    <div class="sec-sub">Four steps to a successful exam</div>
+    <div class="sec-title">Как работи</div>
+    <div class="sec-sub">Четири стъпки до успешния изпит</div>
     <div class="steps">
       <div class="step">
         <div class="step-icon"><i class="fa-solid fa-right-to-bracket"></i></div>
-        <h3>Join the platform</h3>
-        <p>Create a free account in 10 seconds.</p>
+        <h3>Присъедини се към платформата</h3>
+        <p>Създай безплатен акаунт за 10 секунди.</p>
       </div>
       <div class="step">
         <div class="step-icon"><i class="fa-solid fa-crown"></i></div>
-        <h3>Choose a plan</h3>
-        <p>to unlock the full question bank and the official MA exam tests.</p>
+        <h3>Избери план</h3>
+        <p>за да отключиш целия набор от въпроси и официалните изпитни тестове на Морска администрация.</p>
       </div>
       <div class="step">
         <div class="step-icon"><i class="fa-solid fa-clipboard-question"></i></div>
-        <h3>Choose your test questions</h3>
-        <p>Deck or engine — choose your specialty and the exact exam syllabus.</p>
+        <h3>Избери тестовите си въпроси</h3>
+        <p>Палуба или машина — избери специалността си и точния изпитен конспект.</p>
       </div>
       <div class="step">
         <div class="step-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
-        <h3>Track your progress</h3>
-        <p>the system catches every mistake and brings it back for review until you master it. Track your stats and walk into the exam with confidence!</p>
+        <h3>Следи напредъка си</h3>
+        <p>системата засича всяка грешка и я връща за преговор, докато я овладееш. Следи статистиката си и влез в изпита уверено!</p>
       </div>
     </div>
   </div>
@@ -124,82 +125,82 @@
     <button class="cmp-mtab cmp-mtab-plus" data-target="cmpCardPlus">Plus</button>
     <button class="cmp-mtab" data-target="cmpCardGold">Gold</button>
   </div>
-  <div class="cmp-top-zone"><h1 class="cmp-h1">Choose the plan that fits your needs</h1></div>
+  <div class="cmp-top-zone"><h1 class="cmp-h1">Избери плана, който ти подхожда</h1></div>
   <div class="cmp-in">
     <div class="cmp-grid">
       <!-- Labels column -->
       <div class="cmp-cell cmp-c-label cmp-head"></div>
-      <div class="cmp-cell cmp-c-label price" data-tooltip="One-time cost of the subscription plan." data-row="price"><i class="fa-solid fa-tag"></i> Price</div>
-      <div class="cmp-cell cmp-c-label cmp-row-access" data-tooltip="Usage period after the subscription is activated." data-row="access"><i class="fa-regular fa-calendar"></i> Access</div>
-      <div class="cmp-cell cmp-c-label cmp-row-tests" data-tooltip="Number of available tests" data-row="tests"><i class="fa-solid fa-list-check"></i> Tests</div>
-      <div class="cmp-cell cmp-c-label cmp-row-themes" data-tooltip="Choice of a specific preparation feature." data-row="themes"><i class="fa-solid fa-book"></i> Topics</div>
-      <div class="cmp-cell cmp-c-label cmp-row-errors sub" data-tooltip="Mistakes made in the last 2 completed tests." data-row="errors"><i class="fa-solid fa-circle-exclamation"></i> Mistakes</div>
-      <div class="cmp-cell cmp-c-label cmp-row-all sub" data-tooltip="All mistakes made since the start of the session." data-row="all"><i class="fa-solid fa-folder-open"></i> All</div>
-      <div class="cmp-cell cmp-c-label cmp-row-features" data-tooltip="The system offers 4 practice modes: Test, Mixed Questions, Mistakes, and an Exam Simulator." data-row="features"><i class="fa-solid fa-graduation-cap"></i> Features</div>
-      <div class="cmp-cell cmp-c-label cmp-row-validity" data-tooltip="Activation window for subscriptions after payment." data-row="validity"><i class="fa-solid fa-link"></i> Validity</div>
-      <div class="cmp-cell cmp-c-label cmp-row-ads" data-tooltip="Whether ads are shown" data-row="ads"><i class="fa-solid fa-bullhorn"></i> Ads</div>
-      <div class="cmp-cell cmp-c-label cmp-row-promo" data-tooltip="Number of subscriptions included in the plan." data-row="promo"><i class="fa-solid fa-ticket"></i> Subscription</div>
+      <div class="cmp-cell cmp-c-label price" data-tooltip="Еднократна цена на абонаментния план." data-row="price"><i class="fa-solid fa-tag"></i> Цена</div>
+      <div class="cmp-cell cmp-c-label cmp-row-access" data-tooltip="Период на ползване след активиране на абонамента." data-row="access"><i class="fa-regular fa-calendar"></i> Достъп</div>
+      <div class="cmp-cell cmp-c-label cmp-row-tests" data-tooltip="Брой налични тестове" data-row="tests"><i class="fa-solid fa-list-check"></i> Тестове</div>
+      <div class="cmp-cell cmp-c-label cmp-row-themes" data-tooltip="Избор на конкретна тема за подготовка." data-row="themes"><i class="fa-solid fa-book"></i> Теми</div>
+      <div class="cmp-cell cmp-c-label cmp-row-errors sub" data-tooltip="Грешките от последните 2 завършени теста." data-row="errors"><i class="fa-solid fa-circle-exclamation"></i> Грешки</div>
+      <div class="cmp-cell cmp-c-label cmp-row-all sub" data-tooltip="Всички грешки от началото на сесията." data-row="all"><i class="fa-solid fa-folder-open"></i> Всички</div>
+      <div class="cmp-cell cmp-c-label cmp-row-features" data-tooltip="Системата предлага 4 режима на упражняване: Тест, Смесени въпроси, Грешки и Симулатор на изпит." data-row="features"><i class="fa-solid fa-graduation-cap"></i> Функции</div>
+      <div class="cmp-cell cmp-c-label cmp-row-validity" data-tooltip="Прозорец за активиране на абонаментите след плащане." data-row="validity"><i class="fa-solid fa-link"></i> Валидност</div>
+      <div class="cmp-cell cmp-c-label cmp-row-ads" data-tooltip="Показват ли се реклами" data-row="ads"><i class="fa-solid fa-bullhorn"></i> Реклами</div>
+      <div class="cmp-cell cmp-c-label cmp-row-promo" data-tooltip="Брой абонаменти, включени в плана." data-row="promo"><i class="fa-solid fa-ticket"></i> Абонамент</div>
       <div class="cmp-cell cmp-c-label last" data-row="last"></div>
 
       <!-- Free column -->
       <div class="cmp-cell cmp-c-free cmp-head"><div class="cmp-name">Free</div></div>
-      <div class="cmp-cell cmp-c-free price" data-label="Price" data-row="price">0 €</div>
-      <div class="cmp-cell cmp-c-free cmp-row-access" data-label="Access" data-row="access">{{ free_plan.days }} days</div>
-      <div class="cmp-cell cmp-c-free cmp-row-tests" data-label="Tests" data-row="tests">{{ free_plan.tests_quota }} (Simulator)</div>
-      <div class="cmp-cell cmp-c-free cmp-row-themes" data-label="Topics" data-row="themes">1 topic</div>
-      <div class="cmp-cell cmp-c-free cmp-row-errors sub" data-label="Mistakes" data-row="errors"><span class="no">✗</span></div>
-      <div class="cmp-cell cmp-c-free cmp-row-all sub" data-label="All" data-row="all"><span class="no">✗</span></div>
-      <div class="cmp-cell cmp-c-free cmp-row-features" data-label="Features" data-row="features">Simulator only</div>
-      <div class="cmp-cell cmp-c-free cmp-row-validity" data-label="Validity" data-row="validity"><span class="dash">-</span></div>
-      <div class="cmp-cell cmp-c-free cmp-row-ads" data-label="Ads" data-row="ads"><span class="yes">✓</span></div>
-      <div class="cmp-cell cmp-c-free cmp-row-promo" data-label="Subscription" data-row="promo"><span class="no">✗</span></div>
-      <div class="cmp-cell cmp-c-free last" data-row="last"><a href="#" data-on-click='[["openRegisterModal"],["!prevent"]]' class="cmp-btn cmp-btn-free">Choose</a></div>
+      <div class="cmp-cell cmp-c-free price" data-label="Цена" data-row="price">0 €</div>
+      <div class="cmp-cell cmp-c-free cmp-row-access" data-label="Достъп" data-row="access">{{ free_plan.days }} дни</div>
+      <div class="cmp-cell cmp-c-free cmp-row-tests" data-label="Тестове" data-row="tests">{{ free_plan.tests_quota }} (Симулатор)</div>
+      <div class="cmp-cell cmp-c-free cmp-row-themes" data-label="Теми" data-row="themes">1 тема</div>
+      <div class="cmp-cell cmp-c-free cmp-row-errors sub" data-label="Грешки" data-row="errors"><span class="no">✗</span></div>
+      <div class="cmp-cell cmp-c-free cmp-row-all sub" data-label="Всички" data-row="all"><span class="no">✗</span></div>
+      <div class="cmp-cell cmp-c-free cmp-row-features" data-label="Функции" data-row="features">Само симулатор</div>
+      <div class="cmp-cell cmp-c-free cmp-row-validity" data-label="Валидност" data-row="validity"><span class="dash">-</span></div>
+      <div class="cmp-cell cmp-c-free cmp-row-ads" data-label="Реклами" data-row="ads"><span class="yes">✓</span></div>
+      <div class="cmp-cell cmp-c-free cmp-row-promo" data-label="Абонамент" data-row="promo"><span class="no">✗</span></div>
+      <div class="cmp-cell cmp-c-free last" data-row="last"><a href="#" data-on-click='[["openRegisterModal"],["!prevent"]]' class="cmp-btn cmp-btn-free">Избери</a></div>
 
       <!-- Basic column -->
       <div class="cmp-cell cmp-c-basic cmp-head"><div class="cmp-name">Basic</div></div>
-      <div class="cmp-cell cmp-c-basic price" data-label="Price" data-row="price">19.99 €</div>
-      <div class="cmp-cell cmp-c-basic cmp-row-access" data-label="Access" data-row="access">{{ plans.basic.days }} days</div>
-      <div class="cmp-cell cmp-c-basic cmp-row-tests" data-label="Tests" data-row="tests">{{ plans.basic.tests_quota }}</div>
-      <div class="cmp-cell cmp-c-basic cmp-row-themes" data-label="Topics" data-row="themes">1 topic</div>
-      <div class="cmp-cell cmp-c-basic cmp-row-errors sub" data-label="Mistakes" data-row="errors"><span class="yes">✓</span></div>
-      <div class="cmp-cell cmp-c-basic cmp-row-all sub" data-label="All" data-row="all"><span class="no">✗</span></div>
-      <div class="cmp-cell cmp-c-basic cmp-row-features" data-label="Features" data-row="features">All</div>
-      <div class="cmp-cell cmp-c-basic cmp-row-validity" data-label="Validity" data-row="validity">Immediate</div>
-      <div class="cmp-cell cmp-c-basic cmp-row-ads" data-label="Ads" data-row="ads"><span class="no">✗</span></div>
-      <div class="cmp-cell cmp-c-basic cmp-row-promo" data-label="Subscription" data-row="promo">1</div>
-      <div class="cmp-cell cmp-c-basic last" data-row="last"><a href="/billing/checkout/basic" data-on-click='[["!return","checkoutRedirect","$event","basic"]]' class="cmp-btn">Choose</a></div>
+      <div class="cmp-cell cmp-c-basic price" data-label="Цена" data-row="price">19.99 €</div>
+      <div class="cmp-cell cmp-c-basic cmp-row-access" data-label="Достъп" data-row="access">{{ plans.basic.days }} дни</div>
+      <div class="cmp-cell cmp-c-basic cmp-row-tests" data-label="Тестове" data-row="tests">{{ plans.basic.tests_quota }}</div>
+      <div class="cmp-cell cmp-c-basic cmp-row-themes" data-label="Теми" data-row="themes">1 тема</div>
+      <div class="cmp-cell cmp-c-basic cmp-row-errors sub" data-label="Грешки" data-row="errors"><span class="yes">✓</span></div>
+      <div class="cmp-cell cmp-c-basic cmp-row-all sub" data-label="Всички" data-row="all"><span class="no">✗</span></div>
+      <div class="cmp-cell cmp-c-basic cmp-row-features" data-label="Функции" data-row="features">Всички</div>
+      <div class="cmp-cell cmp-c-basic cmp-row-validity" data-label="Валидност" data-row="validity">Веднага</div>
+      <div class="cmp-cell cmp-c-basic cmp-row-ads" data-label="Реклами" data-row="ads"><span class="no">✗</span></div>
+      <div class="cmp-cell cmp-c-basic cmp-row-promo" data-label="Абонамент" data-row="promo">1</div>
+      <div class="cmp-cell cmp-c-basic last" data-row="last"><a href="/billing/checkout/basic" data-on-click='[["!return","checkoutRedirect","$event","basic"]]' class="cmp-btn">Избери</a></div>
 
       <!-- Plus column -->
       <div class="cmp-cell cmp-c-plus cmp-head"><div class="cmp-name">Plus</div></div>
-      <div class="cmp-cell cmp-c-plus price" data-label="Price" data-row="price">39.99 €</div>
-      <div class="cmp-cell cmp-c-plus cmp-row-access" data-label="Access" data-row="access">{{ plans.plus.days }} days</div>
-      <div class="cmp-cell cmp-c-plus cmp-row-tests" data-label="Tests" data-row="tests">{{ plans.plus.tests_quota }}</div>
-      <div class="cmp-cell cmp-c-plus cmp-row-themes" data-label="Topics" data-row="themes">1 topic</div>
-      <div class="cmp-cell cmp-c-plus cmp-row-errors sub" data-label="Mistakes" data-row="errors"><span class="yes">✓</span></div>
-      <div class="cmp-cell cmp-c-plus cmp-row-all sub" data-label="All" data-row="all"><span class="yes">✓</span></div>
-      <div class="cmp-cell cmp-c-plus cmp-row-features" data-label="Features" data-row="features">All</div>
-      <div class="cmp-cell cmp-c-plus cmp-row-validity" data-label="Validity" data-row="validity">Immediate</div>
-      <div class="cmp-cell cmp-c-plus cmp-row-ads" data-label="Ads" data-row="ads"><span class="no">✗</span></div>
-      <div class="cmp-cell cmp-c-plus cmp-row-promo" data-label="Subscription" data-row="promo">1</div>
-      <div class="cmp-cell cmp-c-plus last" data-row="last"><a href="/billing/checkout/plus" data-on-click='[["!return","checkoutRedirect","$event","plus"]]' class="cmp-btn cmp-btn-plus">Choose</a></div>
+      <div class="cmp-cell cmp-c-plus price" data-label="Цена" data-row="price">39.99 €</div>
+      <div class="cmp-cell cmp-c-plus cmp-row-access" data-label="Достъп" data-row="access">{{ plans.plus.days }} дни</div>
+      <div class="cmp-cell cmp-c-plus cmp-row-tests" data-label="Тестове" data-row="tests">{{ plans.plus.tests_quota }}</div>
+      <div class="cmp-cell cmp-c-plus cmp-row-themes" data-label="Теми" data-row="themes">1 тема</div>
+      <div class="cmp-cell cmp-c-plus cmp-row-errors sub" data-label="Грешки" data-row="errors"><span class="yes">✓</span></div>
+      <div class="cmp-cell cmp-c-plus cmp-row-all sub" data-label="Всички" data-row="all"><span class="yes">✓</span></div>
+      <div class="cmp-cell cmp-c-plus cmp-row-features" data-label="Функции" data-row="features">Всички</div>
+      <div class="cmp-cell cmp-c-plus cmp-row-validity" data-label="Валидност" data-row="validity">Веднага</div>
+      <div class="cmp-cell cmp-c-plus cmp-row-ads" data-label="Реклами" data-row="ads"><span class="no">✗</span></div>
+      <div class="cmp-cell cmp-c-plus cmp-row-promo" data-label="Абонамент" data-row="promo">1</div>
+      <div class="cmp-cell cmp-c-plus last" data-row="last"><a href="/billing/checkout/plus" data-on-click='[["!return","checkoutRedirect","$event","plus"]]' class="cmp-btn cmp-btn-plus">Избери</a></div>
 
       <!-- Gold column -->
       <div class="cmp-cell cmp-c-gold cmp-head"><div class="cmp-name">Gold</div></div>
-      <div class="cmp-cell cmp-c-gold price" data-label="Price" data-row="price">299.99 €</div>
-      <div class="cmp-cell cmp-c-gold cmp-row-access" data-label="Access" data-row="access">{{ plans.gold.valid_days_per_code }} days (per code)</div>
-      <div class="cmp-cell cmp-c-gold cmp-row-tests" data-label="Tests" data-row="tests">{{ plans.gold.tests_quota }} / code</div>
-      <div class="cmp-cell cmp-c-gold cmp-row-themes" data-label="Topics" data-row="themes">2 topics</div>
-      <div class="cmp-cell cmp-c-gold cmp-row-errors sub" data-label="Mistakes" data-row="errors"><span class="yes">✓</span></div>
-      <div class="cmp-cell cmp-c-gold cmp-row-all sub" data-label="All" data-row="all"><span class="yes">✓</span></div>
-      <div class="cmp-cell cmp-c-gold cmp-row-features" data-label="Features" data-row="features">All</div>
-      <div class="cmp-cell cmp-c-gold cmp-row-validity" data-label="Validity" data-row="validity">12 months</div>
-      <div class="cmp-cell cmp-c-gold cmp-row-ads" data-label="Ads" data-row="ads"><span class="no">✗</span></div>
-      <div class="cmp-cell cmp-c-gold cmp-row-promo" data-label="Subscription" data-row="promo">10</div>
-      <div class="cmp-cell cmp-c-gold last" data-row="last"><a href="/billing/checkout/gold" data-on-click='[["!return","checkoutRedirect","$event","gold"]]' class="cmp-btn">Choose</a></div>
+      <div class="cmp-cell cmp-c-gold price" data-label="Цена" data-row="price">299.99 €</div>
+      <div class="cmp-cell cmp-c-gold cmp-row-access" data-label="Достъп" data-row="access">{{ plans.gold.valid_days_per_code }} дни (на код)</div>
+      <div class="cmp-cell cmp-c-gold cmp-row-tests" data-label="Тестове" data-row="tests">{{ plans.gold.tests_quota }} / код</div>
+      <div class="cmp-cell cmp-c-gold cmp-row-themes" data-label="Теми" data-row="themes">2 теми</div>
+      <div class="cmp-cell cmp-c-gold cmp-row-errors sub" data-label="Грешки" data-row="errors"><span class="yes">✓</span></div>
+      <div class="cmp-cell cmp-c-gold cmp-row-all sub" data-label="Всички" data-row="all"><span class="yes">✓</span></div>
+      <div class="cmp-cell cmp-c-gold cmp-row-features" data-label="Функции" data-row="features">Всички</div>
+      <div class="cmp-cell cmp-c-gold cmp-row-validity" data-label="Валидност" data-row="validity">12 месеца</div>
+      <div class="cmp-cell cmp-c-gold cmp-row-ads" data-label="Реклами" data-row="ads"><span class="no">✗</span></div>
+      <div class="cmp-cell cmp-c-gold cmp-row-promo" data-label="Абонамент" data-row="promo">10</div>
+      <div class="cmp-cell cmp-c-gold last" data-row="last"><a href="/billing/checkout/gold" data-on-click='[["!return","checkoutRedirect","$event","gold"]]' class="cmp-btn">Избери</a></div>
     </div>
   </div>
   <div class="cmp-bottom-zone"></div>
-  <div class="cmp-plus-ribbon-wrap" id="cmpPlusRibbonWrap"><div class="cmp-plus-ribbon">MOST POPULAR</div></div>
+  <div class="cmp-plus-ribbon-wrap" id="cmpPlusRibbonWrap"><div class="cmp-plus-ribbon">НАЙ-ПОПУЛЯРЕН</div></div>
 
   <!-- Mobile-only: snap-scroll plan cards (tabs moved above, before heading) -->
   <div class="cmp-mobile" id="cmpMobile">
@@ -207,18 +208,18 @@
 
       <div class="cmp-mslide" id="cmpCardFree">
         <div class="cmp-mcard">
-          <div class="cmp-mcard-name">Free</div>
+          <div class="cmp-mcard-name">Безплатен</div>
           <div class="cmp-mcard-price">0 €</div>
-          <div class="cmp-mrow"><span>Access</span><b>{{ free_plan.days }} days</b></div>
-          <div class="cmp-mrow"><span>Tests</span><b>{{ free_plan.tests_quota }} (Simulator)</b></div>
-          <div class="cmp-mrow"><span>Topics</span><b>1 topic</b></div>
-          <div class="cmp-mrow"><span>Mistakes</span><b><span class="no">✗</span></b></div>
-          <div class="cmp-mrow"><span>All mistakes</span><b><span class="no">✗</span></b></div>
-          <div class="cmp-mrow"><span>Features</span><b>Simulator only</b></div>
-          <div class="cmp-mrow"><span>Validity</span><b><span class="dash">-</span></b></div>
-          <div class="cmp-mrow"><span>Ads</span><b><span class="yes">✓</span></b></div>
-          <div class="cmp-mrow"><span>Subscription</span><b><span class="no">✗</span></b></div>
-          <a href="#" data-on-click='[["openRegisterModal"],["!prevent"]]' class="cmp-mbtn">Choose</a>
+          <div class="cmp-mrow"><span>Достъп</span><b>{{ free_plan.days }} дни</b></div>
+          <div class="cmp-mrow"><span>Тестове</span><b>{{ free_plan.tests_quota }} (Симулатор)</b></div>
+          <div class="cmp-mrow"><span>Теми</span><b>1 тема</b></div>
+          <div class="cmp-mrow"><span>Грешки</span><b><span class="no">✗</span></b></div>
+          <div class="cmp-mrow"><span>Всички грешки</span><b><span class="no">✗</span></b></div>
+          <div class="cmp-mrow"><span>Функции</span><b>Само симулатор</b></div>
+          <div class="cmp-mrow"><span>Валидност</span><b><span class="dash">-</span></b></div>
+          <div class="cmp-mrow"><span>Реклами</span><b><span class="yes">✓</span></b></div>
+          <div class="cmp-mrow"><span>Абонамент</span><b><span class="no">✗</span></b></div>
+          <a href="#" data-on-click='[["openRegisterModal"],["!prevent"]]' class="cmp-mbtn">Избери</a>
         </div>
       </div>
 
@@ -226,34 +227,34 @@
         <div class="cmp-mcard">
           <div class="cmp-mcard-name">Basic</div>
           <div class="cmp-mcard-price">19.99 €</div>
-          <div class="cmp-mrow"><span>Access</span><b>{{ plans.basic.days }} days</b></div>
-          <div class="cmp-mrow"><span>Tests</span><b>{{ plans.basic.tests_quota }}</b></div>
-          <div class="cmp-mrow"><span>Topics</span><b>1 topic</b></div>
-          <div class="cmp-mrow"><span>Mistakes</span><b><span class="yes">✓</span></b></div>
-          <div class="cmp-mrow"><span>All mistakes</span><b><span class="no">✗</span></b></div>
-          <div class="cmp-mrow"><span>Features</span><b>All</b></div>
-          <div class="cmp-mrow"><span>Validity</span><b>Immediate</b></div>
-          <div class="cmp-mrow"><span>Ads</span><b><span class="no">✗</span></b></div>
-          <div class="cmp-mrow"><span>Subscription</span><b>1</b></div>
-          <a href="/billing/checkout/basic" data-on-click='[["!return","checkoutRedirect","$event","basic"]]' class="cmp-mbtn">Choose</a>
+          <div class="cmp-mrow"><span>Достъп</span><b>{{ plans.basic.days }} дни</b></div>
+          <div class="cmp-mrow"><span>Тестове</span><b>{{ plans.basic.tests_quota }}</b></div>
+          <div class="cmp-mrow"><span>Теми</span><b>1 тема</b></div>
+          <div class="cmp-mrow"><span>Грешки</span><b><span class="yes">✓</span></b></div>
+          <div class="cmp-mrow"><span>Всички грешки</span><b><span class="no">✗</span></b></div>
+          <div class="cmp-mrow"><span>Функции</span><b>Всички</b></div>
+          <div class="cmp-mrow"><span>Валидност</span><b>Веднага</b></div>
+          <div class="cmp-mrow"><span>Реклами</span><b><span class="no">✗</span></b></div>
+          <div class="cmp-mrow"><span>Абонамент</span><b>1</b></div>
+          <a href="/billing/checkout/basic" data-on-click='[["!return","checkoutRedirect","$event","basic"]]' class="cmp-mbtn">Избери</a>
         </div>
       </div>
 
       <div class="cmp-mslide" id="cmpCardPlus">
         <div class="cmp-mcard cmp-mcard-plus">
-          <div class="cmp-mcard-badge">Most popular</div>
+          <div class="cmp-mcard-badge">Най-популярен</div>
           <div class="cmp-mcard-name">Plus</div>
           <div class="cmp-mcard-price">39.99 €</div>
-          <div class="cmp-mrow"><span>Access</span><b>{{ plans.plus.days }} days</b></div>
-          <div class="cmp-mrow"><span>Tests</span><b>{{ plans.plus.tests_quota }}</b></div>
-          <div class="cmp-mrow"><span>Topics</span><b>1 topic</b></div>
-          <div class="cmp-mrow"><span>Mistakes</span><b><span class="yes">✓</span></b></div>
-          <div class="cmp-mrow"><span>All mistakes</span><b><span class="yes">✓</span></b></div>
-          <div class="cmp-mrow"><span>Features</span><b>All</b></div>
-          <div class="cmp-mrow"><span>Validity</span><b>Immediate</b></div>
-          <div class="cmp-mrow"><span>Ads</span><b><span class="no">✗</span></b></div>
-          <div class="cmp-mrow"><span>Subscription</span><b>1</b></div>
-          <a href="/billing/checkout/plus" data-on-click='[["!return","checkoutRedirect","$event","plus"]]' class="cmp-mbtn cmp-mbtn-plus">Choose</a>
+          <div class="cmp-mrow"><span>Достъп</span><b>{{ plans.plus.days }} дни</b></div>
+          <div class="cmp-mrow"><span>Тестове</span><b>{{ plans.plus.tests_quota }}</b></div>
+          <div class="cmp-mrow"><span>Теми</span><b>1 тема</b></div>
+          <div class="cmp-mrow"><span>Грешки</span><b><span class="yes">✓</span></b></div>
+          <div class="cmp-mrow"><span>Всички грешки</span><b><span class="yes">✓</span></b></div>
+          <div class="cmp-mrow"><span>Функции</span><b>Всички</b></div>
+          <div class="cmp-mrow"><span>Валидност</span><b>Веднага</b></div>
+          <div class="cmp-mrow"><span>Реклами</span><b><span class="no">✗</span></b></div>
+          <div class="cmp-mrow"><span>Абонамент</span><b>1</b></div>
+          <a href="/billing/checkout/plus" data-on-click='[["!return","checkoutRedirect","$event","plus"]]' class="cmp-mbtn cmp-mbtn-plus">Избери</a>
         </div>
       </div>
 
@@ -261,16 +262,16 @@
         <div class="cmp-mcard">
           <div class="cmp-mcard-name">Gold</div>
           <div class="cmp-mcard-price">299.99 €</div>
-          <div class="cmp-mrow"><span>Access</span><b>{{ plans.gold.valid_days_per_code }} days (per code)</b></div>
-          <div class="cmp-mrow"><span>Tests</span><b>{{ plans.gold.tests_quota }} / code</b></div>
-          <div class="cmp-mrow"><span>Topics</span><b>2 topics</b></div>
-          <div class="cmp-mrow"><span>Mistakes</span><b><span class="yes">✓</span></b></div>
-          <div class="cmp-mrow"><span>All mistakes</span><b><span class="yes">✓</span></b></div>
-          <div class="cmp-mrow"><span>Features</span><b>All</b></div>
-          <div class="cmp-mrow"><span>Validity</span><b>12 months</b></div>
-          <div class="cmp-mrow"><span>Ads</span><b><span class="no">✗</span></b></div>
-          <div class="cmp-mrow"><span>Subscription</span><b>10</b></div>
-          <a href="/billing/checkout/gold" data-on-click='[["!return","checkoutRedirect","$event","gold"]]' class="cmp-mbtn">Choose</a>
+          <div class="cmp-mrow"><span>Достъп</span><b>{{ plans.gold.valid_days_per_code }} дни (на код)</b></div>
+          <div class="cmp-mrow"><span>Тестове</span><b>{{ plans.gold.tests_quota }} / код</b></div>
+          <div class="cmp-mrow"><span>Теми</span><b>2 теми</b></div>
+          <div class="cmp-mrow"><span>Грешки</span><b><span class="yes">✓</span></b></div>
+          <div class="cmp-mrow"><span>Всички грешки</span><b><span class="yes">✓</span></b></div>
+          <div class="cmp-mrow"><span>Функции</span><b>Всички</b></div>
+          <div class="cmp-mrow"><span>Валидност</span><b>12 месеца</b></div>
+          <div class="cmp-mrow"><span>Реклами</span><b><span class="no">✗</span></b></div>
+          <div class="cmp-mrow"><span>Абонамент</span><b>10</b></div>
+          <a href="/billing/checkout/gold" data-on-click='[["!return","checkoutRedirect","$event","gold"]]' class="cmp-mbtn">Избери</a>
         </div>
       </div>
 
@@ -284,15 +285,15 @@
 <section id="faq" class="faq-sec">
   <div class="faq-in">
     
-    <div class="sec-title">Frequently Asked Questions</div>
-    <div class="sec-sub">Answers to the most common questions</div>
-    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>How do I get access to the platform?</span><span class="faq-icon">+</span></div><div class="faq-a">Sign up with a promo code or choose a plan. After payment you get instant access to all tests and simulators.</div></div>
-    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>What tests does the platform offer?</span><span class="faq-icon">+</span></div><div class="faq-a">Tests for the deck and engine departments at all levels — Operational and Management Level, following the official MA program.</div></div>
-    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>What is the simulator?</span><span class="faq-icon">+</span></div><div class="faq-a">A timed exam with randomly chosen questions — just like the real exam ({{ simulator_summary }}). Passed if you score under 10% wrong answers.</div></div>
-    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>How do the Test and Mix modes work?</span><span class="faq-icon">+</span></div><div class="faq-a">Test loads the questions in their original order, without shuffling them. Mix loads the same questions in a random, shuffled order, so you can't rely on remembering the sequence.</div></div>
-    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>Can I try it before I pay?</span><span class="faq-icon">+</span></div><div class="faq-a">Yes! Click "Demo" and you'll get 1 free test from the deck department and 1 from the engine department.</div></div>
-    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>How does the "Mistakes" mode work?</span><span class="faq-icon">+</span></div><div class="faq-a">It tracks questions you got wrong in the last 2 tests. Questions are removed only once you answer them correctly in consecutive tests.</div></div>
-    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>What is the "All Mistakes" mode?</span><span class="faq-icon">+</span></div><div class="faq-a">These are the mistakes you made throughout the whole subscription period for a given test. They stay available for 1 month after the subscription expires, with no limit on how many times you can load them.</div></div>
+    <div class="sec-title">Често задавани въпроси</div>
+    <div class="sec-sub">Отговори на най-честите въпроси</div>
+    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>Как получавам достъп до платформата?</span><span class="faq-icon">+</span></div><div class="faq-a">Регистрирай се с промокод или избери план. След плащане получаваш незабавен достъп до всички тестове и симулатори.</div></div>
+    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>Какви тестове предлага платформата?</span><span class="faq-icon">+</span></div><div class="faq-a">Тестове за отделите палуба и машина на всички нива — Оперативно и Управленско ниво, по официалната програма на Морска администрация (МА).</div></div>
+    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>Какво е симулаторът?</span><span class="faq-icon">+</span></div><div class="faq-a">Изпит на време със случайно избрани въпроси — като истинския ({{ simulator_summary_bg }}). Издържан е при под 10% грешни отговори.</div></div>
+    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>Как работят режимите Тест и Микс?</span><span class="faq-icon">+</span></div><div class="faq-a">Тест зарежда въпросите в оригиналния им ред, без разбъркване. Микс зарежда същите въпроси в случаен, разбъркан ред, за да не разчиташ на запомняне на последователността.</div></div>
+    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>Мога ли да пробвам, преди да платя?</span><span class="faq-icon">+</span></div><div class="faq-a">Да! Натисни „Демо“ и получаваш 1 безплатен тест от отдел палуба и 1 от отдел машина.</div></div>
+    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>Как работи режимът „Грешки“?</span><span class="faq-icon">+</span></div><div class="faq-a">Следи въпросите, на които си сгрешил в последните 2 теста. Въпросите се премахват само когато отговориш правилно на тях в последователни тестове.</div></div>
+    <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>Какво е режимът „Всички грешки“?</span><span class="faq-icon">+</span></div><div class="faq-a">Това са грешките, които си направил през целия период на абонамента за даден тест. Остават достъпни още 1 месец след изтичането му, без ограничение колко пъти ги зареждаш.</div></div>
   </div>
 </section>
 
@@ -302,12 +303,12 @@
 
 <section class="rev-bg">
   <div class="rev-in">
-    <div class="rev-title">What our customers say</div>
-    <div class="rev-sub">Real reviews from seafarers who prepared with our platform</div>
+    <div class="rev-title">Какво казват нашите клиенти</div>
+    <div class="rev-sub">Истински отзиви от моряци, подготвяли се с нашата платформа</div>
     <div class="rev-viewport">
       <div id="reviewGrid" class="rev-grid"></div>
-      <button id="btnPrev" class="rev-arr rev-arr--prev" type="button" aria-label="Previous">←</button>
-      <button id="btnNext" class="rev-arr rev-arr--next" type="button" aria-label="Next">→</button>
+      <button id="btnPrev" class="rev-arr rev-arr--prev" type="button" aria-label="Предишен">←</button>
+      <button id="btnNext" class="rev-arr rev-arr--next" type="button" aria-label="Следващ">→</button>
     </div>
     <div class="rev-dots-wrap"><div id="revDots" class="rev-dots"></div></div>
   </div>
@@ -317,50 +318,50 @@
   <div class="ft">
     <div>
       <div class="f-logo">MARADTEST.COM</div>
-      <div class="f-desc">Exam preparation platform with official approved MA questions, a real simulator, and progress tracking.</div>
+      <div class="f-desc">Платформа за подготовка за изпити с официално одобрени въпроси на МА, истински симулатор и проследяване на напредъка.</div>
       <div class="f-contact"><span>✉ info@maradtest.com</span></div>
     </div>
-    <div class="f-col"><h4>Platform</h4><a href="#">How it works</a><a href="#plans">Plans</a><a href="#">Demo</a><a href="#faq">FAQ</a></div>
-    <div class="f-col"><h4>Information</h4><a href="#" data-on-click='[["openLegalModal","about"],["!prevent"]]'>About us</a><a href="/feed" data-on-click='[["newsClick"],["!prevent"]]'>News</a><a href="#" data-on-click='[["blogClick"],["!prevent"]]'>Blog</a><a href="#" data-on-click='[["openContactModal"],["!prevent"]]'>Contact</a></div>
-    <div class="f-col"><h4>Legal</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Terms of Service</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Privacy &amp; Data</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Cookies</a></div>
+    <div class="f-col"><h4>Платформа</h4><a href="#">Как работи</a><a href="#plans">Планове</a><a href="#">Демо</a><a href="#faq">Въпроси</a></div>
+    <div class="f-col"><h4>Информация</h4><a href="#" data-on-click='[["openLegalModal","about"],["!prevent"]]'>За нас</a><a href="/feed" data-on-click='[["newsClick"],["!prevent"]]'>Новини</a><a href="#" data-on-click='[["blogClick"],["!prevent"]]'>Блог</a><a href="#" data-on-click='[["openContactModal"],["!prevent"]]'>Контакти</a></div>
+    <div class="f-col"><h4>Правна информация</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Общи условия</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Поверителност и данни</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Бисквитки</a></div>
   </div>
-  <div class="fb"><div class="fb-copy">© 2026 MARADTEST.COM. All rights reserved.</div></div>
+  <div class="fb"><div class="fb-copy">© 2026 MARADTEST.COM. Всички права запазени.</div></div>
 </footer>
 
 <!-- Small notice popup: footer News (log in first) / Blog (under construction); js/landing-notice.js -->
 <div id="landingNoticeModal" class="auth-overlay" data-on-click='[["!ifSelf","closeLandingNotice"]]'>
   <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="landingNoticeTitle" aria-describedby="landingNoticeText">
-    <button data-on-click='[["closeLandingNotice"]]' class="auth-close-btn" aria-label="Close">✕</button>
+    <button data-on-click='[["closeLandingNotice"]]' class="auth-close-btn" aria-label="Затвори">✕</button>
     <div class="dn-icon" aria-hidden="true">!</div>
     <h2 id="landingNoticeTitle" class="auth-title"></h2>
     <p id="landingNoticeText" class="auth-subtitle dn-text"></p>
-    <button type="button" id="landingNoticeLogin" class="auth-submit-btn" data-on-click='[["landingNoticeLogin"]]'>Log in</button>
-    <button type="button" id="landingNoticeOk" class="auth-submit-btn" data-on-click='[["closeLandingNotice"]]'>OK</button>
+    <button type="button" id="landingNoticeLogin" class="auth-submit-btn" data-on-click='[["landingNoticeLogin"]]'>Вход</button>
+    <button type="button" id="landingNoticeOk" class="auth-submit-btn" data-on-click='[["closeLandingNotice"]]'>ОК</button>
   </div>
 </div>
 
 <!-- Demo limit popup: only for visitors without an account, after the 10th answer in the public demo (js/demo-limit-popup.js); same shared popup design -->
 <div id="demoLimitModal" class="auth-overlay" data-on-click='[["!ifSelf","closeDemoLimitPopup"]]'>
   <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="demoLimitTitle" aria-describedby="demoLimitText">
-    <button data-on-click='[["closeDemoLimitPopup"]]' class="auth-close-btn" aria-label="Close">✕</button>
+    <button data-on-click='[["closeDemoLimitPopup"]]' class="auth-close-btn" aria-label="Затвори">✕</button>
     <div class="dn-icon" aria-hidden="true">!</div>
-    <h2 id="demoLimitTitle" class="auth-title">Demo limit reached</h2>
-    <p id="demoLimitText" class="auth-subtitle dn-text">You have answered <span id="demoLimitCount"></span> questions in the demo. To continue with the study plan, create an account and choose a suitable subscription. It unlocks all tests, your results and the review of every answer.</p>
-    <button type="button" id="demoLimitRegister" class="auth-submit-btn" data-on-click='[["closeDemoLimitPopup"],["openRegisterModal"]]'>Create account</button>
+    <h2 id="demoLimitTitle" class="auth-title">Достигнат лимит на демото</h2>
+    <p id="demoLimitText" class="auth-subtitle dn-text">Отговори на <span id="demoLimitCount"></span> въпроса в демото. За да продължиш с подготовката, създай акаунт и избери подходящ абонамент. Той отключва всички тестове, резултатите ти и прегледа на всеки отговор.</p>
+    <button type="button" id="demoLimitRegister" class="auth-submit-btn" data-on-click='[["closeDemoLimitPopup"],["openRegisterModal"]]'>Създай акаунт</button>
   </div>
 </div>
 
 <!-- Contact popup: same shared popup design as the notice popups; js/landing-notice.js -->
 <div id="contactModal" class="auth-overlay" data-on-click='[["!ifSelf","closeContactModal"]]'>
   <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
-    <button data-on-click='[["closeContactModal"]]' class="auth-close-btn" aria-label="Close">✕</button>
+    <button data-on-click='[["closeContactModal"]]' class="auth-close-btn" aria-label="Затвори">✕</button>
     <div class="dn-icon" aria-hidden="true">✉</div>
-    <h2 id="contactTitle" class="auth-title">Contact</h2>
-    <p class="auth-subtitle dn-text">For questions, suggestions or technical support — get in touch with us.</p>
+    <h2 id="contactTitle" class="auth-title">Контакти</h2>
+    <p class="auth-subtitle dn-text">За въпроси, предложения или техническа поддръжка — свържи се с нас.</p>
     <div class="ct-list">
-      <a class="ct-row" href="mailto:info@maradtest.com"><span class="ct-label">General enquiries</span><span class="ct-value">info@maradtest.com</span></a>
-      <a class="ct-row" href="mailto:support@maradtest.com"><span class="ct-label">Technical support</span><span class="ct-value">support@maradtest.com</span></a>
-      <div class="ct-row"><span class="ct-label">Response time</span><span class="ct-value">Within 24 hours on business days</span></div>
+      <a class="ct-row" href="mailto:info@maradtest.com"><span class="ct-label">Общи запитвания</span><span class="ct-value">info@maradtest.com</span></a>
+      <a class="ct-row" href="mailto:support@maradtest.com"><span class="ct-label">Техническа поддръжка</span><span class="ct-value">support@maradtest.com</span></a>
+      <div class="ct-row"><span class="ct-label">Време за отговор</span><span class="ct-value">До 24 часа в работни дни</span></div>
     </div>
   </div>
 </div>
@@ -382,14 +383,14 @@
 <!-- Shown when this device was signed out because the account was signed in on another device (?replaced=1&ip=...) -->
 <div id="deviceNoticeModal" class="auth-overlay" data-on-click='[["!ifSelf","closeDeviceNotice"]]'>
   <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="deviceNoticeTitle" aria-describedby="deviceNoticeReason">
-    <button data-on-click='[["closeDeviceNotice"]]' class="auth-close-btn" aria-label="Close">✕</button>
+    <button data-on-click='[["closeDeviceNotice"]]' class="auth-close-btn" aria-label="Затвори">✕</button>
     <div class="dn-icon" aria-hidden="true">!</div>
-    <h2 id="deviceNoticeTitle" class="auth-title">You were signed out</h2>
-    <p id="deviceNoticeReason" class="auth-subtitle dn-text">Your account was just signed in from another device<span id="deviceNoticeIp" hidden> (IP address <strong></strong>)</span>, so the app was closed on this device.</p>
-    <p class="auth-subtitle dn-text">An account can be used on 2 devices, but only one at a time.</p>
-    <p class="dn-warning"><strong>If this wasn't you</strong>, sign in, open Settings &rarr; Privacy and choose <strong>Sign out of all devices</strong>, then change your password immediately.</p>
-    <button type="button" class="auth-submit-btn" data-on-click='[["closeDeviceNotice"],["openLoginModal"]]'>Sign in again</button>
-    <button type="button" class="dn-secondary-btn" data-on-click='[["closeDeviceNotice"],["openForgotModal"]]'>Change my password</button>
+    <h2 id="deviceNoticeTitle" class="auth-title">Излезе от акаунта си</h2>
+    <p id="deviceNoticeReason" class="auth-subtitle dn-text">Акаунтът ти току-що бе отворен от друго устройство<span id="deviceNoticeIp" hidden> (IP адрес <strong></strong>)</span>, затова приложението бе затворено на това устройство.</p>
+    <p class="auth-subtitle dn-text">Един акаунт може да се ползва на 2 устройства, но само по едно в даден момент.</p>
+    <p class="dn-warning"><strong>Ако не си бил ти</strong>, влез, отвори Settings &rarr; Privacy и избери <strong>Sign out of all devices</strong>, след което веднага смени паролата си.</p>
+    <button type="button" class="auth-submit-btn" data-on-click='[["closeDeviceNotice"],["openLoginModal"]]'>Вход отново</button>
+    <button type="button" class="dn-secondary-btn" data-on-click='[["closeDeviceNotice"],["openForgotModal"]]'>Смени паролата ми</button>
   </div>
 </div>
 

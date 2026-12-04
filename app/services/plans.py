@@ -84,6 +84,17 @@ def simulator_summary():
     return '; '.join(parts)
 
 
+_LEVEL_NAMES_BG = {'Operational Level': 'Оперативно ниво', 'Management Level': 'Управленско ниво', 'ETO': 'ETO', 'Rating Level': 'Помощен състав'}
+
+
+def simulator_summary_bg():
+    """Like simulator_summary(), in Bulgarian (the Bulgarian landing page)."""
+    groups = {}
+    for lvl, cfg in SIMULATOR_BY_LEVEL.items():
+        groups.setdefault((cfg['questions'], cfg['minutes']), []).append(_LEVEL_NAMES_BG[lvl])
+    return '; '.join(f"{' / '.join(lv)}: {q} въпроса за {m} минути" for (q, m), lv in groups.items())
+
+
 # ---------------------------------------------------------------------------
 # План конфигурация
 # ---------------------------------------------------------------------------

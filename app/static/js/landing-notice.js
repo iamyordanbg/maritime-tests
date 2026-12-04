@@ -22,7 +22,7 @@ function landingNoticeLogin() {
 // Footer "News": the news feed is for logged-in users; a visitor gets a prompt to log in first.
 function newsClick() {
   if (window.LANDING_DATA.isLoggedIn) { window.location.href = '/feed'; return; }
-  openLandingNotice('Log in first', 'The news is available to registered users. Please log in to read it.', true);
+  openLandingNotice('Първо влез в акаунта', 'Новините са достъпни за регистрирани потребители. Влез в акаунта си, за да ги прочетеш.', true);
 }
 
 // Contact popup (header / mobile menu / footer "Contact").
@@ -37,7 +37,7 @@ function closeContactModal() {
 // Footer "Blog": counts the interest and tells the visitor the blog is under construction.
 function blogClick() {
   fetch('/blog/interest', { method: 'POST' }).catch(function () {});
-  openLandingNotice('Under construction', 'The blog is under construction. Stories, tips and insights from people with maritime experience are coming soon.', false);
+  openLandingNotice('В процес на изграждане', 'Блогът е в процес на изграждане. Скоро ще има истории, съвети и наблюдения от хора с морски опит.', false);
 }
 
 document.addEventListener('keydown', function (e) {

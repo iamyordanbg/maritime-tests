@@ -3,7 +3,7 @@ import json
 import re
 import pytest
 from app.models.test import Test
-from app.services.plans import SIMULATOR_BY_LEVEL, simulator_for, simulator_label, simulator_summary
+from app.services.plans import SIMULATOR_BY_LEVEL, simulator_for, simulator_label, simulator_summary, simulator_summary_bg
 
 
 def _bank(db, n, level="Operational Level"):
@@ -80,4 +80,4 @@ def test_menu_label_is_per_test_level(client, db):
 def test_public_text_comes_from_config(client):
     s = simulator_summary()
     assert 'Rating: 45 questions in 45 minutes' in s and '60 questions in 60 minutes' in s
-    assert s in client.get('/').get_data(as_text=True).replace('&amp;', '&')
+    assert simulator_summary_bg() in client.get('/').get_data(as_text=True).replace('&amp;', '&')
