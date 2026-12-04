@@ -8,10 +8,9 @@ tests/integration/test_seo.py compares the two, so they cannot drift apart silen
 import os
 import re
 
-from flask import current_app
-
 from app.models.test import Test
 from app.services.demo import category_key, level_key
+from app.services.email import base_url
 from app.services.tonnage import TONNAGES
 
 # (id, name, level_key) in the order the demo shows them. Ratings are one card per department.
@@ -53,7 +52,8 @@ def indexing_allowed():
 
 
 def site_url():
-    return (current_app.config.get('BASE_URL') or '').rstrip('/')
+    """Public address of the site: the same single source as the links in the emails (variable BASE_URL, services/email.py)."""
+    return base_url().rstrip('/')
 
 
 def absolute(path):
@@ -85,8 +85,8 @@ def positions_for(test):
 
 
 def indexable_tests():
-    """Tests with a public page: the ones the free demo lists (tonnage set) and that have questions."""
-    return (Test.query.filter(Test.tonnage.isnot(None), Test.question_count > 0)
+    """Tests with a public page: every uploaded test that has questions, under the name it was uploaded with (a tonnage is optional)."""
+    return (Test.query.filter(Test.question_count > 0)
             .order_by(Test.category, Test.level, Test.id).all())
 
 
@@ -137,8 +137,9 @@ def site_description():
 
 
 def test_description(test, positions, tonnage_label):
-    names = ', '.join(n for _p, n in positions)
-    return (f'{test.title}: {test.question_count} questions for {names} ({tonnage_label}). '
+    for_whom = ' for ' + ', '.join(n for _p, n in positions) if positions else ''
+    vessel = f' ({tonnage_label})' if tonnage_label else ''
+    return (f'{test.title}: {test.question_count} questions{for_whom}{vessel}. '
             f'Practice online in the free demo, questions from the Bulgarian Maritime Administration.')
 
 

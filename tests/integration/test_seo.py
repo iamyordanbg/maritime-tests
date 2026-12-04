@@ -49,10 +49,10 @@ def test_robots_in_production_points_to_sitemap_and_hides_private(client, monkey
     assert 'Sitemap:' in body and 'Disallow: /admin' in body and 'Disallow: /\n' not in body
 
 
-def test_sitemap_lists_only_tests_with_tonnage(client, seo_tests):
+def test_sitemap_lists_every_test_with_questions_even_without_tonnage(client, seo_tests):
     a, b, c = seo_tests
     xml = client.get('/sitemap.xml').get_data(as_text=True)
-    assert seo.test_path(a) in xml and seo.test_path(b) in xml and seo.test_path(c) not in xml
+    assert seo.test_path(a) in xml and seo.test_path(b) in xml and seo.test_path(c) in xml
     assert '/positions/deck-master-over-500' in xml and '/positions/deck-chief-over-500' in xml and '/positions/deck-ratings-up-to-500' in xml
 
 
@@ -71,7 +71,6 @@ def test_test_page_wrong_slug_redirects_and_unknown_is_404(client, seo_tests):
     a = seo_tests[0]
     assert client.get(f'/tests/{a.id}-wrong').status_code == 301
     assert client.get('/tests/999999-x').status_code == 404
-    assert client.get(f'/tests/{seo_tests[2].id}-no-tonnage').status_code == 404
 
 
 def test_position_page(client, seo_tests):
@@ -105,3 +104,36 @@ def test_landing_and_demo_have_own_title_and_meta(client):
 def test_demo_js_handles_deep_link():
     js = open('app/static/js/demo.js', encoding='utf-8').read()
     assert 'demoDeepLink' in js and "q.get('test')" in js
+
+
+def test_new_upload_is_in_sitemap_and_has_a_page_with_its_name(client, db, seo_tests):
+    t = Test(title='Brand New Upload – X1', category='engine', level='Operational Level', question_count=2, questions_json='[]')
+    db.session.add(t)
+    db.session.commit()
+    try:
+        assert seo.test_path(t) in client.get('/sitemap.xml').get_data(as_text=True)
+        r = client.get(seo.test_path(t))
+        assert r.status_code == 200 and 'Brand New Upload – X1' in r.get_data(as_text=True)
+    finally:
+        db.session.delete(t)
+        db.session.commit()
+
+
+def test_test_without_questions_has_no_page(client, db):
+    t = Test(title='Empty one', category='deck', level='Operational Level', question_count=0, questions_json='[]')
+    db.session.add(t)
+    db.session.commit()
+    try:
+        assert client.get(seo.test_path(t)).status_code == 404
+        assert seo.test_path(t) not in client.get('/sitemap.xml').get_data(as_text=True)
+    finally:
+        db.session.delete(t)
+        db.session.commit()
+
+
+def test_site_address_comes_from_base_url_variable_like_the_emails(client, monkeypatch):
+    monkeypatch.setenv('BASE_URL', 'https://maradtest.com')
+    assert 'https://maradtest.com/demo' in client.get('/sitemap.xml').get_data(as_text=True)
+    assert 'localhost' not in client.get('/sitemap.xml').get_data(as_text=True)
+    monkeypatch.delenv('BASE_URL')
+    assert 'localhost' not in client.get('/sitemap.xml').get_data(as_text=True)

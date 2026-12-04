@@ -18,7 +18,7 @@
 
   <div class="demo-hero">
     <h1 class="seo-h1">{{ test.title }}</h1>
-    <p class="demo-lead">{{ test.question_count }} questions &middot; {{ department }} &middot; {{ tonnage_label }}</p>
+    <p class="demo-lead">{{ test.question_count }} questions &middot; {{ department }}{% if tonnage_label %} &middot; {{ tonnage_label }}{% endif %}</p>
   </div>
 
   <section class="seo-card">

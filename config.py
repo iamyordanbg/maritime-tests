@@ -84,7 +84,6 @@ class Config:
     STRIPE_SECRET_KEY      = os.environ.get('STRIPE_SECRET_KEY', '')
     STRIPE_PUBLISHABLE_KEY = os.environ.get('STRIPE_PUBLISHABLE_KEY', '')
     STRIPE_WEBHOOK_SECRET  = os.environ.get('STRIPE_WEBHOOK_SECRET', '')
-    BASE_URL = os.environ.get('BASE_URL', 'http://localhost:5000')
 
     # Диагностика: Railway автоматично инжектира RAILWAY_GIT_COMMIT_SHA с commit-а,
     # който РЕАЛНО е деплойнат в момента. Показва се като скрит HTML коментар в

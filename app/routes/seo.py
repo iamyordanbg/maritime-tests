@@ -24,7 +24,7 @@ def sitemap():
     seen_positions = set()
     for t in seo.indexable_tests():
         paths.append(seo.test_path(t))
-        for pid, _name in seo.positions_for(t):
+        for pid, _name in (seo.positions_for(t) if t.tonnage in TONNAGES else ()):
             key = (seo.category_of(t), pid, t.tonnage)
             if key not in seen_positions:
                 seen_positions.add(key)
@@ -38,14 +38,14 @@ def sitemap():
 def test_page(slug):
     head = slug.split('-', 1)[0]
     test = Test.query.get(int(head)) if head.isdigit() else None
-    if test is None or test.tonnage not in TONNAGES or not test.question_count:
+    if test is None or not test.question_count:
         abort(404)
     canonical = seo.test_path(test)
     if request.path != canonical:
         return redirect(canonical, code=301)
-    positions = seo.positions_for(test)
+    positions = seo.positions_for(test) if test.tonnage in TONNAGES else []     # a position card needs a tonnage
     category = seo.category_of(test)
-    tonnage_label = TONNAGES[test.tonnage]
+    tonnage_label = TONNAGES.get(test.tonnage)
     related = [t for t in seo.position_tests(category, positions[0][0], test.tonnage) if t.id != test.id][:8] if positions else []
     return render_template('seo/test.html', test=test, positions=positions, department=seo.DEPARTMENT_NAMES[category],
                            tonnage_label=tonnage_label, path=canonical, related=related, seo=seo,
