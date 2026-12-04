@@ -15,10 +15,11 @@
 
 /* Devices with a mouse (PC, laptop): menu icons 20px. Collapsed and open rows are identical (same height, same icon box, same left
    offset), so the icons do not move or change size when the menu opens over the page. Width check: 4 + 10 + 24 + 10 + 4 = 52px (collapsed).
-   Touch devices keep the old sizes. The profile button at the bottom is not part of this. */
+   Menu text 18px (open state). Touch devices keep the old sizes. The profile button at the bottom is not part of this. */
 @media (hover: hover) and (pointer: fine) {
-    #adminSidebar { max-width: 175px; }
+    #adminSidebar { max-width: 230px; }
     #adminSidebar #adminSidebarNav { padding-left: 4px; padding-right: 4px; }
     #adminSidebar #adminSidebarNav .admin-sl { height: 40px; padding: 0 10px; justify-content: flex-start; }
+    #adminSidebar #adminSidebarNav .admin-sl, #adminSidebar #adminSidebarNav .admin-st { font-size: 18px; }
     #adminSidebar #adminSidebarNav .admin-sl > i { font-size: 20px; width: 24px; text-align: center; flex-shrink: 0; }
 }
