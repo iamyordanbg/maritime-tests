@@ -236,3 +236,9 @@ def test_dark_radar_background_melts_into_the_photo_below():
     css = (ROOT / 'app/static/css/landing-modes.css').read_text(encoding='utf-8')
     rule = css.split('.modes-shade::after')[1].split('}')[0]
     assert 'linear-gradient(to bottom, #040a14' in rule and 'rgba(4,10,20,0) 100%' in rule and 'top: 0' in rule
+
+
+def test_bridge_photo_fades_into_the_plans_background():
+    css = open('app/static/css/landing-bridge.css', encoding='utf-8').read()
+    assert '.bridge-sec::after' in css and '#0a2540' in css
+    assert '--navy2:#0a2540' in open('app/static/css/landing.css', encoding='utf-8').read()

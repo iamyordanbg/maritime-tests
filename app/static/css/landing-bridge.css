@@ -7,3 +7,5 @@
 .bridge-sub { margin: 0; font-size: clamp(16px, 1.8vw, 24px); color: rgba(255,255,255,0.85); text-wrap: balance; }
 .bridge-mark { position: absolute; right: 20px; bottom: 14px; z-index: 1; font-size: clamp(13px, 1.3vw, 18px); font-weight: 600; letter-spacing: 0.08em; color: rgba(255,255,255,0.6); text-shadow: 0 1px 6px rgba(0,0,0,0.8); pointer-events: none; user-select: none; }
 @media (max-width: 899px) { .bridge-img { object-position: 14% 40%; } }
+/* The photo melts into the plans section below: the bottom fades to the plans background colour (--navy2) */
+.bridge-sec::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: min(38svh, 380px); background: linear-gradient(to bottom, rgba(10,37,64,0) 0%, rgba(10,37,64,0.7) 60%, #0a2540 100%); pointer-events: none; }
