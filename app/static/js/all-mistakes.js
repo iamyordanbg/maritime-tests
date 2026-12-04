@@ -1,4 +1,16 @@
 // app/static/js/all-mistakes.js
+// Попъп "All Mistakes не е активен" (акаунт без тази функция, напр. Free): отваря се сам; X / Escape / извън него връщат към Home, "View plans" води към плановете.
+(function () {
+  var box = document.getElementById('amNotActiveModal');
+  if (!box) return;
+  function home() { window.location.href = box.dataset.home; }
+  box.style.display = 'block';
+  document.getElementById('amNotActiveX').addEventListener('click', home);
+  document.getElementById('amNotActivePlans').addEventListener('click', function () { window.location.href = box.dataset.plans; });
+  box.addEventListener('click', function (e) { if (e.target === box) home(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') home(); });
+})();
+
 // Попъп "All Mistakes е заключен": колко решени Test/Mix/Simulator са нужни и колко има клиентът.
 (function () {
   var modal = document.getElementById('amLockedModal');
