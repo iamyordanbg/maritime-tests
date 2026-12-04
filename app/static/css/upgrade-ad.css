@@ -45,8 +45,6 @@
 .upg-win { background: #eef2ff; color: #4338ca; font-weight: 700; }
 .upg-head.upg-win { background: #635BFF; color: #fff; }
 
-#adInterstitial .dn-secondary-btn { max-width: 520px; margin: 12px auto 0; display: block; }
-
 @media (max-width: 480px) {
     .upg-card { padding: 24px 16px; }
     .ad-slot, #adInterstitial { padding: 10px; }

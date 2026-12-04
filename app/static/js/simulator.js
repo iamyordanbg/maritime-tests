@@ -101,25 +101,22 @@ function preloadImage(idx) {
 
 const isFreePlanJs = window.SIMULATOR_DATA.isFreePlanJs;
 
-// On every 10th question (free plan) an upgrade card takes the place of the question until the user continues (js/upgrade-ad.js).
-const dismissedAds = new Set();
+// Free plan: after every 10th ANSWER an upgrade card takes the place of the question (js/upgrade-ad.js). It has no button of its own: the user goes on
+// with the normal Back / Continue / dots, which show a question again.
+// The card is not a question: it changes nothing in the counter or the dots, and a changed answer does not bring it back.
+const AD_EVERY_ANSWERS = 10;
 
-function shouldShowAd(idx) {
-    const loopIndex = idx + 1;
-    return isFreePlanJs && loopIndex > 1 && loopIndex % 10 === 1 && !dismissedAds.has(idx);
+function adDueAfterAnswer(answeredBefore, answeredNow) {
+    return isFreePlanJs && answeredNow > answeredBefore && answeredNow % AD_EVERY_ANSWERS === 0;
 }
 
-function dismissAdInterstitial() {
-    dismissedAds.add(currentIdx);
-    document.getElementById('adInterstitial').style.display = 'none';
-    document.getElementById('qBox').style.display = '';
-}
+function adVisible() { return document.getElementById('adInterstitial').style.display === 'block'; }
 
 async function showAdInterstitial(idx) {
     const adCard = document.getElementById('adInterstitial');
     document.getElementById('qBox').style.display = 'none';
     await fillUpgradeAd(document.getElementById('adInterstitialBody'), window.SIMULATOR_DATA.upgradePlans, window.SIMULATOR_DATA.upgradeUrl);
-    if (currentIdx === idx && !dismissedAds.has(idx)) adCard.style.display = 'block';
+    if (currentIdx === idx) adCard.style.display = 'block';      // the user did not move to another question meanwhile
 }
 
 function renderQuestion(idx, keepScroll) {
@@ -143,12 +140,6 @@ function renderQuestion(idx, keepScroll) {
 
     document.getElementById('adInterstitial').style.display = 'none';
     document.getElementById('qBox').style.display = '';
-    if (shouldShowAd(idx)) {
-        showAdInterstitial(idx);
-        document.getElementById('questionCounter').textContent = `${idx + 1} / ${totalQuestions}`;
-        return;
-    }
-
     const q = questions[idx];
 
     // Главното число показва РЕАЛНИЯ номер на въпроса от банката с
@@ -262,10 +253,12 @@ function renderQuestion(idx, keepScroll) {
 // ============================================================
 function selectAnswer(qId, oIdx) {
     if (isDemo && !demoAllowsAnswer(qId)) return;          // demo-limit.js: лимит на демото
+    const answeredBefore = Object.keys(answers).length;
     answers[qId] = oIdx;
     renderQuestion(currentIdx, true);
     updateDots();
     if (isDemo) demoAfterAnswer();
+    else if (adDueAfterAnswer(answeredBefore, Object.keys(answers).length)) showAdInterstitial(currentIdx);
 }
 
 // ============================================================
@@ -273,9 +266,11 @@ function selectAnswer(qId, oIdx) {
 // ============================================================
 function nextQuestion() {
     if (currentIdx < totalQuestions - 1) renderQuestion(currentIdx + 1);
+    else if (adVisible()) renderQuestion(currentIdx, true);          // last question: the card closes, the question is back
 }
 function prevQuestion() {
-    if (currentIdx > 0) renderQuestion(currentIdx - 1);
+    if (adVisible()) renderQuestion(currentIdx, true);               // Back from the card: the question that was just answered
+    else if (currentIdx > 0) renderQuestion(currentIdx - 1);
 }
 
 // ============================================================

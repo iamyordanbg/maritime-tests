@@ -80,12 +80,11 @@
         <div class="w-full space-y-6" id="questionCardWrap" style="max-width:888px;position:relative">
 
             <!-- Question -->
-            <!-- Upgrade card on every 10th question - free plan only (js/upgrade-ad.js). It takes the place of the question until
-                 the user continues; the question itself is never lost. -->
+            <!-- Upgrade card after every 10th answer - free plan only (js/upgrade-ad.js). It takes the place of the question, has no
+                 button of its own (Back / Continue below go on) and does not change the counter or the dots. -->
             <div id="adInterstitial" style="display:none;margin-top:24px">
                 <p>Advertisement</p>
                 <div id="adInterstitialBody"></div>
-                <button type="button" class="dn-secondary-btn" data-on-click='[["dismissAdInterstitial"]]'>Continue to the question →</button>
             </div>
 
             <!-- Единна карта: въпрос + отговорите вътре (не отделни карти).

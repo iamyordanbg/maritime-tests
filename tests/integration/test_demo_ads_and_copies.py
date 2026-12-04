@@ -91,8 +91,10 @@ def test_passive_promos_count_only_plans_that_ended_after_the_zeroing_moment(app
 def test_simulator_upgrade_card_takes_the_question_place_but_is_not_a_step():
     js = read('app/static/js/simulator.js')
     html = read('app/templates/user/simulator.html')
-    assert 'adSlotIndices' not in js and 'questions.map(q => q.id)' in js      # the ad is not a step: it never counts as a question
-    assert 'upgrade-ad.js' in html and "dismissAdInterstitial" in js           # it takes the place of the question until the user continues
+    assert 'adSlotIndices' not in js and 'shouldShowAd' not in js and 'AD_EVERY_ANSWERS = 10' in js      # after every 10th ANSWER, not by position
+    assert 'questions.map(q => q.id)' in js      # the ad is not a step: it never counts as a question
+    assert 'upgrade-ad.js' in html and 'dismissAdInterstitial' not in js + html      # no button of its own: Back / Continue below go on
+    assert 'dn-secondary-btn' not in html
 
 
 def test_promo_all_counts_only_codes_created_after_the_zeroing_moment(app):
