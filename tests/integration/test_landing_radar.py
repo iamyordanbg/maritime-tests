@@ -21,7 +21,7 @@ def test_radar_section_sits_between_how_it_works_and_plans(html):
 
 
 def test_preview_is_decorative_inert_and_not_interactive(html):
-    block = html.split('class="radar-flow"')[1].split('id="plans"')[0]
+    block = html.split('class="radar-flow"')[1].split('id="bridge"')[0]
     assert 'data-radar' in block and 'aria-hidden="true" inert' in block
     for bad in (' onclick=', ' href=', '<script', '<style', '<form', '<input', '<button'):
         assert bad not in block, bad
@@ -316,7 +316,8 @@ def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
     # phones/tablets get WebP, laptops keep the original; the lighthouse is one URL (no second ?v= copy)
     assert 'media="(max-width: 600px)"' in html and 'media="(max-width: 1024px)"' in html
     assert 'lighthouse-clean-m.webp' in html and 'lighthouse-clean-t.webp' in html and 'bridge-watch-m.webp' in html
-    assert html.count("img/lighthouse-clean.jpg") == 2 and 'url_for' not in html
+    assert html.count("img/lighthouse-clean.jpg") == 3  # preload + hero + carousel slide (same URL, cached)
+    assert 'url_for' not in html
     img = os.path.join(os.path.dirname(__file__), '..', '..', 'app', 'static', 'img')
     for f in ('lighthouse-clean-m.webp', 'lighthouse-clean-t.webp', 'bridge-watch-m.webp', 'how-it-works-bg-m.webp'):
         assert os.path.getsize(os.path.join(img, f)) < 80 * 1024, f
@@ -330,9 +331,9 @@ def test_bulgarian_landing_has_exactly_one_h1(client):
     assert bg.count('<h1') == 1 and '<h2 class="cmp-h1">Избери плана' in bg
 
 
-def test_language_picker_has_initials_for_phones(client):
+def test_language_picker_has_initials_on_all_screens(client):
     for path, cur, other in (('/', 'BG', 'EN'), ('/en', 'EN', 'BG')):
         head = client.get(path).get_data(as_text=True).split('<header')[1].split('</header>')[0]
         assert head.count('class="lang-code"') == 3 and '>%s</span>' % cur in head and '>%s</span>' % other in head
     css = open('app/static/css/lang-switch.css').read()
-    assert '.lang-flag{display:none}' in css and 'max-width:900px' in css
+    assert '.lang-flag{display:none}' in css and '@media (max-width:900px){\n  .lang-flag' not in css

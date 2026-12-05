@@ -1,21 +1,35 @@
 {% from '_responsive_img.html' import responsive_img %}
-{# Landing: photo of a ship's bridge with a slogan, between the radar section and the plans (css/landing-bridge.css) #}
-{% if lang == 'bg' %}
-<section id="bridge" class="bridge-sec" aria-label="Подготви се за бурята">
-  {{ responsive_img('bridge-watch', 'jpg', 'bridge-img', 'Тестове за моряци — вахтен офицер оглежда хоризонта с бинокъл на мостика на кораб') }}
-{% else %}
-<section id="bridge" class="bridge-sec" aria-label="Prepare for the storm">
-  {{ responsive_img('bridge-watch', 'jpg', 'bridge-img', "Officer of the watch scanning the horizon with binoculars on a ship's bridge") }}
-{% endif %}
-  <div class="bridge-shade" aria-hidden="true"></div>
-  <div class="bridge-in">
-{% if lang == 'bg' %}
-    <p class="bridge-slogan">Вземи бъдещето си в свои ръце</p>
-    <p class="bridge-sub">Подготви се за бурята — за да се насладиш на спокойствието.</p>
-{% else %}
-    <p class="bridge-slogan">Take your future into your own hands</p>
-    <p class="bridge-sub">Prepare for the storm — so you can enjoy the calm.</p>
-{% endif %}
+{# Landing: automatic photo carousel with a slogan per photo, between the radar section and the plans
+   (css/landing-bridge.css, js/landing-carousel.js). To add a slide: put img/<name>.jpg + img/<name>-m.webp
+   (+ optional -t.webp) in static/img and add one line to the list below and a `.bridge-slide[data-img="<name>"]` object-position rule in landing-bridge.css. #}
+{% set slides = [
+  {'img': 'bridge-watch', 'tablet': False, 
+   'alt_bg': 'Тестове за моряци — вахтен офицер оглежда хоризонта с бинокъл на мостика на кораб',
+   'alt_en': "Officer of the watch scanning the horizon with binoculars on a ship's bridge",
+   'h_bg': 'Вземи бъдещето си в свои ръце', 's_bg': 'Подготви се за бурята — за да се насладиш на спокойствието.',
+   'h_en': 'Take your future into your own hands', 's_en': 'Prepare for the storm — so you can enjoy the calm.'},
+  {'img': 'lighthouse-clean', 'tablet': True, 
+   'alt_bg': 'Морски тестове — фар в нощта, който показва пътя на кораба',
+   'alt_en': 'Lighthouse at night showing the ship its way',
+   'h_bg': 'Всяка вахта започва с подготовка', 's_bg': 'Фарът показва пътя — тестовете те водят до изпита.',
+   'h_en': 'Every watch starts with preparation', 's_en': 'The lighthouse shows the way — the tests lead you to the exam.'},
+] %}
+{% set bg = lang == 'bg' %}
+<section id="bridge" class="bridge-sec" aria-roledescription="carousel" aria-label="{{ 'Подготви се за бурята' if bg else 'Prepare for the storm' }}">
+  {% for s in slides %}
+  <div class="bridge-slide{% if loop.first %} on{% endif %}" data-img="{{ s.img }}"{% if not loop.first %} aria-hidden="true"{% endif %}>
+    {{ responsive_img(s.img, 'jpg', 'bridge-img', s.alt_bg if bg else s.alt_en, lazy=not loop.first, tablet=s.tablet) }}
+    <div class="bridge-shade" aria-hidden="true"></div>
+    <div class="bridge-in">
+      <p class="bridge-slogan">{{ s.h_bg if bg else s.h_en }}</p>
+      <p class="bridge-sub">{{ s.s_bg if bg else s.s_en }}</p>
+    </div>
   </div>
+  {% endfor %}
+  {% if slides|length > 1 %}
+  <div class="bridge-dots" role="tablist">
+    {% for s in slides %}<button type="button" class="bridge-dot{% if loop.first %} on{% endif %}" role="tab" aria-label="{{ loop.index }}" data-on-click='[["bridgeGo","$num:i"]]' data-i="{{ loop.index0 }}"></button>{% endfor %}
+  </div>
+  {% endif %}
   <span class="bridge-mark" aria-hidden="true">maradtest.com</span>
 </section>

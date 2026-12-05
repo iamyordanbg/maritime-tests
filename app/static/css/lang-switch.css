@@ -8,18 +8,14 @@
 .lang-pick.open .lang-menu{display:flex}
 @media (hover:hover){.lang-pick:hover .lang-menu{display:flex}}
 .lang-opt{display:flex;align-items:center;justify-content:center;width:100%;height:36px;text-decoration:none}
-.lang-opt:hover .lang-flag,.lang-opt:focus-visible .lang-flag{transform:scale(1.12)}
 .lang-opt.on{display:none}  /* the flag of the current language is the button itself */
 
-/* phones/tablets (the header with the menu button): initials instead of the flag, no frames */
-.lang-code{display:none}
-@media (max-width:900px){
-  .lang-flag{display:none}
-  .lang-code{display:block;font-size:15px;font-weight:700;letter-spacing:.06em;color:#fff;line-height:1}
-  .lang-opt:hover .lang-code,.lang-opt:focus-visible .lang-code{color:#e8a020}
-}
+/* initials (BG/EN) instead of the flag on every screen size, no frames */
+.lang-flag{display:none}
+.lang-code{display:block;font-size:15px;font-weight:700;letter-spacing:.06em;color:#fff;line-height:1}
+.lang-opt:hover .lang-code,.lang-opt:focus-visible .lang-code{color:#e8a020}
 
 /* inside the landing header: logo left, the rest pushed to the right edge */
 .topbar .nav-logo{margin-right:auto}
 .topbar .lang-pick{margin-left:12px}
-@media (max-width:900px){.topbar .lang-pick{margin-right:4px}}
+.topbar .lang-pick{margin-right:4px}
