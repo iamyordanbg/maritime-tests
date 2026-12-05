@@ -61,6 +61,7 @@
 }
 .sidebar-nav-link.active { background: rgba(255,255,255,0.08); }
 .sidebar-nav-link svg { flex-shrink: 0; }
+.sidebar-nav-link .sidebar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }  /* one line: the menu items do not jump when it opens */
 .sidebar-user-btn svg, .sidebar-user-btn i { flex-shrink: 0; }
 
 .sidebar-divider {

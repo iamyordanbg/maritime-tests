@@ -70,18 +70,19 @@ def test_pages_follow_the_language_cookie(user_client):
         assert "{{ _(" not in html and '{{_(' not in html, url        # nothing left unrendered
 
 
-def test_language_picker_is_in_header_sidebar_and_more_sheet_with_initials_only(user_client):
+def test_language_picker_is_only_in_dashboard_header_and_more_sheet_with_initials_only(user_client):
     user_client.set_cookie('landing_lang', 'bg')
     dash = user_client.get('/dashboard').get_data(as_text=True)
-    assert dash.count('lang-pick--header') == 1 and dash.count('lang-pick--side') == 1 and dash.count('lang-pick--inline') == 1
+    assert dash.count('lang-pick--header') == 1 and 'lang-pick--side' not in dash and dash.count('lang-pick--inline') == 1
     head = dash.split('class="dash-header-actions"')[1].split('id="inboxBtn"')[0]
     assert 'lang-pick--header' in head                                # next to the envelope
     assert 'class="lang-code">BG<' in dash and 'class="lang-code">EN<' in dash
     assert 'lang-flag' not in dash.split('class="lang-pick app-lang')[1].split('</div>')[0]
     lib = user_client.get('/library').get_data(as_text=True)
-    assert 'lang-pick--header' not in lib and 'lang-pick--side' in lib and 'lang-pick--inline' in lib
+    assert 'lang-pick--header' not in lib and 'lang-pick--side' not in lib and 'lang-pick--inline' in lib
     css = (ROOT / 'app/static/css/lang-switch.css').read_text()
-    assert '@media (max-width:1024px){.lang-pick--header{display:none}}' in css
+    assert '@media (max-width:767px){.lang-pick--header{display:none}}' in css
+    assert 'color:#94a3b8' in css
     assert 'outline:2px' not in css
 
 

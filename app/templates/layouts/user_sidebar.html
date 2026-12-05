@@ -101,7 +101,6 @@
 
     <!-- BOTTOM: avatar — фиксирано долу -->
     <div class="border-t border-slate-700/30 shrink-0 sidebar-bottom">
-        {% set lang_variant = 'side' %}{% include '_app_lang.html' %}
         <button data-on-click='[["toggleUserMenu","$event"]]' id="userMenuBtn" data-email="{{ user.email }}"
                 class="sidebar-link sidebar-user-btn group flex items-center text-[12px] font-medium transition-all text-slate-400 hover:text-slate-200">
             <div class="sidebar-avatar-circle avatar-circle" data-avatar-slot data-initials="{% include 'layouts/_user_initials.html' %}" data-initials-class="avatar-initials">

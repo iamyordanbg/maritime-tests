@@ -25,14 +25,9 @@
 /* ---- App picker (templates/_app_lang.html): initials only, same behaviour as the landing one ---- */
 .app-lang .lang-btn{height:36px;min-width:40px}
 .app-lang .lang-menu{left:50%;right:auto;transform:translateX(-50%);min-width:40px}
-.app-lang .lang-code{color:#cbd5e1}
-.app-lang .lang-btn .lang-code{color:#fff}
+.app-lang .lang-code,.app-lang .lang-btn .lang-code{color:#94a3b8}  /* same grey as the envelope / menu icons */
 .app-lang .lang-opt{height:36px}
 .app-lang .lang-opt:hover .lang-code,.app-lang .lang-opt:focus-visible .lang-code{color:#e8a020}
-/* sidebar bottom: the list opens upwards */
-.lang-pick--side{justify-content:center;width:100%}
-.lang-pick--side .lang-menu{top:auto;bottom:100%}
-.lang-pick--side .lang-menu::before{top:auto;bottom:-10px}
 /* phone "More" sheet: the list opens inside the row (no floating layer inside a scrolling panel) */
 .lang-pick--inline{flex-direction:column;align-items:flex-start;padding:0 8px}
 .lang-pick--inline .lang-btn{justify-content:flex-start;min-height:48px;padding:0;gap:14px}
@@ -40,6 +35,6 @@
 .lang-pick--inline .lang-menu{position:static;transform:none;align-items:flex-start}
 .lang-pick--inline .lang-menu::before{display:none}
 .lang-pick--inline .lang-opt{justify-content:flex-start;height:44px}
-/* where the picker lives: next to the inbox on laptops (dashboard header), in the sidebar bottom on tablets and on the pages without that header */
-@media (max-width:1024px){.lang-pick--header{display:none}}
-@media (min-width:1025px){.dash-lang-in-header .lang-pick--side{display:none}}
+/* where the picker lives: only in the dashboard header (laptops/tablets, >=768px) and in the phone "More" sheet; the header is hidden below 768px with the rest of the desktop header */
+.lang-pick--header{display:flex}
+@media (max-width:767px){.lang-pick--header{display:none}}
