@@ -34,7 +34,7 @@ function closeNotifications() {
 async function loadNotifications() {
     const el = document.getElementById('notifList');
     const data = await (await fetch('/notifications')).json();
-    if (!data.items.length) { el.innerHTML = '<p class="nf-empty">No notifications yet</p>'; return; }
+    if (!data.items.length) { el.innerHTML = '<p class="nf-empty">' + t('No notifications yet') + '</p>'; return; }
     el.innerHTML = data.items.map(n => `
         <button type="button" class="nf-item${n.is_read ? '' : ' is-unread'}" data-id="${n.id}" data-post="${n.post_id}" ${n.comment_id != null ? `data-comment="${n.comment_id}"` : ''}
             data-on-click='[["openNotification","$num:id","$num:post","$num:comment"]]'>

@@ -1,0 +1,14 @@
+{# App language picker (signed-in pages): the initials of the current language (BG / EN), the other one opens on hover (tap on touch screens).
+   Same look and behaviour as the landing picker (css/lang-switch.css) but with initials only. js/app-lang.js saves the choice (services/i18n.py) and reloads the page.
+   Pass `lang_variant` before including: 'header' (dashboard header, laptops), 'side' (sidebar bottom, opens upwards), 'inline' (phone "More" sheet). #}
+{% set _cur = ui_lang() %}
+<div class="lang-pick app-lang lang-pick--{{ lang_variant }}">
+  <button type="button" class="lang-btn" data-on-click='[["toggleAppLangMenu","$this"]]' aria-haspopup="true" aria-expanded="false" aria-label="{{ _('Language') }}">
+    <span class="lang-code">{{ _cur | upper }}</span>
+  </button>
+  <div class="lang-menu" role="menu">
+    {% for code, name in (('bg', 'Български'), ('en', 'English')) %}{% if code != _cur %}
+    <a href="#" role="menuitem" class="lang-opt" hreflang="{{ code }}" lang="{{ code }}" data-lang="{{ code }}" title="{{ name }}" aria-label="{{ name }}" data-on-click='[["chooseAppLang","$this"],["!prevent"]]'><span class="lang-code">{{ code | upper }}</span></a>
+    {% endif %}{% endfor %}
+  </div>
+</div>

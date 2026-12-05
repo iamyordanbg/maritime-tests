@@ -39,18 +39,18 @@ async function uploadAvatar(input) {
     const file = input.files && input.files[0];
     input.value = '';
     if (!file) return;
-    if (file.size > AVATAR_MAX_BYTES) { avatarMsg('The photo is too large (max 5 MB).', false); return; }
+    if (file.size > AVATAR_MAX_BYTES) { avatarMsg(t('The photo is too large (max 5 MB).'), false); return; }
     const fd = new FormData();
     fd.append('avatar', file);
-    avatarMsg('Uploading...', true);
+    avatarMsg(t('Uploading...'), true);
     try {
         const res = await fetch('/settings/avatar', { method: 'POST', body: fd });
         const data = await res.json();
-        if (!res.ok || !data.success) { avatarMsg(data.message || 'Could not save the photo.', false); return; }
+        if (!res.ok || !data.success) { avatarMsg(data.message || t('Could not save the photo.'), false); return; }
         applyAvatar(data.version);
-        avatarMsg('Photo saved.', true);
+        avatarMsg(t('Photo saved.'), true);
     } catch (e) {
-        avatarMsg('Could not save the photo. Please try again.', false);
+        avatarMsg(t('Could not save the photo. Please try again.'), false);
     }
 }
 
@@ -60,8 +60,8 @@ async function removeAvatar() {
         const data = await res.json();
         if (!res.ok || !data.success) throw new Error('remove failed');
         applyAvatar(0);
-        avatarMsg('Photo removed.', true);
+        avatarMsg(t('Photo removed.'), true);
     } catch (e) {
-        avatarMsg('Could not remove the photo. Please try again.', false);
+        avatarMsg(t('Could not remove the photo. Please try again.'), false);
     }
 }

@@ -63,7 +63,7 @@ function buildQuestionHtml(q, i) {
     if (loopIndex > 1 && loopIndex % 10 === 1 && isFreePlanJs) {
         html += `
         <div class="ad-slot" id="ad-slot-${loopIndex}">
-            <p>Advertisement</p>
+            <p>${t('Advertisement')}</p>
             <div class="ad-slot-body"></div>
         </div>`;
     }
@@ -379,12 +379,12 @@ async function submitTest() {
         if (data.passed) {
             icon.className = 'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto bg-emerald-500/20 border border-emerald-500/30';
             icon.innerHTML = '<i class="fa-solid fa-trophy text-emerald-400"></i>';
-            title.textContent = 'PASSED';
+            title.textContent = t('PASSED');
             title.className = 'text-xl font-black text-emerald-400';
         } else {
             icon.className = 'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto bg-red-500/20 border border-red-500/30';
             icon.innerHTML = '<i class="fa-solid fa-xmark text-red-400"></i>';
-            title.textContent = 'FAILED';
+            title.textContent = t('FAILED');
             title.className = 'text-xl font-black text-red-400';
         }
 
@@ -399,7 +399,7 @@ async function submitTest() {
                &nbsp;|&nbsp;
                <span class="text-slate-500">Skipped: ${skipped}</span>
             </p>
-            <p class="text-[10px] text-slate-600 mt-1">Minimum 90% to pass</p>
+            <p class="text-[10px] text-slate-600 mt-1">${t('Minimum 90% to pass')}</p>
         `;
 
         document.getElementById('resultModal').classList.remove('hidden');
@@ -435,8 +435,8 @@ async function submitTest() {
             overlay.innerHTML = `
                 <div style="background:#0d1f35;border:1px solid rgba(232,160,32,0.3);border-radius:20px;padding:36px 32px;max-width:420px;width:90%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,0.6)">
                     <div style="width:64px;height:64px;background:rgba(232,160,32,0.15);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px">🔒</div>
-                    <h2 style="color:#fff;font-size:20px;font-weight:700;margin:0 0 10px">Sign up for free</h2>
-                    <p style="color:rgba(255,255,255,0.55);font-size:14px;line-height:1.6;margin:0 0 24px">To see the correct answers, your result and your history — create a free account. It takes less than a minute.</p>
+                    <h2 style="color:#fff;font-size:20px;font-weight:700;margin:0 0 10px">${t('Sign up for free')}</h2>
+                    <p style="color:rgba(255,255,255,0.55);font-size:14px;line-height:1.6;margin:0 0 24px">${t('To see the correct answers, your result and your history — create a free account. It takes less than a minute.')}</p>
                     <div style="display:flex;flex-direction:column;gap:10px">
                         <a href="/register" style="background:#e8a020;color:#071a2e;border:none;border-radius:10px;padding:13px 24px;font-size:14px;font-weight:700;text-decoration:none;display:block">
                             Sign up for free →

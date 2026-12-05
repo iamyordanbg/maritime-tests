@@ -1,0 +1,132 @@
+"""Interface language of the signed-in app (services/i18n.py, services/i18n_bg.py, templates/_app_lang.html)."""
+import re
+import glob
+from pathlib import Path
+
+import pytest
+from werkzeug.security import generate_password_hash
+
+from app.extensions import db
+from app.models.user import User
+from app.services.i18n import translate
+from app.services.i18n_bg import BG
+
+ROOT = Path(__file__).resolve().parents[2]
+TEMPLATES = (glob.glob(str(ROOT / 'app/templates/user/*.html')) + glob.glob(str(ROOT / 'app/templates/layouts/*.html'))
+             + [str(ROOT / 'app/templates/billing/plans.html'), str(ROOT / 'app/templates/_app_lang.html')])
+KEY = re.compile(r"\{\{\s*_\(\s*'((?:[^'\\]|\\.)*)'\s*\)\s*\}\}")
+PAGES = ['/dashboard', '/library', '/history', '/all-mistakes']
+
+
+@pytest.fixture
+def user_client(app):
+    with app.app_context():
+        u = User(name="I18n User", email="i18n@test.bg", password=generate_password_hash("Test123"), plan="free",
+                 is_active=True, email_verified=True)
+        db.session.add(u); db.session.commit(); uid = u.id
+    c = app.test_client()
+    with c.session_transaction() as s:
+        s['user_id'] = uid
+    yield c
+    with app.app_context():
+        User.query.filter_by(id=uid).delete(synchronize_session=False); db.session.commit()
+
+
+def test_every_template_text_has_a_bulgarian_entry():
+    missing = []
+    for f in TEMPLATES:
+        for k in KEY.findall(Path(f).read_text()):
+            k = k.replace("\\'", "'").replace('\\\\', '\\')
+            if k not in BG:
+                missing.append((Path(f).name, k))
+    assert not missing, missing
+
+
+def test_translate_uses_the_dictionary_and_keeps_unknown_texts():
+    assert translate('Library', 'bg') == 'Библиотека'
+    assert translate('Library', 'en') == 'Library'
+    assert translate('A text nobody translated yet', 'bg') == 'A text nobody translated yet'
+
+
+def test_set_language_saves_the_cookie_and_rejects_unknown_languages(client):
+    r = client.post('/set-language', data={'lang': 'bg'})
+    assert r.status_code == 200 and r.get_json()['lang'] == 'bg'
+    assert 'landing_lang=bg' in r.headers.get('Set-Cookie', '')
+    assert client.post('/set-language', data={'lang': 'de'}).status_code == 400
+
+
+def test_pages_follow_the_language_cookie(user_client):
+    for url in PAGES:
+        en = user_client.get(url)
+        assert en.status_code == 200, url
+        assert '<html lang="en">' in en.get_data(as_text=True), url
+    user_client.set_cookie('landing_lang', 'bg')
+    for url in PAGES:
+        r = user_client.get(url)
+        html = r.get_data(as_text=True)
+        assert r.status_code == 200, url
+        assert '<html lang="bg">' in html and 'window.UI_LANG = "bg"' in html, url
+        assert 'Библиотека' in html and 'История' in html, url      # the menu
+        assert "{{ _(" not in html and '{{_(' not in html, url        # nothing left unrendered
+
+
+def test_language_picker_is_in_header_sidebar_and_more_sheet_with_initials_only(user_client):
+    user_client.set_cookie('landing_lang', 'bg')
+    dash = user_client.get('/dashboard').get_data(as_text=True)
+    assert dash.count('lang-pick--header') == 1 and dash.count('lang-pick--side') == 1 and dash.count('lang-pick--inline') == 1
+    head = dash.split('class="dash-header-actions"')[1].split('id="inboxBtn"')[0]
+    assert 'lang-pick--header' in head                                # next to the envelope
+    assert 'class="lang-code">BG<' in dash and 'class="lang-code">EN<' in dash
+    assert 'lang-flag' not in dash.split('class="lang-pick app-lang')[1].split('</div>')[0]
+    lib = user_client.get('/library').get_data(as_text=True)
+    assert 'lang-pick--header' not in lib and 'lang-pick--side' in lib and 'lang-pick--inline' in lib
+    css = (ROOT / 'app/static/css/lang-switch.css').read_text()
+    assert '@media (max-width:1024px){.lang-pick--header{display:none}}' in css
+    assert 'outline:2px' not in css
+
+
+def test_admin_stays_english_even_with_the_bulgarian_cookie(app):
+    with app.app_context():
+        a = User(name="Adm I18n", email="adm-i18n@test.bg", password=generate_password_hash("Test123"), plan="free",
+                 is_active=False, email_verified=True, is_admin=True)
+        db.session.add(a); db.session.commit(); uid = a.id
+    c = app.test_client()
+    with c.session_transaction() as s:
+        s['user_id'] = uid; s['is_admin'] = True
+    c.set_cookie('landing_lang', 'bg')
+    html = c.get('/admin/users').get_data(as_text=True)
+    assert '<html lang="en">' in html
+    with app.app_context():
+        User.query.filter_by(id=uid).delete(synchronize_session=False); db.session.commit()
+
+
+def test_landing_popups_follow_the_landing_language_not_the_cookie(client):
+    client.set_cookie('landing_lang', 'bg')
+    en = client.get('/en').get_data(as_text=True)
+    assert '<html lang="en">' in en and 'Sign in to your account' in en
+    client.set_cookie('landing_lang', 'en')
+    bg = client.get('/', follow_redirects=True)
+    assert bg.request.path == '/en'          # English cookie: "/" opens the English landing (unchanged behaviour)
+    client.delete_cookie('landing_lang')
+    bg = client.get('/').get_data(as_text=True)
+    assert '<html lang="bg">' in bg and 'Влез в акаунта си' in bg
+
+
+def test_javascript_gets_the_dictionary_only_in_bulgarian(user_client):
+    assert 'window.I18N = {}' in user_client.get('/library').get_data(as_text=True)
+    user_client.set_cookie('landing_lang', 'bg')
+    html = user_client.get('/library').get_data(as_text=True)
+    assert 'window.I18N = {' in html and 'window.I18N = {}' not in html
+    assert html.index('window.I18N') < html.index('js/i18n.js') < html.index('<body') < html.index('js/base.js')
+
+
+def test_every_javascript_text_has_a_bulgarian_entry():
+    from app.services.i18n_bg_js import BG_JS
+    js_call = re.compile(r"(?<![\w$.])t\(\s*(['\"])((?:(?!\1)[^\\]|\\.)*)\1")
+    missing = []
+    for f in glob.glob(str(ROOT / 'app/static/js/*.js')):
+        for _q, key in js_call.findall(Path(f).read_text()):
+            key = key.replace("\\'", "'")
+            if key not in BG_JS:
+                missing.append((Path(f).name, key))
+    assert not missing, missing

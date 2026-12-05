@@ -57,6 +57,12 @@ def create_app(config_name=None):
     from app.services.review_persona import public_picture_url
     app.jinja_env.globals['review_picture'] = public_picture_url   # the photo shown with a review (admin list)
 
+    from app.services.i18n import translate as _translate, current_lang as _current_lang
+    app.jinja_env.globals['_'] = _translate                # {{ _('English text') }} -> the interface language (services/i18n.py)
+    app.jinja_env.globals['ui_lang'] = _current_lang
+    from app.services.i18n import js_texts as _js_texts
+    app.jinja_env.globals['i18n_js'] = _js_texts           # window.I18N for static/js/i18n.js       # {{ ui_lang() }} -> 'en' / 'bg'
+
     # Регистрираме blueprints
     register_blueprints(app)
 

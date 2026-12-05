@@ -1,81 +1,81 @@
 {# Панел 'Reading settings' (theme/шрифтове/яркост) - споделен от test.html, result_review.html и all_mistakes_review.html.
    Логиката е в static/js/reading-prefs.js. #}
                 <div id="prefsPanel" class="prefs-panel" style="display:none">
-                    <p class="prefs-label">Question Font Size <span id="qSizeVal">5</span>/10</p>
+                    <p class="prefs-label">{{ _('Question Font Size') }} <span id="qSizeVal">5</span>/10</p>
                     <input type="range" id="qSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","q_font_size","$value","qSizeVal"]]' class="prefs-range">
 
-                    <p class="prefs-label">Answer Font Size <span id="aSizeVal">5</span>/10</p>
+                    <p class="prefs-label">{{ _('Answer Font Size') }} <span id="aSizeVal">5</span>/10</p>
                     <input type="range" id="aSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","a_font_size","$value","aSizeVal"]]' class="prefs-range">
 
-                    <p class="prefs-label">Answer Highlight Intensity <span id="hiVal">5</span>/10</p>
+                    <p class="prefs-label">{{ _('Answer Highlight Intensity') }} <span id="hiVal">5</span>/10</p>
                     <input type="range" id="hiSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","highlight_intensity","$value","hiVal"]]' class="prefs-range">
 
-                    <p class="prefs-label m8">Background</p>
+                    <p class="prefs-label m8">{{ _('Background') }}</p>
                     <div class="prefs-theme-grid">
-                        <button data-on-click='[["setPref","theme","dark"]]' data-pref-btn="theme" data-pref-val="dark" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">Dark</button>
-                        <button data-on-click='[["setPref","theme","light"]]' data-pref-btn="theme" data-pref-val="light" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">Light</button>
-                        <button data-on-click='[["setPref","theme","sepia"]]' data-pref-btn="theme" data-pref-val="sepia" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">Sepia</button>
-                        <button data-on-click='[["setPref","theme","ink"]]' data-pref-btn="theme" data-pref-val="ink" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">Ink</button>
+                        <button data-on-click='[["setPref","theme","dark"]]' data-pref-btn="theme" data-pref-val="dark" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Dark') }}</button>
+                        <button data-on-click='[["setPref","theme","light"]]' data-pref-btn="theme" data-pref-val="light" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Light') }}</button>
+                        <button data-on-click='[["setPref","theme","sepia"]]' data-pref-btn="theme" data-pref-val="sepia" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Sepia') }}</button>
+                        <button data-on-click='[["setPref","theme","ink"]]' data-pref-btn="theme" data-pref-val="ink" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Ink') }}</button>
                     </div>
 
-                    <p class="prefs-label">Background Brightness <span id="brVal">5</span>/10</p>
+                    <p class="prefs-label">{{ _('Background Brightness') }} <span id="brVal">5</span>/10</p>
                     <input type="range" id="brSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","bg_brightness","$value","brVal"]]' class="prefs-range">
 
-                    <p class="prefs-label">Font Weight <span id="fwVal">5</span>/10</p>
+                    <p class="prefs-label">{{ _('Font Weight') }} <span id="fwVal">5</span>/10</p>
                     <input type="range" id="fwSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","font_weight","$value","fwVal"]]' class="prefs-range">
 
-                    <p class="prefs-label">Image Size <span id="imgSizeVal">5</span>/10</p>
+                    <p class="prefs-label">{{ _('Image Size') }} <span id="imgSizeVal">5</span>/10</p>
                     <input type="range" id="imgSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","image_size","$value","imgSizeVal"]]' class="prefs-range">
 
-                    <p class="prefs-label m8">Question Font</p>
+                    <p class="prefs-label m8">{{ _('Question Font') }}</p>
                     <select id="qFontFamilySelect" data-on-change='[["setPref","q_font_family","$value"]]' class="prefs-select">
-                        <option value="default">Default (Inter)</option>
-                        <option value="roboto">Roboto</option>
-                        <option value="opensans">Open Sans</option>
-                        <option value="montserrat">Montserrat</option>
-                        <option value="poppins">Poppins</option>
-                        <option value="lato">Lato</option>
-                        <option value="nunito">Nunito</option>
-                        <option value="worksans">Work Sans</option>
-                        <option value="raleway">Raleway</option>
-                        <option value="sourcesans">Source Sans</option>
-                        <option value="notosans">Noto Sans</option>
-                        <option value="rubik">Rubik</option>
-                        <option value="ubuntu">Ubuntu</option>
-                        <option value="oswald">Oswald</option>
-                        <option value="georgia">Georgia</option>
-                        <option value="times">Times New Roman</option>
-                        <option value="merriweather">Merriweather</option>
-                        <option value="playfair">Playfair Display</option>
-                        <option value="ptserif">PT Serif</option>
-                        <option value="verdana">Verdana</option>
-                        <option value="arial">Arial</option>
+                        <option value="default">{{ _('Default (Inter)') }}</option>
+                        <option value="roboto">{{ _('Roboto') }}</option>
+                        <option value="opensans">{{ _('Open Sans') }}</option>
+                        <option value="montserrat">{{ _('Montserrat') }}</option>
+                        <option value="poppins">{{ _('Poppins') }}</option>
+                        <option value="lato">{{ _('Lato') }}</option>
+                        <option value="nunito">{{ _('Nunito') }}</option>
+                        <option value="worksans">{{ _('Work Sans') }}</option>
+                        <option value="raleway">{{ _('Raleway') }}</option>
+                        <option value="sourcesans">{{ _('Source Sans') }}</option>
+                        <option value="notosans">{{ _('Noto Sans') }}</option>
+                        <option value="rubik">{{ _('Rubik') }}</option>
+                        <option value="ubuntu">{{ _('Ubuntu') }}</option>
+                        <option value="oswald">{{ _('Oswald') }}</option>
+                        <option value="georgia">{{ _('Georgia') }}</option>
+                        <option value="times">{{ _('Times New Roman') }}</option>
+                        <option value="merriweather">{{ _('Merriweather') }}</option>
+                        <option value="playfair">{{ _('Playfair Display') }}</option>
+                        <option value="ptserif">{{ _('PT Serif') }}</option>
+                        <option value="verdana">{{ _('Verdana') }}</option>
+                        <option value="arial">{{ _('Arial') }}</option>
                     </select>
-                    <p class="prefs-label m8">Answer Font</p>
+                    <p class="prefs-label m8">{{ _('Answer Font') }}</p>
                     <select id="aFontFamilySelect" data-on-change='[["setPref","a_font_family","$value"]]' class="prefs-select">
-                        <option value="default">Default (Inter)</option>
-                        <option value="roboto">Roboto</option>
-                        <option value="opensans">Open Sans</option>
-                        <option value="montserrat">Montserrat</option>
-                        <option value="poppins">Poppins</option>
-                        <option value="lato">Lato</option>
-                        <option value="nunito">Nunito</option>
-                        <option value="worksans">Work Sans</option>
-                        <option value="raleway">Raleway</option>
-                        <option value="sourcesans">Source Sans</option>
-                        <option value="notosans">Noto Sans</option>
-                        <option value="rubik">Rubik</option>
-                        <option value="ubuntu">Ubuntu</option>
-                        <option value="oswald">Oswald</option>
-                        <option value="georgia">Georgia</option>
-                        <option value="times">Times New Roman</option>
-                        <option value="merriweather">Merriweather</option>
-                        <option value="playfair">Playfair Display</option>
-                        <option value="ptserif">PT Serif</option>
-                        <option value="verdana">Verdana</option>
-                        <option value="arial">Arial</option>
+                        <option value="default">{{ _('Default (Inter)') }}</option>
+                        <option value="roboto">{{ _('Roboto') }}</option>
+                        <option value="opensans">{{ _('Open Sans') }}</option>
+                        <option value="montserrat">{{ _('Montserrat') }}</option>
+                        <option value="poppins">{{ _('Poppins') }}</option>
+                        <option value="lato">{{ _('Lato') }}</option>
+                        <option value="nunito">{{ _('Nunito') }}</option>
+                        <option value="worksans">{{ _('Work Sans') }}</option>
+                        <option value="raleway">{{ _('Raleway') }}</option>
+                        <option value="sourcesans">{{ _('Source Sans') }}</option>
+                        <option value="notosans">{{ _('Noto Sans') }}</option>
+                        <option value="rubik">{{ _('Rubik') }}</option>
+                        <option value="ubuntu">{{ _('Ubuntu') }}</option>
+                        <option value="oswald">{{ _('Oswald') }}</option>
+                        <option value="georgia">{{ _('Georgia') }}</option>
+                        <option value="times">{{ _('Times New Roman') }}</option>
+                        <option value="merriweather">{{ _('Merriweather') }}</option>
+                        <option value="playfair">{{ _('Playfair Display') }}</option>
+                        <option value="ptserif">{{ _('PT Serif') }}</option>
+                        <option value="verdana">{{ _('Verdana') }}</option>
+                        <option value="arial">{{ _('Arial') }}</option>
                     </select>
                     <button data-on-click='[["resetPrefsToDefault"]]' class="prefs-reset">
-                        Reset to Default
+                        {{ _('Reset to Default') }}
                     </button>
                 </div>

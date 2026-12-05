@@ -58,8 +58,8 @@ async function changePassword() {
     const np = document.getElementById('newPass').value;
     const cp = document.getElementById('confPass').value;
     const msg = document.getElementById('passMsg');
-    if (np !== cp) { msg.textContent = 'The passwords do not match'; msg.style.color = '#ef4444'; msg.style.display = 'block'; return; }
-    if (np.length < 6) { msg.textContent = 'The password is too short'; msg.style.color = '#ef4444'; msg.style.display = 'block'; return; }
+    if (np !== cp) { msg.textContent = t('The passwords do not match'); msg.style.color = '#ef4444'; msg.style.display = 'block'; return; }
+    if (np.length < 6) { msg.textContent = t('The password is too short'); msg.style.color = '#ef4444'; msg.style.display = 'block'; return; }
     const fd = new FormData();
     fd.append('current_password', cur);
     fd.append('new_password', np);

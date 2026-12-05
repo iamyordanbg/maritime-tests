@@ -13,7 +13,7 @@ async function loadMoreHistory() {
     historyLoading = true;
     const btn = document.getElementById('historyLoadMoreBtn');
     const spinner = document.getElementById('historyLoadingSpinner');
-    if (btn) { btn.disabled = true; btn.textContent = 'Loading...'; }
+    if (btn) { btn.disabled = true; btn.textContent = t('Loading...'); }
     try {
         const res = await fetch(`/api/history?offset=${historyOffset}&limit=5`);
         const data = await res.json();
@@ -42,8 +42,8 @@ async function loadMoreHistory() {
                         <p class="text-[9px] text-slate-500 dash-hist-score">${r.score}/${r.total}</p>
                     </div>
                     ${r.passed
-                        ? '<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase dash-hist-status">Passed</span>'
-                        : '<span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase dash-hist-status">Failed</span>'}
+                        ? '<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase dash-hist-status">' + t('Passed') + '</span>'
+                        : '<span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase dash-hist-status">' + t('Failed') + '</span>'}
                 </div>`;
             list.appendChild(div);
         });
@@ -52,12 +52,12 @@ async function loadMoreHistory() {
             historyDone = true;
             if (btn) btn.style.display = 'none';
         } else {
-            if (btn) { btn.disabled = false; btn.textContent = 'Load more'; btn.style.display = 'inline-block'; }
+            if (btn) { btn.disabled = false; btn.textContent = t('Load more'); btn.style.display = 'inline-block'; }
         }
     } catch (e) {
-        if (btn) { btn.disabled = false; btn.textContent = 'Load more'; }
+        if (btn) { btn.disabled = false; btn.textContent = t('Load more'); }
         const spinner = document.getElementById('historyLoadingSpinner');
-        if (spinner) spinner.textContent = 'Could not load history.';
+        if (spinner) spinner.textContent = t('Could not load history.');
     } finally {
         historyLoading = false;
         watchHistoryEnd();
@@ -82,9 +82,9 @@ loadMoreHistory();
 
 // ── Quota / Sim limit modal ──
 function showSimLimitModal() {
-    document.getElementById('quotaModalTitle').textContent = 'Daily Simulator Limit Reached';
+    document.getElementById('quotaModalTitle').textContent = t('Daily Simulator Limit Reached');
     document.getElementById('quotaModalText').textContent =
-        "You've already used your Simulator attempt for today. Come back tomorrow, or activate a paid plan for unlimited access!";
+        t("You've already used your Simulator attempt for today. Come back tomorrow, or activate a paid plan for unlimited access!");
     document.getElementById('quotaExceededModal').classList.remove('hidden');
 }
 
@@ -94,9 +94,9 @@ function showSimLimitModal() {
     if (params.get('quota_exceeded') === '1') {
         show = true;
     } else if (params.get('sim_limit_reached') === '1') {
-        document.getElementById('quotaModalTitle').textContent = 'Daily Simulator Limit Reached';
+        document.getElementById('quotaModalTitle').textContent = t('Daily Simulator Limit Reached');
         document.getElementById('quotaModalText').textContent =
-            "You've already used your Simulator attempt for today. Come back tomorrow, or activate a paid plan for unlimited access!";
+            t("You've already used your Simulator attempt for today. Come back tomorrow, or activate a paid plan for unlimited access!");
         show = true;
     }
     if (show) {
@@ -107,17 +107,19 @@ function showSimLimitModal() {
 
 // ── Greeting ──
 (function() {
-    const name = (window.DASHBOARD_DATA && window.DASHBOARD_DATA.userName) || 'Sailor';
+    const name = (window.DASHBOARD_DATA && window.DASHBOARD_DATA.userName) || t('Sailor');
+    const withName = (text) => t(text).replace('%s', name);
     const msgs = [
-        "Welcome, "+name+"! ⚓ The compass is set — ready for your next test?",
-        "Hello, "+name+"! ☕ The coffee can wait — one test first.",
-        "Welcome, "+name+"! 🌊 The sea is calm — a perfect day to study.",
-        "Hey, "+name+"! 📜 A message from the captain: study every day.",
-        "⚓ Every question is a step toward your certificate.",
-        "🚢 Knowledge is an anchor — hold fast.",
-        "🌊 The sea does not forgive ignorance.",
-        "🧭 A good sailor studies while on land.",
+        withName('Welcome, %s! ⚓ The compass is set — ready for your next test?'),
+        withName('Hello, %s! ☕ The coffee can wait — one test first.'),
+        withName('Welcome, %s! 🌊 The sea is calm — a perfect day to study.'),
+        withName('Hey, %s! 📜 A message from the captain: study every day.'),
+        t('⚓ Every question is a step toward your certificate.'),
+        t('🚢 Knowledge is an anchor — hold fast.'),
+        t('🌊 The sea does not forgive ignorance.'),
+        t('🧭 A good sailor studies while on land.'),
     ];
+
     const el = document.getElementById('headerGreetingText');
     const bar = document.getElementById('headerGreeting');
     if (!el || !bar) return;
@@ -167,7 +169,7 @@ window.addEventListener('pageshow', function(event) {
     if (!window.DASHBOARD_DATA || !window.DASHBOARD_DATA.libraryRefreshed) return;
     var t = document.createElement('div');
     t.style.cssText = 'position:fixed;top:70px;right:20px;z-index:9000;background:#1C362A;border:1px solid rgba(81,159,149,0.4);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,0.4);cursor:pointer;opacity:0;transition:opacity 0.4s ease;max-width:280px';
-    t.innerHTML = '<i class="fa-solid fa-rotate" style="color:#519F95;font-size:14px;flex-shrink:0"></i><div><p style="font-size:12px;font-weight:600;color:#519F95;margin:0 0 2px">New 7-day cycle!</p><p style="font-size:11px;color:rgba(81,159,149,0.7);margin:0">Choose a new test from the Library ↑</p></div>';
+    t.innerHTML = '<i class="fa-solid fa-rotate" style="color:#519F95;font-size:14px;flex-shrink:0"></i><div><p style="font-size:12px;font-weight:600;color:#519F95;margin:0 0 2px">' + t('New 7-day cycle!') + '</p><p style="font-size:11px;color:rgba(81,159,149,0.7);margin:0">' + t('Choose a new test from the Library ↑') + '</p></div>';
     document.body.appendChild(t);
     requestAnimationFrame(() => requestAnimationFrame(() => { t.style.opacity = '1'; }));
     var timer = setTimeout(fade, 5000);
@@ -190,7 +192,7 @@ function copyResultRef(event, text) {
         const el = event.target;
         const original = el.textContent;
         const originalColor = el.style.color;
-        el.textContent = '✓ Copied';
+        el.textContent = t('✓ Copied');
         el.style.color = '#34d399';
         setTimeout(() => { el.textContent = original; el.style.color = originalColor; }, 1200);
     }).catch(() => {});
@@ -271,7 +273,7 @@ document.addEventListener('click', function(e) {
     }
     function renderPosts() {
         const el = document.getElementById('dashNewsFeed');
-        if (!allPosts.length) { el.innerHTML = '<p style="color:#475569;font-size:10px;text-align:center;padding:20px 0">No news yet</p>'; return; }
+        if (!allPosts.length) { el.innerHTML = '<p style="color:#475569;font-size:10px;text-align:center;padding:20px 0">' + t('No news yet') + '</p>'; return; }
         // Всички заредени новини - картата се скролва с мишката (#dashNewsFeed има overflow-y:auto).
         const left = el.scrollLeft, top = el.scrollTop;                      // keep the place when refreshed after the News Center closes
         el.innerHTML = allPosts.map(postHTML).join('');
@@ -331,12 +333,12 @@ async function _reviewSubmit() {
     const visibility = document.querySelector('input[name="reviewVisibility"]:checked')?.value || 'anonymous';
 
     if (_reviewStars < 1) {
-        errEl.textContent = 'Please select a star rating.';
+        errEl.textContent = t('Please select a star rating.');
         errEl.classList.remove('hidden');
         return;
     }
     if (!text) {
-        errEl.textContent = 'Please write a short review.';
+        errEl.textContent = t('Please write a short review.');
         errEl.classList.remove('hidden');
         return;
     }
@@ -354,11 +356,11 @@ async function _reviewSubmit() {
             document.getElementById('reviewStep1').classList.add('hidden');
             document.getElementById('reviewStep2').classList.remove('hidden');
         } else {
-            errEl.textContent = data.message || 'Something went wrong. Please try again.';
+            errEl.textContent = data.message || t('Something went wrong. Please try again.');
             errEl.classList.remove('hidden');
         }
     } catch (e) {
-        errEl.textContent = 'Something went wrong. Please try again.';
+        errEl.textContent = t('Something went wrong. Please try again.');
         errEl.classList.remove('hidden');
     }
 }
@@ -390,10 +392,10 @@ function _reviewSetAccountOption(name) {
     const label = document.getElementById('reviewAccountLabel');
     if (!radio || !label) return;
     if (name) {
-        label.textContent = 'My account: ' + name;
+        label.textContent = t('My account: ') + name;
     } else {
         radio.disabled = true;
-        label.textContent = 'My account (add your name in Settings first)';
+        label.textContent = t('My account (add your name in Settings first)');
     }
 }
 

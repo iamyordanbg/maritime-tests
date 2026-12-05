@@ -22,29 +22,29 @@
             <div style="min-width:0">
                 <h1 class="text-[14px] font-black text-white uppercase tracking-wider truncate">{{ test.title }}</h1>
                 <p class="text-[11px] text-slate-500">{{ test.level }} — {{ questions|length }} {{ 'question' if questions|length == 1 else 'questions' }}
-                    &nbsp;<span class="font-bold" style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> ALL MISTAKES</span>
+                    &nbsp;<span class="font-bold" style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('ALL MISTAKES') }}</span>
                 </p>
             </div>
         </div>
         <div class="flex items-center gap-3 shrink-0">
-            <label class="am-showall" title="Show the questions you left out of solving">
+            <label class="am-showall" title="{{ _('Show the questions you left out of solving') }}">
                 <input type="checkbox" id="amShowAll">
                 <span class="am-showall-box"><i class="fa-solid fa-check"></i></span>
-                <span class="am-showall-text">Show all questions</span>
+                <span class="am-showall-text">{{ _('Show all questions') }}</span>
             </label>
             <a href="{{ url_for('all_mistakes.start_all_mistakes', test_id=test.id) }}"
                 class="font-black py-2 px-5 rounded-lg text-[12px] uppercase tracking-wider transition shadow-md"
                 style="background:rgba(59,130,246,0.15);color:#60a5fa;border:1px solid rgba(59,130,246,0.35)">
-                <i class="fa-solid fa-graduation-cap mr-1"></i> Solve
+                <i class="fa-solid fa-graduation-cap mr-1"></i> {{ _('Solve') }}
             </a>
             <div style="position:relative">
-                <button data-on-click='[["togglePrefsPanel","prefsBtn"]]' id="prefsBtn" title="Reading settings"
+                <button data-on-click='[["togglePrefsPanel","prefsBtn"]]' id="prefsBtn" title="{{ _('Reading settings') }}"
                     class="w-[36px] h-[36px] bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition">
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
                 {% include "layouts/_reading_prefs_panel.html" %}
             </div>
-            <a href="{{ url_for('all_mistakes.all_mistakes_page') }}" title="Exit"
+            <a href="{{ url_for('all_mistakes.all_mistakes_page') }}" title="{{ _('Exit') }}"
                 class="w-[36px] h-[36px] bg-red-500/10 hover:bg-red-500 border border-red-500/30 rounded-lg flex items-center justify-center text-red-400 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-base"></i>
             </a>
@@ -53,7 +53,7 @@
 
     <!-- NOTICE -->
     <div style="background:rgba(67,158,178,0.08);border-bottom:0.5px solid rgba(67,158,178,0.2);padding:8px;text-align:center">
-        <p style="font-size:11px;color:#439EB2"><i class="fa-solid fa-eye" style="margin-right:6px"></i>Review mode — correct answers are marked · <span id="amIncluded">{{ questions|length - excluded|length }}</span> of {{ questions|length }} questions will be used when you solve{% if mode == 'review' %} · your subscription has ended, review is available until {{ ends_at.strftime('%d.%m.%Y') }}{% endif %}</p>
+        <p style="font-size:11px;color:#439EB2"><i class="fa-solid fa-eye" style="margin-right:6px"></i>{{ _('Review mode — correct answers are marked ·') }} <span id="amIncluded">{{ questions|length - excluded|length }}</span> {{ _('of') }} {{ questions|length }} {{ _('questions will be used when you solve') }}{% if mode == 'review' %} {{ _('· your subscription has ended, review is available until') }} {{ ends_at.strftime('%d.%m.%Y') }}{% endif %}</p>
     </div>
 
     <!-- QUESTIONS: като при решаване, но всеки отговор е верният (удебелен, маркиран) -->
@@ -62,7 +62,7 @@
         <div class="bg-[#1C2541]/60 border border-slate-700/40 rounded-2xl p-8 space-y-3{{ ' am-q--off' if q.id|string in excluded }}" id="qbox_{{ loop.index0 }}" data-qid="{{ q.id }}">
             <div class="am-qtools">
                 <button type="button" class="am-switch js-am-exclude" aria-pressed="{{ 'true' if q.id|string in excluded else 'false' }}"
-                    aria-label="Use this question when solving All Mistakes">
+                    aria-label="{{ _('Use this question when solving All Mistakes') }}">
                     <span class="am-switch-track"><span class="am-switch-thumb"></span></span>
                 </button>
             </div>
@@ -71,7 +71,7 @@
             </p>
             {% if q.image %}
             <div class="mt-3">
-                <img src="{{ q.image }}" alt="Question image" class="rounded-xl mx-auto border border-slate-700/40" style="display:block;margin:0 auto;max-width:100%" loading="lazy">
+                <img src="{{ q.image }}" alt="{{ _('Question image') }}" class="rounded-xl mx-auto border border-slate-700/40" style="display:block;margin:0 auto;max-width:100%" loading="lazy">
             </div>
             {% endif %}
             <div class="space-y-2" style="margin-top:20px">

@@ -19,7 +19,7 @@ async function loadAdminMessages() {
     const data = await (await fetch('/admin/support/' + currentAdminTicketId + '/messages')).json();
     document.getElementById('adminTicketMeta').textContent =
         data.user.name + ' · ' + data.user.email + ' · ' +
-        (data.ticket.status === 'open' ? 'Open' : data.ticket.status === 'in_progress' ? 'In progress' : 'Closed');
+        (data.ticket.status === 'open' ? t('Open') : data.ticket.status === 'in_progress' ? t('In progress') : t('Closed'));
     const closeBtn = document.getElementById('closeTicketBtn');
     closeBtn.style.display = data.ticket.status === 'closed' ? 'none' : 'block';
     el.innerHTML = data.messages.map(m => `

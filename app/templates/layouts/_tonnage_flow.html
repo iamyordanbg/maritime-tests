@@ -3,9 +3,9 @@
 {% import 'layouts/_dept_icons.html' as icons %}
 {# The ONE back arrow of a page, right-aligned under the search row (identical in the library and the demo; it is never
    re-created inside a department, so it cannot shift). static/js/library-tonnage.js libBack() decides what "back" means. #}
-{% macro back_arrow() %}<div id="libBackStep" class="lib-step"><div class="lib-step-inner"><div class="lib-back-row"><button type="button" class="lib-back-btn" title="Back" aria-label="Back" data-on-click='[["libBack"]]'><svg width="61" height="26" viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M46 12H10M16 6l-6 6 6 6"/></svg></button></div></div></div>{% endmacro %}
+{% macro back_arrow() %}<div id="libBackStep" class="lib-step"><div class="lib-step-inner"><div class="lib-back-row"><button type="button" class="lib-back-btn" title="{{ _('Back') }}" aria-label="{{ _('Back') }}" data-on-click='[["libBack"]]'><svg width="61" height="26" viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M46 12H10M16 6l-6 6 6 6"/></svg></button></div></div></div>{% endmacro %}
 {# Country mark in the top-right corner of a card (demo only): the Maritime card waves the Bulgarian flag, . #}
-{% macro country_flag() %}<svg class="dept-flag" viewBox="0 0 24 16" aria-label="Bulgaria" role="img">{% for i in range(12) %}<g class="dept-flag-col"><svg x="{{ i * 2 }}" y="0" width="2.04" height="16" viewBox="{{ i * 2 }} 0 2.04 16" preserveAspectRatio="none"><rect width="24" height="5.34" fill="#fff"/><rect y="5.33" width="24" height="5.34" fill="#00966E"/><rect y="10.66" width="24" height="5.34" fill="#D62612"/></svg></g>{% endfor %}</svg>{% endmacro %}
+{% macro country_flag() %}<svg class="dept-flag" viewBox="0 0 24 16" aria-label="{{ _('Bulgaria') }}" role="img">{% for i in range(12) %}<g class="dept-flag-col"><svg x="{{ i * 2 }}" y="0" width="2.04" height="16" viewBox="{{ i * 2 }} 0 2.04 16" preserveAspectRatio="none"><rect width="24" height="5.34" fill="#fff"/><rect y="5.33" width="24" height="5.34" fill="#00966E"/><rect y="10.66" width="24" height="5.34" fill="#D62612"/></svg></g>{% endfor %}</svg>{% endmacro %}
 {% macro tonnage_flow(dept_action, fade_class='fi', show_country=False) %}
 <div id="libFlow" class="{{ fade_class }} lib-dept-select">
     <div id="maritimeStep" class="lib-step lib-step-open">
@@ -14,8 +14,8 @@
                 <div class="dept-btn lib-dept-btn" data-on-click='[["showTonnages"]]'>
                     {% if show_country %}{{ country_flag() }}{% endif %}
                     <div class="lib-dept-icon-wrap">{{ icons.ship_icon(77) }}</div>
-                    <div class="lib-dept-title">Maritime</div>
-                    <div class="lib-dept-subtitle">Seafarer certification tests</div>
+                    <div class="lib-dept-title">{{ _('Maritime') }}</div>
+                    <div class="lib-dept-subtitle">{{ _('Seafarer certification tests') }}</div>
                 </div>
             </div>
         </div>
@@ -25,11 +25,11 @@
             <div class="lib-dept-grid">
                 <div id="tonCard-over_500" class="dept-btn lib-dept-btn lib-ton-card" data-on-click='[["selectTonnage","over_500"]]'>
                     <div class="lib-dept-icon-wrap">{{ icons.large_ship_icon(77) }}</div>
-                    <div class="lib-dept-title">500 GT or more</div>
+                    <div class="lib-dept-title">{{ _('500 GT or more') }}</div>
                 </div>
                 <div id="tonCard-up_to_500" class="dept-btn lib-dept-btn lib-ton-card" data-on-click='[["selectTonnage","up_to_500"]]'>
                     <div class="lib-dept-icon-wrap">{{ icons.trawler_icon(77) }}</div>
-                    <div class="lib-dept-title">Up to 500 GT</div>
+                    <div class="lib-dept-title">{{ _('Up to 500 GT') }}</div>
                 </div>
             </div>
         </div>
@@ -39,13 +39,13 @@
             <div class="lib-dept-grid lib-dept-grid-gap">
                 <div class="dept-btn lib-dept-btn" data-on-click='[["{{ dept_action }}","deck"]]'>
                     <div class="lib-dept-icon-wrap">{{ icons.deck_icon(77) }}</div>
-                    <div class="lib-dept-title">Deck</div>
-                    <div class="lib-dept-subtitle">Navigation · Cargo · Safety</div>
+                    <div class="lib-dept-title">{{ _('Deck') }}</div>
+                    <div class="lib-dept-subtitle">{{ _('Navigation · Cargo · Safety') }}</div>
                 </div>
                 <div class="dept-btn lib-dept-btn" data-on-click='[["{{ dept_action }}","engine"]]'>
                     <div class="lib-dept-icon-wrap">{{ icons.engine_icon(77) }}</div>
-                    <div class="lib-dept-title">Engine</div>
-                    <div class="lib-dept-subtitle">Machinery · Electro · Systems</div>
+                    <div class="lib-dept-title">{{ _('Engine') }}</div>
+                    <div class="lib-dept-subtitle">{{ _('Machinery · Electro · Systems') }}</div>
                 </div>
             </div>
         </div>

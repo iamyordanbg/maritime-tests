@@ -79,7 +79,7 @@ function _turnstileWidget(modalId) {
       'timeout-callback': function () { _turnstileDone(modalId, null); },
       'error-callback': function (code) {
         const box = document.getElementById(TURNSTILE_ERROR_BOX[modalId]);
-        if (box) { box.textContent = 'Anti-bot check failed (error ' + code + '). Please reload the page and try again.'; box.style.display = 'block'; }
+        if (box) { box.textContent = t('Anti-bot check failed (error ') + code + t('). Please reload the page and try again.'); box.style.display = 'block'; }
         _turnstileDone(modalId, null);
         return true;
       },
@@ -107,7 +107,7 @@ function getTurnstileToken(modalId) {
 // Shown when the check did not pass and nothing more specific (an error code) is already on screen.
 function turnstileFailed(errBox, btn, label) {
   if (errBox.style.display !== 'block') {
-    errBox.textContent = 'Anti-bot verification failed. Please try again.';
+    errBox.textContent = t('Anti-bot verification failed. Please try again.');
     errBox.style.display = 'block';
   }
   btn.textContent = label; btn.disabled = false;
@@ -143,10 +143,10 @@ async function submitLogin(e) {
   const pass = document.getElementById('loginPassword').value;
   const btn = document.getElementById('loginSubmit');
   const err = document.getElementById('loginError');
-  btn.textContent = 'Verifying...'; btn.disabled = true; err.style.display = 'none';
+  btn.textContent = t('Verifying...'); btn.disabled = true; err.style.display = 'none';
   const token = await getTurnstileToken('loginModal');
-  if (token === null) { turnstileFailed(err, btn, 'Login'); return; }
-  btn.textContent = 'Signing in...';
+  if (token === null) { turnstileFailed(err, btn, t('Login')); return; }
+  btn.textContent = t('Signing in...');
   const fd = new FormData();
   fd.append('email', email);
   fd.append('password', pass);
@@ -170,7 +170,7 @@ async function submitLogin(e) {
       err.textContent = data.message;
       err.style.display = 'block';
       resetTurnstile('loginModal');
-      btn.textContent = 'Login'; btn.disabled = false;
+      btn.textContent = t('Login'); btn.disabled = false;
       return;
     }
   }
@@ -191,7 +191,7 @@ async function submitLogin(e) {
   } else {
     window.location.href = '/';
   }
-  btn.textContent = 'Login'; btn.disabled = false;
+  btn.textContent = t('Login'); btn.disabled = false;
 }
 
 
@@ -205,7 +205,7 @@ function openRegisterModal() {
   document.getElementById('registerSuccess').style.display = 'none';
   // След успешна регистрация бутонът остава "Please wait..." - връщаме го всеки път.
   const regBtn = document.getElementById('regSubmit');
-  regBtn.textContent = 'Create account';
+  regBtn.textContent = t('Create account');
   regBtn.disabled = false;
   checkRegStrength('');
   resetTurnstile('registerModal');
@@ -225,7 +225,7 @@ function checkRegStrength(val) {
   if (!bars[0]) return;
   const score = passwordScore(val);
   const colors = ['#EF4444','#F59E0B','#22C55E'];
-  const labels = ['','Weak','Medium','Strong'];
+  const labels = ['',t('Weak'),t('Medium'),t('Strong')];
   const lcolors = ['','#EF4444','#F59E0B','#22C55E'];
   bars.forEach((b,i) => b.style.background = val.length === 0 ? '#e5e7eb' : i < score ? colors[score-1] : '#e5e7eb');
   if (label) { label.textContent = val.length > 0 ? labels[score] : ''; label.style.color = lcolors[score] || ''; }
@@ -272,10 +272,10 @@ async function submitRegister(e) {
   const btn = document.getElementById('regSubmit');
   if (pass.length < 6) { err.textContent='Password must be at least 6 characters.'; err.style.display='block'; return; }
   if (!/[0-9]/.test(pass) || !/[a-zA-Z]/.test(pass)) { err.textContent='Password must contain letters AND numbers.'; err.style.display='block'; return; }
-  btn.textContent='Verifying...'; btn.disabled=true; err.style.display='none';
+  btn.textContent=t('Verifying...'); btn.disabled=true; err.style.display='none';
   const token = await getTurnstileToken('registerModal');
-  if (token === null) { turnstileFailed(err, btn, 'Create account'); return; }
-  btn.textContent='Please wait...';
+  if (token === null) { turnstileFailed(err, btn, t('Create account')); return; }
+  btn.textContent=t('Please wait...');
   const fd = new FormData();
   fd.append('name', name);
   fd.append('email', email);
@@ -308,14 +308,14 @@ async function submitRegister(e) {
     if (text.includes('already registered')) errMsg = 'This email is already registered.';
     else if (text.includes('Invalid email')) errMsg = 'Invalid email address.';
     else if (text.includes('Too many')) errMsg = 'Too many attempts. Try again in 1 hour.';
-    else if (text.includes('verification')) errMsg = 'Anti-bot verification failed.';
+    else if (text.includes('verification')) errMsg = t('Anti-bot verification failed.');
     else errMsg = 'Registration error. Please try again.';
   }
   
   err.textContent = errMsg;
   err.style.display = 'block';
   resetTurnstile('registerModal');
-  btn.textContent='Create account'; btn.disabled=false;
+  btn.textContent=t('Create account'); btn.disabled=false;
 }
 
 
@@ -358,7 +358,7 @@ function startOtpTimer() {
   const resendBtn = document.getElementById('resendOtpBtn');
   if (resendBtn) {
     resendBtn.style.display = 'none';
-    resendBtn.textContent = 'Resend code';
+    resendBtn.textContent = t('Resend code');
     resendBtn.disabled = false;
   }
   if (timerEl) timerEl.style.color = '';
@@ -424,7 +424,7 @@ async function submitOTP(e) {
   }
 
   _otpSubmitting = true;
-  btn.textContent = 'Verifying...';
+  btn.textContent = t('Verifying...');
   btn.disabled = true;
   err.style.display = 'none';
   let leaving = false;   // true when the page is on its way to the dashboard: keep everything locked
@@ -472,7 +472,7 @@ async function submitOTP(e) {
   } finally {
     if (!leaving) {
       _otpSubmitting = false;
-      btn.textContent = 'Verify';
+      btn.textContent = t('Verify');
       btn.disabled = false;
     }
   }
@@ -504,10 +504,10 @@ async function forgotSendOTP(btn) {
   if (_forgotSending) return;   // a 2nd click while the request is running would send a 2nd email with a new code (the first one stops working)
   const email = document.getElementById('forgotEmail').value;
   const err = document.getElementById('fStep1Error');
-  if (!email) { err.textContent='Enter an email'; err.style.display='block'; return; }
+  if (!email) { err.textContent=t('Enter an email'); err.style.display='block'; return; }
   _forgotSending = true;
   const label = btn.textContent;
-  btn.disabled = true; btn.textContent = 'Sending...';
+  btn.disabled = true; btn.textContent = t('Sending...');
   err.style.display = 'none';
   try {
     const fd = new FormData(); fd.append('email', email);
@@ -522,7 +522,7 @@ async function forgotSendOTP(btn) {
       startForgotTimer();
       setTimeout(() => document.querySelector('.fotp').focus(), 100);
     } else {
-      err.textContent = d.message||'Error'; err.style.display='block';
+      err.textContent = d.message||t('Error'); err.style.display='block';
     }
   } catch (e) {
     err.textContent = 'Something went wrong. Try again.'; err.style.display='block';
@@ -583,14 +583,14 @@ document.addEventListener('paste', function(e) {
 async function forgotResend() {
   const email = document.getElementById('fStep2Email').textContent;
   const btn = document.getElementById('forgotResendBtn');
-  btn.textContent='Sending...'; btn.disabled=true;
+  btn.textContent=t('Sending...'); btn.disabled=true;
   const fd = new FormData(); fd.append('email', email);
   const r = await fetch('/reset-password', {method:'POST', body:fd});
   const d = await r.json();
   if (d.success) {
     document.querySelectorAll('.fotp').forEach(i=>i.value='');
     btn.style.display='none'; btn.disabled=false;
-    btn.textContent='Resend code';
+    btn.textContent=t('Resend code');
     startForgotTimer();
     document.querySelector('.fotp').focus();
   } else {
@@ -601,7 +601,7 @@ async function forgotResend() {
 async function forgotVerifyOTP() {
   const otp = Array.from(document.querySelectorAll('.fotp')).map(d=>d.value).join('');
   const err = document.getElementById('fStep2Error');
-  if (otp.length<6) { err.textContent='Enter all 6 digits'; err.style.display='block'; return; }
+  if (otp.length<6) { err.textContent=t('Enter all 6 digits'); err.style.display='block'; return; }
   const fd = new FormData(); fd.append('otp', otp);
   const r = await fetch('/reset-password', {method:'POST', body:fd});
   const d = await r.json();
@@ -613,7 +613,7 @@ async function forgotVerifyOTP() {
     fShowStep(3);
     setTimeout(() => document.getElementById('fNewPass').focus(), 100);
   } else {
-    err.textContent=d.message||'Wrong code'; err.style.display='block';
+    err.textContent=d.message||t('Wrong code'); err.style.display='block';
   }
 }
 
@@ -629,7 +629,7 @@ function fCheckStr(val) {
   const score = passwordScore(val);
   const colors=['#EF4444','#F59E0B','#22C55E'];
   bars.forEach((b,i)=>b.style.background=val.length===0?'#e5e7eb':i<score?colors[score-1]:'#e5e7eb');
-  label.textContent=val.length>0?['','Weak','Medium','Strong'][score]:'';
+  label.textContent=val.length>0?['',t('Weak'),t('Medium'),t('Strong')][score]:'';
   label.style.color=['','#EF4444','#F59E0B','#22C55E'][score];
 }
 
@@ -637,7 +637,7 @@ function fCheckMatch() {
   const p1=document.getElementById('fNewPass').value, p2=document.getElementById('fConfPass').value;
   const msg=document.getElementById('fMatchMsg');
   if(!p2){msg.style.display='none';return;}
-  msg.textContent=p1===p2?'✓ Passwords match':'✗ Passwords do not match';
+  msg.textContent=p1===p2?t('✓ Passwords match'):t('✗ Passwords do not match');
   msg.style.color=p1===p2?'#22C55E':'#EF4444';
   msg.style.display='block';
 }
@@ -645,8 +645,8 @@ function fCheckMatch() {
 async function forgotSubmitPass() {
   const p=document.getElementById('fNewPass').value, c=document.getElementById('fConfPass').value;
   const err=document.getElementById('fStep3Error');
-  if(p!==c){err.textContent='Passwords do not match';err.style.display='block';return;}
-  if(p.length<6){err.textContent='Password is too short';err.style.display='block';return;}
+  if(p!==c){err.textContent=t('Passwords do not match');err.style.display='block';return;}
+  if(p.length<6){err.textContent=t('Password is too short');err.style.display='block';return;}
   const fd=new FormData(); fd.append('password',p); fd.append('confirm_password',c);
   const r=await fetch('/reset-password',{method:'POST',body:fd});
   const d=await r.json();
@@ -654,23 +654,23 @@ async function forgotSubmitPass() {
     closeForgotModal();
     window.location.replace(d.redirect||'/?login=1');
   } else {
-    err.textContent=d.message||'Error'; err.style.display='block';
+    err.textContent=d.message||t('Error'); err.style.display='block';
   }
 }
 // OTP resend
 function resendOTP() {
   const btn = document.getElementById('resendOtpBtn');
-  btn.textContent = 'Sending...';
+  btn.textContent = t('Sending...');
   btn.disabled = true;
   fetch('/resend-otp', {method: 'POST'})
     .then(r => r.json())
     .then(d => {
       if (d.success) {
-        btn.textContent = 'Code sent!';
+        btn.textContent = t('Code sent!');
         // Restart timer
         startOtpTimer();
         setTimeout(() => {
-          btn.textContent = 'Resend code';
+          btn.textContent = t('Resend code');
           btn.disabled = false;
           btn.style.display = 'none';
         }, 3000);
