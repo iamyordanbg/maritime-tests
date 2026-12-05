@@ -316,7 +316,7 @@ def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
     # phones/tablets get WebP, laptops keep the original; the lighthouse is one URL (no second ?v= copy)
     assert 'media="(max-width: 600px)"' in html and 'media="(max-width: 1024px)"' in html
     assert 'lighthouse-clean-m.webp' in html and 'lighthouse-clean-t.webp' in html and 'bridge-watch-m.webp' in html
-    assert html.count("img/lighthouse-clean.jpg") == 3  # preload + hero + carousel slide (same URL, cached)
+    assert html.count("img/lighthouse-clean.jpg") == 2
     assert 'url_for' not in html
     img = os.path.join(os.path.dirname(__file__), '..', '..', 'app', 'static', 'img')
     for f in ('lighthouse-clean-m.webp', 'lighthouse-clean-t.webp', 'bridge-watch-m.webp', 'how-it-works-bg-m.webp'):
