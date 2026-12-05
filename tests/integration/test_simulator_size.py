@@ -81,3 +81,16 @@ def test_public_text_comes_from_config(client):
     s = simulator_summary()
     assert 'Rating: 45 questions in 45 minutes' in s and '60 questions in 60 minutes' in s
     assert simulator_summary_bg() in client.get('/').get_data(as_text=True).replace('&amp;', '&')
+
+
+def test_simulator_header_counter_shows_answered_of_total_not_the_position():
+    """The header counter counts ANSWERED questions (like the Test/Mix/Mistakes page), END EXAM is unchanged."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    js = (root / 'app/static/js/simulator.js').read_text()
+    html = (root / 'app/templates/user/simulator.html').read_text()
+    assert "textContent = `${Object.keys(answers).length} / ${totalQuestions}`" in js
+    assert 'idx + 1} / ${totalQuestions}' not in js
+    assert "{{ _('Answered') }}" in html and "{{ _('Question') }}" not in html.split('id="questionCounter"')[0][-200:]
+    assert 'id="questionCounter"' in html and '>0 / {{ questions|length }}<' in html
+    assert "allAnswered = Object.keys(answers).length >= answerableTotal" in js          # END EXAM rule untouched
