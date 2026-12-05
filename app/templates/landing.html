@@ -93,7 +93,7 @@
 
 
 <section class="hero">
-  <img class="hero-bg" src="{{ url_for('static', filename='img/lighthouse-clean.jpg') }}" alt="">
+  {% from '_responsive_img.html' import responsive_img %}{{ responsive_img('lighthouse-clean', 'jpg', 'hero-bg', '', lazy=False, tablet=True, priority=True) }}
   <div class="hero-overlay"></div>
   <div class="hero-overlay2"></div>
   <div class="lamp-pivot" id="lampPivot">

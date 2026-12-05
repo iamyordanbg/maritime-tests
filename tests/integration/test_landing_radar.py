@@ -25,7 +25,7 @@ def test_preview_is_decorative_inert_and_not_interactive(html):
     assert 'data-radar' in block and 'aria-hidden="true" inert' in block
     for bad in (' onclick=', ' href=', '<script', '<style', '<form', '<input', '<button'):
         assert bad not in block, bad
-    for text in ('Обявени са датите на изпитната сесия', 'Завършени тестове', 'Навигация и навигационна вахта', 'Грешки', 'Подготвяй се'):
+    for text in ('Обявени са датите на изпитната сесия', 'Завършени тестове', 'Навигация и навигационна вахта', 'Грешки', 'Тестове МА — с теб на'):
         assert text in block
     assert block.count('lp-nav-i') >= 5          # долна навигация като на телефонния дашборд
 
@@ -305,3 +305,21 @@ def test_language_menu_is_a_flag_dropdown_and_the_choice_is_remembered(client):
 def test_reviews_title_says_users_not_customers(client):
     html = client.get('/').get_data(as_text=True)
     assert 'Какво казват нашите потребители' in html and 'нашите клиенти' not in html
+
+
+def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
+    import os
+    html = client.get('/').get_data(as_text=True)
+    for alt in ('Тестове Морска администрация', 'Тестове за степен', 'Морски тестове', 'Тестове за степен МА', 'Тестове за моряци'):
+        assert 'alt="%s' % alt in html, alt
+    assert '<h2 class="radar-slogan">Тестове МА' in html
+    # phones/tablets get WebP, laptops keep the original; the lighthouse is one URL (no second ?v= copy)
+    assert 'media="(max-width: 600px)"' in html and 'media="(max-width: 1024px)"' in html
+    assert 'lighthouse-clean-m.webp' in html and 'lighthouse-clean-t.webp' in html and 'bridge-watch-m.webp' in html
+    assert html.count("img/lighthouse-clean.jpg") == 2 and 'url_for' not in html
+    img = os.path.join(os.path.dirname(__file__), '..', '..', 'app', 'static', 'img')
+    for f in ('lighthouse-clean-m.webp', 'lighthouse-clean-t.webp', 'bridge-watch-m.webp', 'how-it-works-bg-m.webp'):
+        assert os.path.getsize(os.path.join(img, f)) < 80 * 1024, f
+    assert 'how-it-works-bg-m.webp' in open(os.path.join(img, '..', 'css', 'landing.css')).read()
+    en = client.get('/en').get_data(as_text=True)
+    assert 'A test in the light reading theme' in en and 'Тестове Морска администрация' not in en
