@@ -91,6 +91,7 @@ def test_simulator_header_counter_shows_answered_of_total_not_the_position():
     html = (root / 'app/templates/user/simulator.html').read_text()
     assert "textContent = `${Object.keys(answers).length} / ${totalQuestions}`" in js
     assert 'idx + 1} / ${totalQuestions}' not in js
+    assert "getElementById('qText').textContent = q.question" in js and "getElementById('qNumber').textContent" in js   # the question itself is still drawn
     assert "{{ _('Answered') }}" in html and "{{ _('Question') }}" not in html.split('id="questionCounter"')[0][-200:]
     assert 'id="questionCounter"' in html and '>0 / {{ questions|length }}<' in html
     assert "allAnswered = Object.keys(answers).length >= answerableTotal" in js          # END EXAM rule untouched
