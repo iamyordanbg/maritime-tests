@@ -337,3 +337,8 @@ def test_language_picker_has_initials_on_all_screens(client):
         assert head.count('class="lang-code"') == 3 and '>%s</span>' % cur in head and '>%s</span>' % other in head
     css = open('app/static/css/lang-switch.css').read()
     assert '.lang-flag{display:none}' in css and '@media (max-width:900px){\n  .lang-flag' not in css
+
+
+def test_language_picker_has_no_frames_or_focus_rings():
+    css = open('app/static/css/lang-switch.css').read()
+    assert '.lang-btn:focus,.lang-btn:focus-visible' in css and 'outline:none' in css and 'outline:2px' not in css
