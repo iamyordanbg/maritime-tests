@@ -131,3 +131,17 @@ def test_every_javascript_text_has_a_bulgarian_entry():
             if key not in BG_JS:
                 missing.append((Path(f).name, key))
     assert not missing, missing
+
+
+@pytest.mark.real_first_visit_lang
+def test_first_visit_without_a_choice_is_bulgarian_and_the_choice_wins(user_client):
+    """No IP detection: with no cookie the app opens in Bulgarian (all tests are by the Bulgarian administration);
+    the visitor's own choice (cookie) always wins; the admin panel stays English."""
+    from app.services.i18n import FIRST_VISIT_LANG
+    assert FIRST_VISIT_LANG == 'bg'
+    html = user_client.get('/dashboard').get_data(as_text=True)
+    assert '<html lang="bg">' in html
+    user_client.set_cookie('landing_lang', 'en')
+    assert '<html lang="en">' in user_client.get('/dashboard').get_data(as_text=True)
+    user_client.set_cookie('landing_lang', 'xx')                     # broken cookie -> the first-visit language
+    assert '<html lang="bg">' in user_client.get('/dashboard').get_data(as_text=True)

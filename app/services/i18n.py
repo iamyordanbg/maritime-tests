@@ -10,7 +10,10 @@ from flask import request, has_request_context
 from app.services.i18n_bg import BG
 
 SUPPORTED = ('bg', 'en')
-DEFAULT_LANG = 'en'
+DEFAULT_LANG = 'en'        # admin panel / no request
+# First visit with no choice yet: Bulgarian, while all tests are by the Bulgarian Maritime Administration (no IP detection, SEO-safe).
+# The visitor's own choice (cookie) always wins.
+FIRST_VISIT_LANG = 'bg'
 COOKIE_NAME = 'landing_lang'
 COOKIE_MAX_AGE = 31536000   # 1 year
 LANDING_LANG = {'auth.index': 'bg', 'auth.index_en': 'en'}
@@ -30,7 +33,7 @@ def current_lang():
     else:
         lang = request.cookies.get(COOKIE_NAME)
         if lang not in SUPPORTED:
-            lang = DEFAULT_LANG
+            lang = FIRST_VISIT_LANG
     request.environ['maradtest.ui_lang'] = lang
     return lang
 

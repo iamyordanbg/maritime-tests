@@ -142,3 +142,17 @@ def registrations_open(monkeypatch):
     """The temporary sign-up stop (services/registration_gate.py) is off in tests; its own tests switch it on."""
     from app.services import registration_gate
     monkeypatch.setattr(registration_gate, 'REGISTRATIONS_PAUSED', False)
+
+
+@pytest.fixture(autouse=True)
+def _english_first_visit(request, monkeypatch):
+    """Most tests read the English interface texts; the site itself opens in Bulgarian on a first visit
+    (services/i18n.py FIRST_VISIT_LANG). Tests marked `real_first_visit_lang` check that real default."""
+    if request.node.get_closest_marker('real_first_visit_lang'):
+        return
+    import app.services.i18n as i18n
+    monkeypatch.setattr(i18n, 'FIRST_VISIT_LANG', 'en')
+
+
+def pytest_configure(config):
+    config.addinivalue_line('markers', 'real_first_visit_lang: keep the real first-visit language (Bulgarian)')
