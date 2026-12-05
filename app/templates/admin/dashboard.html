@@ -18,7 +18,7 @@
     <div class="flex-1 flex flex-col overflow-hidden">
         {% include 'layouts/admin_header.html' %}
 
-    <main class="flex-1 p-5 pt-5 space-y-5 overflow-y-auto h-full">
+    <main class="flex-1 p-5 pt-5 space-y-5 overflow-y-auto h-full adm-page-p">
 
         <!-- KPI карти -->
         <section class="kpi-section">
@@ -158,7 +158,7 @@
 
             <!-- Последни резултати -->
             <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden dash-span-8">
-                <div class="flex items-center justify-between p-4 border-b border-slate-700/30 gap-3">
+                <div class="flex items-center justify-between p-4 border-b border-slate-700/30 gap-3 adm-wrap">
                     <div class="flex items-center gap-2 shrink-0">
                         <i class="fa-solid fa-clock-rotate-left text-white text-xs"></i>
                         <h5 class="text-[14px] font-semibold text-white">Last Results</h5>
@@ -193,7 +193,7 @@
                 </div>
                 {% endif %}
                 <div class="dash-lr-table-wrap">
-                <table class="w-full text-left dash-lr-table">
+                <table class="adm-cards w-full text-left dash-lr-table">
                     <thead>
                         <tr class="bg-[#0B132B]/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-700/50">
                             <th class="p-3 pl-4 dash-col-sailor">Sailor</th>
@@ -226,7 +226,7 @@
                                     {{ r.test.title }}
                                 </p>
                             </td>
-                            <td class="p-3 dash-td-overflow">
+                            <td data-label="Plan" class="p-3 dash-td-overflow">
                                 {% set ptype = plan_type_by_result_id.get(r.id, 'Free') %}
                                 <span class="text-[11px] font-normal uppercase opacity-60
                                     {% if ptype == 'Gold' %}text-amber-400
@@ -240,14 +240,14 @@
                                 <span class="text-[8px] text-slate-500 block mt-0.5 uppercase">Expired</span>
                                 {% endif %}
                             </td>
-                            <td class="p-3 text-slate-400 font-mono text-[10px] truncate">
+                            <td data-label="ID" class="p-3 text-slate-400 font-mono text-[10px] truncate">
                                 {{ public_code_by_result_id.get(r.id) or r.display_id }}
                             </td>
-                            <td class="p-3 text-slate-500 text-[10px] dash-nowrap">{{ r.taken_at.strftime('%d.%m.%Y %H:%M') }}</td>
-                            <td class="p-3 text-slate-400 font-mono text-[10px] dash-nowrap">
+                            <td data-label="Date" class="p-3 text-slate-500 text-[10px] dash-nowrap">{{ r.taken_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td data-label="Duration" class="p-3 text-slate-400 font-mono text-[10px] dash-nowrap">
                                 {% if r.duration %}{{ '%02d:%02d'|format(r.duration // 60, r.duration % 60) }}{% else %}—{% endif %}
                             </td>
-                            <td class="p-3 dash-nowrap">
+                            <td data-label="Result" class="p-3 dash-nowrap">
                                 <div class="flex items-center gap-2">
                                     {% if r.passed %}
                                     <i class="fa-solid fa-thumbs-up text-emerald-400 text-sm"></i>

@@ -14,7 +14,7 @@
     <div class="flex-1 flex flex-col overflow-hidden">
         {% include 'layouts/admin_header.html' %}
 
-    <div class="flex-1 px-6 h-full overflow-y-auto flex flex-col pb-4">
+    <div class="flex-1 px-6 adm-page h-full overflow-y-auto flex flex-col pb-4">
 
         <main class="flex-1 mt-4 space-y-4">
             <div class="flex items-center justify-between gap-3">
@@ -45,8 +45,8 @@
             </div>
             {% endif %}
 
-            <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden">
-                <table class="w-full text-left" id="usersTable">
+            <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden adm-tscroll">
+                <table class="adm-cards w-full text-left" id="usersTable">
                     <thead>
                         <tr class="bg-[#0B132B]/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-700/50">
                             <th class="p-3 pl-4">Sailor</th>
@@ -74,11 +74,11 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="p-3 text-slate-300">{{ user.rank or '—' }}</td>
-                            <td class="p-3 font-mono text-[#4CC9F0] text-[10px]">{{ user.promo_code or '—' }}</td>
-                            <td class="p-3 text-slate-300">{{ user.results|length }}</td>
-                            <td class="p-3 text-slate-500">{{ user.created_at.strftime('%d.%m.%Y') }}</td>
-                            <td class="p-3">
+                            <td data-label="Rank" class="p-3 text-slate-300">{{ user.rank or '—' }}</td>
+                            <td data-label="Promo code" class="p-3 font-mono text-[#4CC9F0] text-[10px]">{{ user.promo_code or '—' }}</td>
+                            <td data-label="Tests" class="p-3 text-slate-300">{{ user.results|length }}</td>
+                            <td data-label="Registered" class="p-3 text-slate-500">{{ user.created_at.strftime('%d.%m.%Y') }}</td>
+                            <td data-label="Status" class="p-3">
                                 <div class="us-plans-wrap">
                                 {% for label in plan_labels.get(user.id, ['FREE']) %}
                                     {% if label == 'FREE' %}
@@ -90,14 +90,14 @@
                                 {% endfor %}
                                 </div>
                             </td>
-                            <td class="p-3">
+                            <td data-label="Block" class="p-3">
                                 {% if not user.email_verified %}
                                 <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Block</span>
                                 {% else %}
                                 <span class="us-verified-dash">—</span>
                                 {% endif %}
                             </td>
-                            <td class="p-3 text-right pr-4">
+                            <td data-label="Action" class="p-3 text-right pr-4">
                                 <div class="flex justify-end gap-1.5 items-center">
                                     <!-- Delete -->
                                     {% if not user.is_admin %}

@@ -14,18 +14,18 @@
     <div class="flex-1 flex flex-col overflow-hidden">
         {% include 'layouts/admin_header.html' %}
 
-    <div class="flex-1 px-6 h-full overflow-y-auto flex flex-col justify-between pb-4">
+    <div class="flex-1 px-6 adm-page h-full overflow-y-auto flex flex-col justify-between pb-4">
 
         <main class="flex-1 mt-4 space-y-4">
 
-            <div class="grid grid-cols-3 gap-4">
+            <div class="grid grid-cols-3 gap-4 adm-stack">
 
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3 col-span-2 flex flex-col justify-between">
                     <div class="flex items-center gap-2 border-b border-slate-700/30 pb-1.5 mb-2">
                         <i class="fa-solid fa-ticket text-[#4CC9F0] text-xs"></i>
                         <h5 class="text-[10px] font-bold uppercase tracking-wider text-white">Generate new promo code</h5>
                     </div>
-                    <div class="grid grid-cols-4 gap-2 text-[10px]">
+                    <div class="grid grid-cols-4 gap-2 text-[10px] adm-cols-2">
                         <div>
                             <label class="text-slate-400 block mb-1">Promo name:</label>
                             <input type="text" id="promoName" placeholder="e.g. Varna College Batch 3" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
@@ -163,8 +163,8 @@
                 </div>
             </div>
 
-            <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden shadow-md flex-1">
-                <table class="w-full text-left border-collapse">
+            <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden shadow-md flex-1 adm-tscroll">
+                <table class="adm-cards w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-[#0B132B]/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-700/50">
                             <th class="p-3 pl-4 w-8"><input type="checkbox" id="selectAllPromos" class="accent-rose-500 cursor-pointer"></th>
@@ -188,28 +188,28 @@
                             <td class="p-3 pl-4">
                                 {% if p %}<input type="checkbox" class="promo-check accent-rose-500 cursor-pointer" value="{{ p.id }}">{% endif %}
                             </td>
-                            <td class="p-3 font-mono font-bold {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-[#4CC9F0]{% endif %}">
+                            <td data-label="ID" class="p-3 font-mono font-bold {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-[#4CC9F0]{% endif %}">
                                 {% if row.code %}{{ row.code }}{% else %}—{% endif %}
                                 {% if row.seq_number %}<span class="font-sans text-slate-500 text-[10px]">#{{ row.seq_number }}</span>{% endif %}
                             </td>
-                            <td class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}font-bold text-white{% endif %}">
+                            <td data-label="Plan" class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}font-bold text-white{% endif %}">
                                 {{ row.plan_label }}
                             </td>
-                            <td class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}font-medium text-white{% endif %}">{{ row.client_name or '—' }}</td>
-                            <td class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-slate-300{% endif %}">{{ row.used_by or '—' }}</td>
-                            <td class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-slate-300{% endif %}">
+                            <td data-label="Holder" class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}font-medium text-white{% endif %}">{{ row.client_name or '—' }}</td>
+                            <td data-label="User" class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-slate-300{% endif %}">{{ row.used_by or '—' }}</td>
+                            <td data-label="Access" class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-slate-300{% endif %}">
                                 {% if p %}{{ p.access_type }}{% else %}Direct activation{% endif %}
                             </td>
-                            <td class="p-3 text-slate-400">
+                            <td data-label="Paid on" class="p-3 text-slate-400">
                                 {% if row.payment_date %}{{ row.payment_date.strftime('%d.%m.%Y %H:%M') }}{% else %}—{% endif %}
                             </td>
-                            <td class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-slate-500{% endif %}">
+                            <td data-label="Activated on" class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-slate-500{% endif %}">
                                 {% if p and p.used_at %}{{ p.used_at.strftime('%d.%m.%Y %H:%M') }}{% else %}—{% endif %}
                             </td>
-                            <td class="p-3 text-slate-500">
+                            <td data-label="Valid until" class="p-3 text-slate-500">
                                 {% if row.valid_until %}{{ row.valid_until.strftime('%d.%m.%Y %H:%M') }}{% else %}—{% endif %}
                             </td>
-                            <td class="p-3">
+                            <td data-label="Status" class="p-3">
                                 {% if row.status == 'active' %}
                                 <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Active</span>
                                 {% elif row.status == 'used' %}
