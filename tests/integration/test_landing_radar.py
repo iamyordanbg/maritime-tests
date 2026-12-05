@@ -323,3 +323,8 @@ def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
     assert 'how-it-works-bg-m.webp' in open(os.path.join(img, '..', 'css', 'landing.css')).read()
     en = client.get('/en').get_data(as_text=True)
     assert 'A test in the light reading theme' in en and 'Тестове Морска администрация' not in en
+
+
+def test_bulgarian_landing_has_exactly_one_h1(client):
+    bg = client.get('/').get_data(as_text=True)
+    assert bg.count('<h1') == 1 and '<h2 class="cmp-h1">Избери плана' in bg
