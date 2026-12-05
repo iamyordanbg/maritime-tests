@@ -162,13 +162,13 @@ function renderCard(t){
   var btn;
   if (locked) {
     // Заключен — само Premium бутон без dropdown
-    btn = '<button onclick="openUpgradePopup()" class="lib-btn lib-btn--locked">Open</button>';
+    btn = '<button onclick="openUpgradePopup()" class="lib-btn lib-btn--locked">' + t('Open') + '</button>';
   } else if (!LIB.window_active && !sel) {
     // Няма активен прозорец → Load за избор на тест
     btn = '<button onclick="openModal('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">Load</button>';
   } else {
     // Избран тест (free) → бутон с dropdown
-    var label = 'Open';
+    var label = t('Open');
     // Заредения (sel) тест, чийто дневен лимит на симулатора вече е
     // изчерпан - кликването на "Open" вече НЕ отваря dropdown-а изобщо,
     // а директно показва известие за дневния лимит + препратка към избор
@@ -355,12 +355,12 @@ function confirmSelect(){
   .then(function(d){
     if (d.gold_prompt_second) {
       closeModal();
-      btn.disabled=false; btn.textContent='Next';
+      btn.disabled=false; btn.textContent=t('Next');
       showGoldSecondPrompt(d.first_test_title);
     } else if(d.success){ window.location.href=DASHBOARD_URL; }
-    else{ btn.disabled=false; btn.textContent='Next'; alert(d.message||'Error'); }
+    else{ btn.disabled=false; btn.textContent=t('Next'); alert(d.message||t('Error')); }
   })
-  .catch(function(){ btn.disabled=false; btn.textContent='Next'; alert('Network error'); });
+  .catch(function(){ btn.disabled=false; btn.textContent=t('Next'); alert(t('Network error')); });
 }
 
 function openUpgradePopup(text){
@@ -423,7 +423,7 @@ function filterTests(q){
         _searchNavIdx = -1;
         el.style.display = 'block';
         if (!found.length) {
-          el.innerHTML = '<p class="lib-search-empty">No results found</p>';
+          el.innerHTML = '<p class="lib-search-empty">' + t('No results found') + '</p>';
           return;
         }
         el.innerHTML = '';

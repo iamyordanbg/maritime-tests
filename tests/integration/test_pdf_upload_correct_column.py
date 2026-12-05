@@ -19,7 +19,7 @@ def _pdf(tmp_path):
 
 def _post(c, url, path, **form):
     with open(path, 'rb') as f:
-        return c.post(url, data={'file': (f, 'eoow.pdf'), 'tonnage': 'over_500', **form}, content_type='multipart/form-data')
+        return c.post(url, data={'file': (f, 'eoow.pdf'), 'tonnage': 'over_500', 'administration': 'BG', **form}, content_type='multipart/form-data')
 
 
 def test_preview_and_upload_use_bold_and_the_correct_column(db, admin_user, app, tmp_path):

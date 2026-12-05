@@ -33,7 +33,7 @@ function closeNewsCenter() {
 }
 
 async function showNewsList() {
-    document.getElementById('newsCenterTitle').textContent = 'News';
+    document.getElementById('newsCenterTitle').textContent = t('News');
     document.getElementById('newsBackBtn').style.display = 'none';
     document.getElementById('newsListView').style.display = 'block';
     document.getElementById('newsDetailView').style.display = 'none';
@@ -99,14 +99,14 @@ function nsCommentHTML(c, ctx, postId, replyTo) {
             <div class="nc-cm-name">${ncEscape(c.user)} <span class="nc-cm-time">${ncEscape(c.time_ago)}</span></div>
             <div class="nc-cm-body">${replyTo ? `<span class="nc-cm-to">↪ ${ncEscape(replyTo)}</span> ` : ''}${ncEscape(c.body)}</div>
             <button type="button" class="nc-cm-reply" data-ctx="${ctx}" data-pid="${postId}" data-cid="${c.id}" data-name="${ncEscape(c.user)}"
-                data-on-click='[["startNsReply","$data:ctx","$num:pid","$num:cid","$data:name"]]'>Reply</button>
+                data-on-click='[["startNsReply","$data:ctx","$num:pid","$num:cid","$data:name"]]'>${t('Reply')}</button>
         </div>
     </div>`;
 }
 
 // Top-level comments, each followed by all of its replies (oldest first)
 function nsThreadHTML(comments, ctx, postId) {
-    if (!comments.length) return '<p class="ns-note' + (ctx === 'd' ? ' ns-note--light' : '') + '">No comments yet</p>';
+    if (!comments.length) return '<p class="ns-note' + (ctx === 'd' ? ' ns-note--light' : '') + '">' + t('No comments yet') + '</p>';
     const byId = {}; comments.forEach(c => byId[c.id] = c);
     const rootOf = c => { let r = c; while (r.parent_id && byId[r.parent_id]) r = byId[r.parent_id]; return r.id; };
     const roots = comments.filter(c => !c.parent_id || !byId[c.parent_id]);
@@ -120,11 +120,11 @@ function startNsReply(ctx, postId, commentId, name) {
     if (!inp) return;
     cancelNsReply(ctx, postId, true);
     inp.dataset.parent = commentId;
-    inp.placeholder = 'Reply to ' + name + '...';
+    inp.placeholder = t('Reply to ') + name + '...';
     const row = inp.parentElement;
     row.insertAdjacentHTML('beforebegin', `<div class="nc-replying" data-ctx="${ctx}" data-pid="${postId}">
         <span>Replying to <b>${ncEscape(name)}</b></span>
-        <button type="button" aria-label="Cancel reply" data-ctx="${ctx}" data-pid="${postId}" data-on-click='[["cancelNsReply","$data:ctx","$num:pid"]]'>✕</button></div>`);
+        <button type="button" aria-label="${t('Cancel reply')}" data-ctx="${ctx}" data-pid="${postId}" data-on-click='[["cancelNsReply","$data:ctx","$num:pid"]]'>✕</button></div>`);
     inp.focus();
 }
 
@@ -132,7 +132,7 @@ function cancelNsReply(ctx, postId, keepFocus) {
     const inp = nsCommentInput(ctx, postId);
     if (!inp) return;
     delete inp.dataset.parent;
-    inp.placeholder = 'Write a comment...';
+    inp.placeholder = t('Write a comment...');
     const bar = inp.parentElement.previousElementSibling;
     if (bar && bar.classList.contains('nc-replying')) bar.remove();
 }
@@ -162,7 +162,7 @@ async function nsPostComment(ctx, postId) {
 function renderNewsFeed(posts) {
     const el = document.getElementById('newsListItems');
     if (!posts.length) {
-        el.innerHTML = '<p class="ns-empty">No posts found</p>';
+        el.innerHTML = '<p class="ns-empty">' + t('No posts found') + '</p>';
         return;
     }
     el.innerHTML = posts.map(p => `
@@ -177,7 +177,7 @@ function renderNewsFeed(posts) {
                 </div>
                 ${p.image_url ? `<img class="ns-img" src="${ncEscape(p.image_url)}" alt="" data-on-error='[["@style","$this","display","none"]]'>` : ''}
             </div>
-            ${(p.body || '').length > 150 ? `<button type="button" class="ns-more" data-id="${p.id}" data-on-click='[["toggleNsBody","$num:id"]]'>See more</button>` : ''}
+            ${(p.body || '').length > 150 ? `<button type="button" class="ns-more" data-id="${p.id}" data-on-click='[["toggleNsBody","$num:id"]]'>${t('See more')}</button>` : ''}
             <div class="ns-meta">
                 <span class="ns-date">${ncEscape(p.time_ago)}</span>
                 <span class="ns-counts">${nsCountsHTML(p)}</span>
@@ -197,11 +197,11 @@ function renderNewsFeed(posts) {
                 </button>` : ''}
             </div>
             <div class="ns-comments-box">
-                <div class="ns-comments-list" id="ns-comments-list-${p.id}"><p class="ns-note">Loading...</p></div>
+                <div class="ns-comments-list" id="ns-comments-list-${p.id}"><p class="ns-note">${t('Loading...')}</p></div>
                 <div class="ns-comment-row">
-                    <input type="text" class="ns-comment-input" id="ns-cinput-${p.id}" data-id="${p.id}" maxlength="1000" placeholder="Write a comment..."
+                    <input type="text" class="ns-comment-input" id="ns-cinput-${p.id}" data-id="${p.id}" maxlength="1000" placeholder="${t('Write a comment...')}"
                         data-on-keydown='[["!ifKey","Enter","submitNsComment","$num:id"]]'>
-                    <button type="button" class="ns-comment-send" data-id="${p.id}" aria-label="Send comment" data-on-click='[["submitNsComment","$num:id"]]'>→</button>
+                    <button type="button" class="ns-comment-send" data-id="${p.id}" aria-label="${t('Send comment')}" data-on-click='[["submitNsComment","$num:id"]]'>→</button>
                 </div>
             </div>
         </div>`).join('');
@@ -210,7 +210,7 @@ function renderNewsFeed(posts) {
 function toggleNsBody(id) {
     const card = document.getElementById('ns-card-' + id);
     const expanded = card.classList.toggle('is-expanded');
-    card.querySelector('.ns-more').textContent = expanded ? 'Show less' : 'See more';
+    card.querySelector('.ns-more').textContent = expanded ? t('Show less') : t('See more');
 }
 
 function nsUpdateCount(id, key, value) {
@@ -301,10 +301,10 @@ function openNewsAdminForm() {
     if (form.classList.contains('is-editing')) {        // coming from the edit mode: start a clean "New Post"
         form.classList.remove('is-editing'); delete form.dataset.postId; delete form.dataset.hadImage;
         document.getElementById('naTitle').value = ''; document.getElementById('naBody').value = ''; clearNewsImage();
-        document.getElementById('nc-form-heading').textContent = 'New Post';
+        document.getElementById('nc-form-heading').textContent = t('New Post');
     }
     document.getElementById('naStatus').style.display = 'none';
-    document.getElementById('newsCenterTitle').textContent = 'New Post';
+    document.getElementById('newsCenterTitle').textContent = t('New Post');
     document.getElementById('newsBackBtn').style.display = 'block';
     document.getElementById('newsListView').style.display = 'none';
     document.getElementById('newsDetailView').style.display = 'none';
@@ -327,7 +327,7 @@ async function submitNewsPost() {
     const title = document.getElementById('naTitle').value.trim();
     const body = document.getElementById('naBody').value.trim();
     const st = document.getElementById('naStatus');
-    if (!title || !body) { st.textContent = 'Title and content required.'; st.style.display = 'block'; return; }
+    if (!title || !body) { st.textContent = t('Title and content required.'); st.style.display = 'block'; return; }
     st.style.display = 'none';
     const fd = new FormData(); fd.append('title', title); fd.append('body', body);
     const img = document.getElementById('naImage').files[0]; if (img) fd.append('image', img);
@@ -346,23 +346,23 @@ async function loadNaPosts() {
     const res = await fetch('/admin/feed/posts'); const posts = await res.json();
     const el = document.getElementById('naPostsList');
     el.innerHTML = posts.length
-        ? '<p class="na-list-head">Published</p>' +
+        ? '<p class="na-list-head">' + t('Published') + '</p>' +
           posts.map(p => `<div class="na-list-row">
               <span class="na-list-title">${ncEscape(p.title)}</span>
               ${isNewsAdmin()
-                  ? `<button type="button" class="na-list-edit" data-id="${p.id}" data-on-click='[["openNewsEdit","$num:id"]]'>Edit</button>`
-                  : `<button type="button" class="na-list-edit" data-id="${p.id}" data-on-click='[["deleteNewsPost","$num:id"]]'>Delete</button>`}
+                  ? `<button type="button" class="na-list-edit" data-id="${p.id}" data-on-click='[["openNewsEdit","$num:id"]]'>${t('Edit')}</button>`
+                  : `<button type="button" class="na-list-edit" data-id="${p.id}" data-on-click='[["deleteNewsPost","$num:id"]]'>${t('Delete')}</button>`}
           </div>`).join('')
-        : '<p class="na-list-empty">No posts yet.</p>';
+        : '<p class="na-list-empty">' + t('No posts yet.') + '</p>';
 }
 
 // Admin on the user layout (no edit form there): delete straight from the "Published" list. The admin layout deletes from the edit form (news_admin.js).
 async function deleteNewsPost(id) {
-    if (!confirm('Delete this post?')) return;
+    if (!confirm(t('Delete this post?'))) return;
     try {
         const res = await fetch('/admin/feed/post/' + id, {method: 'DELETE'});
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) { alert(data.error || 'The post could not be deleted.'); return; }
+        if (!res.ok) { alert(data.error || t('The post could not be deleted.')); return; }
     } catch (e) { alert('The post could not be deleted.'); return; }
     loadNaPosts();
 }

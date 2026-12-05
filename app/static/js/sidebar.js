@@ -16,7 +16,7 @@ function showTicketList() {
     document.getElementById('ticketListView').style.display = 'block';
     document.getElementById('newTicketView').style.display = 'none';
     document.getElementById('ticketDetailView').style.display = 'none';
-    document.getElementById('supportTitle').textContent = 'Support Center';
+    document.getElementById('supportTitle').textContent = t('Support Center');
     document.getElementById('supportBackBtn').style.display = 'none';
     document.getElementById('newTicketBtn').style.display = 'block';
     document.getElementById('supportFooter').style.display = 'flex';
@@ -26,7 +26,7 @@ function showNewTicket() {
     document.getElementById('ticketListView').style.display = 'none';
     document.getElementById('newTicketView').style.display = 'block';
     document.getElementById('ticketDetailView').style.display = 'none';
-    document.getElementById('supportTitle').textContent = 'New ticket';
+    document.getElementById('supportTitle').textContent = t('New ticket');
     document.getElementById('supportBackBtn').style.display = 'block';
     document.getElementById('supportFooter').style.display = 'none';
     document.getElementById('ticketSubject').value = '';
@@ -63,15 +63,15 @@ function setTicketType(type) {
 
 async function loadTickets() {
     const el = document.getElementById('ticketListContent');
-    el.innerHTML = '<div style="text-align:center;padding:40px 0;color:#9ca3af"><i class="fa-solid fa-spinner fa-spin" style="font-size:24px;margin-bottom:12px;display:block"></i>Loading...</div>';
+    el.innerHTML = '<div style="text-align:center;padding:40px 0;color:#9ca3af"><i class="fa-solid fa-spinner fa-spin" style="font-size:24px;margin-bottom:12px;display:block"></i>' + t('Loading...') + '</div>';
     const tickets = await (await fetch('/support/tickets')).json();
     if (!tickets.length) {
-        el.innerHTML = '<div style="text-align:center;padding:48px 0"><i class="fa-solid fa-inbox" style="font-size:36px;color:#d1d5db;display:block;margin-bottom:12px"></i><p style="color:#9ca3af;font-size:13px;margin:0">No tickets yet</p><p style="color:#c4c9d0;font-size:11px;margin:6px 0 0">Press "+ New ticket" to contact us</p></div>';
+        el.innerHTML = '<div style="text-align:center;padding:48px 0"><i class="fa-solid fa-inbox" style="font-size:36px;color:#d1d5db;display:block;margin-bottom:12px"></i><p style="color:#9ca3af;font-size:13px;margin:0">' + t('No tickets yet') + '</p><p style="color:#c4c9d0;font-size:11px;margin:6px 0 0">' + t('Press "+ New ticket" to contact us') + '</p></div>';
         return;
     }
     const typeIcons = { bug:'🐞', suggestion:'💡', question:'❓' };
     const statusColors = {open:'#f59e0b',in_progress:'#3b82f6',closed:'#9ca3af'};
-    const statusLabels = {open:'Open',in_progress:'In progress',closed:'Closed'};
+    const statusLabels = {open:t('Open'),in_progress:t('In progress'),closed:t('Closed')};
     el.innerHTML = tickets.map(t => `
         <div data-id="${t.id}" data-subject="${escapeHtml(t.subject)}" data-on-click='[["openTicket","$num:id","$data:subject"]]'
             style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;border:1px solid ${t.unread > 0 ? '#bfdbfe' : '#f3f4f6'};background:${t.unread > 0 ? '#eff6ff' : '#fff'};cursor:pointer;margin-bottom:8px;transition:all 0.2s"
@@ -133,7 +133,7 @@ async function submitNewTicket() {
     const body = document.getElementById('ticketBody').value.trim();
     const status = document.getElementById('newTicketStatus');
     if (!subject || !body) {
-        status.textContent = 'Please fill in all fields.';
+        status.textContent = t('Please fill in all fields.');
         status.style.color = '#dc2626';
         status.style.display = 'block';
         return;
@@ -147,7 +147,7 @@ async function submitNewTicket() {
         showTicketList();
         loadTickets();
     } else {
-        status.textContent = d.message || 'Error.';
+        status.textContent = d.message || t('Error.');
         status.style.color = '#dc2626';
         status.style.display = 'block';
     }
@@ -287,7 +287,7 @@ async function sendContact() {
     const msg = document.getElementById('contactMessage');
     const msgEl = document.getElementById('contactMsg');
     if (!msg || !msg.value.trim()) {
-        msgEl.textContent = 'Please write a message.';
+        msgEl.textContent = t('Please write a message.');
         msgEl.style.color = '#dc2626';
         msgEl.style.display = 'block';
         return;
@@ -300,16 +300,16 @@ async function sendContact() {
     try {
         const d = await (await fetch('/signal', {method:'POST', body:fd})).json();
         if (d.success) {
-            msgEl.textContent = '✓ Message sent!';
+            msgEl.textContent = t('✓ Message sent!');
             msgEl.style.color = '#059669';
             msg.value = '';
             document.getElementById('contactCount').textContent = '0/500';
         } else {
-            msgEl.textContent = 'Something went wrong. Please try again.';
+            msgEl.textContent = t('Something went wrong. Please try again.');
             msgEl.style.color = '#dc2626';
         }
     } catch(e) {
-        msgEl.textContent = 'Something went wrong. Please try again.';
+        msgEl.textContent = t('Something went wrong. Please try again.');
         msgEl.style.color = '#dc2626';
     }
     msgEl.style.display = 'block';
@@ -364,7 +364,7 @@ function _startUsageUtcClock() {
     const el = document.getElementById('smUsageUtcClock');
     if (!el) return;
     if (_usageClockTimer) clearInterval(_usageClockTimer);
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const months = [t('Jan'),t('Feb'),t('Mar'),t('Apr'),t('May'),t('Jun'),t('Jul'),t('Aug'),t('Sep'),t('Oct'),t('Nov'),t('Dec')];
     const tick = () => {
         const now = new Date();
         const pad = n => String(n).padStart(2, '0');
@@ -378,7 +378,7 @@ function _startUsageUtcClock() {
 async function _fetchAndRenderUsage() {
     const el = document.getElementById('sm-usage-cards');
     if (!el) return;
-    el.innerHTML = '<p style="font-size:12px;color:#9ca3af">Loading…</p>';
+    el.innerHTML = '<p style="font-size:12px;color:#9ca3af">' + t('Loading…') + '</p>';
     try {
         const r = await fetch('/api/my-usage');
         const data = await r.json();
@@ -416,19 +416,19 @@ async function _fetchAndRenderUsage() {
                      </div>`;
             html += `<div style="display:flex;flex-direction:column;gap:8px">
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:13px;color:#6b7280">Plan activated</span>
+                            <span style="font-size:13px;color:#6b7280">${t('Plan activated')}</span>
                             <span style="font-size:13px;font-weight:500;color:#111827">${c.activated_at}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:13px;color:#6b7280">Plan expires</span>
+                            <span style="font-size:13px;color:#6b7280">${t('Plan expires')}</span>
                             <span style="font-size:13px;font-weight:500;color:#111827">${c.expires_at}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:13px;color:#6b7280">Days remaining</span>
+                            <span style="font-size:13px;color:#6b7280">${t('Days remaining')}</span>
                             <span style="font-size:13px;font-weight:700;color:${pctColor}">${c.days_remaining} days</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:13px;color:#6b7280">Tests remaining</span>
+                            <span style="font-size:13px;color:#6b7280">${t('Tests remaining')}</span>
                             <span style="font-size:13px;font-weight:700;color:${pctColor}">${c.tests_remaining}/${c.quota}</span>
                         </div>
                      </div>`;
@@ -436,14 +436,14 @@ async function _fetchAndRenderUsage() {
         });
         el.innerHTML = html;
     } catch (e) {
-        el.innerHTML = '<p style="font-size:12px;color:#ef4444">Could not load usage data.</p>';
+        el.innerHTML = '<p style="font-size:12px;color:#ef4444">' + t('Could not load usage data.') + '</p>';
     }
 }
 
 // Статус на плана: true -> ACTIVE (зелено), false -> EXPIRED (сиво), null/undefined -> нищо.
 function smStatusBadge(isActive) {
-    if (isActive === true) return '<span class="sm-status sm-status--active">Active</span>';
-    if (isActive === false) return '<span class="sm-status sm-status--expired">Expired</span>';
+    if (isActive === true) return '<span class="sm-status sm-status--active">' + t('Active') + '</span>';
+    if (isActive === false) return '<span class="sm-status sm-status--expired">' + t('Expired') + '</span>';
     return '';
 }
 function smBillCardClass(isActive, extra) {
@@ -459,7 +459,7 @@ async function loadBillingCodes() {
     if (_billingLoaded) return;
     _billingLoaded = true;
 
-    el.innerHTML = '<p style="font-size:12px;color:#9ca3af">Loading purchases…</p>';
+    el.innerHTML = '<p style="font-size:12px;color:#9ca3af">' + t('Loading purchases…') + '</p>';
     try {
         const r = await fetch('/api/my-billing');
         const data = await r.json();
@@ -475,7 +475,7 @@ async function loadBillingCodes() {
 
         if (activatedCodes.length > 0) {
             html += '<div style="margin-bottom:18px">' +
-                    '<p style="font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">Activated codes (paid by someone else)</p>';
+                    '<p style="font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">' + t('Activated codes (paid by someone else)') + '</p>';
             activatedCodes.forEach(a => {
                 const isCustom = a.plan === 'Custom';
                 html += `<div class="${smBillCardClass(a.is_active, 'sm-bill-card--pad')}">`;
@@ -502,7 +502,7 @@ async function loadBillingCodes() {
         }
 
         html += '<div style="border-top:1px solid #f3f4f6;margin:18px 0;padding-top:18px">' +
-                    '<p style="font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">Purchase history</p>';
+                    '<p style="font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">' + t('Purchase history') + '</p>';
 
         payments.forEach(p => {
             const goldBadge = p.plan === 'gold'
@@ -523,13 +523,13 @@ async function loadBillingCodes() {
                 html += `<div id="sm-goldbox-${p.id}" style="display:none;padding:10px 14px">`;
                 p.codes.forEach((c, i) => {
                     let badge, label;
-                    if (c.is_used && c.is_active === true) { badge = 'background:#dcfce7;color:#15803d'; label = '● ACTIVE'; }
+                    if (c.is_used && c.is_active === true) { badge = 'background:#dcfce7;color:#15803d'; label = t('● ACTIVE'); }
                     else if (c.is_used && c.is_active === false) { badge = 'background:#e5e7eb;color:#6b7280'; label = 'EXPIRED'; }
                     else if (c.is_used) { badge = 'background:#e5e7eb;color:#6b7280'; label = 'USED'; }
                     else if (c.is_expired) { badge = 'background:#e5e7eb;color:#6b7280'; label = 'EXPIRED'; }
-                    else if (c.shared_to) { badge = 'background:#f0fdf4;color:#16a34a'; label = '✓ SENT'; }
+                    else if (c.shared_to) { badge = 'background:#f0fdf4;color:#16a34a'; label = t('✓ SENT'); }
                     else { badge = 'background:#fffbeb;color:#d97706'; label = 'AVAILABLE'; }
-                    const sub = c.is_used ? `Activated by ${c.used_by}` : (c.shared_to ? `Sent to ${c.shared_to}` : 'Not shared yet');
+                    const sub = c.is_used ? `Activated by ${c.used_by}` : (c.shared_to ? `Sent to ${c.shared_to}` : t('Not shared yet'));
                     const activePeriod = (c.is_used && c.active_from && c.active_until)
                         ? `<div class="sm-code-period"><i class="fa-solid fa-clock sm-pay-ico"></i>${c.active_from} → ${c.active_until}</div>`
                         : (!c.is_used && c.activate_by)
@@ -551,7 +551,7 @@ async function loadBillingCodes() {
         html += '</div>';
         el.innerHTML = html;
     } catch (e) {
-        el.innerHTML = '<p style="font-size:12px;color:#ef4444">Could not load purchase history.</p>';
+        el.innerHTML = '<p style="font-size:12px;color:#ef4444">' + t('Could not load purchase history.') + '</p>';
     }
 }
 
@@ -580,7 +580,7 @@ async function smSaveProfile() {
     setTimeout(()=>msg.style.display='none', 3000);
     // Обновяваме UI
     const sidebarNick = document.getElementById('sidebar-nick');
-    if (sidebarNick) sidebarNick.textContent = nick || 'Sailor';
+    if (sidebarNick) sidebarNick.textContent = nick || t('Sailor');
     const sidebarName = document.getElementById('sidebar-fullname');
     if (sidebarName) sidebarName.innerHTML = (firstname||'') + (firstname&&lastname?'<br>':'') + (lastname||'') || USER_FULL_NAME;
 }
@@ -593,7 +593,7 @@ async function checkCurPass(input) {
     fd.append('current_password', val);
     try {
         const d = await (await fetch('/settings/check-password', {method:'POST', body:fd})).json();
-        msg.textContent = d.valid ? '✓ Correct' : '✗ Incorrect password';
+        msg.textContent = d.valid ? t('✓ Correct') : t('✗ Incorrect password');
         msg.style.color = d.valid ? '#22c55e' : '#ef4444';
         msg.style.visibility = 'visible';
     } catch(e) {}
@@ -630,9 +630,9 @@ function checkPassMatch() {
     if (!np || !cp || !msg) return;
     if (cp.value.length === 0) { msg.style.visibility = 'hidden'; return; }
     if (np.value === cp.value) {
-        msg.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#22c55e"></i> <span style="color:#22c55e">Passwords match</span>';
+        msg.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#22c55e"></i> <span style="color:#22c55e">' + t('Passwords match') + '</span>';
     } else {
-        msg.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color:#ef4444"></i> <span style="color:#ef4444">Passwords do not match</span>';
+        msg.innerHTML = '<i class="fa-solid fa-circle-xmark" style="color:#ef4444"></i> <span style="color:#ef4444">' + t('Passwords do not match') + '</span>';
     }
     msg.style.visibility = 'visible';
 }
@@ -649,8 +649,8 @@ async function smChangePassword() {
     const np  = document.getElementById('sm-newPass').value;
     const cp  = document.getElementById('sm-confPass').value;
     const msg = document.getElementById('sm-passMsg');
-    if (np !== cp) { msg.textContent='Passwords do not match'; msg.style.color='#dc2626'; msg.style.display='block'; return; }
-    if (np.length < 6) { msg.textContent='Password too short'; msg.style.color='#dc2626'; msg.style.display='block'; return; }
+    if (np !== cp) { msg.textContent=t('Passwords do not match'); msg.style.color='#dc2626'; msg.style.display='block'; return; }
+    if (np.length < 6) { msg.textContent=t('Password too short'); msg.style.color='#dc2626'; msg.style.display='block'; return; }
     const fd = new FormData();
     fd.append('current_password', cur);
     fd.append('new_password', np);

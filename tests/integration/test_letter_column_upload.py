@@ -74,7 +74,7 @@ def _upload_file(c, rows, marks, title):
         ws.cell(row, col).font = RED
     buf = io.BytesIO(); wb.save(buf); buf.seek(0)
     r = c.post('/admin/tests/upload', data={'file': (buf, 'x.xlsx'), 'title': title, 'category': 'deck',
-                                            'level': 'Operational Level', 'tonnage': 'over_500'}, content_type='multipart/form-data')
+                                            'level': 'Operational Level', 'tonnage': 'over_500', 'administration': 'BG'}, content_type='multipart/form-data')
     assert r.status_code == 200, r.get_data(as_text=True)
     return r.get_json()
 

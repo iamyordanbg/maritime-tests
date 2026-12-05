@@ -20,6 +20,7 @@
                 <span id="headerGreetingText"></span>
             </p>
             <div class="dash-header-actions">
+                {% set lang_variant = 'header' %}{% include '_app_lang.html' %}
                 <button data-on-click='[["openInbox"]]' id="inboxBtn"
                     class="bg-[#1C2541] hover:bg-[#3A506B]/40 rounded-lg border border-slate-700/60 transition flex items-center gap-1.5 justify-center">
                     <i id="inboxIcon" class="fa-regular fa-envelope text-[12px]"></i>
@@ -35,22 +36,22 @@
             <!-- NEWS WIDGET — desktop: fixed full-height panel on the right (22vw), only the posts, scrolls inside; phone: first block under the header -->
             <div id="newsWidget">
                 <div id="dashNewsFeed">
-                    <p class="dash-news-loading">Loading...</p>
+                    <p class="dash-news-loading">{{ _('Loading...') }}</p>
                 </div>
             </div>
 
             <!-- Статистики -->
             <div class="grid grid-cols-3 gap-3 dash-stats">
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3">
-                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label">Tests Completed</span>
+                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label">{{ _('Tests Completed') }}</span>
                     <span class="dash-stat-value">{{ total_tests }}</span>
                 </div>
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3">
-                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label">Passed</span>
+                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label">{{ _('Passed') }}</span>
                     <span class="dash-stat-value">{{ passed_tests }}</span>
                 </div>
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3">
-                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label">Success Rate</span>
+                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label">{{ _('Success Rate') }}</span>
                     <span class="dash-stat-value">
                         {% if total_tests > 0 %}{{ ((passed_tests / total_tests) * 100)|round|int }}%{% else %}—{% endif %}
                     </span>
@@ -61,7 +62,7 @@
             <div id="tests">
                 <div class="flex items-center gap-2 mb-3 dash-tests-head">
                     <i class="fa-solid fa-file-invoice text-sm text-[#06D6A0]"></i>
-                    <h4 class="text-[10px] font-medium text-slate-400 tracking-[0.06em] uppercase">Available Tests</h4>
+                    <h4 class="text-[10px] font-medium text-slate-400 tracking-[0.06em] uppercase">{{ _('Available Tests') }}</h4>
                 </div>
 
                 {% set deck_tests = tests|selectattr('category', 'equalto', 'deck')|list %}
@@ -71,8 +72,8 @@
 
                 {% if not has_deck and not has_engine %}
                 <div class="dash-empty-tests">
-                    <p>No test selected yet. Choose one in the Library whenever you are ready.</p>
-                    <a href="{{ url_for('dashboard.library') }}">Open Library →</a>
+                    <p>{{ _('No test selected yet. Choose one in the Library whenever you are ready.') }}</p>
+                    <a href="{{ url_for('dashboard.library') }}">{{ _('Open Library →') }}</a>
                 </div>
                 {% endif %}
 
@@ -87,7 +88,7 @@
                                 <div class="w-8 h-8 flex items-center justify-center dash-dept-icon">
                                     {% set dept = 'deck' %}{% include 'user/_dept_icon.html' %}
                                 </div>
-                                <h5 class="text-[12px] font-medium text-slate-400 tracking-[0.06em] uppercase dash-dept-name">Deck</h5>
+                                <h5 class="text-[12px] font-medium text-slate-400 tracking-[0.06em] uppercase dash-dept-name">{{ _('Deck') }}</h5>
                             </div>
                         </div>
                         {% for card in all_cards if card.department == 'deck' %}
@@ -103,7 +104,7 @@
                             <div class="w-8 h-8 flex items-center justify-center dash-dept-icon">
                                 {% set dept = 'engine' %}{% include 'user/_dept_icon.html' %}
                             </div>
-                            <h5 class="text-[12px] font-medium text-slate-400 tracking-[0.06em] uppercase dash-dept-name">Engine</h5>
+                            <h5 class="text-[12px] font-medium text-slate-400 tracking-[0.06em] uppercase dash-dept-name">{{ _('Engine') }}</h5>
                         </div>
                         {% for card in all_cards if card.department == 'engine' %}
                         {% include 'user/_dash_testcard.html' %}
@@ -117,29 +118,29 @@
             <!-- Last Results label -->
             <div class="flex items-center gap-2 mt-5 mb-3 dash-results-label">
                 <i class="fa-solid fa-clock-rotate-left text-sm text-[#06D6A0]"></i>
-                <h4 class="text-[10px] font-medium text-slate-400 tracking-[0.06em] uppercase">Last Results</h4>
+                <h4 class="text-[10px] font-medium text-slate-400 tracking-[0.06em] uppercase">{{ _('Last Results') }}</h4>
             </div>
 
             <!-- History card -->
             <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden dash-history-card">
                 <div class="flex items-center gap-2 p-4 border-b border-slate-700/30 dash-history-head">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
-                    <h5 class="text-[12px] font-medium text-slate-400 tracking-[0.06em] uppercase">History</h5>
+                    <h5 class="text-[12px] font-medium text-slate-400 tracking-[0.06em] uppercase">{{ _('History') }}</h5>
                 </div>
                 {% if total_tests > 0 %}
                 <div id="historyList" class="divide-y divide-slate-700/20">
                     <div id="historyLoadingSpinner">
-                        <i class="fa-solid fa-spinner fa-spin"></i> Loading...
+                        <i class="fa-solid fa-spinner fa-spin"></i> {{ _('Loading...') }}
                     </div>
                 </div>
                 <div class="dash-history-footer">
                     <button id="historyLoadMoreBtn" data-on-click='[["loadMoreHistory"]]'>
-                        Load more
+                        {{ _('Load more') }}
                     </button>
                 </div>
                 {% else %}
                 <div class="p-6 text-center">
-                    <p class="text-[12px] text-slate-500">No tests completed yet.</p>
+                    <p class="text-[12px] text-slate-500">{{ _('No tests completed yet.') }}</p>
                 </div>
                 {% endif %}
             </div>
@@ -156,8 +157,8 @@
     <div class="dash-toast-inner">
         <i class="fa-solid fa-lock"></i>
         <div>
-            <p class="dash-toast-title">Premium Feature</p>
-            <p class="dash-toast-text">Activate a subscription to access this test.</p>
+            <p class="dash-toast-title">{{ _('Premium Feature') }}</p>
+            <p class="dash-toast-text">{{ _('Activate a subscription to access this test.') }}</p>
         </div>
     </div>
 </div>
@@ -171,7 +172,7 @@
     <div class="bg-[#1C2541] border border-slate-700/60 w-[420px] rounded-xl p-5 shadow-2xl space-y-4">
         <div class="flex justify-between items-center border-b border-slate-700/40 pb-2.5">
             <h5 class="text-xs font-bold text-white uppercase tracking-wider">
-                <i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> Report Issue
+                <i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> {{ _('Report Issue') }}
             </h5>
             <button data-on-click='[["@class","#signalModal","add","hidden"]]' class="text-slate-400 hover:text-white text-sm">
                 <i class="fa-solid fa-xmark"></i>
@@ -179,22 +180,22 @@
         </div>
         <form id="signalForm" data-on-submit='[["submitSignal","$event"]]' class="space-y-3">
             <div class="text-[10px]">
-                <label class="text-slate-400 block mb-1">Type:</label>
+                <label class="text-slate-400 block mb-1">{{ _('Type:') }}</label>
                 <select name="type" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-purple-500">
-                    <option value="bug">Error / Bug</option>
-                    <option value="suggestion">Suggestion</option>
-                    <option value="question">Question</option>
+                    <option value="bug">{{ _('Error / Bug') }}</option>
+                    <option value="suggestion">{{ _('Suggestion') }}</option>
+                    <option value="question">{{ _('Question') }}</option>
                 </select>
             </div>
             <div class="text-[10px]">
-                <label class="text-slate-400 block mb-1">Description:</label>
-                <textarea name="message" rows="4" required placeholder="Describe the problem in detail..."
+                <label class="text-slate-400 block mb-1">{{ _('Description:') }}</label>
+                <textarea name="message" rows="4" required placeholder="{{ _('Describe the problem in detail...') }}"
                     class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-2 text-white text-[10.5px] focus:outline-none focus:border-purple-500 resize-none"></textarea>
             </div>
             <div class="flex justify-end gap-2 text-[10px]">
                 <button type="button" data-on-click='[["@class","#signalModal","add","hidden"]]'
-                    class="bg-[#3A506B]/30 hover:bg-[#3A506B]/50 text-slate-300 font-bold py-1.5 px-3 rounded transition uppercase tracking-wider">Cancel</button>
-                <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-[#0B132B] font-bold py-1.5 px-4 rounded transition uppercase tracking-wider">Send</button>
+                    class="bg-[#3A506B]/30 hover:bg-[#3A506B]/50 text-slate-300 font-bold py-1.5 px-3 rounded transition uppercase tracking-wider">{{ _('Cancel') }}</button>
+                <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-[#0B132B] font-bold py-1.5 px-4 rounded transition uppercase tracking-wider">{{ _('Send') }}</button>
             </div>
         </form>
     </div>

@@ -27,13 +27,13 @@ function dnrOverlay() {
     overlay.className = 'dash-news-overlay';
     overlay.innerHTML = `<div class="dash-news-modal">
         <div class="dash-news-modal-head">
-            <button type="button" class="dash-news-modal-home" aria-label="Back to home" data-on-click='[["closeDashNews"]]'><i class="fa-solid fa-house"></i> Home</button>
+            <button type="button" class="dash-news-modal-home" aria-label="${t('Back to home')}" data-on-click='[["closeDashNews"]]'><i class="fa-solid fa-house"></i> ${t('Home')}</button>
             <div class="dnr-search">
                 <i class="fa-solid fa-magnifying-glass dnr-search-icon"></i>
-                <input type="text" id="dnrSearch" class="dnr-search-input" placeholder="Search..." autocomplete="off" aria-label="Search news"
+                <input type="text" id="dnrSearch" class="dnr-search-input" placeholder="${t('Search...')}" autocomplete="off" aria-label="${t('Search news')}"
                     data-on-input='[["dashNewsSearch","$value"]]'>
             </div>
-            <button type="button" class="dash-news-modal-close" aria-label="Close" data-on-click='[["closeDashNews"]]'>✕</button>
+            <button type="button" class="dash-news-modal-close" aria-label="${t('Close')}" data-on-click='[["closeDashNews"]]'>✕</button>
         </div>
         <div id="dashNewsBody"></div>
     </div>`;
@@ -99,7 +99,7 @@ function dashNewsSearch(q) {
     const needle = (q || '').trim().toLowerCase();
     if (!needle) { results.hidden = true; wrap.hidden = false; return; }
     const hits = dnr.posts.filter(p => p.title.toLowerCase().includes(needle));
-    results.innerHTML = hits.length ? hits.map(dnrMoreCardHTML).join('') : '<p class="dnr-empty">No posts found</p>';
+    results.innerHTML = hits.length ? hits.map(dnrMoreCardHTML).join('') : '<p class="dnr-empty">' + t('No posts found') + '</p>';
     wrap.hidden = true; results.hidden = false;
     document.getElementById('dashNewsBody').scrollTop = 0;
 }
@@ -111,7 +111,7 @@ async function openDashNewsPost(id) {
     dnr.postId = id; dnr.offset = 0; dnr.total = 0;
     const searchBox = document.getElementById('dnrSearch'); if (searchBox) searchBox.value = '';   // opening a post leaves the search
     const body = document.getElementById('dashNewsBody');
-    body.innerHTML = '<div class="dash-news-modal-loading">Loading...</div>';
+    body.innerHTML = '<div class="dash-news-modal-loading">' + t('Loading...') + '</div>';
     body.scrollTop = 0;
     let data, others = [];
     try {
@@ -119,7 +119,7 @@ async function openDashNewsPost(id) {
         data = await res.json();
         dnr.posts = await resAll.json();
         others = dnr.posts.filter(p => p.id !== id);
-    } catch (e) { body.innerHTML = '<div class="dash-news-modal-loading">Could not load the post.</div>'; return; }
+    } catch (e) { body.innerHTML = '<div class="dash-news-modal-loading">' + t('Could not load the post.') + '</div>'; return; }
     if (dnr.postId !== id) return;
     const commentCount = (data.comments || []).length;
     body.innerHTML = `<div id="dnrPostWrap"><article class="dnr-post">
@@ -139,9 +139,9 @@ async function openDashNewsPost(id) {
         <div class="dnr-comments">
             <h3>Comments</h3>
             <div class="dnr-comment-row">
-                <input type="text" id="dnrCommentInput" class="dnr-comment-input" data-id="${id}" maxlength="1000" placeholder="Write a comment..."
+                <input type="text" id="dnrCommentInput" class="dnr-comment-input" data-id="${id}" maxlength="1000" placeholder="${t('Write a comment...')}"
                     data-on-keydown='[["!ifKey","Enter","dashNewsSubmitComment","$num:id"]]'>
-                <button type="button" class="dnr-comment-send" data-id="${id}" aria-label="Send comment" data-on-click='[["dashNewsSubmitComment","$num:id"]]'>→</button>
+                <button type="button" class="dnr-comment-send" data-id="${id}" aria-label="${t('Send comment')}" data-on-click='[["dashNewsSubmitComment","$num:id"]]'>→</button>
             </div>
             <p id="dnrNoComments" class="dnr-empty" style="display:none">No comments yet. Be the first.</p>
             <div id="dnrCommentList"></div>
@@ -181,7 +181,7 @@ function dashNewsReply(cid) {
     slot.innerHTML = `<div class="dnr-comment-row">
         <input type="text" class="dnr-comment-input" data-id="${cid}" maxlength="1000" placeholder="Write a reply..."
             data-on-keydown='[["!ifKey","Enter","dashNewsSendReply","$num:id"]]'>
-        <button type="button" class="dnr-comment-send" data-id="${cid}" aria-label="Send reply" data-on-click='[["dashNewsSendReply","$num:id"]]'>→</button>
+        <button type="button" class="dnr-comment-send" data-id="${cid}" aria-label="${t('Send reply')}" data-on-click='[["dashNewsSendReply","$num:id"]]'>→</button>
     </div>`;
     slot.querySelector('input').focus();
 }

@@ -18,9 +18,9 @@ function lhCell(label, html) {
 }
 
 function renderLoginHistory(entries) {
-    if (!entries || !entries.length) return '<p class="lh-empty">No sign-ins recorded yet.</p>';
+    if (!entries || !entries.length) return '<p class="lh-empty">' + t('No sign-ins recorded yet.') + '</p>';
     var rows = entries.map(function (e) {
-        var mark = e.current ? ' <span class="lh-current-badge">This device</span>' : '';
+        var mark = e.current ? ' <span class="lh-current-badge">' + t('This device') + '</span>' : '';
         return '<tr>'
             + lhCell('Time', lhEscape(lhFormatTime(e.at)) + mark)
             + lhCell('IP address', lhEscape(e.ip) || '—')
@@ -28,6 +28,6 @@ function renderLoginHistory(entries) {
             + lhCell('Duration', lhEscape(e.duration))
             + '</tr>';
     }).join('');
-    return '<table class="lh-table"><thead><tr><th>Time</th><th>IP address</th><th>Device</th><th>Duration</th></tr></thead><tbody>'
+    return '<table class="lh-table"><thead><tr><th>' + t('Time') + '</th><th>' + t('IP address') + '</th><th>' + t('Device') + '</th><th>' + t('Duration') + '</th></tr></thead><tbody>'
         + rows + '</tbody></table>';
 }

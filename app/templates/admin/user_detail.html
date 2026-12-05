@@ -19,13 +19,13 @@
             </a>
         </header>
 
-    <div class="flex-1 px-6 h-full overflow-y-auto flex flex-col pb-4">
+    <div class="flex-1 px-6 adm-page h-full overflow-y-auto flex flex-col pb-4">
 
         <main class="flex-1 mt-4 space-y-4">
 
             <!-- Профилна карта -->
             <div id="account-section" class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-5">
-                <div class="flex items-start justify-between">
+                <div class="flex items-start justify-between adm-wrap">
                     <div class="flex items-center gap-4">
                         <div class="w-14 h-14 bg-[#4CC9F0]/20 border border-purple-500/30 rounded-2xl flex items-center justify-center text-2xl font-black text-[#4CC9F0]">
                             {{ user.name[0]|upper }}
@@ -45,7 +45,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-700/30">
+                <div class="grid grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-700/30 adm-cols-2">
                     <div class="text-center">
                         <span class="text-[9px] text-slate-500 uppercase tracking-wider block">Total tests</span>
                         <span class="text-xl font-black text-white">{{ results|length }}</span>
@@ -66,7 +66,7 @@
             </div>
 
             <!-- Test history -->
-            <div id="tests-section" class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden">
+            <div id="tests-section" class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden adm-tscroll">
                 <div class="flex items-center gap-2 p-4 border-b border-slate-700/30">
                     <i class="fa-solid fa-clock-rotate-left text-[#4CC9F0] text-xs"></i>
                     <h5 class="text-[10px] font-bold uppercase tracking-wider text-white">Test history</h5>

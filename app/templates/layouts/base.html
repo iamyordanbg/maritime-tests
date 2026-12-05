@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% block html_lang %}{{ ui_lang() }}{% endblock %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>{% block title %}MARADTEST.COM{% endblock %}</title>
+    <title>{% block title %}{{ _('MARADTEST.COM') }}{% endblock %}</title>
     {# Real icon files: search engines do not run JavaScript, so they only see these. base.js animates the tab icon (dynFav) for people. #}
     <link rel="icon" id="dynFav" type="image/png" sizes="48x48" href="{{ url_for('static', filename='img/favicon-48.png') }}">
     <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='img/favicon-192.png') }}">
@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="{{ static_url('css/news-feed.css') }}">
     <link rel="stylesheet" href="{{ static_url('css/news-avatar.css') }}">
     <link rel="stylesheet" href="{{ static_url('css/auth-modals.css') }}">
+    <link rel="stylesheet" href="{{ static_url('css/lang-switch.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Единствените 2 web шрифта за целия сайт (user + admin): Inter за UI текст,
          Playfair Display само за декоративни акценти (лога, avatar инициали) -->
@@ -24,6 +25,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ static_url('css/base.css') }}">
+    {# t('English text') for JavaScript must exist before any other script runs (several run while the page is still loading) #}
+    <script>window.I18N = {{ i18n_js()|tojson }};</script>
+    <script src="{{ static_url('js/i18n.js') }}"></script>
 
     {% if turnstile_site_key %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>{% endif %}
     {% block seo %}{% endblock %}
@@ -51,19 +55,21 @@
 <script>
 window.INACTIVITY_TIMEOUT_MINUTES = {{ config.INACTIVITY_TIMEOUT_MINUTES }};
 window.LOGIN_URL = '{{ url_for("auth.login") }}';
+window.UI_LANG = {{ ui_lang()|tojson }};
 window.REG_PAUSED = {{ registrations_paused()|tojson }};
 </script>
 <script src="{{ static_url('js/ui-actions.js') }}"></script>
 <script src="{{ static_url('js/common.js') }}"></script>
 <script src="{{ static_url('js/registration-gate.js') }}"></script>
 <script src="{{ static_url('js/base.js') }}"></script>
+<script src="{{ static_url('js/app-lang.js') }}"></script>
 
 <!-- GLOBAL LOGIN MODAL -->
 <div id="loginModal" class="auth-overlay">
   <div class="auth-panel">
     <button data-on-click='[["closeLoginModal"]]' class="auth-close-btn">✕</button>
-    <h2 class="auth-title">Login</h2>
-    <p class="auth-subtitle">Sign in to your account</p>
+    <h2 class="auth-title">{{ _('Login') }}</h2>
+    <p class="auth-subtitle">{{ _('Sign in to your account') }}</p>
     <div id="loginError" class="auth-error-box"></div>
     <a href="/auth/google" class="auth-google-btn">
       <svg width="18" height="18" viewBox="0 0 48 48">
@@ -72,23 +78,23 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
         <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
         <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
       </svg>
-      Sign in with Google
+      {{ _('Sign in with Google') }}
     </a>
     <div class="auth-divider">
       <div class="auth-divider-line"></div>
-      <span class="auth-divider-text">or with email</span>
+      <span class="auth-divider-text">{{ _('or with email') }}</span>
       <div class="auth-divider-line"></div>
     </div>
     <form id="loginForm" data-on-submit='[["submitLogin","$event"]]'>
       <div class="auth-field">
-        <label class="auth-label">Email</label>
-        <input type="email" id="loginEmail" name="email" required placeholder="your@email.com"
+        <label class="auth-label">{{ _('Email') }}</label>
+        <input type="email" id="loginEmail" name="email" required placeholder="{{ _('your@email.com') }}"
                autocomplete="email" class="auth-input">
       </div>
       <div class="auth-field spaced">
         <div class="auth-label-row">
-          <label class="auth-label">Password</label>
-          <a href="#" data-on-click='[["openForgotModal"],["!prevent"]]' class="auth-forgot-link">Forgot password?</a>
+          <label class="auth-label">{{ _('Password') }}</label>
+          <a href="#" data-on-click='[["openForgotModal"],["!prevent"]]' class="auth-forgot-link">{{ _('Forgot password?') }}</a>
         </div>
         <div class="auth-input-wrap">
           <input type="password" id="loginPassword" name="password" required placeholder="••••••••"
@@ -98,16 +104,16 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
           </button>
         </div>
         <p class="auth-hint">
-          Use Latin letters, numbers and symbols
+          {{ _('Use Latin letters, numbers and symbols') }}
         </p>
       </div>
       {% if turnstile_site_key %}<div class="cf-turnstile auth-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>{% endif %}
       <button type="submit" id="loginSubmit" class="auth-submit-btn">
-        Login
+        {{ _('Login') }}
       </button>
     </form>
     <p class="auth-footer-text">
-      Don't have an account? <a href="#" data-on-click='[["closeLoginModal"],["openRegisterModal"],["!prevent"]]' class="auth-footer-link">Sign up</a>
+      {{ _('Don\'t have an account?') }} <a href="#" data-on-click='[["closeLoginModal"],["openRegisterModal"],["!prevent"]]' class="auth-footer-link">{{ _('Sign up') }}</a>
     </p>
   </div>
 </div>
@@ -117,11 +123,11 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
 <!-- NEW SIGN-UPS PAUSED (services/registration_gate.py): shown instead of the register form -->
 <div id="maintenanceModal" class="auth-overlay" data-on-click='[["!ifSelf","closeMaintenanceModal"]]'>
   <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="maintenanceTitle" aria-describedby="maintenanceText">
-    <button data-on-click='[["closeMaintenanceModal"]]' class="auth-close-btn" aria-label="Close">✕</button>
+    <button data-on-click='[["closeMaintenanceModal"]]' class="auth-close-btn" aria-label="{{ _('Close') }}">✕</button>
     <div class="dn-icon" aria-hidden="true">!</div>
     <h2 id="maintenanceTitle" class="auth-title">{{ maintenance_title }}</h2>
     <p id="maintenanceText" class="auth-subtitle dn-text">{{ maintenance_text }}</p>
-    <button type="button" class="auth-submit-btn" data-on-click='[["closeMaintenanceModal"]]'>OK</button>
+    <button type="button" class="auth-submit-btn" data-on-click='[["closeMaintenanceModal"]]'>{{ _('OK') }}</button>
   </div>
 </div>
 
@@ -129,8 +135,8 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
 <div id="registerModal" class="auth-overlay">
   <div class="auth-panel relative">
     <button data-on-click='[["closeRegisterModal"]]' class="auth-close-btn">✕</button>
-    <h2 class="auth-title">Sign Up</h2>
-    <p class="auth-subtitle">Create a free account</p>
+    <h2 class="auth-title">{{ _('Sign Up') }}</h2>
+    <p class="auth-subtitle">{{ _('Create a free account') }}</p>
     <div id="registerError" class="auth-error-box"></div>
     <div id="registerSuccess" class="auth-success-box"></div>
     <!-- Google -->
@@ -141,11 +147,11 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
         <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
         <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
       </svg>
-      Sign up with Google
+      {{ _('Sign up with Google') }}
     </a>
     <div class="auth-divider">
       <div class="auth-divider-line"></div>
-      <span class="auth-divider-text">or with email</span>
+      <span class="auth-divider-text">{{ _('or with email') }}</span>
       <div class="auth-divider-line"></div>
     </div>
     <form id="registerForm" data-on-submit='[["submitRegister","$event"]]' autocomplete="on">
@@ -153,17 +159,17 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
              style="display:none" aria-hidden="true">
 
       <div class="auth-field">
-        <label class="auth-label">Email</label>
-        <input type="email" id="regEmail" name="email" required placeholder="your@email.com"
+        <label class="auth-label">{{ _('Email') }}</label>
+        <input type="email" id="regEmail" name="email" required placeholder="{{ _('your@email.com') }}"
                autocomplete="email" class="auth-input">
       </div>
       <div class="auth-field spaced">
         <label class="auth-label">
-          Password
+          {{ _('Password') }}
           <span id="regStrengthLabel" class="auth-strength-label"></span>
         </label>
         <div class="auth-input-wrap">
-          <input type="password" id="regPassword" name="password" required placeholder="Enter password"
+          <input type="password" id="regPassword" name="password" required placeholder="{{ _('Enter password') }}"
                  autocomplete="new-password"
                  data-on-input='[["checkRegStrength","$value"]]'
                  style="-webkit-appearance:none;appearance:none"
@@ -179,15 +185,15 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
         </div>
       </div>
       <p class="auth-terms-text">
-        By creating an account, you agree to our <a href="#" href="/terms">Terms of Service</a> and <a href="#" href="/privacy">Privacy Policy</a>
+        {{ _('By creating an account, you agree to our') }} <a href="#" href="/terms">{{ _('Terms of Service') }}</a> {{ _('and') }} <a href="#" href="/privacy">{{ _('Privacy Policy') }}</a>
       </p>
       {% if turnstile_site_key %}<div class="cf-turnstile auth-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>{% endif %}
       <button type="submit" id="regSubmit" class="auth-submit-btn">
-        Create account
+        {{ _('Create account') }}
       </button>
     </form>
     <p class="auth-footer-text">
-      Already have an account? <a href="#" data-on-click='[["closeRegisterModal"],["openLoginModal",true],["!prevent"]]' class="auth-footer-link">Login here</a>
+      {{ _('Already have an account?') }} <a href="#" data-on-click='[["closeRegisterModal"],["openLoginModal",true],["!prevent"]]' class="auth-footer-link">{{ _('Login here') }}</a>
     </p>
   </div>
 </div>
@@ -197,11 +203,11 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
 <!-- OTP VERIFICATION MODAL -->
 <div id="otpModal" class="auth-overlay">
   <div class="auth-panel center">
-    <button type="button" id="otpCloseBtn" class="auth-close-btn" aria-label="Close">✕</button>
+    <button type="button" id="otpCloseBtn" class="auth-close-btn" aria-label="{{ _('Close') }}">✕</button>
 
     <div class="auth-emoji-icon">📧</div>
-    <h2 class="auth-title">Enter the code</h2>
-    <p class="auth-subtitle tight">We sent a 6-digit code to</p>
+    <h2 class="auth-title">{{ _('Enter the code') }}</h2>
+    <p class="auth-subtitle tight">{{ _('We sent a 6-digit code to') }}</p>
     <p id="otpEmailDisplay" class="auth-emphasis"></p>
 
     <div id="otpError" class="auth-error-box"></div>
@@ -218,17 +224,17 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
       </div>
 
       <p class="auth-timer-text">
-        Code expires in <span id="otpTimer" class="auth-timer-value">5:00</span>
+        {{ _('Code expires in') }} <span id="otpTimer" class="auth-timer-value">5:00</span>
       </p>
-      <button type="submit" id="otpSubmit" class="auth-submit-btn auth-otp-verify">Verify</button>
+      <button type="submit" id="otpSubmit" class="auth-submit-btn auth-otp-verify">{{ _('Verify') }}</button>
       <button id="resendOtpBtn" data-on-click='[["resendOTP"]]' class="auth-resend-btn">
-        Resend code
+        {{ _('Resend code') }}
       </button>
 
       <input type="hidden" name="otp" id="otpHidden">
     </form>
 
-    <p style="font-size:12px;color:#9ca3af;margin-top:16px">Didn't get a code? Check your Spam folder.</p>
+    <p style="font-size:12px;color:#9ca3af;margin-top:16px">{{ _('Didn\'t get a code? Check your Spam folder.') }}</p>
   </div>
 </div>
 
@@ -241,25 +247,25 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
 
     <!-- Step 1: Email -->
     <div id="fStep1">
-      <h2 class="auth-title">Forgot Password</h2>
-      <p class="auth-subtitle">Enter your email and we'll send you a 6-digit code.</p>
+      <h2 class="auth-title">{{ _('Forgot Password') }}</h2>
+      <p class="auth-subtitle">{{ _('Enter your email and we\'ll send you a 6-digit code.') }}</p>
       <div id="fStep1Error" class="auth-error-box"></div>
       <div class="auth-field spacious">
-        <label class="auth-label">Email</label>
-        <input type="email" id="forgotEmail" placeholder="your@email.com" autocomplete="email" class="auth-input plain">
+        <label class="auth-label">{{ _('Email') }}</label>
+        <input type="email" id="forgotEmail" placeholder="{{ _('your@email.com') }}" autocomplete="email" class="auth-input plain">
       </div>
       <button data-on-click='[["forgotSendOTP","$this"]]' class="auth-submit-btn">
-        Send code
+        {{ _('Send code') }}
       </button>
       <p class="auth-footer-text tight">
-        <a href="#" data-on-click='[["closeForgotModal"],["openLoginModal"],["!prevent"]]' class="auth-back-link">← Back to login</a>
+        <a href="#" data-on-click='[["closeForgotModal"],["openLoginModal"],["!prevent"]]' class="auth-back-link">{{ _('← Back to login') }}</a>
       </p>
     </div>
 
     <!-- Step 2: OTP -->
     <div id="fStep2" style="display:none">
-      <h2 class="auth-title">Enter the code</h2>
-      <p class="auth-subtitle tighter">We sent a code to</p>
+      <h2 class="auth-title">{{ _('Enter the code') }}</h2>
+      <p class="auth-subtitle tighter">{{ _('We sent a code to') }}</p>
       <p id="fStep2Email" class="auth-emphasis"></p>
       <div id="fStep2Error" class="auth-error-box"></div>
       <div class="auth-otp-row tight">
@@ -271,27 +277,27 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
         <input type="text" maxlength="1" class="fotp" data-on-input='[["fotpNext","$this"]]' data-on-keydown='[["fotpPrev","$event","$this"]]'>
       </div>
       <p class="auth-timer-text center">
-        Code expires in <span id="forgotTimer" class="auth-timer-value">5:00</span>
+        {{ _('Code expires in') }} <span id="forgotTimer" class="auth-timer-value">5:00</span>
       </p>
       <div class="auth-resend-wrap">
         <button id="forgotResendBtn" data-on-click='[["forgotResend"]]' class="auth-resend-btn">
-          Resend code
+          {{ _('Resend code') }}
         </button>
       </div>
     </div>
 
     <!-- Step 3: New password -->
     <div id="fStep3" style="display:none">
-      <h2 class="auth-title">New Password</h2>
-      <p class="auth-subtitle">Enter and confirm your new password.</p>
+      <h2 class="auth-title">{{ _('New Password') }}</h2>
+      <p class="auth-subtitle">{{ _('Enter and confirm your new password.') }}</p>
       <div id="fStep3Error" class="auth-error-box"></div>
       <div class="auth-field">
         <div class="auth-label-row">
-          <label class="auth-label">New password</label>
+          <label class="auth-label">{{ _('New password') }}</label>
           <span id="fStrLabel" class="auth-strength-label" style="float:none"></span>
         </div>
         <div class="auth-input-wrap">
-          <input type="password" id="fNewPass" name="new-password-field" placeholder="Minimum 6 characters" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore
+          <input type="password" id="fNewPass" name="new-password-field" placeholder="{{ _('Minimum 6 characters') }}" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore
                  data-on-input='[["fCheckStr","$value"]]' class="auth-input has-eye plain">
           <button type="button" data-on-click='[["fToggle","fNewPass","fIcon1"]]' class="auth-eye-btn">
             <i class="fa-solid fa-eye" id="fIcon1"></i>
@@ -304,9 +310,9 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
         </div>
       </div>
       <div class="auth-field spacious">
-        <label class="auth-label">Confirm password</label>
+        <label class="auth-label">{{ _('Confirm password') }}</label>
         <div class="auth-input-wrap">
-          <input type="password" id="fConfPass" name="confirm-new-password-field" placeholder="Repeat password" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore
+          <input type="password" id="fConfPass" name="confirm-new-password-field" placeholder="{{ _('Repeat password') }}" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore
                  data-on-input='[["fCheckMatch"]]' class="auth-input has-eye plain">
           <button type="button" data-on-click='[["fToggle","fConfPass","fIcon2"]]' class="auth-eye-btn">
             <i class="fa-solid fa-eye" id="fIcon2"></i>
@@ -315,7 +321,7 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
         <p id="fMatchMsg" style="font-size:12px;margin-top:4px;display:none"></p>
       </div>
       <button data-on-click='[["forgotSubmitPass"]]' class="auth-submit-btn">
-        Change password
+        {{ _('Change password') }}
       </button>
     </div>
   </div>
@@ -329,14 +335,14 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
 <div id="termsModal" class="legal-overlay">
     <div class="legal-panel">
         <div class="legal-header">
-            <h2 class="legal-title">Terms and Conditions</h2>
+            <h2 class="legal-title">{{ _('Terms and Conditions') }}</h2>
             <button data-on-click='[["@style","#termsModal","display","none"]]' class="legal-close-btn">✕</button>
         </div>
         <div class="legal-body">
             {% include 'legal/_terms_body.html' %}
         </div>
         <div class="legal-footer">
-            <button data-on-click='[["@style","#termsModal","display","none"]]' class="legal-close-action">Close</button>
+            <button data-on-click='[["@style","#termsModal","display","none"]]' class="legal-close-action">{{ _('Close') }}</button>
         </div>
     </div>
 </div>
@@ -345,14 +351,14 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
 <div id="privacyModal" class="legal-overlay">
     <div class="legal-panel">
         <div class="legal-header">
-            <h2 class="legal-title">Privacy Policy</h2>
+            <h2 class="legal-title">{{ _('Privacy Policy') }}</h2>
             <button data-on-click='[["@style","#privacyModal","display","none"]]' class="legal-close-btn">✕</button>
         </div>
         <div class="legal-body">
             {% include 'legal/_privacy_body.html' %}
         </div>
         <div class="legal-footer">
-            <button data-on-click='[["@style","#privacyModal","display","none"]]' class="legal-close-action">Close</button>
+            <button data-on-click='[["@style","#privacyModal","display","none"]]' class="legal-close-action">{{ _('Close') }}</button>
         </div>
     </div>
 </div>

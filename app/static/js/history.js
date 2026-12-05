@@ -6,7 +6,7 @@ document.querySelectorAll('.history-id-copy').forEach(el => {
         const text = this.dataset.copy;
         navigator.clipboard.writeText(text).then(() => {
             const original = this.textContent;
-            this.textContent = '✓ Copied';
+            this.textContent = t('✓ Copied');
             this.classList.add('history-id-copied');
             setTimeout(() => {
                 this.textContent = original;

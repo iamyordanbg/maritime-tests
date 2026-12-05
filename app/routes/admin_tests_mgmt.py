@@ -231,16 +231,17 @@ from app.utils.images import inject_images, save_test_images, copy_test_images
 
 
 from app.services.test_levels import expand_levels, apply_level_choice, invalid_levels
+from app.services.administration import is_valid as is_valid_administration
 from app.services.tonnage import is_valid_choice as is_valid_tonnage, expand_tonnages, TONNAGES, TONNAGE_CHOICES
 
 
-def create_tests_for_levels(title, category, level, questions, images, tonnage):
+def create_tests_for_levels(title, category, level, questions, images, tonnage, administration):
     """Създава по един Test за всяка реална комбинация ниво × тонаж (комбинирана опция -> няколко) и записва снимките им."""
     combos = [(lv, tn) for lv in expand_levels(level) for tn in expand_tonnages(tonnage)]
     levels = [lv for lv, _tn in combos]
     tests = []
     for lv, tn in combos:
-        test = Test(title=title, category=category, level=lv, tonnage=tn,
+        test = Test(title=title, category=category, level=lv, tonnage=tn, administration=administration,
                     questions_json=json.dumps(questions, ensure_ascii=False),
                     question_count=len(questions), is_demo=False,
                     questions_at_upload=len(questions),
@@ -284,7 +285,7 @@ def force_upload():
     ]
     questions = json.loads(pending['questions_json'])
     created = create_tests_for_levels(new_title, pending['category'], pending['level'],
-                                      questions, images_to_save, pending['tonnage'])
+                                      questions, images_to_save, pending['tonnage'], pending['administration'])
     session.pop('pending_upload', None)
     return jsonify({'success': True, 'title': new_title, 'total': pending['question_count'],
                     'tests_created': len(created), 'levels': [c['level'] for c in created],
@@ -321,7 +322,7 @@ def preview_upload():
         except OSError: pass
 
 
-def upload_sheets(filepath, sheets, title, category, level, tonnage):
+def upload_sheets(filepath, sheets, title, category, level, tonnage, administration):
     """Няколко листа от един файл -> по един тест на лист ('<заглавие> - <лист>'; заето заглавие получава (n))."""
     from app.services.test_import_images import collect_images, unreadable_pictures
     from app.services.sheet_import import sheet_names, sheet_title, free_title
@@ -337,7 +338,7 @@ def upload_sheets(filepath, sheets, title, category, level, tonnage):
                 continue
             images = collect_images(questions)
             final = free_title(sheet_title(title, names[i], True), lambda t: Test.query.filter_by(title=t).first() is not None)
-            created = create_tests_for_levels(final, category, level, questions, images, tonnage)
+            created = create_tests_for_levels(final, category, level, questions, images, tonnage, administration)
             tests.append({'title': final, 'sheet': names[i], 'total': len(questions),
                           'images_expected': len(images) * len(created),
                           'images_saved': sum(c['images_saved'] for c in created),
@@ -361,11 +362,14 @@ def upload_test():
     category = request.form.get('category', 'deck')
     level = request.form.get('level', 'Operational Level')
     tonnage = request.form.get('tonnage')
+    administration = request.form.get('administration')
 
     if not file:
         return jsonify({'error': 'No file'}), 400
     if not is_valid_tonnage(tonnage):
         return jsonify({'error': 'Choose the vessel tonnage (500 GT or more / Up to 500 GT / both)'}), 400
+    if not is_valid_administration(administration):
+        return jsonify({'error': 'Choose the administration of the test'}), 400
     if invalid_levels(level):
         return jsonify({'error': f'Unknown level: {level}'}), 400
 
@@ -386,7 +390,7 @@ def upload_test():
             from app.services.sheet_import import sheet_names
             if len(sheet_names(filepath)) > 1:
                 return upload_sheets(filepath, sheets, title or os.path.splitext(filename)[0],
-                                     category, level, tonnage)
+                                     category, level, tonnage, administration)
         print(f"UPLOAD: Starting parse of {filename}, size={os.path.getsize(filepath)} bytes")
         questions = parse_xls_colors(filepath, sheets[0] if sheets else None)
         print(f"UPLOAD: Parsed {len(questions)} questions")
@@ -417,6 +421,7 @@ def upload_test():
                     'category': category,
                     'level': level,
                     'tonnage': tonnage,
+                    'administration': administration,
                     'title': final_title,
                     'images': images_to_save,
                     'images_unreadable': unreadable,
@@ -442,6 +447,7 @@ def upload_test():
                     'category': category,
                     'level': level,
                     'tonnage': tonnage,
+                    'administration': administration,
                     'question_count': len(questions)
                 }
                 os.remove(filepath)
@@ -453,7 +459,7 @@ def upload_test():
                     idx += 1
                 final_title = f"{final_title} ({idx})" 
 
-        created = create_tests_for_levels(final_title, category, level, questions, images_to_save, tonnage)
+        created = create_tests_for_levels(final_title, category, level, questions, images_to_save, tonnage, administration)
         os.remove(filepath)
         images_saved = sum(c['images_saved'] for c in created)
 

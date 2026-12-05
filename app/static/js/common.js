@@ -31,8 +31,8 @@ async function deleteAccount(btnId) {
         window.location.href = '/';
     } else {
         btn.disabled = false;
-        btn.textContent = 'Delete';
-        alert(d.message || 'Error');
+        btn.textContent = t('Delete');
+        alert(d.message || t('Error'));
     }
 }
 
@@ -57,7 +57,7 @@ function goToNextMistake(containerId, boxSelector) {
 
 // Изтриване на резултат (админ). redirectUrl — накъде след успех; без него страницата се презарежда.
 async function deleteResult(id, redirectUrl) {
-    if (!confirm('Delete this result?')) return;
+    if (!confirm(t('Delete this result?'))) return;
     const res = await fetch(`/admin/results/${id}/delete`, { method: 'POST' });
     const data = await res.json();
     if (!data.success) return;

@@ -1,0 +1,11 @@
+{# Landing images: a WebP version for phones (<=600px) and tablets (<=1024px), the original for laptops/desktops.
+   Same aspect ratio as the original, so object-fit and the lighthouse beam (lighthouse-beam.js) line up unchanged.
+   Files: img/<name>-m.webp (phone), optional img/<name>-t.webp (tablet; phones use -m, tablets fall back to -m when absent). #}
+{% macro responsive_img(name, ext, cls, alt, lazy=True, tablet=False, priority=False) %}
+<picture>
+  {% if tablet %}<source media="(max-width: 600px)" srcset="{{ static_url('img/' ~ name ~ '-m.webp') }}" type="image/webp">
+  <source media="(max-width: 1024px)" srcset="{{ static_url('img/' ~ name ~ '-t.webp') }}" type="image/webp">
+  {% else %}<source media="(max-width: 1024px)" srcset="{{ static_url('img/' ~ name ~ '-m.webp') }}" type="image/webp">
+  {% endif %}<img class="{{ cls }}" src="{{ static_url('img/' ~ name ~ '.' ~ ext) }}" alt="{{ alt }}"{% if lazy %} loading="lazy"{% endif %} decoding="async"{% if priority %} fetchpriority="high"{% endif %}>
+</picture>
+{% endmacro %}

@@ -172,13 +172,26 @@ def google_callback():
 
 @auth.route('/')
 def index():
+    # a visitor who picked English in the language menu gets the English landing (cookie set by js/lang-switch.js)
+    if request.cookies.get('landing_lang') == 'en' and 'user_id' not in session:
+        return redirect(url_for('auth.index_en'))
+    return _landing('bg')
+
+
+@auth.route('/en')
+def index_en():
+    return _landing('en')
+
+
+def _landing(lang):
+    """Landing page in Bulgarian ('/') or English ('/en'); logged-in users go straight to their start page."""
     if 'user_id' in session:
         user = User.query.get(session['user_id'])
         if user:
             redirect_url = post_login_redirect_url(user)
             db.session.commit()
             return redirect(redirect_url)
-    return render_template('landing.html', recaptcha_site_key=RECAPTCHA_SITE_KEY)
+    return render_template('landing.html', recaptcha_site_key=RECAPTCHA_SITE_KEY, lang=lang)
 
 @auth.route('/login', methods=['GET', 'POST'])
 def login():

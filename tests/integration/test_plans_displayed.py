@@ -17,18 +17,18 @@ def _cell(html, plan, row):
 
 def test_landing_shows_the_values_of_plans_py(client):
     html = client.get('/').get_data(as_text=True)
-    assert _cell(html, 'free', 'access') == f"{FREE_PLAN['days']} days"
-    assert _cell(html, 'free', 'tests') == f"{FREE_PLAN['tests_quota']} (Simulator)"
-    assert f"<span>Tests</span><b>{FREE_PLAN['tests_quota']} (Simulator)</b>" in html
-    assert _cell(html, 'basic', 'access') == f"{PLANS['basic']['days']} days"
+    assert _cell(html, 'free', 'access') == f"{FREE_PLAN['days']} дни"
+    assert _cell(html, 'free', 'tests') == f"{FREE_PLAN['tests_quota']} (Симулатор)"
+    assert f"<span>Тестове</span><b>{FREE_PLAN['tests_quota']} (Симулатор)</b>" in html
+    assert _cell(html, 'basic', 'access') == f"{PLANS['basic']['days']} дни"
     assert _cell(html, 'basic', 'tests') == str(PLANS['basic']['tests_quota'])
-    assert _cell(html, 'plus', 'access') == f"{PLANS['plus']['days']} days"
+    assert _cell(html, 'plus', 'access') == f"{PLANS['plus']['days']} дни"
     assert _cell(html, 'plus', 'tests') == str(PLANS['plus']['tests_quota'])
-    assert _cell(html, 'gold', 'access') == f"{PLANS['gold']['valid_days_per_code']} days (per code)"
-    assert _cell(html, 'gold', 'tests') == f"{PLANS['gold']['tests_quota']} / code"
+    assert _cell(html, 'gold', 'access') == f"{PLANS['gold']['valid_days_per_code']} дни (на код)"
+    assert _cell(html, 'gold', 'tests') == f"{PLANS['gold']['tests_quota']} / код"
     # the phone cards (mrow) show the same numbers
-    assert f"<span>Tests</span><b>{PLANS['basic']['tests_quota']}</b>" in html
-    assert f"<span>Access</span><b>{PLANS['basic']['days']} days</b>" in html
+    assert f"<span>Тестове</span><b>{PLANS['basic']['tests_quota']}</b>" in html
+    assert f"<span>Достъп</span><b>{PLANS['basic']['days']} дни</b>" in html
 
 
 def test_upgrade_page_shows_the_values_of_plans_py(client):

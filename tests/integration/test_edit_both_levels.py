@@ -8,7 +8,7 @@ from tests.integration.test_option_images import _xlsx, _login_admin
 
 def _make(c, title):
     r = c.post('/admin/tests/upload', data={'file': (_xlsx(), 'x.xlsx'), 'title': title, 'category': 'deck',
-                                            'level': 'Rating Level', 'tonnage': 'over_500'}, content_type='multipart/form-data')
+                                            'level': 'Rating Level', 'tonnage': 'over_500', 'administration': 'BG'}, content_type='multipart/form-data')
     assert r.status_code == 200 and r.get_json()['success']
     return Test.query.filter_by(title=title).one()
 

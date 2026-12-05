@@ -145,12 +145,11 @@ function renderQuestion(idx, keepScroll) {
     // Главното число показва РЕАЛНИЯ номер на въпроса от банката с
     // въпроси на теста (q.id), не поредната позиция в текущата сесия -
     // важно за Mix/Simulator, където въпросите се подават разбъркано.
-    // questionCounter ("X / Y" в хедъра) остава поредно - той е progress
-    // индикатор ("на кой по ред въпрос си"), различна цел от идентичността
-    // на самия въпрос.
     document.getElementById('qNumber').textContent = `#${q.id}.`;
     document.getElementById('qText').textContent = q.question;
-    document.getElementById('questionCounter').textContent = `${idx + 1} / ${totalQuestions}`;
+    // Брояч в хедъра (questionCounter): колко въпроса са ОТГОВОРЕНИ от колко (както "Answered" в Test/Mix/Mistakes),
+    // не на кой по ред въпрос си в момента. END EXAM не се променя.
+    document.getElementById('questionCounter').textContent = `${Object.keys(answers).length} / ${totalQuestions}`;
 
     // Progress бар
     const pct = ((idx) / totalQuestions) * 100;
@@ -368,7 +367,7 @@ async function finishExam() {
 
         if (data.error) {
             examFinished = false;
-            alert(data.message || 'An error occurred while submitting the test. Please try again.');
+            alert(data.message || t('An error occurred while submitting the test. Please try again.'));
             return;
         }
 
@@ -392,12 +391,12 @@ async function finishExam() {
         if (examPassed) {
             icon.className = 'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto bg-emerald-500/20 border border-emerald-500/30';
             icon.innerHTML = '<i class="fa-solid fa-trophy text-emerald-400"></i>';
-            title.textContent = 'PASSED';
+            title.textContent = t('PASSED');
             title.className = 'text-xl font-black text-emerald-400';
         } else {
             icon.className = 'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto bg-red-500/20 border border-red-500/30';
             icon.innerHTML = '<i class="fa-solid fa-anchor text-red-400"></i>';
-            title.textContent = 'FAILED';
+            title.textContent = t('FAILED');
             title.className = 'text-xl font-black text-red-400';
         }
 
@@ -412,7 +411,7 @@ async function finishExam() {
                 <span class="text-slate-500">Skipped: ${skipped}</span>
             </p>
             <p class="text-slate-500">Time: ${String(mUsed).padStart(2,'0')}:${String(sUsed).padStart(2,'0')} minutes</p>
-            <p class="text-[10px] text-slate-600 mt-1">Minimum 90% to pass</p>
+            <p class="text-[10px] text-slate-600 mt-1">${t('Minimum 90% to pass')}</p>
         `;
 
         document.getElementById('resultModal').classList.remove('hidden');

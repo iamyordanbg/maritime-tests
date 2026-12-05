@@ -57,6 +57,15 @@ def create_app(config_name=None):
     from app.services.review_persona import public_picture_url
     app.jinja_env.globals['review_picture'] = public_picture_url   # the photo shown with a review (admin list)
 
+    from app.services.i18n import translate as _translate, current_lang as _current_lang
+    app.jinja_env.globals['_'] = _translate                # {{ _('English text') }} -> the interface language (services/i18n.py)
+    app.jinja_env.globals['ui_lang'] = _current_lang
+    from app.services.i18n import js_texts as _js_texts
+    from app.services.administration import used_codes as _administration_codes, ADMINISTRATIONS as _ADMINISTRATIONS
+    app.jinja_env.globals['administration_codes'] = _administration_codes   # BG ... of the uploaded tests (the badge on the Maritime card)
+    app.jinja_env.globals['administrations'] = _ADMINISTRATIONS
+    app.jinja_env.globals['i18n_js'] = _js_texts           # window.I18N for static/js/i18n.js       # {{ ui_lang() }} -> 'en' / 'bg'
+
     # Регистрираме blueprints
     register_blueprints(app)
 
@@ -163,8 +172,8 @@ def create_app(config_name=None):
         # billing/plans.html разчита на 'plans' — прави се include от sidebar модала
         # на много страници, не само от /billing/plans route-а, затова трябва да е
         # глобално достъпна, а не подавана ръчно от всеки отделен route.
-        from app.services.plans import PLANS, FREE_PLAN, simulator_summary
-        return dict(plans=PLANS, free_plan=FREE_PLAN, simulator_summary=simulator_summary())
+        from app.services.plans import PLANS, FREE_PLAN, simulator_summary, simulator_summary_bg
+        return dict(plans=PLANS, free_plan=FREE_PLAN, simulator_summary=simulator_summary(), simulator_summary_bg=simulator_summary_bg())
 
     @app.context_processor
     def inject_now_and_usage():

@@ -20,7 +20,7 @@
             </a>
         </header>
 
-    <main class="flex-1 p-5 pt-0 space-y-5 overflow-y-auto h-full">
+    <main class="flex-1 p-5 pt-0 space-y-5 overflow-y-auto h-full adm-page-p">
 
         <!-- Stats -->
         <div class="grid grid-cols-3 gap-4">
@@ -47,8 +47,8 @@
         </div>
 
         <!-- Tests table -->
-        <div class="bg-[#1C2541]/60 border border-slate-700/50 rounded-xl overflow-hidden">
-            <table class="w-full text-[11px]">
+        <div class="bg-[#1C2541]/60 border border-slate-700/50 rounded-xl overflow-hidden adm-tscroll">
+            <table class="adm-cards w-full text-[11px]">
                 <thead>
                     <tr class="border-b border-slate-700/50 bg-slate-800/30">
                         <th class="text-left px-4 py-3 text-slate-400 font-medium">Test</th>
@@ -67,16 +67,16 @@
                             <div class="font-medium text-slate-200">{{ test.title }}</div>
                             <div class="text-slate-600 text-[10px] mt-0.5">#{{ test.id }}</div>
                         </td>
-                        <td class="px-4 py-3">
+                        <td data-label="Department" class="px-4 py-3">
                             {% if test.category == 'deck' %}
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-sky-500/15 text-sky-400">⚓ Deck</span>
                             {% else %}
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/15 text-emerald-400">⚙️ Engine</span>
                             {% endif %}
                         </td>
-                        <td class="px-4 py-3 text-slate-400">{{ test.level }}</td>
-                        <td class="px-4 py-3 text-center text-slate-400">{{ test.question_count }}</td>
-                        <td class="px-4 py-3 text-center">
+                        <td data-label="Level" class="px-4 py-3 text-slate-400">{{ test.level }}</td>
+                        <td data-label="Questions" class="px-4 py-3 text-center text-slate-400">{{ test.question_count }}</td>
+                        <td data-label="Demo" class="px-4 py-3 text-center">
                             <button class="demo-toggle{{ ' is-demo' if test.is_demo else '' }}"
                                 data-testid="{{ test.id }}"
                                 data-demo="{{ 'true' if test.is_demo else 'false' }}"

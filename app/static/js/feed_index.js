@@ -48,7 +48,7 @@ async function openPost(id){
 
 function renderComments(comments){
   const el=document.getElementById('commentsList');
-  if(!comments.length){ el.innerHTML='<p style="font-size:11px;color:#9ca3af;text-align:center;padding:8px 18px">No comments yet</p>'; return; }
+  if(!comments.length){ el.innerHTML='<p style="font-size:11px;color:#9ca3af;text-align:center;padding:8px 18px">' + t('No comments yet') + '</p>'; return; }
   el.innerHTML=comments.map(c=>`
     <div class="comment-item">
       <div class="c-avatar">${c.user[0].toUpperCase()}</div>
@@ -74,7 +74,7 @@ function closeRead(){ document.getElementById('readOverlay').classList.remove('o
 
 function sharePost(title){
   const url=window.location.href;
-  if(navigator.share){ navigator.share({title:title||'MARADTEST News',url}).catch(()=>{}); }
+  if(navigator.share){ navigator.share({title:title||t('MARADTEST News'),url}).catch(()=>{}); }
   else { navigator.clipboard.writeText(url).then(()=>{ const t=document.getElementById('copyToast'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }); }
 }
 
@@ -86,16 +86,16 @@ async function loadAdminPosts(){
   const res=await fetch('/admin/feed/posts'); const posts=await res.json();
   const el=document.getElementById('adminPostsList');
   el.innerHTML=posts.length
-    ? '<p style="font-size:10px;font-weight:700;color:#6b7280;margin-bottom:6px;text-transform:uppercase">Published</p>'+
+    ? '<p style="font-size:10px;font-weight:700;color:#6b7280;margin-bottom:6px;text-transform:uppercase">' + t('Published') + '</p>'+
       posts.map(p=>`<div class="apost-item"><span style="flex:1;color:#374151">${escH(p.title)} <span style="color:#9ca3af">(${p.comments})</span></span><button class="adel-btn" onclick="deletePost(${p.id})">✕</button></div>`).join('')
-    : '<p style="font-size:11px;color:#9ca3af">No posts yet.</p>';
+    : '<p style="font-size:11px;color:#9ca3af">' + t('No posts yet.') + '</p>';
 }
 
 async function submitPost(){
   const title=document.getElementById('pTitle').value.trim();
   const body=document.getElementById('pBody').value.trim();
   const st=document.getElementById('adminStatus');
-  if(!title||!body){ st.textContent='Title and content required.'; st.style.display='block'; return; }
+  if(!title||!body){ st.textContent=t('Title and content required.'); st.style.display='block'; return; }
   st.style.display='none';
   const fd=new FormData(); fd.append('title',title); fd.append('body',body);
   const img=document.getElementById('pImage').files[0]; if(img) fd.append('image',img);
@@ -105,7 +105,7 @@ async function submitPost(){
 }
 
 async function deletePost(id){
-  if(!confirm('Delete this post?')) return;
+  if(!confirm(t('Delete this post?'))) return;
   await fetch('/admin/feed/post/'+id,{method:'DELETE'}); loadAdminPosts(); location.reload();
 }
 

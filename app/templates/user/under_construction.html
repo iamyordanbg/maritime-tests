@@ -18,9 +18,9 @@
                 <h1 class="uc-title">{{ page_title }}</h1>
                 <div class="uc-card">
                     <i class="fa-solid fa-helmet-safety uc-icon"></i>
-                    <p class="uc-heading">Under construction</p>
-                    <p class="uc-text">This section is being built and will be available soon.</p>
-                    <a href="{{ url_for('dashboard.user_dashboard') }}" class="uc-btn">Back to Home</a>
+                    <p class="uc-heading">{{ _('Under construction') }}</p>
+                    <p class="uc-text">{{ _('This section is being built and will be available soon.') }}</p>
+                    <a href="{{ url_for('dashboard.user_dashboard') }}" class="uc-btn">{{ _('Back to Home') }}</a>
                 </div>
             </main>
         </div>

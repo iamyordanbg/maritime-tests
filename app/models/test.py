@@ -15,6 +15,7 @@ class Test(db.Model):
     images_at_upload = db.Column(db.Integer, nullable=True)
     # Тонаж на плавателния съд: 'over_500' / 'up_to_500' (services/tonnage.py). NULL = още не е зададен.
     tonnage = db.Column(db.String(20), nullable=True)
+    administration = db.Column(db.String(10), nullable=True)   # BG ... (services/administration.py): по чии правила е тестът
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_demo = db.Column(db.Boolean, default=False)
     results = db.relationship('TestResult', backref='test', lazy=True)

@@ -23,9 +23,9 @@
             </a>
             <div class="min-w-0 sim-hdr-text">
                 <h1 class="text-[13px] font-black text-white uppercase tracking-wider truncate sim-hdr-title">
-                    {{ test.title }} <span class="sim-hdr-id" style="font-size:10px;font-family:monospace;color:rgba(148,163,184,0.5);text-transform:none;font-weight:500">test #{{ test.id }}</span>
+                    {{ test.title }} <span class="sim-hdr-id" style="font-size:10px;font-family:monospace;color:rgba(148,163,184,0.5);text-transform:none;font-weight:500">{{ _('test #') }}{{ test.id }}</span>
                 </h1>
-                <p class="text-[10px] text-slate-500 truncate"><span class="sim-hdr-info">{{ test.level }} — {{ questions|length }} questions / {{ time_limit }} minutes</span> &nbsp;<span class="font-bold sim-hdr-type" style="color:#34d399"><i class="fa-solid fa-flag-checkered text-[9px]"></i> SIM</span></p>
+                <p class="text-[10px] text-slate-500 truncate"><span class="sim-hdr-info">{{ test.level }} — {{ questions|length }} {{ _('questions /') }} {{ time_limit }} {{ _('minutes') }}</span> &nbsp;<span class="font-bold sim-hdr-type" style="color:#34d399"><i class="fa-solid fa-flag-checkered text-[9px]"></i> {{ _('SIM') }}</span></p>
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0 sim-hdr-right">
@@ -36,19 +36,19 @@
             </div>
             <!-- Progress -->
             <div class="text-center sim-hdr-counter">
-                <span class="text-[10px] text-slate-500 block">Question</span>
-                <span id="questionCounter" class="text-[14px] font-black text-white">1 / {{ questions|length }}</span>
+                <span class="text-[10px] text-slate-500 block">{{ _('Answered') }}</span>
+                <span id="questionCounter" class="text-[14px] font-black text-white">0 / {{ questions|length }}</span>
             </div>
             <!-- Настройки за четене -->
             <div style="position:relative" class="sim-hdr-prefs">
-                <button data-on-click='[["togglePrefsPanel","prefsBtn"]]' id="prefsBtn" title="Reading settings"
+                <button data-on-click='[["togglePrefsPanel","prefsBtn"]]' id="prefsBtn" title="{{ _('Reading settings') }}"
                     class="w-[36px] h-[36px] bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition">
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
                 {% include "layouts/_reading_prefs_panel.html" %}
             </div>
             <!-- Изход -->
-            <a href="{{ url_for('dashboard.user_dashboard') }}" title="Exit"
+            <a href="{{ url_for('dashboard.user_dashboard') }}" title="{{ _('Exit') }}"
                 class="w-[36px] h-[36px] bg-red-500/10 hover:bg-red-500 border border-red-500/30 rounded-lg flex items-center justify-center text-red-400 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-base"></i>
             </a>
@@ -83,7 +83,7 @@
             <!-- Upgrade card after every 10th answer - free plan only (js/upgrade-ad.js). It takes the place of the question, has no
                  button of its own (Back / Continue below go on) and does not change the counter or the dots. -->
             <div id="adInterstitial" style="display:none;margin-top:24px">
-                <p>Advertisement</p>
+                <p>{{ _('Advertisement') }}</p>
                 <div id="adInterstitialBody"></div>
             </div>
 
@@ -109,7 +109,7 @@
 
                 <!-- Question picture: always directly under the question text, on every screen size -->
                 <div id="qImageWrap" class="hidden">
-                    <img id="qImage" src="" alt="Question image" class="q-image rounded-xl border border-slate-700/40 transition" data-on-click='[["toggleLightbox","$src","$this"]]'>
+                    <img id="qImage" src="" alt="{{ _('Question image') }}" class="q-image rounded-xl border border-slate-700/40 transition" data-on-click='[["toggleLightbox","$src","$this"]]'>
                 </div>
 
                     <!-- Разделител между въпроса и отговорите, вътре в СЪЩАТА
@@ -132,7 +132,7 @@
             <div class="flex justify-between items-center" id="navRow">
                 <button data-on-click='[["prevQuestion"]]' id="btnBack"
                     class="flex items-center justify-center gap-2 text-slate-300 hover:text-white font-bold py-2.5 px-6 rounded-xl text-[12px] uppercase tracking-wider transition border border-slate-700/60" style="width:150px">
-                    <i class="fa-solid fa-arrow-left"></i> Back
+                    <i class="fa-solid fa-arrow-left"></i> {{ _('Back') }}
                 </button>
 
                 <div class="flex gap-2">
@@ -142,7 +142,7 @@
 
                 <button data-on-click='[["nextQuestion"]]' id="btnNext"
                     class="flex items-center justify-center gap-2 text-white font-bold py-2.5 px-6 rounded-xl text-[12px] uppercase tracking-wider transition border border-slate-700/60" style="width:150px">
-                    Continue <i class="fa-solid fa-arrow-right"></i>
+                    {{ _('Continue') }} <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </div>
 
@@ -153,7 +153,7 @@
             <div id="finishWrap" style="display:block" class="text-center pt-3">
                 <button id="finishExamBtn" data-on-click='[["finishExam"]]'
                     class="font-black py-3 px-10 rounded-xl text-[13px] uppercase tracking-wider transition shadow-md">
-                    End Exam
+                    {{ _('End Exam') }}
                 </button>
             </div>
         </div>
@@ -168,19 +168,19 @@
             <a href="{{ url_for('dashboard.user_dashboard') }}" class="text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-arrow-left text-xl" id="backArrowIcon"></i>
             </a>
-            <h1 class="text-[13px] font-black text-white uppercase tracking-wider">Review</h1>
+            <h1 class="text-[13px] font-black text-white uppercase tracking-wider">{{ _('Review') }}</h1>
         </div>
         <div class="flex items-center gap-2">
             <!-- Бутон за директно отиване до 1-вата грешка - вместо ръчно
                  скролване през целия review списък. goToNextMistake() е
                  дефинирана по-долу, до reviewAnswers(). -->
-            <button data-on-click='[["goToNextMistake","fullReviewContainer",".qbox_review"]]' id="frMistakeBtn" title="Go to first mistake"
+            <button data-on-click='[["goToNextMistake","fullReviewContainer",".qbox_review"]]' id="frMistakeBtn" title="{{ _('Go to first mistake') }}"
                 class="w-[36px] h-[36px] bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-circle-exclamation text-base"></i>
             </button>
             <!-- Настройки за четене - същия #prefsPanel, споделен с решаването
                  на теста (togglePrefsPanel/applyPrefs вече дефинирани по-долу) -->
-            <button data-on-click='[["togglePrefsPanel","frPrefsBtn"]]' id="frPrefsBtn" title="Reading settings"
+            <button data-on-click='[["togglePrefsPanel","frPrefsBtn"]]' id="frPrefsBtn" title="{{ _('Reading settings') }}"
                 class="w-[36px] h-[36px] bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-bars text-base"></i>
             </button>
@@ -203,11 +203,11 @@
         <div class="flex gap-2 justify-center pt-2" id="resultActions">
             <a href="{{ url_for('dashboard.user_dashboard') }}"
                 class="bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-2.5 px-5 rounded-xl text-[11px] uppercase tracking-wider transition">
-                <i class="fa-solid fa-arrow-left mr-1"></i> Back
+                <i class="fa-solid fa-arrow-left mr-1"></i> {{ _('Back') }}
             </a>
             <a href="#" id="simViewResultBtn"
                 class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 px-5 rounded-xl text-[11px] uppercase tracking-wider transition">
-                <i class="fa-solid fa-eye mr-1"></i> Review
+                <i class="fa-solid fa-eye mr-1"></i> {{ _('Review') }}
             </a>
         </div>
     </div>

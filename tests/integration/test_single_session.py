@@ -130,7 +130,7 @@ def test_privacy_tab_has_the_sign_out_all_button(device, db, basic_user):
 
 def test_landing_has_the_replaced_popup(client):
     html = client.get('/').get_data(as_text=True)
-    assert 'id="deviceNoticeModal"' in html and 'Sign out of all devices' in html and 'change your password' in html
+    assert 'id="deviceNoticeModal"' in html and 'Sign out of all devices' in html and 'смени паролата си' in html
 
 
 def test_library_popup_mentions_the_device_rule(device, db, basic_user):
