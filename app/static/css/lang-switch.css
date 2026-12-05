@@ -11,6 +11,14 @@
 .lang-opt:hover .lang-flag,.lang-opt:focus-visible .lang-flag{transform:scale(1.12)}
 .lang-opt.on{display:none}  /* the flag of the current language is the button itself */
 
+/* phones/tablets (the header with the menu button): initials instead of the flag, no frames */
+.lang-code{display:none}
+@media (max-width:900px){
+  .lang-flag{display:none}
+  .lang-code{display:block;font-size:15px;font-weight:700;letter-spacing:.06em;color:#fff;line-height:1}
+  .lang-opt:hover .lang-code,.lang-opt:focus-visible .lang-code{color:#e8a020}
+}
+
 /* inside the landing header: logo left, the rest pushed to the right edge */
 .topbar .nav-logo{margin-right:auto}
 .topbar .lang-pick{margin-left:12px}

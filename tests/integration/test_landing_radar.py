@@ -328,3 +328,11 @@ def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
 def test_bulgarian_landing_has_exactly_one_h1(client):
     bg = client.get('/').get_data(as_text=True)
     assert bg.count('<h1') == 1 and '<h2 class="cmp-h1">Избери плана' in bg
+
+
+def test_language_picker_has_initials_for_phones(client):
+    for path, cur, other in (('/', 'BG', 'EN'), ('/en', 'EN', 'BG')):
+        head = client.get(path).get_data(as_text=True).split('<header')[1].split('</header>')[0]
+        assert head.count('class="lang-code"') == 3 and '>%s</span>' % cur in head and '>%s</span>' % other in head
+    css = open('app/static/css/lang-switch.css').read()
+    assert '.lang-flag{display:none}' in css and 'max-width:900px' in css
