@@ -46,7 +46,7 @@ def test_upload_saves_images_with_cyrillic_filename(db, admin_user, app):
     try:
         with open(PDF, 'rb') as f:
             r = c.post('/admin/tests/upload', data={'file': (f, 'Тест.pdf'), 'title': 'PdfT', 'category': 'deck', 'level': 'Operational Level',
-                                                    'tonnage': 'over_500'}, content_type='multipart/form-data')
+                                                    'tonnage': 'over_500', 'administration': 'BG'}, content_type='multipart/form-data')
         d = r.get_json()
         assert r.status_code == 200 and d['total'] == 5 and d['images_expected'] == d['images_saved'] == 2
         t = Test.query.filter_by(title='PdfT').one()
@@ -61,7 +61,7 @@ def test_upload_saves_images_with_cyrillic_filename(db, admin_user, app):
 def test_upload_rejects_other_types_and_scanned_pdf(db, admin_user, app, tmp_path):
     import io
     c = _login_admin(app, admin_user)
-    base = {'title': 'Bad', 'category': 'deck', 'level': 'Operational Level', 'tonnage': 'over_500'}
+    base = {'title': 'Bad', 'category': 'deck', 'level': 'Operational Level', 'tonnage': 'over_500', 'administration': 'BG'}
     r = c.post('/admin/tests/upload', data={**base, 'file': (io.BytesIO(b'x'), 'a.txt')}, content_type='multipart/form-data')
     assert r.status_code == 400
     r = c.post('/admin/tests/upload', data={**base, 'file': (io.BytesIO(b'%PDF-1.4 broken'), 'a.pdf')}, content_type='multipart/form-data')

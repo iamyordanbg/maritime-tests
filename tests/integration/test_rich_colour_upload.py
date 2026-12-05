@@ -9,7 +9,7 @@ from tests.unit.test_xlsx_rich import _book
 
 def _post(c, url, path, **form):
     with open(path, 'rb') as f:
-        return c.post(url, data={'file': (f, 'F4.xlsx'), 'tonnage': 'over_500', **form}, content_type='multipart/form-data')
+        return c.post(url, data={'file': (f, 'F4.xlsx'), 'tonnage': 'over_500', 'administration': 'BG', **form}, content_type='multipart/form-data')
 
 
 def test_preview_and_upload_of_rich_colour_file_with_family_34(db, admin_user, app):

@@ -221,6 +221,13 @@
             </select>
         </div>
 
+        <div class="text-[10px]">
+            <label class="text-slate-400 block mb-1">Administration:</label>
+            <select id="uploadAdministration" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-[#34d399]">
+                {% for code, label in administrations.items() %}<option value="{{ code }}"{% if loop.first %} selected{% endif %}>{{ code }} — {{ label }}</option>{% endfor %}
+            </select>
+        </div>
+
         <input type="hidden" id="uploadCategory">
 
         <div id="dropZone"

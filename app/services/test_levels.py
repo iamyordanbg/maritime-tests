@@ -39,7 +39,7 @@ def apply_level_choice(test, level, tonnage=None):
             continue
         copy = Test(title=test.title, category=test.category, level=lv,
                     questions_json=test.questions_json, question_count=test.question_count,
-                    questions_at_upload=test.questions_at_upload, images_at_upload=test.images_at_upload, tonnage=tn,
+                    questions_at_upload=test.questions_at_upload, images_at_upload=test.images_at_upload, tonnage=tn, administration=test.administration,
                     is_demo=test.is_demo)      # копие на демо тест е демо и то — демото излиза и за двата тонажа/нива
         db.session.add(copy)
         db.session.commit()

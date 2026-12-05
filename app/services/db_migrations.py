@@ -357,6 +357,16 @@ def migrate_db(app):
                     except Exception:
                         pass
 
+            # administration the test belongs to (services/administration.py): all existing tests are Bulgarian -> set once, explicitly
+            if 'administration' not in test_cols:
+                with db.engine.connect() as conn:
+                    try:
+                        conn.execute(text('ALTER TABLE test ADD COLUMN administration VARCHAR(10)'))
+                        conn.execute(text("UPDATE test SET administration = 'BG' WHERE administration IS NULL"))
+                        conn.commit()
+                    except Exception:
+                        pass
+
             # account deletion = anonymisation (services/account_deletion.py)
             if 'deleted_at' not in user_cols_sessions:
                 with db.engine.connect() as conn:

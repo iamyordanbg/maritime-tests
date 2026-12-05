@@ -54,7 +54,7 @@ def test_existing_user_can_still_log_in_when_paused(db, basic_user, client, paus
 def test_upload_and_edit_refuse_an_unknown_level(db, admin_user, app):
     c = _login_admin(app, admin_user)
     r = c.post('/admin/tests/upload', data={'file': (_xlsx(), 'x.xlsx'), 'title': 'LvlX', 'category': 'deck',
-                                            'level': 'Captain Level', 'tonnage': 'over_500'},
+                                            'level': 'Captain Level', 'tonnage': 'over_500', 'administration': 'BG'},
                content_type='multipart/form-data')
     assert r.status_code == 400 and Test.query.filter_by(title='LvlX').count() == 0
 

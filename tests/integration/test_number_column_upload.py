@@ -95,7 +95,7 @@ def test_correct_answers_by_colour_and_nothing_is_missing():
 
 def _post(c, url, path, **form):
     with open(path, 'rb') as f:
-        return c.post(url, data={'file': (f, 'F-3_ENG_0.xlsx'), 'tonnage': 'over_500', **form}, content_type='multipart/form-data')
+        return c.post(url, data={'file': (f, 'F-3_ENG_0.xlsx'), 'tonnage': 'over_500', 'administration': 'BG', **form}, content_type='multipart/form-data')
 
 
 def test_end_to_end_preview_upload_and_saved_questions(db, admin_user, app, tmp_path, monkeypatch):

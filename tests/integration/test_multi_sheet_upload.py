@@ -33,7 +33,7 @@ def _book(tmp_path):
 
 def _post(c, url, path, **form):
     with open(path, 'rb') as f:
-        return c.post(url, data={'file': (f, path.name), 'tonnage': 'over_500', **form}, content_type='multipart/form-data')
+        return c.post(url, data={'file': (f, path.name), 'tonnage': 'over_500', 'administration': 'BG', **form}, content_type='multipart/form-data')
 
 
 def test_preview_lists_every_sheet_with_its_own_counts(db, admin_user, app, tmp_path):

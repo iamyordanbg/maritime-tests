@@ -1,21 +1,5 @@
 /* app/static/css/dept-country.css
-   Country mark in the top-right corner of the demo cards: a waving Bulgarian flag on the Maritime card. */
+   Administration badge in the top-right corner of the Maritime card (layouts/_tonnage_flow.html): the initials (BG ...) of the
+   administration the tests belong to. Static: no animation, not clickable, no language switching. Colour = the card's ship icon. */
 .dept-btn { position: relative; }
-.dept-flag { position: absolute; top: 12px; right: 12px; width: 36px; height: 24px; overflow: visible; border-radius: 2px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45)); }
-.dept-flag-col { animation: dept-flag-wave 2.2s ease-in-out infinite; }
-.dept-flag-col:nth-child(2) { animation-delay: -0.15s; }
-.dept-flag-col:nth-child(3) { animation-delay: -0.3s; }
-.dept-flag-col:nth-child(4) { animation-delay: -0.45s; }
-.dept-flag-col:nth-child(5) { animation-delay: -0.6s; }
-.dept-flag-col:nth-child(6) { animation-delay: -0.75s; }
-.dept-flag-col:nth-child(7) { animation-delay: -0.9s; }
-.dept-flag-col:nth-child(8) { animation-delay: -1.05s; }
-.dept-flag-col:nth-child(9) { animation-delay: -1.2s; }
-.dept-flag-col:nth-child(10) { animation-delay: -1.35s; }
-.dept-flag-col:nth-child(11) { animation-delay: -1.5s; }
-.dept-flag-col:nth-child(12) { animation-delay: -1.65s; }
-@keyframes dept-flag-wave {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(1.2px); }
-}
-@media (prefers-reduced-motion: reduce) { .dept-flag-col { animation: none; } }
+.dept-badge { position: absolute; top: 12px; right: 12px; color: #439EB2; font-size: 14px; font-weight: 700; letter-spacing: .06em; line-height: 1; pointer-events: none; user-select: none; }

@@ -61,6 +61,9 @@ def create_app(config_name=None):
     app.jinja_env.globals['_'] = _translate                # {{ _('English text') }} -> the interface language (services/i18n.py)
     app.jinja_env.globals['ui_lang'] = _current_lang
     from app.services.i18n import js_texts as _js_texts
+    from app.services.administration import used_codes as _administration_codes, ADMINISTRATIONS as _ADMINISTRATIONS
+    app.jinja_env.globals['administration_codes'] = _administration_codes   # BG ... of the uploaded tests (the badge on the Maritime card)
+    app.jinja_env.globals['administrations'] = _ADMINISTRATIONS
     app.jinja_env.globals['i18n_js'] = _js_texts           # window.I18N for static/js/i18n.js       # {{ ui_lang() }} -> 'en' / 'bg'
 
     # Регистрираме blueprints

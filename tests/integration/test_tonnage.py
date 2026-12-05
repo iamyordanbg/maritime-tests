@@ -7,7 +7,7 @@ from tests.integration.test_option_images import _xlsx, _login_admin
 
 
 def _upload(c, title, **extra):
-    data = {'file': (_xlsx(), 'x.xlsx'), 'title': title, 'category': 'deck', 'level': 'Operational Level', **extra}
+    data = {'file': (_xlsx(), 'x.xlsx'), 'title': title, 'category': 'deck', 'level': 'Operational Level', 'administration': 'BG', **extra}
     return c.post('/admin/tests/upload', data=data, content_type='multipart/form-data')
 
 

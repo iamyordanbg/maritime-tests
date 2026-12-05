@@ -86,9 +86,9 @@ def test_modes_section_sits_between_radar_and_bridge(html):
     assert 'min-height: 180svh' in css and '-0.4' in css      # 180% of the screen height, 40% overlap
 
 
-def test_demo_has_one_flag_and_no_bg_badges(client):
+def test_demo_has_no_waving_flag(client):
     html = client.get('/demo').get_data(as_text=True)
-    assert html.count('class="dept-flag"') == 1
+    assert 'dept-flag' not in html                       # the flag was replaced by the static administration badge
     assert 'dept-country"' not in html
     assert 'Questions from the Bulgarian Maritime Administration for engine command staff' in html
     assert 'dept-country.css' in html

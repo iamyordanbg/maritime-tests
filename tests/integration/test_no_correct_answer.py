@@ -31,7 +31,7 @@ def _cleanup(db, title):
 
 def _upload(c, title):
     return c.post('/admin/tests/upload', data={'file': (_xlsx(), 'x.xlsx'), 'title': title, 'category': 'deck',
-                                               'level': 'Operational Level', 'tonnage': 'over_500'}, content_type='multipart/form-data')
+                                               'level': 'Operational Level', 'tonnage': 'over_500', 'administration': 'BG'}, content_type='multipart/form-data')
 
 
 def test_helpers():

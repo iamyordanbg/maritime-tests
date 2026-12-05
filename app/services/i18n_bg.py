@@ -17,6 +17,7 @@ BG = {
     'Activated by': 'Активиран чрез',
     'Advertisement': 'Реклама',
     'All Mistakes': 'Грешките',
+    'Bulgarian Maritime Administration': 'Българска морска администрация',
     'All Mistakes is locked': 'Всички грешки е заключен',
     'All Mistakes is not active on your account': 'Всички грешки не е активен в акаунта ти',
     'All Mistakes is not included in your plan': 'Всички грешки не е включен в плана ти',
