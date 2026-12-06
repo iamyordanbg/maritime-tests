@@ -263,7 +263,7 @@ def test_landing_is_bulgarian_and_carries_the_search_keywords(client):
     title = html.split('<title>')[1].split('</title>')[0]
     assert title.strip() == 'Тестове за изпити пред Морска администрация'
     h1 = html.split('<h1>')[1].split('</h1>')[0]
-    assert 'Тестове за степен на Морска администрация' in h1 and 'за палуба и машина' in h1
+    assert 'Тестове за изпити пред Морска администрация' in h1 and 'за палуба и машина' in h1
     assert 'правоспособност на море' in html.split('class="faq-intro"')[1].split('</p>')[0]
     hero = html.split('class="hero-sub"')[1].split('</p>')[0]
     assert 'тестове ма' in hero.lower() and 'тестове Морска администрация' in hero and 'Марад тест' in hero
@@ -275,7 +275,7 @@ def test_english_landing_is_kept_at_en_with_a_language_switch(client):
     en = client.get('/en').get_data(as_text=True)
     assert '<html lang="en">' in en and '<html lang="bg">' in bg
     assert 'Maritime Exam Preparation Tests' in en and 'Prepare for your exam' in en and 'Как работи' not in en
-    assert 'Тестове за степен на Морска администрация' not in en.split('<body')[1] and 'faq-intro' not in en
+    assert 'Тестове за изпити пред Морска администрация' not in en.split('<body')[1] and 'faq-intro' not in en
     assert 'href="/en"' in bg and 'href="/"' in en.split('<body')[1]
     for page in (bg, en):
         assert 'hreflang="bg"' in page and 'hreflang="en"' in page and 'hreflang="x-default"' in page
