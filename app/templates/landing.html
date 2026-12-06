@@ -1,6 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% from 'layouts/_seo_meta.html' import seo_meta with context %}
-{% set page_title = 'Тестове въпроси Морска администрация' if lang == 'bg' else 'Maritime Exam Preparation Tests | MARADTEST.COM' %}
+{% set page_title = 'Тестове за изпити пред Морска администрация' if lang == 'bg' else 'Maritime Exam Preparation Tests | MARADTEST.COM' %}
 {% block html_lang %}{{ lang }}{% endblock %}
 {% block title %}{{ page_title }}{% endblock %}
 {% block seo %}{{ seo_meta(page_title, seo_site_description(lang), '/' if lang == 'bg' else '/en', seo_site_jsonld(lang)) }}

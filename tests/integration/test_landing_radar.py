@@ -261,13 +261,13 @@ def test_landing_is_bulgarian_and_carries_the_search_keywords(client):
     html = client.get('/').get_data(as_text=True)
     assert '<html lang="bg">' in html
     title = html.split('<title>')[1].split('</title>')[0]
-    assert title.strip() == 'Тестове въпроси Морска администрация'
+    assert title.strip() == 'Тестове за изпити пред Морска администрация'
     h1 = html.split('<h1>')[1].split('</h1>')[0]
     assert 'Тестове за степен на Морска администрация' in h1 and 'за палуба и машина' in h1
     assert 'правоспособност на море' in html.split('class="faq-intro"')[1].split('</p>')[0]
     hero = html.split('class="hero-sub"')[1].split('</p>')[0]
     assert 'тестове ма' in hero.lower() and 'тестове Морска администрация' in hero and 'Марад тест' in hero
-    assert 'name="description"' in html and 'Тестови въпроси за правоспособност на море' in html.split('name="description"')[1][:300]
+    assert 'name="description"' in html and 'Тестове за степен и тестови въпроси за правоспособност на море' in html.split('name="description"')[1][:300]
 
 
 def test_english_landing_is_kept_at_en_with_a_language_switch(client):
