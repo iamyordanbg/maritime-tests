@@ -63,12 +63,21 @@ function dnrCommentHTML(c, isReply) {
 function dnrMoreCardHTML(p) {
     return `<div class="dnr-card" data-id="${p.id}" data-on-click='[["openDashNewsPost","$num:id"]]'>
         <p class="dnr-card-title${newsTitleClass(p)}">${newsTitleHTML(p)}</p>
-        <p class="dnr-card-text">${dnrEsc(p.body)}</p>
+        <div class="dnr-card-body"><p class="dnr-card-text">${dnrEsc(p.body)}</p><span class="dnr-card-more" hidden>${t('See more')}</span></div>
         ${p.image_url ? `<img class="dnr-card-img" src="${dnrEsc(p.image_url)}" alt="" loading="lazy">` : ''}
         <div class="dnr-card-meta">${newsViewsHTML(p)}<span><i class="fa-regular fa-thumbs-up"></i> ${countText(p.likes)}</span><span><i class="fa-regular fa-comment"></i> ${countText(p.comments)}</span><span><i class="fa-solid fa-share"></i> ${countText(p.shares)}</span><span class="dnr-card-date">${dnrEsc(p.time_ago)}</span></div>
         ${(p.top_comments || []).map(c => `<div class="dnr-card-comment"><b>${dnrEsc(c.user)}</b><p>${dnrEsc(c.body)}</p></div>`).join('')}
     </div>`;
 }
+
+// "See more" ends a card whose text is cut off by the 3-line clamp (hidden when the whole text fits). The card itself opens the post.
+function dnrMarkTruncated() {
+    document.querySelectorAll('#dashNewsBody .dnr-card-text').forEach(p => {
+        const more = p.nextElementSibling;
+        if (more) more.hidden = !(p.scrollHeight > p.clientHeight + 1);
+    });
+}
+window.addEventListener('resize', dnrMarkTruncated);
 
 function dnrSetViewMore(hasMore) {
     const btn = document.getElementById('dnrViewMore');
@@ -101,6 +110,7 @@ function dashNewsSearch(q) {
     const hits = dnr.posts.filter(p => p.title.toLowerCase().includes(needle));
     results.innerHTML = hits.length ? hits.map(dnrMoreCardHTML).join('') : '<p class="dnr-empty">' + t('No posts found') + '</p>';
     wrap.hidden = true; results.hidden = false;
+    dnrMarkTruncated();
     document.getElementById('dashNewsBody').scrollTop = 0;
 }
 
@@ -149,6 +159,7 @@ async function openDashNewsPost(id) {
         </div>
     </article>
     ${others.length ? `<section class="dnr-more"><h3>More news</h3>${others.map(dnrMoreCardHTML).join('')}</section>` : ''}</div><div id="dnrResults" hidden></div>`;
+    dnrMarkTruncated();
     setNewsTitle(document.getElementById('dashNewsTitle'), data);   // the title scrolls with the post (it is the first thing in the body)
     try { await dnrLoadComments(id); } catch (e) { /* comments stay empty; the post itself is shown */ }
 }

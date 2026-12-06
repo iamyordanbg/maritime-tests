@@ -95,6 +95,13 @@
 .dnr-card:last-child { border-bottom: none; }
 .dnr-card-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #e2e8f0; line-height: 1.35; }
 .dnr-card-text { margin: 0 0 8px; font-size: 13px; line-height: 1.5; color: #94a3b8; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dnr-card-body { position: relative; }
+.dnr-card-more {
+    position: absolute; right: 0; bottom: 0; padding-left: 36px; font-size: 13px; line-height: 1.5; font-weight: 600; color: #e8a020;
+    background: linear-gradient(to right, transparent, var(--dnr-bg, #09172C) 28px);
+}
+.dnr-more .dnr-card-more { --dnr-bg: #060e1a; }
+.dnr-card:hover .dnr-card-more { text-decoration: underline; }
 .dnr-card-img { display: block; width: 100%; max-height: 320px; object-fit: contain; background: #09172C; border-radius: 8px; }
 .dnr-card-meta { display: flex; gap: 14px; margin-top: 8px; font-size: 12px; color: #94a3b8; }
 .dnr-card-meta i { margin-right: 3px; }
@@ -122,4 +129,5 @@
     #dashNewsBody { font-size: 17px; line-height: 1.7; }
     .dnr-card-title { font-size: 19px; }
     .dnr-card-text { font-size: 16px; }
+    .dnr-card-more { font-size: 16px; }
 }

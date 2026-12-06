@@ -125,3 +125,13 @@ def test_share_button_copies_the_link_and_shows_a_two_second_notice_under_it():
     assert re.search(r'\.ns-copied \{[^}]*animation: ns-copied 2s', css) and '@keyframes ns-copied' in css
     reader = (ROOT / 'static' / 'js' / 'dash_news_reader.js').read_text(encoding='utf-8')
     assert "document.getElementById('dnrShareBtn'))" in reader
+
+
+def test_reader_cards_end_a_cut_off_text_with_see_more_and_open_the_whole_post():
+    js = (ROOT / 'static' / 'js' / 'dash_news_reader.js').read_text(encoding='utf-8')
+    card = js.split('function dnrMoreCardHTML(p) {', 1)[1].split('\n}\n', 1)[0]
+    assert 'data-on-click=\'[["openDashNewsPost","$num:id"]]\'' in card.split('\n', 2)[0] + card.split('\n', 2)[1]    # the whole card opens the post
+    assert 'class="dnr-card-more" hidden>${t(\'See more\')}' in card
+    assert 'p.scrollHeight > p.clientHeight + 1' in js and js.count('dnrMarkTruncated();') >= 2          # post page + search results
+    css = (ROOT / 'static' / 'css' / 'dash-news-reader.css').read_text(encoding='utf-8')
+    assert re.search(r'\.dnr-card-more \{[^}]*position: absolute; right: 0; bottom: 0', css)
