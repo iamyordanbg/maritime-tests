@@ -261,12 +261,13 @@ def test_landing_is_bulgarian_and_carries_the_search_keywords(client):
     html = client.get('/').get_data(as_text=True)
     assert '<html lang="bg">' in html
     title = html.split('<title>')[1].split('</title>')[0]
-    assert 'Тестове за степен Морска администрация' in title and 'Марад тест' in title
+    assert title.strip() == 'Тестове въпроси Морска администрация'
     h1 = html.split('<h1>')[1].split('</h1>')[0]
-    assert 'Тестове за степен Морска администрация' in h1
+    assert 'Тестове за степен на Морска администрация' in h1 and 'за палуба и машина' in h1
+    assert 'правоспособност на море' in html.split('class="faq-intro"')[1].split('</p>')[0]
     hero = html.split('class="hero-sub"')[1].split('</p>')[0]
     assert 'тестове ма' in hero.lower() and 'тестове Морска администрация' in hero and 'Марад тест' in hero
-    assert 'name="description"' in html and 'Тестове МА' in html.split('name="description"')[1][:300]
+    assert 'name="description"' in html and 'Тестови въпроси за правоспособност на море' in html.split('name="description"')[1][:300]
 
 
 def test_english_landing_is_kept_at_en_with_a_language_switch(client):
@@ -274,7 +275,7 @@ def test_english_landing_is_kept_at_en_with_a_language_switch(client):
     en = client.get('/en').get_data(as_text=True)
     assert '<html lang="en">' in en and '<html lang="bg">' in bg
     assert 'Maritime Exam Preparation Tests' in en and 'Prepare for your exam' in en and 'Как работи' not in en
-    assert 'Тестове за степен Морска администрация' not in en.split('<body')[1]
+    assert 'Тестове за степен на Морска администрация' not in en.split('<body')[1] and 'faq-intro' not in en
     assert 'href="/en"' in bg and 'href="/"' in en.split('<body')[1]
     for page in (bg, en):
         assert 'hreflang="bg"' in page and 'hreflang="en"' in page and 'hreflang="x-default"' in page
@@ -310,7 +311,7 @@ def test_reviews_title_says_users_not_customers(client):
 def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
     import os
     html = client.get('/').get_data(as_text=True)
-    for alt in ('Тестове Морска администрация', 'Тестове за степен', 'Морски тестове', 'Тестове за степен МА', 'Тестове за моряци'):
+    for alt in ('Тестове Морска администрация', 'Тестове за степен', 'Морски тестове', 'Тестове за степен МА', 'Подготовка за правоспособност на море', 'Тестови въпроси за машинна команда'):
         assert 'alt="%s' % alt in html, alt
     assert '<h2 class="radar-slogan">Тестове МА' in html
     # phones/tablets get WebP, laptops keep the original; the lighthouse is one URL (no second ?v= copy)
