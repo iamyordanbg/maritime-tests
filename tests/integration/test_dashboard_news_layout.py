@@ -72,7 +72,7 @@ def test_desktop_reader_has_a_title_search_in_its_header():
     head = js[js.index('<div class="dash-news-modal-head">'):js.index('<div id="dashNewsBody">')]
     assert 'id="dnrSearch"' in head and 'dashNewsSearch' in head and 'dashNewsTitle' not in head
     assert 'function dashNewsSearch' in js and 'title.toLowerCase().includes(needle)' in js
-    css = (root / 'css' / 'dashboard.css').read_text(encoding='utf-8')
+    css = (root / 'css' / 'dash-news-reader.css').read_text(encoding='utf-8')
     assert re.search(r'\.dnr-search-input \{[^}]*height: 40px', css)
 
 
@@ -86,8 +86,42 @@ def test_dashboard_news_title_is_18px_on_every_screen():
 
 
 def test_dashboard_news_modal_image_is_whole_and_uncapped_on_every_screen():
-    css = (Path(__file__).resolve().parents[2] / 'app' / 'static' / 'css' / 'dashboard.css').read_text(encoding='utf-8')
+    css = (Path(__file__).resolve().parents[2] / 'app' / 'static' / 'css' / 'dash-news-reader.css').read_text(encoding='utf-8')
     rule = css.split('.dash-news-modal-img {', 1)[1].split('}', 1)[0]
     assert 'height: auto' in rule and 'max-height: none' in rule and 'object-fit: contain' in rule
     assert '58vh' not in css and 'max-height: 200px; object-fit: cover' not in css
     assert 'max-width: min(95vw, 960px)' in css
+
+
+ROOT = Path(__file__).resolve().parents[2] / 'app'
+
+
+def test_reader_styles_live_only_in_dash_news_reader_css():
+    """Прозорецът за четене на новина има един дом за стила - ползва го и таблото, и админ панелът."""
+    for f in ('dashboard.css', 'dashboard-mobile.css'):
+        css = (ROOT / 'static' / 'css' / f).read_text(encoding='utf-8')
+        assert '.dash-news-modal' not in css and '.dash-news-overlay' not in css and '#dashNewsBody' not in css, f
+    reader = (ROOT / 'static' / 'css' / 'dash-news-reader.css').read_text(encoding='utf-8')
+    assert '.dash-news-modal {' in reader and '.dash-news-overlay {' in reader and '@media (max-width: 767px)' in reader
+    assert 'z-index: 10002' in reader
+
+
+def test_admin_opens_posts_in_the_same_reader_as_users():
+    admin = (ROOT / 'templates' / 'layouts' / 'admin_sidebar.html').read_text(encoding='utf-8')
+    assert 'css/dash-news-reader.css' in admin and 'js/dash_news_reader.js' in admin
+    assert admin.index('js/news_center.js') < admin.index('js/dash_news_reader.js')
+    js = (ROOT / 'static' / 'js' / 'news_center.js').read_text(encoding='utf-8')
+    body = js.split('async function openNewsPost(', 1)[1].split('currentNewsPostId = id;', 1)[0]
+    assert 'isNewsAdmin()' in body and 'openDashNewsPost(id)' in body and 'min-width: 768px' in body
+
+
+def test_share_button_copies_the_link_and_shows_a_two_second_notice_under_it():
+    js = (ROOT / 'static' / 'js' / 'news_center.js').read_text(encoding='utf-8')
+    share = js.split('async function newsSharePost(', 1)[1].split('async function shareNsPost', 1)[0]
+    assert 'navigator.share' not in js                       # no system share sheet with app choices
+    assert 'nsCopyText(url)' in share and 'nsShowCopied(btn, url)' in share
+    assert 'setTimeout(() => tip.remove(), 2000)' in js and 'execCommand' in js        # 2 seconds; copies on plain http too
+    css = (ROOT / 'static' / 'css' / 'news-feed.css').read_text(encoding='utf-8')
+    assert re.search(r'\.ns-copied \{[^}]*animation: ns-copied 2s', css) and '@keyframes ns-copied' in css
+    reader = (ROOT / 'static' / 'js' / 'dash_news_reader.js').read_text(encoding='utf-8')
+    assert "document.getElementById('dnrShareBtn'))" in reader

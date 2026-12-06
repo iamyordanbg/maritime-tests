@@ -35,6 +35,16 @@
     padding: 7px 16px; border-radius: 20px; font-size: 12px; z-index: 99999; border: 1px solid #1c2e50;
 }
 
+/* "Link copied" notice: right under the Share button, 2 seconds, then gone */
+.ns-copied {
+    position: fixed; z-index: 100000; display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: calc(100vw - 16px);
+    background: #09172C; color: #e2e8f0; border: 1px solid #e8a020; border-radius: 12px; padding: 8px 14px; font-size: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45); pointer-events: none; animation: ns-copied 2s ease forwards;
+}
+.ns-copied b { color: #e8a020; font-size: 13px; }
+.ns-copied span { color: #94a3b8; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes ns-copied { 0% { opacity: 0; transform: translateY(-8px); } 12% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; } }
+
 /* One comment (dark inside feed cards, light inside the post view) */
 .nc-cm { display: flex; gap: 8px; margin-bottom: 8px; }
 .nc-cm-avatar {

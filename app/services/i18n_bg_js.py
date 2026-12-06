@@ -161,6 +161,7 @@ BG_JS = {
     'Log in to comment': 'Влез, за да коментираш',
     'Log in to like': 'Влез, за да харесаш',
     '✓ Link copied': '✓ Линкът е копиран',
+    'The link could not be copied': 'Линкът не можа да бъде копиран',
     'Replying to': 'Отговаряш на',
     'The post could not be deleted.': 'Публикацията не можа да се изтрие.',
     'Title and content required.': 'Нужни са заглавие и съдържание.',

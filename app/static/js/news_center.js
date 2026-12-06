@@ -236,15 +236,44 @@ async function toggleNsLike(id) {
     if (post) post.liked = data.liked;
 }
 
-// Shared by the News Center and the desktop reader: share the post link, then count the share once per user.
-// Resolves to the new share total, or null when nothing was shared (cancelled / no clipboard).
-async function newsSharePost(id, title) {
-    const url = window.location.origin + '/dashboard?news=' + id;
+// Copy text to the clipboard. Resolves to true when it worked (modern API, or the old textarea trick on plain http).
+async function nsCopyText(text) {
     try {
-        if (navigator.share) await navigator.share({title: title || '', url});
-        else if (navigator.clipboard) { await navigator.clipboard.writeText(url); nsToast('✓ Link copied'); }
-        else return null;
-    } catch (e) { return null; }
+        if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+    } catch (e) { /* fall through to the textarea copy */ }
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+}
+
+// A small notice right under the Share button for 2 seconds: the link is copied, and which address was copied.
+function nsShowCopied(btn, url) {
+    const old = document.querySelector('.ns-copied');
+    if (old) old.remove();
+    if (!btn) { nsToast(t('✓ Link copied')); return; }
+    const tip = document.createElement('div');
+    tip.className = 'ns-copied';
+    tip.setAttribute('role', 'status');
+    tip.innerHTML = `<b>${ncEscape(t('✓ Link copied'))}</b><span>${ncEscape(url.replace(/^https?:\/\//, ''))}</span>`;
+    document.body.appendChild(tip);
+    const r = btn.getBoundingClientRect();
+    const left = Math.max(8, Math.min(r.left + r.width / 2 - tip.offsetWidth / 2, window.innerWidth - tip.offsetWidth - 8));
+    tip.style.left = left + 'px';
+    tip.style.top = (r.bottom + 8) + 'px';
+    setTimeout(() => tip.remove(), 2000);
+}
+
+// Shared by the News Center and the reader: Share copies the post link (no system share sheet), shows the notice under the
+// button, then counts the share once per user. Resolves to the new share total, or null when nothing was copied.
+async function newsSharePost(id, title, btn) {
+    const url = window.location.origin + '/dashboard?news=' + id;
+    if (!(await nsCopyText(url))) { nsToast(t('The link could not be copied')); return null; }
+    nsShowCopied(btn, url);
     try {
         const res = await fetch('/feed/share/' + id, {method: 'POST'});
         return res.ok ? (await res.json()).shares : null;
@@ -253,7 +282,8 @@ async function newsSharePost(id, title) {
 
 async function shareNsPost(id) {
     const post = (window._newsPosts || []).find(p => p.id === id);
-    const shares = await newsSharePost(id, post ? post.title : '');
+    const btn = document.querySelector(`#ns-card-${id} .ns-btn[data-on-click*="shareNsPost"]`);
+    const shares = await newsSharePost(id, post ? post.title : '', btn);
     if (shares !== null) nsUpdateCount(id, 'shares', shares);
 }
 
@@ -266,6 +296,8 @@ function submitNsComment(id) { return nsPostComment('c', id); }
 
 
 async function openNewsPost(id, scrollToCommentId) {
+    // Admin on a laptop / desktop: the post opens in the same reader the users see (dash_news_reader.js)
+    if (isNewsAdmin() && typeof openDashNewsPost === 'function' && window.matchMedia('(min-width: 768px)').matches) { openDashNewsPost(id); return; }
     currentNewsPostId = id;
     document.getElementById('newsCenterTitle').textContent = 'Post';
     document.getElementById('newsBackBtn').style.display = 'block';

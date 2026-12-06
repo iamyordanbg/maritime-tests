@@ -1,6 +1,7 @@
 {% set collapsed = request.cookies.get('adminSidebarCollapsed', 'false') == 'true' %}
 <link rel="stylesheet" href="{{ static_url('css/admin-sidebar.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/admin-mobile.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/dash-news-reader.css') }}">
 {# Phones: the menu is a slide-in drawer opened by this button (css/admin-mobile.css, js/admin-mobile-nav.js) #}
 <button type="button" id="adminNavBtn" class="adm-nav-btn" data-on-click='[["toggleAdminNav"]]' aria-label="Menu" aria-controls="adminSidebar" aria-expanded="false">
     <i class="fa-solid fa-bars"></i>
@@ -373,6 +374,7 @@
 
 <script src="{{ static_url('js/news_avatar.js') }}"></script>
 <script src="{{ static_url('js/news_center.js') }}"></script>
+<script src="{{ static_url('js/dash_news_reader.js') }}"></script>
 <script src="{{ static_url('js/news_admin.js') }}"></script>
 <script src="{{ static_url('js/avatar.js') }}"></script>
 <script src="{{ static_url('js/admin_sidebar.js') }}"></script>

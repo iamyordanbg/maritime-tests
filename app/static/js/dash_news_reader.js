@@ -154,7 +154,7 @@ async function openDashNewsPost(id) {
 }
 
 async function dashNewsShare(id) {
-    const shares = await newsSharePost(id, document.getElementById('dashNewsTitle').textContent);
+    const shares = await newsSharePost(id, document.getElementById('dashNewsTitle').textContent, document.getElementById('dnrShareBtn'));
     const el = document.getElementById('dnrShareCount');
     if (shares !== null && el && dnr.postId === id) el.textContent = shares;
 }

@@ -65,20 +65,6 @@
     .dash-news-item-meta span { font-size: 15px; color: #94A3B8; white-space: nowrap; }
     .dash-news-item-meta i { font-size: 17px; }
 
-    /* Opened post: full screen, vertical scroll */
-    .dash-news-overlay { align-items: stretch; justify-content: stretch; }
-    .dash-news-modal { width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
-    .dash-news-modal-head { position: static; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; align-items: center; justify-content: flex-start; }
-    #dashNewsTitle { font-size: 18px; margin-right: 0; }
-    .dash-news-modal-close { display: none; }          /* replaced by the Home button */
-    .dash-news-modal-home {
-        display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
-        min-height: 44px; padding: 0 14px; border-radius: 22px; cursor: pointer;
-        background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #E2E8F0; font: 600 14px/1 'Inter', system-ui, sans-serif;
-    }
-    #dashNewsBody { padding: 16px; font-size: 15px; line-height: 1.6; -webkit-overflow-scrolling: touch; }
-    .dash-news-modal-img { max-height: none; height: auto; border-radius: 10px; background: #060e1a; }
-
     /* ---- Deck / Engine sections ---- */
     .dash-dept-grid.grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .dash-dept { padding: 0; background: transparent; border: none; }
