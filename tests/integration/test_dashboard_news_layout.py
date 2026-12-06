@@ -83,3 +83,11 @@ def test_dashboard_news_title_is_18px_on_every_screen():
     assert re.search(r'\.dash-news-item-title \{[^}]*font-size: 18px', desktop)
     assert len(re.findall(r'\.dash-news-item-title \{[^}]*font-size: 18px', CSS)) == 2          # phone + small phone
     assert not re.search(r'\.dash-news-item-title \{[^}]*font-size: 1[345]px', CSS)
+
+
+def test_dashboard_news_modal_image_is_whole_and_uncapped_on_every_screen():
+    css = (Path(__file__).resolve().parents[2] / 'app' / 'static' / 'css' / 'dashboard.css').read_text(encoding='utf-8')
+    rule = css.split('.dash-news-modal-img {', 1)[1].split('}', 1)[0]
+    assert 'height: auto' in rule and 'max-height: none' in rule and 'object-fit: contain' in rule
+    assert '58vh' not in css and 'max-height: 200px; object-fit: cover' not in css
+    assert 'max-width: min(95vw, 960px)' in css
