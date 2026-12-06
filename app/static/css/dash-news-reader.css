@@ -8,7 +8,7 @@
     backdrop-filter: blur(3px); align-items: center; justify-content: center;
 }
 .dash-news-modal {
-    background: #09172C; border: 1px solid #1c2e50; border-radius: 20px; width: 50vw; max-width: min(95vw, 960px); max-height: 88vh;
+    background: #09172C; border: 1px solid #1c2e50; border-radius: 20px; width: min(92vw, 600px); max-width: 95vw; max-height: 88vh;
     display: flex; flex-direction: column; box-shadow: 0 25px 80px rgba(0,0,0,0.5); position: relative;
 }
 /* Header bar: the search (like the News Center on phones) + the close button. The post's title is NOT here: it scrolls with the post. */

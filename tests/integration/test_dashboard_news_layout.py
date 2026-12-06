@@ -90,7 +90,7 @@ def test_dashboard_news_modal_image_is_whole_and_uncapped_on_every_screen():
     rule = css.split('.dash-news-modal-img {', 1)[1].split('}', 1)[0]
     assert 'height: auto' in rule and 'max-height: none' in rule and 'object-fit: contain' in rule
     assert '58vh' not in css and 'max-height: 200px; object-fit: cover' not in css
-    assert 'max-width: min(95vw, 960px)' in css
+    assert 'width: min(92vw, 600px)' in css          # the lane: a square picture fits the visible part of the popup
 
 
 ROOT = Path(__file__).resolve().parents[2] / 'app'
@@ -135,3 +135,27 @@ def test_reader_cards_end_a_cut_off_text_with_see_more_and_open_the_whole_post()
     assert 'p.scrollHeight > p.clientHeight + 1' in js and js.count('dnrMarkTruncated();') >= 2          # post page + search results
     css = (ROOT / 'static' / 'css' / 'dash-news-reader.css').read_text(encoding='utf-8')
     assert re.search(r'\.dnr-card-more \{[^}]*position: absolute; right: 0; bottom: 0', css)
+
+
+def test_opened_post_picture_opens_full_screen_on_every_device():
+    js = (ROOT / 'static' / 'js' / 'news_lightbox.js').read_text(encoding='utf-8')
+    assert "closest('.dash-news-modal-img, #newsPostImage img')" in js           # only the picture of an OPENED post, not list cards
+    assert "e.key === 'Escape'" in js and "box.addEventListener('click', closeNewsLightbox)" in js and 'aria-modal' in js
+    assert 'onclick' not in js
+    css = (ROOT / 'static' / 'css' / 'news-feed.css').read_text(encoding='utf-8')
+    box = css.split('.nl-overlay {', 1)[1].split('}', 1)[0]
+    assert 'position: fixed' in box and 'inset: 0' in box and 'safe-area-inset' in box
+    img = css.split('.nl-img {', 1)[1].split('}', 1)[0]
+    assert 'max-width: 100%' in img and 'max-height: 100dvh' in img and 'object-fit: contain' in img
+    assert re.search(r'\.nl-close \{[^}]*width: 44px; height: 44px', css)               # a thumb-sized close button
+    for tpl in ('user_sidebar.html', 'admin_sidebar.html'):
+        html = (ROOT / 'templates' / 'layouts' / tpl).read_text(encoding='utf-8')
+        assert 'js/news_lightbox.js' in html, tpl
+
+
+def test_news_center_post_picture_is_full_width_not_a_200px_crop():
+    js = (ROOT / 'static' / 'js' / 'news_center.js').read_text(encoding='utf-8')
+    assert 'class="nc-post-img"' in js and 'max-height:200px;object-fit:cover' not in js
+    css = (ROOT / 'static' / 'css' / 'news-feed.css').read_text(encoding='utf-8')
+    rule = css.split('.nc-post-img {', 1)[1].split('}', 1)[0]
+    assert 'width: 100%' in rule and 'height: auto' in rule and 'max-height: none' in rule

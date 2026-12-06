@@ -314,7 +314,7 @@ async function openNewsPost(id, scrollToCommentId) {
     document.getElementById('newsPostMeta').innerHTML = `${newsViewsHTML(data, 'ns-count')} <span class="ns-count"><i class="fa-regular fa-thumbs-up"></i> ${countText(data.likes)}</span> <span class="ns-count"><i class="fa-regular fa-comment"></i> ${data.comments.length}</span> <span class="ns-count"><i class="fa-solid fa-share"></i> ${countText(data.shares)}</span><span class="ns-date"> · ${ncEscape(data.time_ago)}</span>`;
     document.getElementById('newsPostBody').textContent = data.body;
     const imgEl = document.getElementById('newsPostImage');
-    imgEl.innerHTML = data.image_url ? `<img src="${data.image_url}" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px 10px 0 0">` : '';
+    imgEl.innerHTML = data.image_url ? `<img class="nc-post-img" src="${ncEscape(data.image_url)}" alt="">` : '';
 
     cancelNsReply('d', id);
     document.getElementById('newsCommentsList').innerHTML = nsThreadHTML(data.comments, 'd', id);
