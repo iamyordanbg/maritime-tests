@@ -374,6 +374,7 @@ def test_english_landing_is_optimised_for_bulgarian_maritime_administration_exam
     subs = re.findall(r'<p class="bridge-sub">(.*?)</p>', en)
     assert len(slogans) == len(subs) == 6 and all(len(x) <= 50 for x in slogans)
     assert sum('Bulgarian Maritime Administration' in x for x in subs) >= 4
+    assert any('ratings' in x and 'management level officers' in x for x in subs) and not any('support' in x for x in subs)
     alts = re.findall(r'<img[^>]*class="bridge-img"[^>]*alt="(.*?)"', en) or re.findall(r'<img[^>]*alt="(.*?)"[^>]*class="bridge-img"', en)
     import html as _html
     alts = [_html.unescape(a) for a in alts]
