@@ -1,5 +1,6 @@
 """Landing: радар + телефон с изглед от дашборда и слоган между „How it works“ и плановете."""
 import pathlib
+import re
 import shutil
 import subprocess
 
@@ -343,3 +344,17 @@ def test_language_picker_has_initials_on_all_screens(client):
 def test_language_picker_has_no_frames_or_focus_rings():
     css = open('app/static/css/lang-switch.css').read()
     assert '.lang-btn:focus,.lang-btn:focus-visible' in css and 'outline:none' in css and 'outline:2px' not in css
+
+
+def test_bridge_slogans_carry_keywords_in_bulgarian_and_stay_short(client):
+    """Видимите слогани на снимките в каросела: ключови думи в подзаглавието, слоганите са кратки; английската версия е непроменена."""
+    html = client.get('/').get_data(as_text=True)
+    slogans = re.findall(r'<p class="bridge-slogan">(.*?)</p>', html)
+    subs = re.findall(r'<p class="bridge-sub">(.*?)</p>', html)
+    assert len(slogans) == len(subs) == 6
+    assert all(len(h) <= 50 for h in slogans)
+    joined = ' '.join(subs) + ' ' + ' '.join(slogans)
+    for kw in ('Морска администрация', 'Тестови въпроси за степен', 'правоспособност на море', 'Тестове за степен'):
+        assert kw in joined, kw
+    en = client.get('/en').get_data(as_text=True)
+    assert 'Take your future into your own hands' in en and 'Подготви се за изпита' not in en
