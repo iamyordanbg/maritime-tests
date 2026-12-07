@@ -375,4 +375,10 @@ BG = {
     '↩ Log out': '↩ Изход',
     '✓ SENT': '✓ ИЗПРАТЕНО',
     '🗑 Delete Account': '🗑 Изтрий акаунта',
+    'Try free demo': 'Опитай безплатното демо',
+    'Browse sample questions without registering': 'Разгледай примерни въпроси без регистрация',
+    'Questions from the Bulgarian Maritime Administration for deck command staff': 'Въпроси от Морска администрация за палубна команда',
+    'Questions from the Bulgarian Maritime Administration for engine command staff': 'Въпроси от Морска администрация за машинна команда',
+    'Want access to all tests?': 'Искаш достъп до всички тестове?',
+    'Sign up and get full access to hundreds of questions': 'Регистрирай се и получи пълен достъп до стотици въпроси',
 }

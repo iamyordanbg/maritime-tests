@@ -14,6 +14,7 @@ def _card(test):
     script = f"""
 global.window = {{ DEMO_DATA: {{ tests: [] }} }};
 global.document = {{ getElementById: () => null, addEventListener() {{}}, querySelectorAll: () => [] }};
+{(JS / 'i18n.js').read_text(encoding='utf-8')}
 {(JS / 'library-tonnage.js').read_text(encoding='utf-8')}
 {(JS / 'demo.js').read_text(encoding='utf-8')}
 console.log(JSON.stringify(renderTestCard({json.dumps(test)})));"""

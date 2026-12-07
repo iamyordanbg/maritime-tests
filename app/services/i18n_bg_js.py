@@ -173,4 +173,10 @@ BG_JS = {
     'Share': 'Сподели',
     'Edit': 'Редактирай',
     'MARADTEST News': 'Новини от MARADTEST',
+    'questions': 'въпроса',
+    'Available tests': 'Налични тестове',
+    'Tests coming soon': 'Скоро ще има тестове',
+    'Ratings tests coming soon': 'Скоро ще има тестове за тази група',
+    'No tests found': 'Няма намерени тестове',
+    'Mistakes build up as you solve tests, so they cannot be tried in the demo at this stage.': 'Грешките се трупат, докато решаваш тестове, затова в демото засега не могат да се изпробват.',
 }

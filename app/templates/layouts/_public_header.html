@@ -7,5 +7,7 @@
   <div class="demo-hdr-actions">
     <a href="#" data-on-click='[["openLoginModal"],["!prevent"]]' class="demo-btn demo-btn--out">Login</a>
     <a href="#" data-on-click='[["openRegisterModal"],["!prevent"]]' class="demo-btn demo-btn--gold">Sign Up</a>
+    {# Language picker only where the page sets public_lang_picker (the free demo); Login / Sign Up stay English on purpose #}
+    {% if public_lang_picker %}{% set lang_variant = 'public' %}{% include '_app_lang.html' %}{% endif %}
   </div>
 </header>

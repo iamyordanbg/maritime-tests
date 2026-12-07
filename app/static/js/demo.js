@@ -29,11 +29,11 @@ function getRealTests(rankId, category) {
   return demoTests.filter(t => t.category === category && t.level_key === levelKey && libTonnageMatches(t));
 }
 
-function renderTestCard(t) {
-  return `<div id="demo-test-${t.id}" style="background:rgba(232,160,32,0.08);border:1.5px solid rgba(232,160,32,0.45);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+function renderTestCard(tst) {
+  return `<div id="demo-test-${tst.id}" style="background:rgba(232,160,32,0.08);border:1.5px solid rgba(232,160,32,0.45);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
       <div class="demo-test-info">
-        <div class="demo-test-title" title="${libEsc(t.title)}" data-on-click='[["toggleLibTitle","$this"]]'>${libEsc(t.title)}</div>
-        <div style="font-size:11px;color:rgba(232,237,242,0.5);margin-top:3px">${t.question_count} questions</div>
+        <div class="demo-test-title" title="${libEsc(tst.title)}" data-on-click='[["toggleLibTitle","$this"]]'>${libEsc(tst.title)}</div>
+        <div style="font-size:11px;color:rgba(232,237,242,0.5);margin-top:3px">${tst.question_count} ${t('questions')}</div>
       </div>
       <div style="position:relative;flex-shrink:0;overflow:visible">
         <button type="button" data-on-click='[["!stop"],["toggleDD","$this"]]' style="background:#e8a020;color:#071a2e;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;width:96px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px">
@@ -41,10 +41,10 @@ function renderTestCard(t) {
         </button>
         <div class="ddm" style="display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:9999;background:rgba(10,24,47,0.98);border:1px solid rgba(232,160,32,0.3);border-radius:12px;min-width:225px;box-shadow:0 20px 60px rgba(0,0,0,0.85)">
           <div style="padding:8px 14px 6px;border-bottom:1px solid rgba(255,255,255,0.06)"><p style="font-size:9px;color:rgba(232,160,32,0.75);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin:0">Choose Mode</p></div>
-          <a href="/demo/test/${t.id}?mode=test" class="dml"><span class="dmi">📝</span><div><p class="dmt">Test</p><p class="dms">All questions in order</p></div></a>
-          <a href="/demo/test/${t.id}?mode=mix" class="dml"><span class="dmi">🔀</span><div><p class="dmt">Mix</p><p class="dms">Questions shuffled</p></div></a>
+          <a href="/demo/test/${tst.id}?mode=test" class="dml"><span class="dmi">📝</span><div><p class="dmt">Test</p><p class="dms">All questions in order</p></div></a>
+          <a href="/demo/test/${tst.id}?mode=mix" class="dml"><span class="dmi">🔀</span><div><p class="dmt">Mix</p><p class="dms">Questions shuffled</p></div></a>
           <div class="dml" style="opacity:0.35;cursor:pointer" data-on-click='[["showDemoMistakesNotice"]]'><span class="dmi">❌</span><div><p class="dmt">Mistakes</p><p class="dms">Not available in the demo</p></div></div>
-          <a href="/demo/test/${t.id}?mode=simulator" class="dml" style="border-bottom:none"><span class="dmi">🎯</span><div><p class="dmt">Simulator</p><p class="dms">${t.simulator_label}</p></div></a>
+          <a href="/demo/test/${tst.id}?mode=simulator" class="dml" style="border-bottom:none"><span class="dmi">🎯</span><div><p class="dmt">Simulator</p><p class="dms">${tst.simulator_label}</p></div></a>
         </div>
       </div>
     </div>`;
@@ -56,7 +56,7 @@ function showDemoMistakesNotice() {
   if (old) old.remove();
   var el = document.createElement('div');
   el.id = 'demoMistakesNotice';
-  el.textContent = 'Mistakes build up as you solve tests, so they cannot be tried in the demo at this stage.';
+  el.textContent = t('Mistakes build up as you solve tests, so they cannot be tried in the demo at this stage.');
   el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100000;background:#0d1f35;color:#fff;border:1px solid rgba(232,160,32,0.45);border-radius:12px;padding:12px 18px;font-size:13px;line-height:1.5;max-width:min(92vw,420px);box-shadow:0 20px 60px rgba(0,0,0,0.6)';
   document.body.appendChild(el);
   setTimeout(function(){ if (el.parentNode) el.remove(); }, 5000);
@@ -79,7 +79,7 @@ function renderDeckRanks(){
       </div>
       <div class="rank-body">
         <div class="rank-inner">
-          ${hasReal?`<div style="margin-bottom:14px"><div style="font-size:11px;color:#e8a020;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:#e8a020;display:inline-block"></span>Available tests</div><div style="display:flex;flex-direction:column;gap:8px">${realTests.map(t=>renderTestCard(t)).join('')}</div></div>`:'<div style="text-align:center;padding:24px;color:rgba(232,237,242,0.3);font-size:13px"><i class="fa-solid fa-lock" style="font-size:24px;margin-bottom:8px;display:block;opacity:0.3"></i>Tests coming soon</div>'}
+          ${hasReal?`<div style="margin-bottom:14px"><div style="font-size:11px;color:#e8a020;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:#e8a020;display:inline-block"></span>${t('Available tests')}</div><div style="display:flex;flex-direction:column;gap:8px">${realTests.map(t=>renderTestCard(t)).join('')}</div></div>`:'<div style="text-align:center;padding:24px;color:rgba(232,237,242,0.3);font-size:13px"><i class="fa-solid fa-lock" style="font-size:24px;margin-bottom:8px;display:block;opacity:0.3"></i>' + t('Tests coming soon') + '</div>'}
         </div>
       </div>
     </div>`;
@@ -104,7 +104,7 @@ function renderEngineRanks(){
       </div>
       <div class="rank-body">
         <div class="rank-inner">
-          ${hasReal?`<div style="margin-bottom:14px"><div style="font-size:11px;color:#e8a020;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:#e8a020;display:inline-block"></span>Available tests</div><div style="display:flex;flex-direction:column;gap:8px">${realTests.map(t=>renderTestCard(t)).join('')}</div></div>`:'<div style="text-align:center;padding:24px;color:rgba(232,237,242,0.3);font-size:13px"><i class="fa-solid fa-lock" style="font-size:24px;margin-bottom:8px;display:block;opacity:0.3"></i>Tests coming soon</div>'}
+          ${hasReal?`<div style="margin-bottom:14px"><div style="font-size:11px;color:#e8a020;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;border-radius:50%;background:#e8a020;display:inline-block"></span>${t('Available tests')}</div><div style="display:flex;flex-direction:column;gap:8px">${realTests.map(t=>renderTestCard(t)).join('')}</div></div>`:'<div style="text-align:center;padding:24px;color:rgba(232,237,242,0.3);font-size:13px"><i class="fa-solid fa-lock" style="font-size:24px;margin-bottom:8px;display:block;opacity:0.3"></i>' + t('Tests coming soon') + '</div>'}
         </div>
       </div>
     </div>`;
@@ -129,7 +129,7 @@ function renderRatings(cat) {
   const el = document.getElementById(innerId);
   if (!el) return;
   if (!tests.length) {
-    el.innerHTML = '<div style="text-align:center;padding:24px;color:rgba(232,237,242,0.3);font-size:13px"><i class="fa-solid fa-lock" style="font-size:24px;margin-bottom:8px;display:block;opacity:0.3"></i>Ratings tests coming soon</div>';
+    el.innerHTML = '<div style="text-align:center;padding:24px;color:rgba(232,237,242,0.3);font-size:13px"><i class="fa-solid fa-lock" style="font-size:24px;margin-bottom:8px;display:block;opacity:0.3"></i>' + t('Ratings tests coming soon') + '</div>';
     return;
   }
   el.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px">' +
@@ -166,7 +166,7 @@ function filterDemoTests(q){
   var found = demoTests.filter(t => t.title.toLowerCase().includes(q.toLowerCase()));
   el.style.display = 'block';
   el.innerHTML = found.length ? '<div style="display:flex;flex-direction:column;gap:8px">' + found.map(renderTestCard).join('') + '</div>'
-    : '<p style="color:rgba(232,237,242,0.4);font-size:14px">No tests found</p>';
+    : '<p style="color:rgba(232,237,242,0.4);font-size:14px">' + t('No tests found') + '</p>';
 }
 
 function toggleDD(btn) {

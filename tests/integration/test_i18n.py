@@ -13,7 +13,8 @@ from app.services.i18n_bg import BG
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = (glob.glob(str(ROOT / 'app/templates/user/*.html')) + glob.glob(str(ROOT / 'app/templates/layouts/*.html'))
-             + [str(ROOT / 'app/templates/billing/plans.html'), str(ROOT / 'app/templates/_app_lang.html')])
+             + [str(ROOT / 'app/templates/billing/plans.html'), str(ROOT / 'app/templates/_app_lang.html'),
+                str(ROOT / 'app/templates/demo.html')])
 KEY = re.compile(r"\{\{\s*_\(\s*'((?:[^'\\]|\\.)*)'\s*\)\s*\}\}")
 PAGES = ['/dashboard', '/library', '/history', '/all-mistakes']
 
@@ -145,3 +146,36 @@ def test_first_visit_without_a_choice_is_bulgarian_and_the_choice_wins(user_clie
     assert '<html lang="en">' in user_client.get('/dashboard').get_data(as_text=True)
     user_client.set_cookie('landing_lang', 'xx')                     # broken cookie -> the first-visit language
     assert '<html lang="bg">' in user_client.get('/dashboard').get_data(as_text=True)
+
+
+def test_demo_page_follows_the_language_but_the_buttons_stay_english(client):
+    """Free demo: the interface texts follow the language cookie, Login / Sign Up / Load and the mode menu stay English,
+    and the language picker sits in the demo header only (not on the other public pages)."""
+    client.set_cookie('landing_lang', 'bg')
+    bg = client.get('/demo').get_data(as_text=True)
+    assert '<html lang="bg">' in bg and 'Опитай безплатното демо' in bg and 'Разгледай примерни въпроси без регистрация' in bg
+    assert 'placeholder="Търси тестове..."' in bg and 'Въпроси от Морска администрация за палубна команда' in bg
+    assert 'Искаш достъп до всички тестове?' in bg
+    assert '>Login</a>' in bg and '>Sign Up</a>' in bg and 'Sign Up →' in bg      # buttons stay English
+    assert "{{ _(" not in bg and 'window.I18N = {' in bg and 'window.I18N = {}' not in bg
+    hdr = bg.split('class="demo-hdr-actions"')[1].split('</header>')[0]
+    assert 'lang-pick--public' in hdr and 'class="lang-code">BG<' in hdr and 'class="lang-code">EN<' in hdr
+    client.set_cookie('landing_lang', 'en')
+    en = client.get('/demo').get_data(as_text=True)
+    assert '<html lang="en">' in en and 'Try free demo' in en and 'Опитай безплатното демо' not in en
+    assert 'lang-pick--public' in en
+
+
+def test_demo_javascript_texts_have_bulgarian_entries_and_buttons_do_not():
+    from app.services.i18n_bg_js import BG_JS
+    js = (ROOT / 'app/static/js/demo.js').read_text()
+    keys = re.findall(r"(?<![\w$.])t\(\s*'((?:[^'\\]|\\.)*)'\s*\)", js)
+    assert {'questions', 'Available tests', 'Tests coming soon', 'No tests found'} <= set(keys)
+    assert all(k in BG_JS for k in keys), [k for k in keys if k not in BG_JS]
+    assert 'Load <span' in js and '>Choose Mode<' in js        # the Load button and its menu stay English like in the library
+    assert 'renderTestCard(tst)' in js                         # the parameter must not shadow the translation function t()
+
+
+def test_language_picker_is_set_only_by_the_demo_page():
+    users = [f.name for f in (ROOT / 'app/templates').rglob('*.html') if 'public_lang_picker' in f.read_text() and f.name != '_public_header.html']
+    assert users == ['demo.html']
