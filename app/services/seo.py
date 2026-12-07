@@ -133,8 +133,7 @@ PRIVATE_PREFIXES = ('/admin', '/dashboard', '/library', '/history', '/all-mistak
 
 def site_description(lang='bg'):
     if lang == 'en':
-        return ('Practice tests and exam simulators for maritime certification: deck and engine officers and ratings, with questions from the '
-                'Bulgarian Maritime Administration. Try the free demo.')
+        return 'Practice tests for Bulgarian Maritime Administration exams: deck and engine, exam simulator and mistake analysis. Try the free demo.'
     return ('Тестове за степен и тестови въпроси за правоспособност на море: тестове Морска администрация за палуба и машина, симулатор на изпита '
             'и анализ на грешките.')
 

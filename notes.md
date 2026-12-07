@@ -147,3 +147,8 @@
 
 ## Видими слогани на снимките в каросела — с ключови думи (ПР 21)
 - `_landing_bridge.html` (BG): първият слоган е „Подготви се за изпита пред Морска администрация"; подзаглавията на 6-те снимки носят ключови думи („Тестови въпроси за степен", „правоспособност на море", „Тестове Морска администрация"…). Слоганите са до 50 знака. Английската версия и `/en` не са пипани. Проверено на 320/390/768/1280px: без хоризонтален скрол; на 320px първият слоган е на 4 реда.
+
+## Английската версия `/en` — оптимизация за „Bulgarian Maritime Administration" (ПР 21)
+- Заглавие: „Bulgarian Maritime Administration Exam Tests" (44 знака). H1: „Tests for Bulgarian Maritime Administration exams — deck and engine". Описание (`seo.py: site_description('en')`, 132 знака): „Practice tests for Bulgarian Maritime Administration exams: deck and engine, exam simulator and mistake analysis. Try the free demo."
+- Абзац `.faq-intro` и в EN. Слогани/подзаглавия и alt на каросела (`h_en/s_en/alt_en`) носят „Bulgarian Maritime Administration" / „exam". Слоганите ≤50 знака, alt ≤125.
+- Не пишем „MARAD" самостоятелно (на английски е американската администрация) и не пишем „STCW", освен ако тестовете не са по него. Гръцка/турска версия — по данните от Search Console, не е направена.

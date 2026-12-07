@@ -1,6 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% from 'layouts/_seo_meta.html' import seo_meta with context %}
-{% set page_title = 'Тестове за изпити пред Морска администрация' if lang == 'bg' else 'Maritime Exam Preparation Tests | MARADTEST.COM' %}
+{% set page_title = 'Тестове за изпити пред Морска администрация' if lang == 'bg' else 'Bulgarian Maritime Administration Exam Tests' %}
 {% block html_lang %}{{ lang }}{% endblock %}
 {% block title %}{{ page_title }}{% endblock %}
 {% block seo %}{{ seo_meta(page_title, seo_site_description(lang), '/' if lang == 'bg' else '/en', seo_site_jsonld(lang)) }}
@@ -106,7 +106,7 @@
     <h1>Тестове за изпити пред Морска администрация<em> — за палуба и машина</em></h1>
     <p class="hero-sub">Тестове МА, тестове Морска администрация за степени: решавай изпитни тестове, тренирай в истински симулатор и следи грешките си. Самоподготовка с Марад тест, в твоето темпо.</p>
 {% else %}
-    <h1>Prepare for your exam<em> with confidence</em></h1>
+    <h1>Tests for Bulgarian Maritime Administration exams<em> — deck and engine</em></h1>
     <p class="hero-sub">Solve exam-style tests, train in a real simulator and track your mistakes. Self-study, at your own pace.</p>
 {% endif %}
     <div class="hero-actions">
@@ -505,6 +505,7 @@
 {% else %}
     <div class="sec-title">Frequently Asked Questions</div>
     <div class="sec-sub">Answers to the most common questions</div>
+    <p class="faq-intro">On Marad Test you practise Bulgarian Maritime Administration exam questions for seafarers. Tests by grade, for deck and engine, with an exam simulator and mistake analysis.</p>
     <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>How do I get access to the platform?</span><span class="faq-icon">+</span></div><div class="faq-a">Sign up with a promo code or choose a plan. After payment you get instant access to all tests and simulators.</div></div>
     <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>What tests does the platform offer?</span><span class="faq-icon">+</span></div><div class="faq-a">Tests for the deck and engine departments at all levels — Operational and Management Level, following the official MA program.</div></div>
     <div class="faq-item"><div class="faq-q" data-on-click='[["toggleFaq","$this"]]'><span>What is the simulator?</span><span class="faq-icon">+</span></div><div class="faq-a">A timed exam with randomly chosen questions — just like the real exam ({{ simulator_summary }}). Passed if you score under 10% wrong answers.</div></div>
