@@ -152,3 +152,8 @@
 - Заглавие: „Bulgarian Maritime Administration Exam Tests" (44 знака). H1: „Tests for Bulgarian Maritime Administration exams — deck and engine". Описание (`seo.py: site_description('en')`, 132 знака): „Practice tests for Bulgarian Maritime Administration exams: deck and engine, exam simulator and mistake analysis. Try the free demo."
 - Абзац `.faq-intro` и в EN. Слогани/подзаглавия и alt на каросела (`h_en/s_en/alt_en`) носят „Bulgarian Maritime Administration" / „exam". Слоганите ≤50 знака, alt ≤125.
 - Не пишем „MARAD" самостоятелно (на английски е американската администрация) и не пишем „STCW", освен ако тестовете не са по него. Гръцка/турска версия — по данните от Search Console, не е направена.
+
+## Каросел: нови подзаглавия и alt (BG + EN) (ПР 21)
+- Подзаглавията (`s_bg/s_en`) носят нови ключови думи: „палубна команда" (сл. 1 и 6), „машинна команда" (сл. 3), „изпълнително, оперативно и командно ниво" (сл. 4, EN: support, operational and management levels), „тестове по степени за изпит пред Морска администрация" (сл. 5). Слайд 2 е без промяна. Слайд 5 не твърди „от корабостроителницата" — такива тестове няма.
+- Alt-овете описват снимката (≤125 знака); ключова дума само в сл. 1 и 6; сл. 2 без промяна.
+- Слоганите (`h_bg/h_en`) не са пипани. Тест: `test_bridge_slogans_carry_keywords_in_bulgarian_and_stay_short`.

@@ -312,7 +312,7 @@ def test_reviews_title_says_users_not_customers(client):
 def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
     import os
     html = client.get('/').get_data(as_text=True)
-    for alt in ('Тестове Морска администрация', 'Тестове за степен', 'Морски тестове', 'Тестове за степен МА', 'Подготовка за правоспособност на море', 'Тестови въпроси за машинна команда'):
+    for alt in ('Тестове Морска администрация', 'Тестове за степен', 'Морски тестове', 'Тестове за степен МА', 'Подготовка за правоспособност на море', 'Механици ремонтират главната машина'):
         assert 'alt="%s' % alt in html, alt
     assert '<h2 class="radar-slogan">Тестове МА' in html
     # phones/tablets get WebP, laptops keep the original; the lighthouse is one URL (no second ?v= copy)
@@ -354,7 +354,7 @@ def test_bridge_slogans_carry_keywords_in_bulgarian_and_stay_short(client):
     assert len(slogans) == len(subs) == 6
     assert all(len(h) <= 50 for h in slogans)
     joined = ' '.join(subs) + ' ' + ' '.join(slogans)
-    for kw in ('Морска администрация', 'Тестови въпроси за степен', 'правоспособност на море', 'Тестове за степен'):
+    for kw in ('Морска администрация', 'Тестови въпроси за степен', 'правоспособност на море', 'Тестове по степени', 'палубна команда', 'машинна команда', 'изпълнително, оперативно и командно ниво'):
         assert kw in joined, kw
     en = client.get('/en').get_data(as_text=True)
     assert 'Prepare for the Bulgarian Maritime exam' in en and 'Подготви се за изпита' not in en
