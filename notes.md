@@ -164,3 +164,7 @@
 - Избор на език (само инициали BG/EN, `_app_lang.html`, вариант `lang-pick--public`) в хедъра до Sign Up — само когато страницата зададе `public_lang_picker` (само `demo.html`); публичните страници на тестове/позиции нямат избор. Стилове в `lang-switch.css`, `demo.css` (на ≤360px хедърът се стеснява да събере логото, двата бутона и избора).
 - В `demo.js` параметърът на `renderTestCard` е `tst` (не `t`), защото `t()` е функцията за превод.
 - `<title>` и описанието на `/demo` са непроменени (английски).
+
+## Подзаглавие на ландинг страницата (hero-sub) (ПР 21)
+- BG: „Тестове за степени с въпроси от Морска администрация: решавай изпитни тестове, тренирай в истински симулатор и следи грешките си." Махнати са „Тестове МА", повторението „тестове" и „Самоподготовка с Марад тест, в твоето темпо".
+- EN (`/en`): „Tests by grade with questions from the Bulgarian Maritime Administration: solve exam-style tests, train in a real simulator and track your mistakes." („Bulgarian" е задължително — само „Maritime Administration" е американската.)

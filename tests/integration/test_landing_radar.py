@@ -267,7 +267,9 @@ def test_landing_is_bulgarian_and_carries_the_search_keywords(client):
     assert 'Тестове за изпити пред Морска администрация' in h1 and 'за палуба и машина' in h1
     assert 'правоспособност на море' in html.split('class="faq-intro"')[1].split('</p>')[0]
     hero = html.split('class="hero-sub"')[1].split('</p>')[0]
-    assert 'тестове ма' in hero.lower() and 'тестове Морска администрация' in hero and 'Марад тест' in hero
+    assert hero.lstrip('>').startswith('Тестове за степени с въпроси от Морска администрация:') and 'тестове МА' not in hero and 'Самоподготовка' not in hero
+    en_hero = client.get('/en').get_data(as_text=True).split('class="hero-sub"')[1].split('</p>')[0]
+    assert en_hero.lstrip('>').startswith('Tests by grade with questions from the Bulgarian Maritime Administration:') and 'Self-study' not in en_hero
     assert 'name="description"' in html and 'Тестове за степен и тестови въпроси за правоспособност на море' in html.split('name="description"')[1][:300]
 
 
