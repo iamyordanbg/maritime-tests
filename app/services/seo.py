@@ -196,7 +196,7 @@ def position_texts(lang, name, category, tonnage, count, position_id=None):
             'title': title,
             'description': (f'Тестове Морска администрация за {name} ({dept}, {ton}): {tests} с въпроси за изпит. '
                             f'Решавай безплатно в демото.'),
-            'h1': f'Тестове за {name} {ton}', 'name': name,
+            'h1': f'Тестове за {name} {ton}', 'name': name, 'card_title': f'{name} {ton}',
             'lead': f'{dept.capitalize()} · {ton} · {tests}',
             'intro': (f'Тестови въпроси за изпит пред Морска администрация за позиция {name}, {dept}, {ton}. '
                       f'Избери тест и го зареди в безплатното демо.'),
@@ -210,9 +210,8 @@ def position_texts(lang, name, category, tonnage, count, position_id=None):
         'description': position_description(name, department, tonnage_label, count),
         'h1': f'{name} exam tests',
         'lead': f'{department} · {tonnage_label} · {count} test{"" if count == 1 else "s"}',
-        'intro': (f'Bulgarian Maritime Administration exam questions for {name}, {department} department, {tonnage_label}. '
-                  f'Pick a test and load it in the free demo.'),
-        'name': name, 'home': 'Home', 'demo': 'Free demo', 'available': 'Available tests', 'load': 'Load',
+        'intro': 'Bulgarian Maritime Administration exam questions',
+        'name': name, 'card_title': f'{name.replace(" Mariner", "")} {tonnage_label}', 'home': 'Home', 'demo': 'Free demo', 'available': 'Available tests', 'load': 'Load',
         'questions': lambda n: f'{n} question{"" if n == 1 else "s"}', 'open': f'Open {name} in the free demo',
     }
 

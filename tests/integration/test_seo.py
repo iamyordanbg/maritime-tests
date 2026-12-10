@@ -85,7 +85,7 @@ def test_position_page(client, seo_tests):
 def test_position_page_is_the_demo_card_in_bulgarian(client, seo_tests):
     client.set_cookie('landing_lang', 'bg')
     html = client.get('/positions/deck-master-over-500').get_data(as_text=True)
-    assert 'class="rank-card open seo-rank"' in html and html.count('class="stripe"') == 4 and 'class="epaulette"' in html
+    assert '<div class="rank-title">Капитан над 500 БТ</div>' in html and 'class="rank-card open seo-rank"' in html and html.count('class="stripe"') == 4 and 'class="epaulette"' in html
     assert 'Captain · Management Level' in html and 'Тестове за Капитан' in html and 'Налични тестове' in html and '>Load<' in html
     assert '<h1 class="seo-h1">Тестове за Капитан над 500 БТ</h1>' in html
     assert 'Морска администрация' in html and 'Палубна команда · над 500 БТ · ' in html and '<html lang="bg"' in html
@@ -95,6 +95,8 @@ def test_position_page_in_english_follows_the_language_cookie(client, seo_tests)
     client.set_cookie('landing_lang', 'en')
     html = client.get('/positions/deck-master-over-500').get_data(as_text=True)
     assert 'Captain / Master Mariner exam tests' in html and 'Available tests' in html and '500 GT or more' in html
+    assert '<div class="rank-title">Captain / Master 500 GT or more</div>' in html
+    assert '<p class="seo-text seo-intro">Bulgarian Maritime Administration exam questions</p>' in html
 
 
 def test_position_texts_fit_search_result_limits():
