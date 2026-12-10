@@ -82,6 +82,45 @@ def test_position_page(client, seo_tests):
     assert client.get('/positions/deck-nobody-over-500').status_code == 404
 
 
+def test_position_page_is_the_demo_card_in_bulgarian(client, seo_tests):
+    client.set_cookie('landing_lang', 'bg')
+    html = client.get('/positions/deck-master-over-500').get_data(as_text=True)
+    assert 'class="rank-card open seo-rank"' in html and html.count('class="stripe"') == 4 and 'class="epaulette"' in html
+    assert 'Captain · Management Level' in html and 'Налични тестове' in html and '>Load<' in html
+    assert '<h1 class="seo-h1">Тестове Captain / Master Mariner — 500 БТ и повече</h1>' in html
+    assert 'Морска администрация' in html and 'Палубна команда · 500 БТ и повече · ' in html and '<html lang="bg"' in html
+
+
+def test_position_page_in_english_follows_the_language_cookie(client, seo_tests):
+    client.set_cookie('landing_lang', 'en')
+    html = client.get('/positions/deck-master-over-500').get_data(as_text=True)
+    assert 'Captain / Master Mariner exam tests' in html and 'Available tests' in html and '500 GT or more' in html
+
+
+def test_position_texts_fit_search_result_limits():
+    for lang in ('bg', 'en'):
+        for cat in seo.POSITIONS:
+            for pid, name, _l in seo.POSITIONS[cat]:
+                for ton in seo.TONNAGE_LABELS_BG:
+                    t = seo.position_texts(lang, name, cat, ton, 12)
+                    assert len(t['title']) <= 60 and len(t['description']) <= 155, (lang, name, ton, t['title'], len(t['description']))
+
+
+def test_card_data_follows_the_demo_js():
+    js = open('app/static/js/demo.js', encoding='utf-8').read()
+    for cat, const in (('deck', 'RANKS'), ('engine', 'ENGINE_RANKS')):
+        block = re.search(r'const %s = \[(.*?)\n\];' % const, js, re.S).group(1)
+        for pid, en, level, stripes in re.findall(r"\{id:'(\w+)',bg:'[^']*',en:'([^']*)',level:'([^']*)',stripes:(\d)", block):
+            assert seo.CARD[(cat, pid)] == (int(stripes), en + (' · ' + level if level else ''))
+
+
+def test_landing_links_to_position_pages(client, seo_tests):
+    bg = client.get('/').get_data(as_text=True)
+    assert 'Тестове по позиции' in bg and 'href="/positions/deck-master-over-500"' in bg and 'Captain / Master Mariner · 500 БТ и повече' in bg
+    en = client.get('/en').get_data(as_text=True)
+    assert 'Tests by position' in en and 'Captain / Master Mariner · 500 GT or more' in en
+
+
 def test_private_pages_are_noindex_public_are_not_in_production(client, monkeypatch, seo_tests):
     monkeypatch.setenv('RAILWAY_ENVIRONMENT_NAME', 'production')
     assert 'noindex' not in client.get('/').headers.get('X-Robots-Tag', '')

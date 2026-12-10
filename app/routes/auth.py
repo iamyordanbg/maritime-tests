@@ -27,7 +27,7 @@ def get_google_redirect_uri():
 import os, random, string
 from datetime import datetime
 
-from app.services import registration_gate
+from app.services import registration_gate, seo
 auth = Blueprint("auth", __name__)
 
 
@@ -191,7 +191,7 @@ def _landing(lang):
             redirect_url = post_login_redirect_url(user)
             db.session.commit()
             return redirect(redirect_url)
-    return render_template('landing.html', recaptcha_site_key=RECAPTCHA_SITE_KEY, lang=lang)
+    return render_template('landing.html', recaptcha_site_key=RECAPTCHA_SITE_KEY, lang=lang, position_links=seo.position_links())
 
 @auth.route('/login', methods=['GET', 'POST'])
 def login():

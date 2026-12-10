@@ -3,6 +3,7 @@ from flask import Blueprint, Response, abort, current_app, redirect, render_temp
 
 from app.models.test import Test
 from app.services import seo
+from app.services.i18n import current_lang
 from app.services.tonnage import TONNAGES
 
 seo_bp = Blueprint('seo', __name__)
@@ -67,11 +68,12 @@ def position_page(slug):
     tests = seo.position_tests(category, pid, tonnage)
     if not tests:
         abort(404)
-    name, department, tonnage_label = seo.position_name(category, pid), seo.DEPARTMENT_NAMES[category], TONNAGES[tonnage]
-    return render_template('seo/position.html', name=name, department=department, tonnage_label=tonnage_label, tests=tests, seo=seo,
+    name = seo.position_name(category, pid)
+    stripes, subtitle = seo.CARD[(category, pid)]
+    return render_template('seo/position.html', name=name, tests=tests, seo=seo, stripes=stripes, subtitle=subtitle,
                            path=seo.position_path(category, pid, tonnage),
                            demo_link=seo.demo_link(category=category, position_id=pid, tonnage=tonnage),
-                           description=seo.position_description(name, department, tonnage_label, len(tests)))
+                           txt=seo.position_texts(current_lang(), name, category, tonnage, len(tests)))
 
 
 @seo_bp.after_app_request

@@ -33,7 +33,26 @@ POSITIONS = {
         ('ratings', 'Engine Ratings', 'support'),
     ),
 }
+# What the position card of the free demo shows next to the epaulette: (stripes, second line). Mirrors static/js/demo.js (RANKS, ENGINE_RANKS,
+# renderRatings); tests/integration/test_seo.py compares them.
+CARD = {
+    ('deck', 'master'): (4, 'Captain · Management Level'),
+    ('deck', 'chief'): (3, 'Chief Officer · Management Level'),
+    ('deck', 'second'): (2, 'Second Officer · Operational Level'),
+    ('deck', 'third'): (1, 'Third Officer · Operational Level'),
+    ('deck', 'cadet'): (0, 'Deck Cadet · Academy Level'),
+    ('deck', 'ratings'): (0, 'Bosun · Able Seaman · Ordinary Seaman'),
+    ('engine', 'chiefeng'): (4, 'Chief Engineer · Management Level'),
+    ('engine', 'secondeng'): (3, 'Second Engineer · Management Level'),
+    ('engine', 'electrical'): (3, 'Electrical Officer'),
+    ('engine', 'thirdeng'): (2, 'Third Engineer · Operational Level'),
+    ('engine', 'fourtheng'): (1, 'Fourth Engineer · Operational Level'),
+    ('engine', 'enginecadet'): (0, 'Engine Cadet · Academy Level'),
+    ('engine', 'ratings'): (0, 'Motorman · Oiler · Wiper'),
+}
 DEPARTMENT_NAMES = {'deck': 'Deck', 'engine': 'Engine'}
+DEPARTMENT_NAMES_BG = {'deck': 'палубна команда', 'engine': 'машинна команда'}
+TONNAGE_LABELS_BG = {'over_500': '500 БТ и повече', 'up_to_500': 'до 500 БТ'}     # БТ = брутен тонаж (GT)
 LEVEL_NAMES = {'management': 'Management Level', 'operational': 'Operational Level', 'eto': 'Electro-Technical Officer',
                'support': 'Ratings'}
 
@@ -146,8 +165,62 @@ def test_description(test, positions, tonnage_label):
 
 
 def position_description(name, department, tonnage_label, count):
-    return (f'{name} exam tests, {department} department, {tonnage_label}: {count} test{"" if count == 1 else "s"} with questions from the '
-            f'Bulgarian Maritime Administration. Try them in the free demo.')
+    return (f'{name} exam tests ({department}, {tonnage_label}): {count} test{"" if count == 1 else "s"} with Bulgarian Maritime '
+            f'Administration questions. Try them free.')
+
+
+def _plural_bg(n, one, many):
+    return f'{n} {one if n == 1 else many}'
+
+
+def position_texts(lang, name, category, tonnage, count):
+    """All the words of a position page in the page language: title (<=60), description (<=155), H1, intro, labels.
+    Position names stay as the free demo shows them (English); the rest is in the visitor's language."""
+    if lang == 'bg':
+        dept, ton = DEPARTMENT_NAMES_BG[category], TONNAGE_LABELS_BG[tonnage]
+        tests = _plural_bg(count, 'тест', 'теста')
+        title = next((c for c in (f'Тестове {name}, {ton} | Морска администрация', f'Тестове {name}, {ton} | MARADTEST.COM',
+                                  f'Тестове {name}, {ton}') if len(c) <= 60), f'Тестове {name}'[:60])
+        return {
+            'title': title,
+            'description': (f'Тестове Морска администрация за {name} ({dept}, {ton}): {tests} с въпроси за изпит. '
+                            f'Решавай безплатно в демото.'),
+            'h1': f'Тестове {name} — {ton}',
+            'lead': f'{dept.capitalize()} · {ton} · {tests}',
+            'intro': (f'Тестови въпроси за изпит пред Морска администрация, позиция {name}, {dept}, {ton}. '
+                      f'Избери тест и го зареди в безплатното демо.'),
+            'home': 'Начало', 'demo': 'Демо', 'available': 'Налични тестове', 'load': 'Load',
+            'questions': lambda n: _plural_bg(n, 'въпрос', 'въпроса'), 'open': f'Отвори {name} в безплатното демо',
+        }
+    department, tonnage_label = DEPARTMENT_NAMES[category], TONNAGES[tonnage]
+    return {
+        'title': next((c for c in (f'{name} exam tests, {tonnage_label} | MARADTEST.COM', f'{name} exam tests, {tonnage_label}')
+                       if len(c) <= 60), f'{name} exam tests'[:60]),
+        'description': position_description(name, department, tonnage_label, count),
+        'h1': f'{name} exam tests',
+        'lead': f'{department} · {tonnage_label} · {count} test{"" if count == 1 else "s"}',
+        'intro': (f'Bulgarian Maritime Administration exam questions for {name}, {department} department, {tonnage_label}. '
+                  f'Pick a test and load it in the free demo.'),
+        'home': 'Home', 'demo': 'Free demo', 'available': 'Available tests', 'load': 'Load',
+        'questions': lambda n: f'{n} question{"" if n == 1 else "s"}', 'open': f'Open {name} in the free demo',
+    }
+
+
+def position_links():
+    """Every position page that exists (has tests), for the links in the footer of the landing page: [{'path', 'bg', 'en'}, ...]."""
+    seen, out = set(), []
+    for t in indexable_tests():
+        if t.tonnage not in TONNAGES:
+            continue
+        for pid, name in positions_for(t):
+            key = (category_of(t), pid, t.tonnage)
+            if key not in seen:
+                seen.add(key)
+                out.append((key, name))
+    order = {(c, p[0]): i for c in POSITIONS for i, p in enumerate(POSITIONS[c])}
+    out.sort(key=lambda kn: (kn[0][2] != 'over_500', kn[0][0] != 'deck', order[(kn[0][0], kn[0][1])]))
+    return [{'path': position_path(*key), 'bg': f'{name} · {TONNAGE_LABELS_BG[key[2]]}', 'en': f'{name} · {TONNAGES[key[2]]}'}
+            for key, name in out]
 
 
 def _provider():

@@ -1,9 +1,11 @@
-{# Public page of one position (department + tonnage): the tests its card holds in the free demo. #}
+{# Public page of one position (department + tonnage): the same position card as the free demo (epaulette, title, tests, Load), drawn
+   on the server so search engines read it. Words come from services/seo.py: position_texts (page language). #}
 {% extends 'layouts/base.html' %}
 {% from 'layouts/_seo_meta.html' import seo_meta with context %}
-{% block title %}{{ name }} exam tests, {{ department }}, {{ tonnage_label }} | MARADTEST.COM{% endblock %}
-{% block seo %}{{ seo_meta(name ~ ' exam tests, ' ~ department ~ ', ' ~ tonnage_label ~ ' | MARADTEST.COM', description, path) }}{% endblock %}
+{% block title %}{{ txt.title }}{% endblock %}
+{% block seo %}{{ seo_meta(txt.title, txt.description, path) }}{% endblock %}
 {% block head %}
+<link rel="stylesheet" href="{{ static_url('css/rank-badge.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/demo.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/seo-pages.css') }}">
 {% endblock %}
@@ -12,22 +14,48 @@
 
 <main class="demo-main seo-main">
   <nav class="seo-crumbs" aria-label="Breadcrumb">
-    <a href="/">Home</a><span>/</span><a href="/demo">Free demo</a><span>/</span><span>{{ name }}</span>
+    <a href="/">{{ txt.home }}</a><span>/</span><a href="/demo">{{ txt.demo }}</a><span>/</span><span>{{ name }}</span>
   </nav>
 
   <div class="demo-hero">
-    <h1 class="seo-h1">{{ name }} exam tests</h1>
-    <p class="demo-lead">{{ department }} &middot; {{ tonnage_label }} &middot; {{ tests|length }} test{{ '' if tests|length == 1 else 's' }}</p>
+    <h1 class="seo-h1">{{ txt.h1 }}</h1>
+    <p class="demo-lead">{{ txt.lead }}</p>
+  </div>
+  <p class="seo-text seo-intro">{{ txt.intro }}</p>
+
+  {# Same markup and classes as the rank card the demo draws (static/js/demo.js renderDeckRanks), always open #}
+  <div class="rank-card open seo-rank" id="card-position">
+    <div class="rank-header">
+      <div class="seo-rank-head">
+        <div class="epaulette">
+          {% if stripes == 0 %}<div class="lib-rank-zero-icon">&#11039;</div>
+          {% else %}{% for _i in range(stripes) %}<div class="stripe" style="width:{{ {4: 18, 3: 16, 2: 14}.get(stripes, 12) }}px"></div>{% endfor %}{% endif %}
+        </div>
+        <div>
+          <div class="rank-title">{{ name }}</div>
+          <div class="seo-rank-sub">{{ subtitle }}</div>
+        </div>
+      </div>
+      <div class="chevron">&#9662;</div>
+    </div>
+    <div class="rank-body">
+      <div class="rank-inner">
+        <div class="seo-avail"><span class="seo-avail-dot"></span>{{ txt.available }}</div>
+        <div class="seo-tests">
+          {% for t in tests %}
+          <div class="seo-test" id="demo-test-{{ t.id }}">
+            <div class="demo-test-info">
+              <a class="demo-test-title seo-test-title" href="{{ seo.test_path(t) }}">{{ t.title }}</a>
+              <div class="seo-test-sub">{{ txt.questions(t.question_count) }}</div>
+            </div>
+            <a class="seo-load" href="{{ seo.demo_link(test=t) }}" rel="nofollow">{{ txt.load }}</a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
   </div>
 
-  <section class="seo-card">
-    <p class="seo-text">{{ description }}</p>
-    <ul class="seo-list">
-      {% for t in tests %}
-      <li><a href="{{ seo.test_path(t) }}">{{ t.title }}</a><small>{{ t.question_count }} questions</small></li>
-      {% endfor %}
-    </ul>
-    <a class="demo-cta-btn seo-open" href="{{ demo_link }}">Open {{ name }} in the free demo</a>
-  </section>
+  <a class="demo-cta-btn seo-open" href="{{ demo_link }}">{{ txt.open }}</a>
 </main>
 {% endblock %}
