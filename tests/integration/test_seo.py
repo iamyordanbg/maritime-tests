@@ -64,7 +64,7 @@ def test_test_page_has_exact_title_meta_and_demo_button(client, seo_tests):
     assert f'<h1 class="seo-h1">{a.title}</h1>' in html
     assert '<meta name="description"' in html and 'rel="canonical"' in html and 'og:title' in html and 'application/ld+json' in html
     assert f'href="/demo?test={a.id}"' in html
-    assert '/positions/deck-master-over-500' in html and 'Captain / Master Mariner' in html
+    assert '/positions/deck-master-over-500' in html and 'Captain / Master' in html
 
 
 def test_test_page_wrong_slug_redirects_and_unknown_is_404(client, seo_tests):
@@ -94,7 +94,7 @@ def test_position_page_is_the_demo_card_in_bulgarian(client, seo_tests):
 def test_position_page_in_english_follows_the_language_cookie(client, seo_tests):
     client.set_cookie('landing_lang', 'en')
     html = client.get('/positions/deck-master-over-500').get_data(as_text=True)
-    assert 'Captain / Master Mariner exam tests' in html and 'Available tests' in html and '500 GT or more' in html
+    assert 'Captain / Master exam tests' in html and 'Available tests' in html and '500 GT or more' in html
     assert '<div class="rank-title">Captain / Master 500 GT or more</div>' in html
     assert '<p class="seo-text seo-intro">Bulgarian Maritime Administration exam questions</p>' in html
 
@@ -120,7 +120,7 @@ def test_landing_links_to_position_pages(client, seo_tests):
     bg = client.get('/').get_data(as_text=True)
     assert 'Тестове по позиции' in bg and 'href="/positions/deck-master-over-500"' in bg and 'Капитан · над 500 БТ' in bg
     en = client.get('/en').get_data(as_text=True)
-    assert 'Tests by position' in en and 'Captain / Master Mariner · 500 GT or more' in en
+    assert 'Tests by position' in en and 'Captain / Master · 500 GT or more' in en
 
 
 def test_private_pages_are_noindex_public_are_not_in_production(client, monkeypatch, seo_tests):

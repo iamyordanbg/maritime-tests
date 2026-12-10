@@ -16,7 +16,7 @@ from app.services.tonnage import TONNAGES
 # (id, name, level_key) in the order the demo shows them. Ratings are one card per department.
 POSITIONS = {
     'deck': (
-        ('master', 'Captain / Master Mariner', 'management'),
+        ('master', 'Captain / Master', 'management'),
         ('chief', 'Chief Officer', 'management'),
         ('second', 'Second Officer', 'operational'),
         ('third', 'Third Officer', 'operational'),
@@ -211,7 +211,7 @@ def position_texts(lang, name, category, tonnage, count, position_id=None):
         'h1': f'{name} exam tests',
         'lead': f'{department} · {tonnage_label} · {count} test{"" if count == 1 else "s"}',
         'intro': 'Bulgarian Maritime Administration exam questions',
-        'name': name, 'card_title': f'{name.replace(" Mariner", "")} {tonnage_label}', 'home': 'Home', 'demo': 'Free demo', 'available': 'Available tests', 'load': 'Load',
+        'name': name, 'card_title': f"{name} {tonnage_label}", 'home': 'Home', 'demo': 'Free demo', 'available': 'Available tests', 'load': 'Load',
         'questions': lambda n: f'{n} question{"" if n == 1 else "s"}', 'open': f'Open {name} in the free demo',
     }
 

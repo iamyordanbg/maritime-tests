@@ -4,7 +4,7 @@
 
 var demoTests = window.DEMO_DATA.tests;
 const RANKS = [
-  {id:'master',bg:'Captain / Master Mariner',en:'Captain',level:'Management Level',stripes:4,tests:[{t:'Bridge Management',s:'Management · 60 questions',demo:true},{t:'Advanced Stability',s:'Management · 45 questions'},{t:'Maritime Law & Conventions',s:'Management · 50 questions'}]},
+  {id:'master',bg:'Captain / Master',en:'Captain',level:'Management Level',stripes:4,tests:[{t:'Bridge Management',s:'Management · 60 questions',demo:true},{t:'Advanced Stability',s:'Management · 45 questions'},{t:'Maritime Law & Conventions',s:'Management · 50 questions'}]},
   {id:'chief',bg:'Chief Officer',en:'Chief Officer',level:'Management Level',stripes:3,tests:[{t:'Cargo Operations',s:'Management · 55 questions',demo:true},{t:'Ship Stability',s:'Management · 50 questions'}]},
   {id:'second',bg:'Second Officer',en:'Second Officer',level:'Operational Level',stripes:2,tests:[{t:'Navigation — COLREG',s:'Operational · 60 questions',demo:true},{t:'Chart Work & ECDIS',s:'Operational · 45 questions'}]},
   {id:'third',bg:'Third Officer',en:'Third Officer',level:'Operational Level',stripes:1,tests:[{t:'Basic Navigation',s:'Operational · 50 questions',demo:true},{t:'Firefighting & LSA',s:'Operational · 40 questions'}]},
