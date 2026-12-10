@@ -73,7 +73,7 @@ def position_page(slug):
     return render_template('seo/position.html', name=name, tests=tests, seo=seo, stripes=stripes, subtitle=subtitle,
                            path=seo.position_path(category, pid, tonnage),
                            demo_link=seo.demo_link(category=category, position_id=pid, tonnage=tonnage),
-                           txt=seo.position_texts(current_lang(), name, category, tonnage, len(tests)))
+                           txt=seo.position_texts(current_lang(), name, category, tonnage, len(tests), pid))
 
 
 @seo_bp.after_app_request

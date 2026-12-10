@@ -21,7 +21,7 @@
 .seo-intro { max-width: 720px; margin: 0 auto 22px; text-align: center; }
 .seo-rank .rank-header { cursor: default; }
 .seo-rank .rank-header:hover .rank-title { color: #fff; }
-.seo-rank .rank-body { max-height: none; }
+.rank-card.open.seo-rank .rank-body { max-height: none; }   /* wins over demo.css (2000px cap): a long list stays inside the card */
 .seo-rank-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .seo-rank-sub { margin-top: 2px; font-size: 11px; color: rgba(232,237,242,0.4); }
 .seo-avail { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 11px; font-weight: 600; color: #e8a020; }

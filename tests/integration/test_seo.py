@@ -86,9 +86,9 @@ def test_position_page_is_the_demo_card_in_bulgarian(client, seo_tests):
     client.set_cookie('landing_lang', 'bg')
     html = client.get('/positions/deck-master-over-500').get_data(as_text=True)
     assert 'class="rank-card open seo-rank"' in html and html.count('class="stripe"') == 4 and 'class="epaulette"' in html
-    assert 'Captain · Management Level' in html and 'Налични тестове' in html and '>Load<' in html
-    assert '<h1 class="seo-h1">Тестове Captain / Master Mariner — 500 БТ и повече</h1>' in html
-    assert 'Морска администрация' in html and 'Палубна команда · 500 БТ и повече · ' in html and '<html lang="bg"' in html
+    assert 'Captain · Management Level' in html and 'Тестове за Капитан' in html and 'Налични тестове' in html and '>Load<' in html
+    assert '<h1 class="seo-h1">Тестове за Капитан над 500 БТ</h1>' in html
+    assert 'Морска администрация' in html and 'Палубна команда · над 500 БТ · ' in html and '<html lang="bg"' in html
 
 
 def test_position_page_in_english_follows_the_language_cookie(client, seo_tests):
@@ -102,7 +102,7 @@ def test_position_texts_fit_search_result_limits():
         for cat in seo.POSITIONS:
             for pid, name, _l in seo.POSITIONS[cat]:
                 for ton in seo.TONNAGE_LABELS_BG:
-                    t = seo.position_texts(lang, name, cat, ton, 12)
+                    t = seo.position_texts(lang, name, cat, ton, 12, pid)
                     assert len(t['title']) <= 60 and len(t['description']) <= 155, (lang, name, ton, t['title'], len(t['description']))
 
 
@@ -116,7 +116,7 @@ def test_card_data_follows_the_demo_js():
 
 def test_landing_links_to_position_pages(client, seo_tests):
     bg = client.get('/').get_data(as_text=True)
-    assert 'Тестове по позиции' in bg and 'href="/positions/deck-master-over-500"' in bg and 'Captain / Master Mariner · 500 БТ и повече' in bg
+    assert 'Тестове по позиции' in bg and 'href="/positions/deck-master-over-500"' in bg and 'Капитан · над 500 БТ' in bg
     en = client.get('/en').get_data(as_text=True)
     assert 'Tests by position' in en and 'Captain / Master Mariner · 500 GT or more' in en
 
@@ -201,3 +201,11 @@ def test_pages_declare_real_icon_files_and_they_load(client):
         r = client.get(url)
         assert r.status_code == 200 and len(r.data) > 100
         assert 'noindex' not in r.headers.get('X-Robots-Tag', '')
+
+
+def test_every_position_has_a_bulgarian_name_and_titles_differ():
+    assert set(seo.POSITION_NAMES_BG) == set(seo.CARD)
+    for ton in seo.TONNAGE_LABELS_BG:
+        titles = [seo.position_texts('bg', n, c, ton, 3, p)['title'] for c in seo.POSITIONS for p, n, _l in seo.POSITIONS[c]]
+        assert len(titles) == len(set(titles))
+    assert seo.position_texts('bg', 'x', 'deck', 'up_to_500', 3, 'master')['title'].startswith('Тестове за Капитан до 500 БТ')
