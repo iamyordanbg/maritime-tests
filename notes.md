@@ -178,3 +178,8 @@
 - Бъг поправен: дълъг списък излизаше извън картата и бутонът „Отвори в демото“ се наслагваше (демо CSS ограничава височината на 2000px; `.rank-card.open.seo-rank .rank-body` го надвиква).
 - Карта на публичната страница на позиция: заглавието включва тонажа (`txt.card_title`): BG „Капитан до 500 БТ“, EN „Captain / Master Up to 500 GT“ (думата „Mariner“ се маха само там). Английското въведение е само „Bulgarian Maritime Administration exam questions“. Демото не е пипано.
 - Името „Captain / Master Mariner“ е скъсено до „Captain / Master“ навсякъде (карта в демото, страници на позициите, футър).
+
+## Cloudflare Web Analytics (ПР 21)
+- Cloudflare → Web Analytics → Manage site е сменено на „Enable with JS Snippet installation“ (ръчен код), за да не се брои влезлият админ. Токенът е в променливата `CF_BEACON_TOKEN` (config.py); без нея нищо не се зарежда (тестове, ПР среди, локално).
+- `templates/layouts/_analytics.html` (включен в base.html, privacy, terms, cookies, review_decline) → `js/cf-analytics.js` създава `beacon.min.js` с `data-cf-beacon`. Не се зарежда при `session.is_admin`.
+- За продакшан: в Railway (production) да се добави `CF_BEACON_TOKEN` = токена от Cloudflare. Без нея няма преброяване. Променливи в съществуваща PR среда не се прилагат надеждно.

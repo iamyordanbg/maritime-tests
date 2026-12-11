@@ -81,6 +81,7 @@ class Config:
     # Cloudflare Turnstile keys (login/register bot protection) - the variable names are historical, kept as set in Railway
     RECAPTCHA_SECRET_KEY = os.environ.get('RECAPTCHA_SECRET_KEY', '')
     RECAPTCHA_SITE_KEY = os.environ.get('RECAPTCHA_SITE_KEY', '')
+    CF_BEACON_TOKEN = os.environ.get('CF_BEACON_TOKEN', '')   # Cloudflare Web Analytics site token; empty = not loaded
     STRIPE_SECRET_KEY      = os.environ.get('STRIPE_SECRET_KEY', '')
     STRIPE_PUBLISHABLE_KEY = os.environ.get('STRIPE_PUBLISHABLE_KEY', '')
     STRIPE_WEBHOOK_SECRET  = os.environ.get('STRIPE_WEBHOOK_SECRET', '')

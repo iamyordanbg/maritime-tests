@@ -27,5 +27,6 @@
         {% endif %}
     </main>
     {% if state == 'confirm' %}<script src="{{ static_url('js/review-decline.js') }}"></script>{% endif %}
+{% include 'layouts/_analytics.html' %}
 </body>
 </html>

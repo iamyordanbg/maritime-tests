@@ -1,0 +1,3 @@
+{# Cloudflare Web Analytics (counts visits without cookies). The token comes from the CF_BEACON_TOKEN variable (config.py); when it is not set
+   (tests, PR environments, local) nothing is rendered. A signed-in admin is not counted. The loader is js/cf-analytics.js. #}
+{% if cf_beacon_token and not session.get('is_admin') %}<script src="{{ static_url('js/cf-analytics.js') }}" data-token="{{ cf_beacon_token }}"></script>{% endif %}
