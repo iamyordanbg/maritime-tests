@@ -183,3 +183,6 @@
 - Cloudflare → Web Analytics → Manage site е сменено на „Enable with JS Snippet installation“ (ръчен код), за да не се брои влезлият админ. Токенът е в променливата `CF_BEACON_TOKEN` (config.py); без нея нищо не се зарежда (тестове, ПР среди, локално).
 - `templates/layouts/_analytics.html` (включен в base.html, privacy, terms, cookies, review_decline) → `js/cf-analytics.js` създава `beacon.min.js` с `data-cf-beacon`. Не се зарежда при `session.is_admin`.
 - За продакшан: в Railway (production) да се добави `CF_BEACON_TOKEN` = токена от Cloudflare. Без нея няма преброяване. Променливи в съществуваща PR среда не се прилагат надеждно.
+
+## Админ таблото, карта Users (ПР 21)
+- All / Active / Passive / Demo вече не броят изтритите акаунти (`deleted_at`): `services/stats.py: get_admin_stats` филтрира `User.deleted_at IS NULL`. Месечните снимки (`record_monthly_snapshot`) вече го правеха. „Demo“ в тази карта е All − Active (същото като Passive); броят на демо посещенията е в картата Tests.

@@ -76,7 +76,7 @@ def get_admin_stats():
                      db.func.sum(db.case((User.is_active == True, 1), else_=0)),
                      db.func.sum(db.case((
                          User.plan.in_(['basic', 'plus', 'gold']) & (User.plan_expires_at < now_dt) & (User.plan_expires_at >= STATS_COUNT_FROM), 1), else_=0)),
-                   ).filter(User.is_admin == False).first())
+                   ).filter(User.is_admin == False, User.deleted_at.is_(None)).first())   # a deleted account is not counted
     total_users = _user_stats[0] or 0
     active_users = _user_stats[1] or 0
     demo_users   = total_users - active_users
