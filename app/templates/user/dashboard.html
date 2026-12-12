@@ -77,12 +77,6 @@
                 </div>
                 {% endif %}
 
-                {% if empty_cards %}
-                <div class="dash-empty-cards">
-                    {% for card in empty_cards %}{% include 'user/_dash_emptycard.html' %}{% endfor %}
-                </div>
-                {% endif %}
-
                 {# Ако и двата — grid 2; иначе — 1 колона, ограничена до 50vw #}
                 <div class="dash-dept-grid {% if has_deck and has_engine %}grid grid-cols-2 gap-4{% endif %}">
 
@@ -119,6 +113,12 @@
                     {% endif %}
 
                 </div>
+
+                {% if empty_cards %}
+                <div class="dash-empty-cards">
+                    {% for card in empty_cards %}{% include 'user/_dash_emptycard.html' %}{% endfor %}
+                </div>
+                {% endif %}
             </div>{# end tests #}
 
             <!-- Last Results label -->

@@ -185,7 +185,7 @@
 .dash-empty-tests a { display: inline-flex; align-items: center; min-height: 36px; font-size: 13px; font-weight: 600; color: #06D6A0; }
 
 /* Empty card: a paid plan / promo code is active but has no test yet - asks for one (all screen sizes: one column, the button grows on phones) */
-.dash-empty-cards { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.dash-empty-cards { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }   /* under the loaded test cards */
 .dash-testcard--empty { border: 1px dashed rgba(6, 214, 160, 0.45); margin-bottom: 0; }
 .dash-empty-slot { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 14px 10px 10px; }
 .dash-empty-slot-title { margin: 0; font-size: 13px; font-weight: 600; color: #e8edf2; }
