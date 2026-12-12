@@ -70,10 +70,16 @@
                 {% set has_deck = all_cards|selectattr('department', 'equalto', 'deck')|list|length > 0 %}
                 {% set has_engine = all_cards|selectattr('department', 'equalto', 'engine')|list|length > 0 %}
 
-                {% if not has_deck and not has_engine %}
+                {% if not has_deck and not has_engine and not empty_cards %}
                 <div class="dash-empty-tests">
                     <p>{{ _('No test selected yet. Choose one in the Library whenever you are ready.') }}</p>
                     <a href="{{ url_for('dashboard.library') }}">{{ _('Open Library →') }}</a>
+                </div>
+                {% endif %}
+
+                {% if empty_cards %}
+                <div class="dash-empty-cards">
+                    {% for card in empty_cards %}{% include 'user/_dash_emptycard.html' %}{% endfor %}
                 </div>
                 {% endif %}
 

@@ -17,7 +17,7 @@ function closeAwaitingTestPopup() {
 // при връщане назад от плановата страница. Скриваме ги веднага - огледално
 // на вече установения pattern в base.js за login/register/forgot модалите.
 window.addEventListener('pageshow', function() {
-  ['upgradeOverlay', 'overlay', 'goldSecondOverlay', 'confirmSelectOverlay', 'awaitingTestOverlay'].forEach(function(id) {
+  ['upgradeOverlay', 'overlay', 'goldSecondOverlay', 'confirmSelectOverlay', 'awaitingTestOverlay', 'activeTestModal'].forEach(function(id) {
     var el = document.getElementById(id);
     // Само нулираме inline display (не го задаваме на 'none'), защото
     // 'pageshow' се изпълнява и при НОРМАЛНО зареждане - inline
@@ -90,8 +90,9 @@ function renderCard(t){
     var pbadge = sel ? '<span class="lib-badge lib-badge--selected">✓ SELECTED</span>' : '';
     var pCardClass = sel ? 'lib-card--selected' : 'lib-card--premium';
     var pBtn;
-    if (sel && !LIB.awaiting_selection) {
-      pBtn = '<button onclick="window.location.href=DASHBOARD_URL" class="lib-btn lib-btn--load">Load</button>';
+    if (sel) {
+      // The test is already active in the user's current access: ask whether to load it into the code too or just open it where it is.
+      pBtn = '<button onclick="openActiveTestPopup('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">Load</button>';
     } else {
       pBtn = '<button onclick="selectLibraryTest('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">Load</button>';
     }
@@ -319,6 +320,26 @@ function confirmSelectTest(){
       }
     })
     .catch(function(){ alert(t('Could not select the test.')); });
+}
+
+var activeTestId = null;
+function openActiveTestPopup(id, title){
+  activeTestId = id;
+  document.getElementById('activeTestName').textContent = title;
+  document.getElementById('activeTestModal').classList.add('show');
+}
+function closeActiveTestPopup(){
+  document.getElementById('activeTestModal').classList.remove('show');
+}
+function loadActiveTestIntoPromo(){
+  if (activeTestId === null) return;
+  var overlay = document.getElementById('confirmSelectOverlay');
+  overlay.dataset.testId = activeTestId;
+  closeActiveTestPopup();
+  confirmSelectTest();      // the same request as a normal pick: the test becomes a test of the promo code
+}
+function openActiveTestInPlan(){
+  window.location.href = DASHBOARD_URL;
 }
 
 function showGoldSecondPrompt(firstTitle){

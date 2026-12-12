@@ -1,25 +1,7 @@
 {# Test card (subscription + tests + actions) - shared by the Deck and Engine columns of dashboard.html.
    Expects `card` from the surrounding loop plus library_state / mistakes_unlocked_by_test from the view data. #}
 <div class="dash-testcard">
-    <div class="dash-testcard-head">
-        <div class="dash-testcard-head-left">
-            <span data-code="{{ card.subscription_code }}" data-on-click='[["copyResultRef","$event","$data:code"]]' title="{{ _('Click to copy') }}"
-                  class="dash-sub-code">{{ card.subscription_code }}</span>
-            <div class="dash-card-dept-icon" aria-hidden="true">{% set dept = card.department %}{% include 'user/_dept_icon.html' %}</div>
-        </div>
-        <div class="dash-testcard-head-right">
-            <span class="dash-plan-label">{{ card.plan_label }}</span>
-            <span class="dash-meta-dot">·</span>
-            <span class="dash-days-left{% if card.days_left <= 3 %} low{% endif %}">{{ card.days_left }}<span class="dash-d-short">d</span><span class="dash-d-long"> {{ 'day' if card.days_left == 1 else 'days' }}</span> {{ _('left') }}</span>
-            <span class="dash-meta-dot">·</span>
-            <span class="dash-tests-meta">
-                <span class="dash-tests-label">{{ _('Tests') }}</span>
-                <span class="dash-tests-count{% if card.tests_remaining <= 10 %} low{% endif %}">{{ card.tests_remaining }}/{{ card.tests_quota }}</span>
-            </span>
-        </div>
-        {# Bar = time left of the plan period (same value and colours as Settings > Usage), not tests left #}
-        <meter class="dash-quota-bar" min="0" max="100" value="{{ card.pct_remaining }}" aria-label="{{ _('Plan time remaining') }}"{% if card.pct_remaining <= 20 %} data-low{% elif card.pct_remaining <= 50 %} data-mid{% endif %}></meter>
-    </div>
+    {% include 'user/_dash_cardhead.html' %}
 {% for test in card.tests %}
 {# Изчисляваме дали има грешки за този тест — нужни са поне 2 резултата #}
 <div class="bg-[#0B132B]/40 rounded-lg p-2.5 hover:bg-[#0B132B]/60 transition dash-testrow">

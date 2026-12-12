@@ -95,6 +95,18 @@
   </div>
 </div>
 
+<!-- Promo code activation + a test that is already active in the user's current access: load it into the code or just open it where it is -->
+<div id="activeTestModal" class="auth-overlay" data-on-click='[["!ifSelf","closeActiveTestPopup"]]'>
+  <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="activeTestTitle">
+    <button type="button" class="auth-close-btn" data-on-click='[["closeActiveTestPopup"]]' aria-label="{{ _('Close') }}">&#10005;</button>
+    <div class="dn-icon" aria-hidden="true">!</div>
+    <h2 id="activeTestTitle" class="auth-title">{{ _('This test is still active') }}</h2>
+    <p class="auth-subtitle dn-text"><strong id="activeTestName"></strong> {{ _('is still active in your current access. Do you want to load it into the promo code as well, or just open it in your current plan and solve it there?') }}</p>
+    <button type="button" class="auth-submit-btn" data-on-click='[["loadActiveTestIntoPromo"]]'>{{ _('Load into the promo code') }}</button>
+    <button type="button" class="dn-secondary-btn" data-on-click='[["openActiveTestInPlan"]]'>{{ _('Open in my plan') }}</button>
+  </div>
+</div>
+
 <!-- Gold активация - след 1-ви избран тест, подканва за 2-ри (планът позволява до 2) -->
 <div class="overlay" id="goldSecondOverlay">
   <div class="modal">

@@ -184,6 +184,17 @@
 .dash-empty-tests p { margin: 0; font-size: 13px; color: #94A3B8; }
 .dash-empty-tests a { display: inline-flex; align-items: center; min-height: 36px; font-size: 13px; font-weight: 600; color: #06D6A0; }
 
+/* Empty card: a paid plan / promo code is active but has no test yet - asks for one (all screen sizes: one column, the button grows on phones) */
+.dash-empty-cards { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.dash-testcard--empty { border: 1px dashed rgba(6, 214, 160, 0.45); margin-bottom: 0; }
+.dash-empty-slot { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 14px 10px 10px; }
+.dash-empty-slot-title { margin: 0; font-size: 13px; font-weight: 600; color: #e8edf2; }
+.dash-empty-slot-text { margin: 0; font-size: 12px; color: #94A3B8; }
+.dash-empty-slot-btn { min-height: 36px; padding: 8px 18px; font-size: 12px; margin-top: 4px; }
+@media (max-width: 767px) {
+    .dash-empty-slot-btn { width: 100%; min-height: 44px; }
+}
+
 /* Test names in the test cards (dashboard and All Mistakes): 18px on tablet and desktop (phones keep their own size) */
 @media (min-width: 768px) {
     .dash-testrow-info > p { font-size: 18px; line-height: 1.25; }

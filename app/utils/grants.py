@@ -449,3 +449,12 @@ def test_access_lock(user, test_id, now=None):
         or PlanGrant.query.filter_by(user_id=user.id).count() > 0
     )
     return has_ever_had_any_grant, None
+
+
+def waiting_code_grants(user_id, now):
+    """Active Gold/Custom-promo grants that have no test yet (newest first): their card on the dashboard is empty and asks for a test,
+    and the Library gives the next picked test to the newest of them."""
+    from app.utils.grant_cache import fetch_all_grants
+    gold, promo, _plan = fetch_all_grants(user_id)
+    waiting = [g for g in gold + promo if g.expires_at > now and not g.test_id_list()]
+    return sorted(waiting, key=lambda g: g.activated_at, reverse=True)

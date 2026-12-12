@@ -1,0 +1,20 @@
+{# Head of a test card (subscription code, department icon, plan, days left, tests left, time bar). Expects `card`. A card with no department (a plan that has no test yet) has no icon. #}
+    <div class="dash-testcard-head">
+        <div class="dash-testcard-head-left">
+            <span data-code="{{ card.subscription_code }}" data-on-click='[["copyResultRef","$event","$data:code"]]' title="{{ _('Click to copy') }}"
+                  class="dash-sub-code">{{ card.subscription_code }}</span>
+            {% if card.department %}<div class="dash-card-dept-icon" aria-hidden="true">{% set dept = card.department %}{% include 'user/_dept_icon.html' %}</div>{% endif %}
+        </div>
+        <div class="dash-testcard-head-right">
+            <span class="dash-plan-label">{{ card.plan_label }}</span>
+            <span class="dash-meta-dot">·</span>
+            <span class="dash-days-left{% if card.days_left <= 3 %} low{% endif %}">{{ card.days_left }}<span class="dash-d-short">d</span><span class="dash-d-long"> {{ _('day') if card.days_left == 1 else _('days') }}</span> {{ _('left') }}</span>
+            <span class="dash-meta-dot">·</span>
+            <span class="dash-tests-meta">
+                <span class="dash-tests-label">{{ _('Tests') }}</span>
+                <span class="dash-tests-count{% if card.tests_remaining <= 10 %} low{% endif %}">{{ card.tests_remaining }}/{{ card.tests_quota }}</span>
+            </span>
+        </div>
+        {# Bar = time left of the plan period (same value and colours as Settings > Usage), not tests left #}
+        <meter class="dash-quota-bar" min="0" max="100" value="{{ card.pct_remaining }}" aria-label="{{ _('Plan time remaining') }}"{% if card.pct_remaining <= 20 %} data-low{% elif card.pct_remaining <= 50 %} data-mid{% endif %}></meter>
+    </div>

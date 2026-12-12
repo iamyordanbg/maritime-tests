@@ -102,6 +102,7 @@ def compute_dashboard_view_data(user):
         tests = []
 
     gold_cards = []
+    empty_cards = []      # paid plan / code with no test chosen yet: an empty card on the dashboard asks for one
     test_grant_info = {}
     # БЪГ ФИКС: преди тук беше 'if user.plan == 'gold':' - остаряло legacy
     # поле, което activate_plan() ПРЕЗАПИСВА при всяка нова Basic/Plus
@@ -124,6 +125,12 @@ def compute_dashboard_view_data(user):
             g_test_ids = g.test_id_list()
             g_tests = [t for t in all_tests if t.id in g_test_ids]
             g_days_left = max(0, math.ceil((g.expires_at - now).total_seconds() / 86400))
+            if not g_test_ids:
+                # Gold/Custom grant with no test yet: an empty card that asks for a test (not a card with no rows)
+                g_code = g.promo_code or get_or_create_subscription_code('gold', g.id)
+                gold_grant_codes[g.id] = g_code
+                empty_cards.append(_empty_card(g, grant_plan_label(g), g_code, g_days_left, now))
+                continue
             g_used_real = quota_used(user.id, g_test_ids, g.activated_at) if g_test_ids else 0
             g_remaining = max(0, g.quota - g_used_real)
             g_plan_label = grant_plan_label(g)
@@ -156,6 +163,7 @@ def compute_dashboard_view_data(user):
         g_code = get_or_create_subscription_code('plan', g.id)
         plan_grant_codes[g.id] = g_code
         if not g.library_test_id:
+            empty_cards.append(_empty_card(g, g.plan.capitalize(), g_code, max(0, math.ceil((g.expires_at - now).total_seconds() / 86400)), now))
             continue
         g_test = next((t for t in all_tests if t.id == g.library_test_id), None)
         if not g_test:
@@ -235,12 +243,22 @@ def compute_dashboard_view_data(user):
         'library_state': library_state,
         'plan_days_left': plan_days_left, 'mistakes_unlocked_by_test': mistakes_unlocked_by_test,
         'tests_quota': tests_quota, 'tests_used': tests_used, 'tests_remaining': tests_remaining,
-        'gold_cards': gold_cards, 'plan_cards': plan_cards, 'test_grant_info': test_grant_info,
+        'gold_cards': gold_cards, 'plan_cards': plan_cards, 'empty_cards': empty_cards, 'test_grant_info': test_grant_info,
         'all_cards': gold_cards + plan_cards + free_cards,
         'result_code_by_id': result_code_by_id,
         'plan_grant_codes': plan_grant_codes, 'gold_grant_codes': gold_grant_codes,
     }
 
+
+
+def _empty_card(grant, plan_label, code, days_left, now):
+    """A dashboard card of a paid plan / code that has no test yet (no department, no test rows)."""
+    return {
+        'grant': grant, 'tests': [], 'days_left': days_left,
+        'tests_remaining': grant.quota, 'tests_quota': grant.quota,
+        'department': None, 'plan_label': plan_label, 'subscription_code': code,
+        'pct_remaining': time_pct_remaining(grant.activated_at, grant.expires_at, now),
+    }
 
 # Rating Level has its own library section per department (library.js: DECK_RATINGS / ENGINE_RATINGS)
 RATING_LEVEL_KEYS = {'deck': 'rating_deck', 'engine': 'rating_engine'}
@@ -336,11 +354,13 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
         for g in active_gold_grants + active_promo_grants:
             already_selected_ids.extend(g.test_id_list())
         waiting_grant = next((g for g in active_grants if g.library_test_id is None), None)
+        from app.utils.grants import waiting_code_grants
+        waiting_code = waiting_code_grants(user.id, now)
         library_state = {
             'is_premium': True,
             'selected_test_id': already_selected_ids[0] if already_selected_ids else None,
             'selected_test_ids': already_selected_ids,
-            'awaiting_selection': waiting_grant is not None,
+            'awaiting_selection': waiting_grant is not None or bool(waiting_code),
             # По-точен флаг САМО за случая "изобщо няма избран тест още"
             # (напр. клиентът е платил и е затворил страницата преди избор).
             # awaiting_selection по-горе е "предозиран" - става True и когато
@@ -350,7 +370,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
             # Има платен Basic/Plus план, който още чака свой тест (напр. току-що
             # платен, дори ако потребителят има ДРУГ, вече използван grant) ->
             # library.js не заключва тестовете, а ги показва като достъпни.
-            'has_unassigned_plan_grant': any(g.library_test_id is None for g in active_grants),
+            'has_unassigned_plan_grant': any(g.library_test_id is None for g in active_grants) or bool(waiting_code),
             'days_left': user.effective_days_left(),
             'window_active': False,
             'simulator_available_today': user.library_simulator_available() and user.library_quota_remaining() > 0,

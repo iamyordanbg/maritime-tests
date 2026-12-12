@@ -215,6 +215,21 @@ def library_select():
                         .order_by(PlanGrant.activated_at.desc())
                         .all())
     waiting_grant = next((g for g in candidate_grants if g.library_test_id is None), None)
+    # A Gold/Custom code that is active but has no test yet gets the picked test (its card on the dashboard is the empty one).
+    from app.utils.grants import waiting_code_grants
+    code_grant = None if waiting_grant else next(iter(waiting_code_grants(user.id, now)), None)
+    if code_grant:
+        from app.models.promo import PromoCode
+        promo = PromoCode.query.filter_by(code=code_grant.promo_code).first() if code_grant.promo_code else None
+        if promo and promo.department_restriction and (test.category or '').lower() != promo.department_restriction:
+            return jsonify({'success': False, 'message': _tr('This code is valid only for {dept} tests.').format(dept=_tr(promo.department_restriction.capitalize()))}), 400
+        code_grant.test_ids = json.dumps([test.id])
+        code_grant.department = (test.category or code_grant.department or 'deck').lower()
+        code_grant.level = test.level
+        db.session.commit()
+        from app.utils.grant_cache import invalidate_cached_grants
+        invalidate_cached_grants(user.id)
+        return jsonify({'success': True, 'test_id': test.id, 'test_title': test.title})
     if not waiting_grant and user.has_active_plan():
         return jsonify({'success': False,
                         'message': 'Your plan already has a loaded test. To work on another test, purchase a new plan.'}), 400

@@ -1,0 +1,9 @@
+{# Empty card: a paid plan or a promo code is active but no test is chosen for it yet. Expects `card` (see _empty_card in services/dashboard_stats.py). #}
+<div class="dash-testcard dash-testcard--empty">
+    {% include 'user/_dash_cardhead.html' %}
+    <div class="dash-empty-slot">
+        <p class="dash-empty-slot-title">{{ _('No test chosen for this plan yet') }}</p>
+        <p class="dash-empty-slot-text">{{ _('Pick a test in the Library and it will be loaded here.') }}</p>
+        <a href="{{ url_for('dashboard.library') }}" class="dash-action-btn dash-sim-active dash-empty-slot-btn"><i class="fa-solid fa-plus"></i> {{ _('Choose a test') }}</a>
+    </div>
+</div>
