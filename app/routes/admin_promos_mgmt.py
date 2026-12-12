@@ -218,11 +218,36 @@ def admin_promos():
             or (r['seq_number'] is not None and q_lower in str(r['seq_number']))
         ]
 
+    code_rows = _generated_code_rows(now)
+
     from app.services.plans import PLANS
     gold = PLANS['gold']     # единствен източник на предложените стойности във формата за ново промо
     promo_defaults = {'duration_days': gold['valid_days_per_code'], 'tests_quota': gold['tests_quota'], 'topics': gold['themes']}
     return render_template('admin/promos.html', rows=rows, promos=promos, active=active, used=used, total_count=total_count,
-                           search_q=search_q, promo_defaults=promo_defaults)
+                           search_q=search_q, promo_defaults=promo_defaults, code_rows=code_rows)
+
+
+def _generated_code_rows(now):
+    """The "Promo codes" table under the generator: every code made with the generator (Custom), newest first - the active ones on top, the
+    deleted ones (revoked_at) stay at the bottom with the status Deleted, so an old code never has to be searched for."""
+    codes = PromoCode.query.filter(PromoCode.is_custom.is_(True)).order_by(PromoCode.created_at.desc()).all()
+    rows = []
+    for p in codes:
+        limit_type = p.usage_limit_type or 'single'
+        used = p.used_count or (1 if p.is_used else 0)
+        limit = {'single': '1', 'custom': str(p.usage_limit_count or ''), 'multiple': '∞'}.get(limit_type, '1')
+        if p.revoked_at:
+            status = 'deleted'
+        elif p.is_used:
+            status = 'used'
+        elif p.expires_at and p.expires_at < now:
+            status = 'expired'
+        else:
+            status = 'active'
+        rows.append({'promo': p, 'status': status, 'usage': f'{used} / {limit}',
+                     'std_duration_days': None, 'std_tests_quota': None, 'std_topics_allowed': None, 'std_activation_window_days': None})
+    rows.sort(key=lambda r: r['status'] == 'deleted')      # stable: the newest-first order stays inside each group
+    return rows
 
 
 def _all_mistakes_rows(now):

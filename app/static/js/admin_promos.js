@@ -13,7 +13,8 @@ document.getElementById('promo-details-close-btn').addEventListener('click', clo
 document.getElementById('planDetailsOverlay').addEventListener('click', function(e) {
     if (e.target === this) closePlanDetails();
 });
-document.getElementById('promoTable').addEventListener('click', function(e) {
+// One click handler for both tables: Plans & Promo (#promoTable) and the generated Promo codes (#codesTable)
+function promoTableClick(e) {
     const checkEl = e.target.closest('.promo-check');
     if (checkEl) { updateBulkBar(); return; }
     const detailsBtn = e.target.closest('.promo-showdetails-btn');
@@ -24,7 +25,23 @@ document.getElementById('promoTable').addEventListener('click', function(e) {
     if (delBtn) { deletePromo(delBtn.dataset.promoid); return; }
     const delPayBtn = e.target.closest('.promo-deletepayment-btn');
     if (delPayBtn) { deletePayment(delPayBtn.dataset.paymentid); }
-});
+}
+document.getElementById('promoTable').addEventListener('click', promoTableClick);
+document.getElementById('codesTable').addEventListener('click', promoTableClick);
+
+// A deleted code stays in the Promo codes table: its status becomes Deleted, the row dims and moves to the bottom
+function markCodeDeleted(id) {
+    const row = document.getElementById(`codes_row_${id}`);
+    if (!row) return;
+    row.classList.add('opacity-40', 'bg-slate-900/40');
+    const st = row.querySelector('.codes-status span');
+    if (st) {
+        st.className = 'dash-nowrap bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase';
+        st.textContent = 'Deleted';
+    }
+    row.querySelectorAll('.promo-copytext-btn, .promo-delete-btn').forEach(b => b.remove());
+    row.parentNode.appendChild(row);
+}
 
 async function createPromo() {
     const restrictedEmail = document.getElementById('restrictedEmail').value.trim();
@@ -103,6 +120,7 @@ async function deletePromo(id) {
             if (data.success) {
                 const row = document.getElementById(`promo_row_${id}`);
                 if (row) row.remove();
+                markCodeDeleted(id);
                 showToast('✓ Promo code deleted');
                 updateBulkBar();
             } else {
@@ -169,6 +187,7 @@ function confirmBulkDelete() {
                 checked.forEach(id => {
                     const row = document.getElementById(`promo_row_${id}`);
                     if (row) row.remove();
+                    markCodeDeleted(id);
                 });
                 showToast(`✓ Deleted ${data.deleted} promo code(s)`);
                 updateBulkBar();

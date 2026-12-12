@@ -136,6 +136,70 @@
                 </div>
             </div>
 
+            <!-- Promo codes: every code made with the generator above (active ones first, deleted ones stay at the bottom) -->
+            <div class="flex items-center gap-2 mb-2">
+                <i class="fa-solid fa-ticket text-[#4CC9F0] text-[14px]"></i>
+                <h3 class="text-white font-bold uppercase tracking-wider text-[14px]">Promo codes</h3>
+                <span class="text-slate-400 text-[14px]">({{ code_rows|length }})</span>
+            </div>
+            <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden shadow-md mb-4 adm-tscroll" id="codesCard">
+                <table class="adm-cards w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[14px] font-bold uppercase tracking-wider border-b border-slate-700/50">
+                            <th class="p-3 pl-4 w-36">Code</th>
+                            <th class="p-3">Promo name</th>
+                            <th class="p-3">Client</th>
+                            <th class="p-3 w-28 codes-opt">Access type</th>
+                            <th class="p-3 w-24">Usage</th>
+                            <th class="p-3 w-28 codes-opt">Created</th>
+                            <th class="p-3 w-28">Valid until</th>
+                            <th class="p-3 w-28">Status</th>
+                            <th class="p-3 text-right pr-4 w-32">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/30 text-[14px]" id="codesTable">
+                        {% for row in code_rows %}
+                        {% set p = row.promo %}
+                        <tr id="codes_row_{{ p.id }}" class="hover:bg-[#1C2541]/20 transition {% if row.status != 'active' %}opacity-40 bg-slate-900/40{% endif %}">
+                            <td data-label="Code" class="p-3 pl-4 font-mono font-bold {% if row.status == 'active' %}text-[#4CC9F0]{% else %}text-slate-400{% endif %}">{{ p.code }}</td>
+                            <td data-label="Promo name" class="p-3 text-slate-200">{{ p.promo_name or '—' }}</td>
+                            <td data-label="Client" class="p-3 text-slate-300">{{ p.client_name or '—' }}</td>
+                            <td data-label="Access type" class="p-3 text-slate-300 codes-opt">{{ p.access_type or '—' }}</td>
+                            <td data-label="Usage" class="p-3 text-slate-300 whitespace-nowrap">{{ row.usage }}</td>
+                            <td data-label="Created" class="p-3 text-slate-400 codes-opt">{{ p.created_at.strftime('%d.%m.%Y %H:%M') if p.created_at else '—' }}</td>
+                            <td data-label="Valid until" class="p-3 text-slate-500">{{ p.expires_at.strftime('%d.%m.%Y %H:%M') if p.expires_at else '—' }}</td>
+                            <td data-label="Status" class="p-3 codes-status">
+                                {% if row.status == 'active' %}
+                                <span class="dash-nowrap bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Active</span>
+                                {% elif row.status == 'used' %}
+                                <span class="dash-nowrap bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Used</span>
+                                {% elif row.status == 'expired' %}
+                                <span class="dash-nowrap bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Expired</span>
+                                {% else %}
+                                <span class="dash-nowrap bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Deleted</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-3 text-right pr-4 codes-actions">
+                                <div class="flex justify-end gap-1.5 items-center">
+                                    {% include 'admin/_promo_details_btn.html' %}
+                                    {% if row.status == 'active' %}
+                                    <button class="promo-copytext-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-1 px-2 rounded text-[14px] border border-slate-600/40 transition flex items-center gap-1" data-code="{{ p.code }}" title="Copy code">
+                                        <i class="fa-solid fa-copy text-[14px]"></i> Copy
+                                    </button>
+                                    <button class="promo-delete-btn text-rose-400 hover:text-rose-300 text-[14px] p-1 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20 transition" data-promoid="{{ p.id }}" title="Delete code (removes access from the users who activated it too)">
+                                        <i class="fa-solid fa-trash-can text-[14px]"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="9" class="p-6 text-center text-slate-500 text-[14px]">No promo codes created yet</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
             <!-- Търсене по client email или по BG код/пореден номер - същия
                  дизайн (закръглена кутийка, лупа вдясно) като admin/users.html -->
             <form method="GET" class="mb-2 promo-search-form">
@@ -223,23 +287,7 @@
                             <td class="p-3 text-right pr-4">
                                 <div class="flex justify-end gap-1.5 items-center">
                                     {% if p %}
-                                    <button
-                                        data-plan="{{ {
-                                            'id': p.id, 'code': p.code, 'promo_name': p.promo_name, 'client_name': p.client_name,
-                                            'access_type': p.access_type, 'price': p.price, 'is_custom': p.is_custom,
-                                            'plan_type_label': ('Custom (Promo)' if p.is_custom else 'Standard Gold'),
-                                            'department_restriction': p.department_restriction,
-                                            'duration_days': (p.duration_days if p.is_custom else row.std_duration_days),
-                                            'activation_window_days': (p.activation_window_days if p.is_custom else row.std_activation_window_days),
-                                            'topics_allowed': (p.topics_allowed if p.is_custom else row.std_topics_allowed),
-                                            'tests_quota_override': (p.tests_quota_override if p.is_custom else row.std_tests_quota), 'restricted_email': p.restricted_email,
-                                            'usage_limit_type': p.usage_limit_type, 'usage_limit_count': p.usage_limit_count,
-                                            'used_count': p.used_count, 'internal_note': p.internal_note, 'all_mistakes': p.all_mistakes,
-                                            'is_used': p.is_used, 'department': p.department, 'level': p.level,
-                                        } | tojson | forceescape }}"
-                                        title="View plan details" class="promo-showdetails-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 py-1 px-2 rounded text-[14px] border border-slate-600/40 transition">
-                                        <i class="fa-solid fa-eye text-[14px]"></i>
-                                    </button>
+                                    {% include 'admin/_promo_details_btn.html' %}
                                     {% endif %}
                                     {% if p %}
                                     {% if not p.is_used %}

@@ -454,3 +454,9 @@
 @media (max-width: 640px) { .et-sticky-header { flex-wrap: wrap; gap: 8px; } .et-header-actions { flex-wrap: wrap; flex-basis: 100%; justify-content: flex-start; } }
 .tt-note-item { margin: 2px 0 0 12px; }
 .dash-nowrap { white-space: nowrap; }
+
+/* Promo codes table: on a tablet / small laptop (table layout, not the phone cards) the two least important columns are left out - they are in the details (eye) */
+@media (min-width: 768px) and (max-width: 1100px) {
+    .codes-opt { display: none; }
+    #codesCard th, #codesCard td { padding-left: 8px; padding-right: 8px; }
+}

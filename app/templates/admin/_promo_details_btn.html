@@ -1,0 +1,18 @@
+{# "View plan details" eye button of a generated promo code. Expects `p` (PromoCode) and `row` (the std_* values; all None for custom codes). Used by the Plans & Promo table and the Promo codes table. #}
+<button
+                                        data-plan="{{ {
+                                            'id': p.id, 'code': p.code, 'promo_name': p.promo_name, 'client_name': p.client_name,
+                                            'access_type': p.access_type, 'price': p.price, 'is_custom': p.is_custom,
+                                            'plan_type_label': ('Custom (Promo)' if p.is_custom else 'Standard Gold'),
+                                            'department_restriction': p.department_restriction,
+                                            'duration_days': (p.duration_days if p.is_custom else row.std_duration_days),
+                                            'activation_window_days': (p.activation_window_days if p.is_custom else row.std_activation_window_days),
+                                            'topics_allowed': (p.topics_allowed if p.is_custom else row.std_topics_allowed),
+                                            'tests_quota_override': (p.tests_quota_override if p.is_custom else row.std_tests_quota), 'restricted_email': p.restricted_email,
+                                            'usage_limit_type': p.usage_limit_type, 'usage_limit_count': p.usage_limit_count,
+                                            'used_count': p.used_count, 'internal_note': p.internal_note, 'all_mistakes': p.all_mistakes,
+                                            'is_used': p.is_used, 'department': p.department, 'level': p.level,
+                                        } | tojson | forceescape }}"
+                                        title="View plan details" class="promo-showdetails-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 py-1 px-2 rounded text-[14px] border border-slate-600/40 transition">
+                                        <i class="fa-solid fa-eye text-[14px]"></i>
+                                    </button>

@@ -52,6 +52,7 @@ def test_single_code_stays_one_row(client, db, admin_user, gold_user):
     db.session.commit()
     _login(client, admin_user.email, 'Admin123')
     html = client.get('/admin/promos').get_data(as_text=True)
+    html = html[html.index('id="promoTable"'):]                          # the Plans & Promo table (not the generated codes one)
     assert len(re.findall(r'>\s*SINGLE01\s*(?:<span|</td>)', html)) == 1       # one row: no separate activation row
 
 
@@ -111,3 +112,22 @@ def test_a_code_can_be_used_once_per_account(client, db, free_user, gold_user):
     client.get('/logout')
     _login(client, gold_user.email, 'Test123')
     assert client.get('/activate?code=ONCEPER1').status_code == 302
+
+
+def test_generated_codes_table_lists_active_first_and_keeps_deleted(client, db, admin_user):
+    now = datetime.utcnow()
+    db.session.add(PromoCode(code='GENACT01', is_custom=True, plan='gold', promo_name='Active one', usage_limit_type='multiple',
+                             created_at=now - timedelta(days=2), expires_at=now + timedelta(days=5)))
+    db.session.add(PromoCode(code='GENDEL01', is_custom=True, plan='gold', promo_name='Deleted one', is_active=False,
+                             revoked_at=now, created_at=now, expires_at=now))
+    db.session.add(PromoCode(code='GOLDNOT1', is_custom=False, plan='gold', created_at=now, expires_at=now + timedelta(days=5)))
+    db.session.commit()
+    _login(client, admin_user.email, 'Admin123')
+    html = client.get('/admin/promos').get_data(as_text=True)
+    table = html[html.index('id="codesTable"'):]
+    table = table[:table.index('</table>')]
+    assert 'GENACT01' in table and 'GENDEL01' in table and 'GOLDNOT1' not in table       # only generator codes
+    assert table.index('GENACT01') < table.index('GENDEL01')                               # deleted at the bottom
+    assert '>Deleted<' in table and '>Active<' in table
+    assert 'id="codes_row_' in table and 'promo-delete-btn' in table
+    assert table.count('promo-delete-btn') == 1                                            # a deleted code has no delete button
