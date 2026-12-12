@@ -128,6 +128,16 @@ def activate_start():
         flash(used_msg, 'error')
         return render_template('activate/enter_code.html')
 
+    # The grant is made now (empty: no test yet): a user who leaves before picking a test still has the code on the dashboard as an empty card.
+    from app.services.promo_activation import pending_code_grant, start_code_activation
+    blocked = paid_plan_block_message(current_user, datetime.utcnow()) if current_user else None
+    if blocked:
+        flash(blocked, 'error')
+        return render_template('activate/enter_code.html')
+    if current_user and not pending_code_grant(current_user.id, promo.code):
+        start_code_activation(current_user, promo)
+        db.session.commit()
+
     session[PROMO_SESSION_KEY] = {'code': code}
     return redirect(url_for('dashboard.library'))
 

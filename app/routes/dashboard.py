@@ -109,17 +109,19 @@ def library_select():
     from datetime import timedelta
     gold_flow = session.get(PROMO_SESSION_KEY)
     if gold_flow and gold_flow.get('code'):
-        promo = _get_valid_promo(gold_flow['code'])
+        from app.services.promo_activation import flow_promo, open_code_grant, fill_code_grant
+        promo = flow_promo(user.id, gold_flow['code'])
         if not promo:
             session.pop(PROMO_SESSION_KEY, None)
             session.pop('gold_first_test_id', None)
             session.pop('gold_first_test_title', None)
             return jsonify({'success': False, 'message': _tr('The code is no longer valid.')}), 400
 
-        from app.routes.activate import paid_plan_block_message, code_already_used_message
-        blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo)
-        if blocked:
-            return jsonify({'success': False, 'message': blocked}), 400
+        if not open_code_grant(user.id, promo):      # a flow that was not started at the entry (old session): the entry rules apply here
+            from app.routes.activate import paid_plan_block_message, code_already_used_message
+            blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo)
+            if blocked:
+                return jsonify({'success': False, 'message': blocked}), 400
 
         first_test_id = session.get('gold_first_test_id')
         # Ограничение на департамент (ако admin го е задал при генериране на кода)
@@ -141,6 +143,8 @@ def library_select():
             # Планът позволява >1 тема - запомняме 1-вия избор, питаме за 2-ри.
             session['gold_first_test_id'] = test.id
             session['gold_first_test_title'] = test.title
+            fill_code_grant(user, promo, [test.id], (test.category or 'deck').lower(), test.level)   # the first test is kept even if the page is closed now
+            db.session.commit()
             return jsonify({'success': True, 'gold_prompt_second': True, 'first_test_title': test.title})
         else:
             # Ограничение на теми/департаменти (topics_allowed) - ако е 1,
@@ -152,51 +156,7 @@ def library_select():
             if topics_allowed <= 1 and first_test and (first_test.category or '').lower() != (test.category or '').lower():
                 return jsonify({'success': False, 'message': _tr('This code allows tests from only 1 department — choose one from the same topic as the first test.')}), 400
             chosen_ids = [first_test_id, test.id] if test.id != first_test_id else [first_test_id]
-        from app.models.gold_grant import GoldGrant
-        from app.models.promo_grant import PromoGrant
-        from app.services.all_mistakes import apply_promo_flags
-        from app.services.plans import gold_code_terms
-        now = datetime.utcnow()
-        duration_days, quota = gold_code_terms(promo)
-        new_expires = now + timedelta(days=duration_days)
-        # GoldGrant е ЗА GOLD (10-пакет от Stripe покупка), PromoGrant е ЗА
-        # PROMO (ръчно генериран Custom код от admin) - ОТДЕЛНИ таблици, по
-        # изрично искане - Promo НЯМА нищо общо с Gold архитектурно, дори
-        # да са били исторически споделяли инфраструктура.
-        GrantModel = PromoGrant if promo.is_custom else GoldGrant
-        grant = GrantModel(
-            user_id=user.id, department=(first_test.category or test.category or 'deck').lower(),
-            level=test.level, test_ids=json.dumps(chosen_ids),
-            quota=quota, tests_used=0,
-            activated_at=now, expires_at=new_expires,
-            grace_until=new_expires + timedelta(days=promo_grace_days(promo)),
-            promo_code=promo.code,
-        )
-        apply_promo_flags(grant, promo)
-        db.session.add(grant)
-        from app.utils.grant_cache import invalidate_cached_grants
-        invalidate_cached_grants(user.id)
-
-        user.plan = 'gold'
-        user.is_active = True
-        if not user.plan_expires_at or new_expires > user.plan_expires_at:
-            user.plan_expires_at = new_expires
-            user.plan_grace_until = grant.grace_until
-        user.plan_activated_at = user.plan_activated_at or now
-
-        # Usage tracking - зависи от usage_limit_type, не просто is_used=True
-        # завинаги (иначе 'custom'/'multiple' кодове биха се блокирали след
-        # първата активация от когото и да е).
-        promo.used_count = (promo.used_count or 0) + 1
-        limit_type = promo.usage_limit_type or 'single'
-        if limit_type == 'single' or (limit_type == 'custom' and custom_limit_reached(promo, promo.used_count)):
-            promo.is_used = True
-        promo.used_by = user.email
-        promo.used_at = now
-        promo.department = grant.department
-        promo.level = test.level
-        promo.selected_test_ids = json.dumps(chosen_ids)
-        promo.activated_at = now
+        fill_code_grant(user, promo, chosen_ids, (first_test.category or test.category or 'deck').lower(), test.level)
 
         session.pop(PROMO_SESSION_KEY, None)
         session.pop('gold_first_test_id', None)
@@ -279,13 +239,13 @@ def library_gold_finish():
     """Завършва Gold активацията само с 1-я избран тест (потребителят не иска
     да добавя втори, макар планът да позволява до 2)."""
     user = User.query.get(session['user_id'])
-    from app.routes.activate import PROMO_SESSION_KEY, _get_valid_promo
-    from datetime import timedelta
+    from app.routes.activate import PROMO_SESSION_KEY
+    from app.services.promo_activation import flow_promo, open_code_grant, fill_code_grant
     gold_flow = session.get(PROMO_SESSION_KEY)
     first_test_id = session.get('gold_first_test_id')
     if not gold_flow or not first_test_id:
         return jsonify({'success': False, 'message': 'There is no active Gold selection.'}), 400
-    promo = _get_valid_promo(gold_flow.get('code'))
+    promo = flow_promo(user.id, gold_flow.get('code'))
     if not promo:
         session.pop(PROMO_SESSION_KEY, None)
         session.pop('gold_first_test_id', None)
@@ -296,49 +256,13 @@ def library_gold_finish():
     if not test:
         return jsonify({'success': False, 'message': _tr('Invalid test.')}), 400
 
-    from app.routes.activate import paid_plan_block_message, code_already_used_message
-    blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo)
-    if blocked:
-        return jsonify({'success': False, 'message': blocked}), 400
+    if not open_code_grant(user.id, promo):      # a flow that was not started at the entry (old session): the entry rules apply here
+        from app.routes.activate import paid_plan_block_message, code_already_used_message
+        blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo)
+        if blocked:
+            return jsonify({'success': False, 'message': blocked}), 400
 
-    from app.models.gold_grant import GoldGrant
-    from app.models.promo_grant import PromoGrant
-    from app.services.all_mistakes import apply_promo_flags
-    from app.services.plans import gold_code_terms
-    now = datetime.utcnow()
-    duration_days, quota = gold_code_terms(promo)
-    new_expires = now + timedelta(days=duration_days)
-    GrantModel = PromoGrant if promo.is_custom else GoldGrant
-    grant = GrantModel(
-        user_id=user.id, department=(test.category or 'deck').lower(),
-        level=test.level, test_ids=json.dumps([test.id]),
-        quota=quota, tests_used=0,
-        activated_at=now, expires_at=new_expires,
-        grace_until=new_expires + timedelta(days=promo_grace_days(promo)),
-        promo_code=promo.code,
-    )
-    apply_promo_flags(grant, promo)
-    db.session.add(grant)
-    from app.utils.grant_cache import invalidate_cached_grants
-    invalidate_cached_grants(user.id)
-
-    user.plan = 'gold'
-    user.is_active = True
-    if not user.plan_expires_at or new_expires > user.plan_expires_at:
-        user.plan_expires_at = new_expires
-        user.plan_grace_until = grant.grace_until
-    user.plan_activated_at = user.plan_activated_at or now
-
-    promo.used_count = (promo.used_count or 0) + 1
-    limit_type = promo.usage_limit_type or 'single'
-    if limit_type == 'single' or (limit_type == 'custom' and custom_limit_reached(promo, promo.used_count)):
-        promo.is_used = True
-    promo.used_by = user.email
-    promo.used_at = now
-    promo.department = grant.department
-    promo.level = test.level
-    promo.selected_test_ids = json.dumps([test.id])
-    promo.activated_at = now
+    fill_code_grant(user, promo, [test.id], (test.category or 'deck').lower(), test.level)
 
     session.pop(PROMO_SESSION_KEY, None)
     session.pop('gold_first_test_id', None)

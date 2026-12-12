@@ -87,3 +87,56 @@ def test_library_has_the_active_test_popup_and_it_is_in_both_languages(client, d
     client.set_cookie('landing_lang', 'bg')
     bg = client.get('/library').get_data(as_text=True)
     assert 'Отвори в моя план' in bg and 'Зареди към промо кода' in bg and 'Open in my plan' not in bg
+
+
+def test_entering_a_code_makes_the_grant_at_once_and_leaving_keeps_an_empty_card(client, db, free_user):
+    """The user enters a valid code, is taken to the Library and goes straight to the dashboard: the code is on the dashboard as an empty
+    card (with its ID and "Choose a test"), the code's usage is counted, and a later pick fills that same grant."""
+    now = datetime.utcnow()
+    promo = PromoCode(code='MT-ENTRY-001', is_custom=True, plan='gold', usage_limit_type='single', topics_allowed=1,
+                      duration_days=30, tests_quota_override=40, expires_at=now + timedelta(days=5))
+    t = _test(db)
+    db.session.add(promo)
+    db.session.commit()
+    _login(client, free_user.email)
+
+    assert client.get('/activate?code=MT-ENTRY-001').status_code == 302
+    g = PromoGrant.query.filter_by(user_id=free_user.id, promo_code='MT-ENTRY-001').one()
+    assert g.test_id_list() == [] and g.quota == 40
+    db.session.expire_all()
+    assert PromoCode.query.filter_by(code='MT-ENTRY-001').one().is_used is True        # a 1-person code is used from now on
+
+    html = client.get('/dashboard').get_data(as_text=True)                              # the user leaves the Library
+    assert 'dash-testcard--empty' in html and 'MT-ENTRY-001' in html
+
+    # back in the Library (the flow is still in the session): the pick goes into the same grant, no second grant
+    r = client.post('/library/select', json={'test_id': t.id})
+    assert r.get_json()['success']
+    assert PromoGrant.query.filter_by(user_id=free_user.id).count() == 1
+    assert PromoGrant.query.filter_by(user_id=free_user.id).one().test_id_list() == [t.id]
+    assert 'dash-testcard--empty' not in client.get('/dashboard').get_data(as_text=True)
+
+
+def test_two_test_code_keeps_the_first_pick_when_the_page_is_closed(client, db, free_user):
+    now = datetime.utcnow()
+    db.session.add(PromoCode(code='MT-TWO-0001', is_custom=True, plan='gold', usage_limit_type='multiple', topics_allowed=2,
+                             expires_at=now + timedelta(days=5)))
+    t = _test(db)
+    db.session.commit()
+    _login(client, free_user.email)
+    client.get('/activate?code=MT-TWO-0001')
+    r = client.post('/library/select', json={'test_id': t.id})
+    assert r.get_json().get('gold_prompt_second') is True
+    assert PromoGrant.query.filter_by(user_id=free_user.id).one().test_id_list() == [t.id]     # saved, not only in the session
+
+
+def test_active_plus_stops_the_code_at_the_entry_and_nothing_is_created(client, db, basic_user):
+    now = datetime.utcnow()
+    basic_user.plan_expires_at = now + timedelta(days=5)
+    db.session.add(PromoCode(code='MT-PLUS-0001', is_custom=True, plan='gold', usage_limit_type='multiple',
+                             expires_at=now + timedelta(days=5)))
+    db.session.commit()
+    _login(client, basic_user.email)
+    r = client.get('/activate?code=MT-PLUS-0001')
+    assert r.status_code == 200 and 'active Basic plan' in r.get_data(as_text=True)
+    assert PromoGrant.query.count() == 0

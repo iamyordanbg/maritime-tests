@@ -280,12 +280,12 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
     from app.models.plan_grant import PlanGrant
     from app.models.gold_grant import GoldGrant
     from app.models.promo_grant import PromoGrant
-    from app.routes.activate import _get_valid_promo
+    from app.services.promo_activation import flow_promo
 
     gold_activation = None
     clear_gold_session = False
     if gold_flow and gold_flow.get('code'):
-        promo = _get_valid_promo(gold_flow['code'])
+        promo = flow_promo(user.id, gold_flow['code'])
         if promo:
             gold_activation = {
                 'code': promo.code,
