@@ -330,6 +330,7 @@ BG = {
     'The code is no longer valid.': 'Кодът вече не е валиден.',
     'This code is valid only for {dept} tests.': 'Този код важи само за тестове от отдел {dept}.',
     'This code allows tests from only 1 department — choose one from the same topic as the first test.': 'Този код позволява тестове само от 1 отдел — избери тест от същата тема като първия.',
+    'You have an active {plan} plan with {days} days left. Activating a code now would end your current plan early. Wait until your {plan} plan expires on {date}, or contact support and we will activate it manually.': 'Имаш активен план {plan} с оставащи {days} дни. Ако активираш код сега, текущият ти план ще приключи предсрочно. Изчакай до изтичането на плана {plan} на {date} или се свържи с поддръжката и ще го активираме ръчно.',
     'You can still review your mistakes with the correct answers. To solve them again, unlock All Mistakes for this test:': 'Все още можеш да прегледаш грешките си с верните отговори. За да ги решаваш отново, отключи Всички грешки за този тест:',
     'You have 1 more test to choose.': 'Остава ти още 1 тест за избор.',
     'You have not purchased any plans yet.': 'Още не си купувал планове.',

@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, Response, abort, current_app
 
 from app.extensions import db
+from app.services.i18n import translate
 from app.models.user import User
 from app.models.test import Test
 from app.models.promo import PromoCode
@@ -74,6 +75,17 @@ def _get_valid_promo(code: str):
     if promo.expires_at and promo.expires_at < datetime.utcnow():
         return None
     return promo
+
+
+def paid_plan_block_message(user, now):
+    """A still valid Basic/Plus must not be overwritten by a Gold/promo activation (it would end the full access early in exchange for the
+    limited 2-test one). The one rule for every activation path (/activate and the Library). The text, or None when activation is allowed."""
+    if user.plan in ('basic', 'plus') and user.plan_expires_at and user.plan_expires_at > now:
+        return translate(
+            'You have an active {plan} plan with {days} days left. Activating a code now would end your current plan early. '
+            'Wait until your {plan} plan expires on {date}, or contact support and we will activate it manually.'
+        ).format(plan=user.plan.capitalize(), days=(user.plan_expires_at - now).days, date=user.plan_expires_at.strftime('%d.%m.%Y'))
+    return None
 
 
 @activate_bp.route('/activate')
@@ -301,15 +313,9 @@ def confirm():
 
         # НЕ позволяваме Gold активацията да презаписва мълчаливо все още валиден Basic/Plus —
         # това би унищожило пълния им достъп в замяна на ограничения 2-тестов Gold достъп.
-        if (user.plan in ('basic', 'plus') and user.plan_expires_at and user.plan_expires_at > now):
-            days_left = (user.plan_expires_at - now).days
-            flash(
-                f'You have an active {user.plan.capitalize()} plan with {days_left} days left. '
-                f'Activating a Gold code now would end your current plan early. '
-                f'Wait until your {user.plan.capitalize()} plan expires on {user.plan_expires_at.strftime("%d.%m.%Y")}, '
-                f'or contact support and we will activate it manually.',
-                'error'
-            )
+        blocked = paid_plan_block_message(user, now)
+        if blocked:
+            flash(blocked, 'error')
             return redirect(url_for('activate.activate_start', code=flow.get('code')))
 
         # Всяка активация на Gold код е напълно автономна — свой собствен

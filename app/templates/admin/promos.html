@@ -198,13 +198,13 @@
                             <td data-label="Holder" class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}font-medium text-white{% endif %}">{{ row.client_name or '—' }}</td>
                             <td data-label="User" class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-slate-300{% endif %}">{{ row.used_by or '—' }}</td>
                             <td data-label="Access" class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-slate-300{% endif %}">
-                                {% if p %}{{ p.access_type }}{% else %}Direct activation{% endif %}
+                                {% if p %}{{ p.access_type }}{% elif row.kind == 'activation' %}{{ row.access_type }}{% else %}Direct activation{% endif %}
                             </td>
                             <td data-label="Paid on" class="p-3 text-slate-400">
                                 {% if row.payment_date %}{{ row.payment_date.strftime('%d.%m.%Y %H:%M') }}{% else %}—{% endif %}
                             </td>
                             <td data-label="Activated on" class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-slate-500{% endif %}">
-                                {% if p and p.used_at %}{{ p.used_at.strftime('%d.%m.%Y %H:%M') }}{% else %}—{% endif %}
+                                {% if row.activated_at %}{{ row.activated_at.strftime('%d.%m.%Y %H:%M') }}{% else %}—{% endif %}
                             </td>
                             <td data-label="Valid until" class="p-3 text-slate-500">
                                 {% if row.valid_until %}{{ row.valid_until.strftime('%d.%m.%Y %H:%M') }}{% else %}—{% endif %}

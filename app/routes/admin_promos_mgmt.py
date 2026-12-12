@@ -46,13 +46,20 @@ def admin_promos():
     # таблици по изрично искане, виж activate.py: GrantModel = PromoGrant if promo.is_custom
     # else GoldGrant) — затова тук трябва да проверим И двете таблици, иначе lookup-ът за
     # Custom кодовете винаги връща None и погрешно пада в legacy fallback клона по-долу.
+    # Код с много активации (Custom/Multiple) има по един grant на всеки активирал потребител — те стават
+    # отделни редове (виж activation rows), иначе се вижда само последният (promo.used_by се презаписва).
     grants_by_code = {}
-    used_codes = [p.code for p in promos if p.is_used]
+    grants_all = {}
+    used_codes = [p.code for p in promos if p.is_used or (p.usage_limit_type or 'single') != 'single']
     if used_codes:
-        for g in GoldGrant.query.filter(GoldGrant.promo_code.in_(used_codes)).all():
-            grants_by_code[g.promo_code] = g
-        for g in PromoGrant.query.filter(PromoGrant.promo_code.in_(used_codes)).all():
-            grants_by_code[g.promo_code] = g
+        for G in (GoldGrant, PromoGrant):
+            for g in G.query.filter(G.promo_code.in_(used_codes)).order_by(G.activated_at.asc()).all():
+                grants_by_code[g.promo_code] = g
+                grants_all.setdefault(g.promo_code, []).append(g)
+    _g_users = {}
+    _g_user_ids = {g.user_id for lst in grants_all.values() for g in lst}
+    if _g_user_ids:
+        _g_users = {u.id: u.email for u in User.query.filter(User.id.in_(_g_user_ids)).all()}
 
     rows = []
     for p in promos:
@@ -67,7 +74,10 @@ def admin_promos():
             from app.services.plans import gold_code_terms
             return gold_code_terms(p)[0]
 
-        if not p.is_used:
+        multi = (p.usage_limit_type or 'single') != 'single'    # Custom/Multiple: редът на кода е само кодът, активациите са отделни редове
+        if multi:
+            status = 'used' if p.is_used else ('expired' if (p.expires_at and p.expires_at < now) else 'stand-by')
+        elif not p.is_used:
             status = 'expired' if (p.expires_at and p.expires_at < now) else 'stand-by'
         else:
             grant = grants_by_code.get(p.code)
@@ -78,7 +88,9 @@ def admin_promos():
                 legacy_days = _legacy_days()
                 status = 'active' if (p.activated_at and (now - p.activated_at).days < legacy_days) else 'used'
 
-        if p.is_used and not grants_by_code.get(p.code) and p.activated_at:
+        if multi:
+            legacy_valid_until = None
+        elif p.is_used and not grants_by_code.get(p.code) and p.activated_at:
             legacy_valid_until = p.activated_at + timedelta(days=_legacy_days())
         else:
             legacy_valid_until = None
@@ -106,14 +118,28 @@ def admin_promos():
         rows.append({
             'kind': 'custom' if p.is_custom else 'gold', 'promo': p, 'code': p.code,
             'client_name': (None if p.is_custom else payer_emails.get(p.stripe_payment_intent)) or p.client_name,
-            'used_by': p.used_by,
+            'used_by': None if multi else p.used_by,
+            'activated_at': None if multi else p.used_at,
             'plan_label': 'Custom' if p.is_custom else 'Gold',
             'payment_date': payment_date, 'status': status,
-            'valid_until': (grant.expires_at if p.is_used and grant else (legacy_valid_until or p.expires_at)),
-            'seq_number': grant.id if grant else None,
+            'valid_until': (p.expires_at if multi else (grant.expires_at if p.is_used and grant else (legacy_valid_until or p.expires_at))),
+            'seq_number': None if multi else (grant.id if grant else None),
             'std_duration_days': std_duration, 'std_tests_quota': std_quota,
             'std_topics_allowed': std_topics, 'std_activation_window_days': std_activation_window,
         })
+
+        if multi:
+            for g in grants_all.get(p.code, []):
+                rows.append({
+                    'kind': 'activation', 'promo': None, 'code': p.code,
+                    'client_name': p.client_name, 'used_by': _g_users.get(g.user_id),
+                    'activated_at': g.activated_at,
+                    'plan_label': 'Custom' if p.is_custom else 'Gold',
+                    'payment_date': g.activated_at, 'status': 'active' if g.expires_at > now else 'used',
+                    'valid_until': g.expires_at, 'seq_number': g.id, 'access_type': p.access_type,
+                    'std_duration_days': None, 'std_tests_quota': None,
+                    'std_topics_allowed': None, 'std_activation_window_days': None,
+                })
 
     # Basic/Plus плащания — нямат промокод (директна активация), обединяваме в същия списък.
     # Всяко плащане е свой собствен, автономен период на достъп — статусът му се смята

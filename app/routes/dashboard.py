@@ -116,6 +116,11 @@ def library_select():
             session.pop('gold_first_test_title', None)
             return jsonify({'success': False, 'message': _tr('The code is no longer valid.')}), 400
 
+        from app.routes.activate import paid_plan_block_message
+        blocked = paid_plan_block_message(user, datetime.utcnow())
+        if blocked:
+            return jsonify({'success': False, 'message': blocked}), 400
+
         first_test_id = session.get('gold_first_test_id')
         # Ограничение на департамент (ако admin го е задал при генериране на кода)
         if promo.department_restriction and (test.category or '').lower() != promo.department_restriction:
@@ -275,6 +280,11 @@ def library_gold_finish():
     test = Test.query.get(first_test_id)
     if not test:
         return jsonify({'success': False, 'message': _tr('Invalid test.')}), 400
+
+    from app.routes.activate import paid_plan_block_message
+    blocked = paid_plan_block_message(user, datetime.utcnow())
+    if blocked:
+        return jsonify({'success': False, 'message': blocked}), 400
 
     from app.models.gold_grant import GoldGrant
     from app.models.promo_grant import PromoGrant

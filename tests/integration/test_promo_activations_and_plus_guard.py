@@ -1,0 +1,76 @@
+"""Plans & Promo: всеки потребител, активирал код с много активации, е отделен ред;
+валиден Basic/Plus не се презаписва от промо код и през Библиотеката."""
+import re
+from datetime import datetime, timedelta
+
+import pytest
+
+from app.models.gold_grant import GoldGrant
+from app.models.promo import PromoCode
+from app.models.promo_grant import PromoGrant
+from app.models.user import User
+
+AJAX = {'X-Requested-With': 'XMLHttpRequest'}
+
+
+@pytest.fixture(autouse=True)
+def _cleanup(db):
+    yield
+    db.session.rollback()
+    for model in (PromoGrant, GoldGrant, PromoCode):
+        model.query.delete()
+    db.session.commit()
+
+
+def _login(client, email, password):
+    client.post('/login', data={'email': email, 'password': password}, headers=AJAX)
+
+
+def test_every_activator_of_a_multiple_code_is_a_row(client, db, admin_user, free_user, gold_user):
+    now = datetime.utcnow()
+    promo = PromoCode(code='MULTI001', is_custom=True, plan='gold', usage_limit_type='multiple', used_count=2,
+                      is_used=False, used_by=gold_user.email, used_at=now, expires_at=now + timedelta(days=5))
+    db.session.add(promo)
+    for u in (free_user, gold_user):
+        db.session.add(PromoGrant(user_id=u.id, test_ids='[1]', quota=10, activated_at=now,
+                                  expires_at=now + timedelta(days=3), promo_code='MULTI001'))
+    db.session.commit()
+    _login(client, admin_user.email, 'Admin123')
+    html = client.get('/admin/promos').get_data(as_text=True)
+    assert free_user.email in html and gold_user.email in html          # not only the last activator
+    assert html.count('MULTI001') >= 3                                  # the code row + 2 activations
+    only_free = client.get('/admin/promos?q=' + free_user.email).get_data(as_text=True)
+    assert free_user.email in only_free
+
+
+def test_single_code_stays_one_row(client, db, admin_user, gold_user):
+    now = datetime.utcnow()
+    db.session.add(PromoCode(code='SINGLE01', is_custom=True, plan='gold', usage_limit_type='single', used_count=1,
+                             is_used=True, used_by=gold_user.email, used_at=now, expires_at=now + timedelta(days=5)))
+    db.session.add(PromoGrant(user_id=gold_user.id, test_ids='[1]', quota=10, activated_at=now,
+                              expires_at=now + timedelta(days=3), promo_code='SINGLE01'))
+    db.session.commit()
+    _login(client, admin_user.email, 'Admin123')
+    html = client.get('/admin/promos').get_data(as_text=True)
+    assert len(re.findall(r'>\s*SINGLE01\s*(?:<span|</td>)', html)) == 1       # one row: no separate activation row
+
+
+def test_library_activation_is_blocked_by_an_active_plus_or_basic(client, db, basic_user):
+    from app.models.test import Test
+    now = datetime.utcnow()
+    basic_user.plan_expires_at = now + timedelta(days=5)
+    promo = PromoCode(code='LIBGUARD', is_custom=True, plan='gold', usage_limit_type='multiple',
+                      expires_at=now + timedelta(days=5))
+    db.session.add(promo)
+    db.session.commit()
+    test = Test.query.first()
+    _login(client, basic_user.email, 'Test123')
+    with client.session_transaction() as s:
+        s['activate_flow'] = {'code': 'LIBGUARD'}
+        s['gold_first_test_id'] = test.id
+    r = client.post('/library/select', json={'test_id': test.id})
+    assert r.status_code == 400 and 'active Basic plan' in r.get_json()['message']
+    assert PromoGrant.query.count() == 0 and User.query.get(basic_user.id).plan == 'basic'
+    r = client.post('/library/gold-finish', json={})
+    assert r.status_code == 400 and 'active Basic plan' in r.get_json()['message']
+    assert PromoGrant.query.count() == 0
