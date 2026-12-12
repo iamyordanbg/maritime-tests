@@ -8,6 +8,7 @@ from app.models.test import Test
 from app.models.result import TestResult
 from app.models.snapshot import MonthlySnapshot
 from app.utils.decorators import admin_required, login_required, admin_required
+from app.services.i18n import translate as _tr
 from app.services.plans import promo_grace_days, promo_topics_allowed, custom_limit_reached
 from datetime import datetime
 
@@ -91,12 +92,12 @@ def library():
 def library_select():
     user = User.query.get(session['user_id'])
     if user.is_admin:
-        return jsonify({'success': False, 'message': 'Invalid action.'}), 400
+        return jsonify({'success': False, 'message': _tr('Invalid action.')}), 400
 
     test_id = request.json.get('test_id') if request.is_json else request.form.get('test_id')
     test = Test.query.get(test_id) if test_id else None
     if not test:
-        return jsonify({'success': False, 'message': 'Invalid test.'}), 400
+        return jsonify({'success': False, 'message': _tr('Invalid test.')}), 400
 
     # --- Gold код в процес на активиране ---
     # 1-ви клик: запазва избора в сесията и връща gold_prompt_second=True
@@ -113,12 +114,12 @@ def library_select():
             session.pop(PROMO_SESSION_KEY, None)
             session.pop('gold_first_test_id', None)
             session.pop('gold_first_test_title', None)
-            return jsonify({'success': False, 'message': 'The code is no longer valid.'}), 400
+            return jsonify({'success': False, 'message': _tr('The code is no longer valid.')}), 400
 
         first_test_id = session.get('gold_first_test_id')
         # Ограничение на департамент (ако admin го е задал при генериране на кода)
         if promo.department_restriction and (test.category or '').lower() != promo.department_restriction:
-            return jsonify({'success': False, 'message': f'This code is valid only for {promo.department_restriction.capitalize()} tests.'}), 400
+            return jsonify({'success': False, 'message': _tr('This code is valid only for {dept} tests.').format(dept=_tr(promo.department_restriction.capitalize()))}), 400
 
         topics_allowed = promo_topics_allowed(promo)
 
@@ -144,7 +145,7 @@ def library_select():
             # guard, ако някога промо междинно бъде понижен).
             first_test = Test.query.get(first_test_id)
             if topics_allowed <= 1 and first_test and (first_test.category or '').lower() != (test.category or '').lower():
-                return jsonify({'success': False, 'message': 'This code allows tests from only 1 department — choose one from the same topic as the first test.'}), 400
+                return jsonify({'success': False, 'message': _tr('This code allows tests from only 1 department — choose one from the same topic as the first test.')}), 400
             chosen_ids = [first_test_id, test.id] if test.id != first_test_id else [first_test_id]
         from app.models.gold_grant import GoldGrant
         from app.models.promo_grant import PromoGrant
@@ -269,11 +270,11 @@ def library_gold_finish():
         session.pop(PROMO_SESSION_KEY, None)
         session.pop('gold_first_test_id', None)
         session.pop('gold_first_test_title', None)
-        return jsonify({'success': False, 'message': 'The code is no longer valid.'}), 400
+        return jsonify({'success': False, 'message': _tr('The code is no longer valid.')}), 400
 
     test = Test.query.get(first_test_id)
     if not test:
-        return jsonify({'success': False, 'message': 'Invalid test.'}), 400
+        return jsonify({'success': False, 'message': _tr('Invalid test.')}), 400
 
     from app.models.gold_grant import GoldGrant
     from app.models.promo_grant import PromoGrant

@@ -315,10 +315,10 @@ function confirmSelectTest(){
       } else if (d.success) {
         window.location.href = DASHBOARD_URL;
       } else {
-        alert(d.message || 'Could not select the test.');
+        alert(d.message || t('Could not select the test.'));
       }
     })
-    .catch(function(){ alert('Could not select the test.'); });
+    .catch(function(){ alert(t('Could not select the test.')); });
 }
 
 function showGoldSecondPrompt(firstTitle){

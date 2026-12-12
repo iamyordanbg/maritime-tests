@@ -15,6 +15,7 @@ BG_JS = {
     'Enter an email': 'Въведи имейл',
     'Sending...': 'Изпращане...',
     'Error': 'Грешка',
+    'Could not select the test.': 'Тестът не може да бъде избран.',
     'Enter all 6 digits': 'Въведи всичките 6 цифри',
     'Wrong code': 'Грешен код',
     '✓ Passwords match': '✓ Паролите съвпадат',

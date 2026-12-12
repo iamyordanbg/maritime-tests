@@ -179,3 +179,20 @@ def test_demo_javascript_texts_have_bulgarian_entries_and_buttons_do_not():
 def test_language_picker_is_set_only_by_the_demo_page():
     users = [f.name for f in (ROOT / 'app/templates').rglob('*.html') if 'public_lang_picker' in f.read_text() and f.name != '_public_header.html']
     assert users == ['demo.html']
+
+
+def test_library_test_popup_is_in_one_language(user_client):
+    """The "You selected ..." popup shows the devices note in the chosen language only (no English next to Bulgarian)."""
+    from app.services.session_guard import DEVICE_POLICY_NOTICE
+    user_client.set_cookie('landing_lang', 'bg')
+    html = user_client.get('/library').get_data(as_text=True)
+    assert DEVICE_POLICY_NOTICE not in html and 'Акаунтът ти може да се ползва на 2 устройства' in html
+    user_client.set_cookie('landing_lang', 'en')
+    assert DEVICE_POLICY_NOTICE in user_client.get('/library').get_data(as_text=True)
+
+
+def test_select_test_errors_follow_the_language(user_client):
+    user_client.set_cookie('landing_lang', 'bg')
+    r = user_client.post('/library/select', json={'test_id': 'x', 'action': 'bad'})
+    msg = r.get_json().get('message', '')
+    assert r.status_code == 400 and not msg.startswith('Invalid')
