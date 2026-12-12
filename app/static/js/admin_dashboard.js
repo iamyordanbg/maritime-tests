@@ -62,7 +62,7 @@ async function cleanupExpired() {
     const data = await res.json();
     if (data.success) {
         const t = document.createElement('div');
-        t.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-xl text-[11px] font-bold shadow-2xl border bg-emerald-500/20 border-emerald-500/40 text-emerald-300';
+        t.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-xl text-[14px] font-bold shadow-2xl border bg-emerald-500/20 border-emerald-500/40 text-emerald-300';
         t.textContent = `✓ Deleted ${data.deleted} results from expired plans`;
         document.body.appendChild(t);
         setTimeout(() => { t.remove(); location.reload(); }, 2000);
@@ -79,7 +79,7 @@ async function cleanupResults(days) {
     const data = await res.json();
     if (data.success) {
         const t = document.createElement('div');
-        t.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-xl text-[11px] font-bold shadow-2xl border bg-emerald-500/20 border-emerald-500/40 text-emerald-300';
+        t.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-xl text-[14px] font-bold shadow-2xl border bg-emerald-500/20 border-emerald-500/40 text-emerald-300';
         t.textContent = `✓ Deleted ${data.deleted} results`;
         document.body.appendChild(t);
         setTimeout(() => { t.remove(); location.reload(); }, 2000);

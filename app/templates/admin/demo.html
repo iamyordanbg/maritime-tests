@@ -16,7 +16,7 @@
         <header class="flex justify-end items-center border-b border-slate-700/30 shrink-0 px-5 bg-[#0B132B] ud-header">
             <a href="mailto:admin@maritime.bg" title="Admin mailbox"
                class="w-[29px] h-[29px] bg-[#1C2541] hover:bg-[#3A506B] border border-slate-700/60 rounded-lg flex items-center justify-center text-slate-300 hover:text-white transition shrink-0">
-                <i class="fa-solid fa-envelope text-xs"></i>
+                <i class="fa-solid fa-envelope text-[14px]"></i>
             </a>
         </header>
 
@@ -26,15 +26,15 @@
         <div class="grid grid-cols-3 gap-4">
             <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4">
                 <div class="text-2xl font-bold text-amber-400">{{ demo_count }}</div>
-                <div class="text-slate-400 text-xs mt-1">Active demo tests</div>
+                <div class="text-slate-400 text-[14px] mt-1">Active demo tests</div>
             </div>
             <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4">
                 <div class="text-2xl font-bold text-sky-400">{{ deck_demo }}</div>
-                <div class="text-slate-400 text-xs mt-1">Deck department</div>
+                <div class="text-slate-400 text-[14px] mt-1">Deck department</div>
             </div>
             <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4">
                 <div class="text-2xl font-bold text-emerald-400">{{ engine_demo }}</div>
-                <div class="text-slate-400 text-xs mt-1">Engine department</div>
+                <div class="text-slate-400 text-[14px] mt-1">Engine department</div>
             </div>
         </div>
 
@@ -48,7 +48,7 @@
 
         <!-- Tests table -->
         <div class="bg-[#1C2541]/60 border border-slate-700/50 rounded-xl overflow-hidden adm-tscroll">
-            <table class="adm-cards w-full text-[11px]">
+            <table class="adm-cards w-full text-[14px]">
                 <thead>
                     <tr class="border-b border-slate-700/50 bg-slate-800/30">
                         <th class="text-left px-4 py-3 text-slate-400 font-medium">Test</th>
@@ -65,13 +65,13 @@
                         data-demo="{{ 'true' if test.is_demo else 'false' }}">
                         <td class="px-4 py-3">
                             <div class="font-medium text-slate-200">{{ test.title }}</div>
-                            <div class="text-slate-600 text-[10px] mt-0.5">#{{ test.id }}</div>
+                            <div class="text-slate-600 text-[14px] mt-0.5">#{{ test.id }}</div>
                         </td>
                         <td data-label="Department" class="px-4 py-3">
                             {% if test.category == 'deck' %}
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-sky-500/15 text-sky-400">⚓ Deck</span>
+                            <span class="px-2 py-0.5 rounded-md text-[14px] font-medium bg-sky-500/15 text-sky-400">⚓ Deck</span>
                             {% else %}
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/15 text-emerald-400">⚙️ Engine</span>
+                            <span class="px-2 py-0.5 rounded-md text-[14px] font-medium bg-emerald-500/15 text-emerald-400">⚙️ Engine</span>
                             {% endif %}
                         </td>
                         <td data-label="Level" class="px-4 py-3 text-slate-400">{{ test.level }}</td>

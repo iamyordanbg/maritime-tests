@@ -18,10 +18,10 @@
 
             <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-4">
                 <div class="flex items-center gap-2 border-b border-slate-700/30 pb-2 mb-3">
-                    <i class="fa-solid fa-plus text-[#4CC9F0] text-xs"></i>
-                    <h5 class="text-[10px] font-bold uppercase tracking-wider text-white">Create new ad</h5>
+                    <i class="fa-solid fa-plus text-[#4CC9F0] text-[14px]"></i>
+                    <h5 class="text-[14px] font-bold uppercase tracking-wider text-white">Create new ad</h5>
                 </div>
-                <div class="grid grid-cols-4 gap-2 text-[11px] adm-cols-2">
+                <div class="grid grid-cols-4 gap-2 text-[14px] adm-cols-2">
                     <div>
                         <label class="text-slate-400 block mb-1">Title:</label>
                         <input type="text" id="adTitle" placeholder="e.g. Maritime College Promo" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-[#4CC9F0]">
@@ -39,15 +39,15 @@
                         <input type="text" id="adBody" placeholder="Short text" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-[#4CC9F0]">
                     </div>
                 </div>
-                <button id="ads-create-btn" class="mt-3 bg-[#4CC9F0] text-white font-bold py-1.5 px-4 rounded text-[10px] uppercase tracking-wider">
-                    <i class="fa-solid fa-plus text-[9px]"></i> Create Ad
+                <button id="ads-create-btn" class="mt-3 bg-[#4CC9F0] text-white font-bold py-1.5 px-4 rounded text-[14px] uppercase tracking-wider">
+                    <i class="fa-solid fa-plus text-[14px]"></i> Create Ad
                 </button>
             </div>
 
             <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden shadow-md flex-1 adm-tscroll">
                 <table class="adm-cards w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-700/50">
+                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[14px] font-bold uppercase tracking-wider border-b border-slate-700/50">
                             <th class="p-3 pl-4">Title</th>
                             <th class="p-3">Link</th>
                             <th class="p-3">Impressions</th>
@@ -56,7 +56,7 @@
                             <th class="p-3 text-right pr-4">Action</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-700/30 text-[11px]" id="adsTable">
+                    <tbody class="divide-y divide-slate-700/30 text-[14px]" id="adsTable">
                         {% for ad in ads %}
                         <tr id="ad_row_{{ ad.id }}">
                             <td class="p-3 pl-4 font-medium text-white">{{ ad.title }}</td>
@@ -65,24 +65,24 @@
                             <td data-label="Clicks" class="p-3 text-slate-300">{{ ad.clicks or 0 }}</td>
                             <td data-label="Status" class="p-3">
                                 {% if ad.is_active %}
-                                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Active</span>
+                                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Active</span>
                                 {% else %}
-                                <span class="bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Off</span>
+                                <span class="bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Off</span>
                                 {% endif %}
                             </td>
                             <td class="p-3 text-right pr-4">
                                 <div class="flex justify-end gap-1.5">
-                                    <button class="ads-toggle-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-1 px-2 rounded text-[10px] border border-slate-600/40" data-adid="{{ ad.id }}">
+                                    <button class="ads-toggle-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-1 px-2 rounded text-[14px] border border-slate-600/40" data-adid="{{ ad.id }}">
                                         Toggle
                                     </button>
-                                    <button class="ads-delete-btn text-rose-400 hover:text-rose-300 text-xs p-1 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20" data-adid="{{ ad.id }}">
-                                        <i class="fa-solid fa-trash-can text-[10px]"></i>
+                                    <button class="ads-delete-btn text-rose-400 hover:text-rose-300 text-[14px] p-1 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20" data-adid="{{ ad.id }}">
+                                        <i class="fa-solid fa-trash-can text-[14px]"></i>
                                     </button>
                                 </div>
                             </td>
                         </tr>
                         {% else %}
-                        <tr><td colspan="6" class="p-8 text-center text-slate-500 text-[11px]">No ads yet</td></tr>
+                        <tr><td colspan="6" class="p-8 text-center text-slate-500 text-[14px]">No ads yet</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

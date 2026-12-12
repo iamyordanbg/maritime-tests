@@ -66,7 +66,7 @@ function copyCode() { copyText(document.getElementById('newCodeText').textConten
 function copyText(text) {
     navigator.clipboard.writeText(text).then(() => {
         const t = document.createElement('div');
-        t.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-xl text-[11px] font-bold shadow-2xl border bg-emerald-500/20 border-emerald-500/40 text-emerald-300';
+        t.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-xl text-[14px] font-bold shadow-2xl border bg-emerald-500/20 border-emerald-500/40 text-emerald-300';
         t.textContent = '✓ Code copied!';
         document.body.appendChild(t);
         setTimeout(() => t.remove(), 3000);
@@ -75,7 +75,7 @@ function copyText(text) {
 
 function showToast(text, ok=true) {
     const t = document.createElement('div');
-    t.className = 'fixed bottom-6 right-6 z-[210] px-4 py-3 rounded-xl text-[11px] font-bold shadow-2xl border ' +
+    t.className = 'fixed bottom-6 right-6 z-[210] px-4 py-3 rounded-xl text-[14px] font-bold shadow-2xl border ' +
         (ok ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-rose-500/20 border-rose-500/40 text-rose-300');
     t.textContent = text;
     document.body.appendChild(t);

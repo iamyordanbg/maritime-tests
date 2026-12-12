@@ -186,3 +186,7 @@
 
 ## Админ таблото, карта Users (ПР 21)
 - All / Active / Passive / Demo вече не броят изтритите акаунти (`deleted_at`): `services/stats.py: get_admin_stats` филтрира `User.deleted_at IS NULL`. Месечните снимки (`record_monthly_snapshot`) вече го правеха. „Demo“ в тази карта е All − Active (същото като Passive); броят на демо посещенията е в картата Tests.
+
+## Админ панел — шрифт 14px (2026-12-12)
+Всичко в админ страниците (дашборд и съдържание), без страничното меню, е минимум 14px (преди 10–11px).
+Оправени оформления: KPI кутии (min-height вместо aspect-ratio), таблица „Last Results" (колони/min-width, дашборд span 9/5), `.fga-row-inner` с wrap, статус „Stand-by" без пренасяне. Тест: `tests/unit/test_admin_font_size.py`.

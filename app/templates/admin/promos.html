@@ -22,10 +22,10 @@
 
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3 col-span-2 flex flex-col justify-between">
                     <div class="flex items-center gap-2 border-b border-slate-700/30 pb-1.5 mb-2">
-                        <i class="fa-solid fa-ticket text-[#4CC9F0] text-xs"></i>
-                        <h5 class="text-[10px] font-bold uppercase tracking-wider text-white">Generate new promo code</h5>
+                        <i class="fa-solid fa-ticket text-[#4CC9F0] text-[14px]"></i>
+                        <h5 class="text-[14px] font-bold uppercase tracking-wider text-white">Generate new promo code</h5>
                     </div>
-                    <div class="grid grid-cols-4 gap-2 text-[10px] adm-cols-2">
+                    <div class="grid grid-cols-4 gap-2 text-[14px] adm-cols-2">
                         <div>
                             <label class="text-slate-400 block mb-1">Promo name:</label>
                             <input type="text" id="promoName" placeholder="e.g. Varna College Batch 3" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
@@ -94,33 +94,33 @@
                             <input type="text" id="internalNote" placeholder="Not visible to the client" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
                         </div>
                         <div class="flex items-end gap-2">
-                            <label class="flex items-center gap-1.5 text-slate-400 text-[9px] cursor-pointer select-none">
+                            <label class="flex items-center gap-1.5 text-slate-400 text-[14px] cursor-pointer select-none">
                                 <input type="checkbox" id="autoEmail" class="accent-[#4CC9F0]"> Auto-email now
                             </label>
-                            <label class="flex items-center gap-1.5 text-slate-400 text-[9px] cursor-pointer select-none">
+                            <label class="flex items-center gap-1.5 text-slate-400 text-[14px] cursor-pointer select-none">
                                 <input type="checkbox" id="allMistakes" class="accent-[#4CC9F0]"> Include All Mistakes
                             </label>
                         </div>
 
                         <div class="col-span-4 flex justify-end">
-                            <button id="promo-create-btn" class="bg-[#4CC9F0] hover:bg-[#4CC9F0] text-white font-bold py-1.5 px-4 rounded h-[28px] uppercase text-[9px] tracking-wider transition shadow-md">
-                                <i class="fa-solid fa-plus text-[8px]"></i> Create Code
+                            <button id="promo-create-btn" class="bg-[#4CC9F0] hover:bg-[#4CC9F0] text-white font-bold py-1.5 px-4 rounded h-[28px] uppercase text-[14px] tracking-wider transition shadow-md">
+                                <i class="fa-solid fa-plus text-[14px]"></i> Create Code
                             </button>
                         </div>
                     </div>
-                    <div id="newCodeDisplay" class="hidden mt-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-2 flex items-center justify-between text-[10px]">
+                    <div id="newCodeDisplay" class="hidden mt-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-2 flex items-center justify-between text-[14px]">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-check-circle text-emerald-400"></i>
                             <span class="text-slate-300">New code:</span>
                             <span id="newCodeText" class="font-mono font-black text-emerald-400 text-sm"></span>
                         </div>
-                        <button id="promo-copycode-btn" class="bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-1 px-2 rounded text-[9px] border border-slate-600/40 transition flex items-center gap-1">
-                            <i class="fa-solid fa-copy text-[9px]"></i> Copy
+                        <button id="promo-copycode-btn" class="bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-1 px-2 rounded text-[14px] border border-slate-600/40 transition flex items-center gap-1">
+                            <i class="fa-solid fa-copy text-[14px]"></i> Copy
                         </button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2 text-[10px]">
+                <div class="grid grid-cols-3 gap-2 text-[14px]">
                     <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-2 flex flex-col justify-center items-center text-center">
                         <span class="text-slate-400 block mb-0.5">Active</span>
                         <span class="text-emerald-400 font-bold text-base">{{ active }}</span>
@@ -141,14 +141,14 @@
             <form method="GET" class="mb-2 promo-search-form">
                 <div class="relative">
                     <input type="text" name="q" value="{{ search_q }}" placeholder="Search by ID or e-mail" autocomplete="off"
-                        class="w-full border border-slate-700/60 rounded-full pl-4 pr-8 py-1.5 text-[11px] text-white focus:outline-none focus:border-[#4CC9F0] transition promo-search-input">
+                        class="w-full border border-slate-700/60 rounded-full pl-4 pr-8 py-1.5 text-[14px] text-white focus:outline-none focus:border-[#4CC9F0] transition promo-search-input">
                     <button type="submit" class="absolute text-slate-500 hover:text-[#4CC9F0] transition promo-search-btn">
-                        <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+                        <i class="fa-solid fa-magnifying-glass text-[14px]"></i>
                     </button>
                 </div>
             </form>
             {% if search_q %}
-            <div class="px-1 mb-2 text-[10px] text-slate-400">
+            <div class="px-1 mb-2 text-[14px] text-slate-400">
                 Showing results for "<span class="text-white font-semibold">{{ search_q }}</span>" ({{ rows|length }} found)
                 <a href="{{ url_for('admin_promos_mgmt.admin_promos') }}" class="text-[#4CC9F0] ml-2">Clear ✕</a>
             </div>
@@ -157,8 +157,8 @@
             <div class="flex items-center justify-between mb-2" id="bulkBar">
                 <div class="flex items-center gap-2">
                     <button id="bulkDeleteBtn" disabled
-                            class="bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 disabled:opacity-30 disabled:cursor-not-allowed font-bold py-1.5 px-3 rounded text-[10px] uppercase tracking-wider transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-trash-can text-[9px]"></i> Delete selected (<span id="selectedCount">0</span>)
+                            class="bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 disabled:opacity-30 disabled:cursor-not-allowed font-bold py-1.5 px-3 rounded text-[14px] uppercase tracking-wider transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can text-[14px]"></i> Delete selected (<span id="selectedCount">0</span>)
                     </button>
                 </div>
             </div>
@@ -166,7 +166,7 @@
             <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden shadow-md flex-1 adm-tscroll">
                 <table class="adm-cards w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-700/50">
+                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[14px] font-bold uppercase tracking-wider border-b border-slate-700/50">
                             <th class="p-3 pl-4 w-8"><input type="checkbox" id="selectAllPromos" class="accent-rose-500 cursor-pointer"></th>
                             <th class="p-3 w-32">ID</th>
                             <th class="p-3 w-24">Plans & Promo</th>
@@ -176,11 +176,11 @@
                             <th class="p-3 w-24">Paid on</th>
                             <th class="p-3 w-24">Activated on</th>
                             <th class="p-3 w-24">Valid until</th>
-                            <th class="p-3 w-24">Status</th>
+                            <th class="p-3 w-28">Status</th>
                             <th class="p-3 text-right pr-4 w-32">Action</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-700/30 text-[11px]" id="promoTable">
+                    <tbody class="divide-y divide-slate-700/30 text-[14px]" id="promoTable">
                         {% for row in rows %}
                         {% set p = row.promo %}
                         <tr class="hover:bg-[#1C2541]/20 transition {% if row.status in ['used','expired'] %}opacity-40 bg-slate-900/40{% endif %}"
@@ -190,7 +190,7 @@
                             </td>
                             <td data-label="ID" class="p-3 font-mono font-bold {% if row.status in ['used','expired'] %}text-slate-400{% else %}text-[#4CC9F0]{% endif %}">
                                 {% if row.code %}{{ row.code }}{% else %}—{% endif %}
-                                {% if row.seq_number %}<span class="font-sans text-slate-500 text-[10px]">#{{ row.seq_number }}</span>{% endif %}
+                                {% if row.seq_number %}<span class="font-sans text-slate-500 text-[14px]">#{{ row.seq_number }}</span>{% endif %}
                             </td>
                             <td data-label="Plan" class="p-3 {% if row.status in ['used','expired'] %}text-slate-400{% else %}font-bold text-white{% endif %}">
                                 {{ row.plan_label }}
@@ -211,13 +211,13 @@
                             </td>
                             <td data-label="Status" class="p-3">
                                 {% if row.status == 'active' %}
-                                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Active</span>
+                                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Active</span>
                                 {% elif row.status == 'used' %}
-                                <span class="bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Used</span>
+                                <span class="bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Used</span>
                                 {% elif row.status == 'expired' %}
-                                <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Expired</span>
+                                <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Expired</span>
                                 {% else %}
-                                <span class="bg-white/10 text-white border border-white/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Stand-by</span>
+                                <span class="dash-nowrap bg-white/10 text-white border border-white/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Stand-by</span>
                                 {% endif %}
                             </td>
                             <td class="p-3 text-right pr-4">
@@ -237,18 +237,18 @@
                                             'used_count': p.used_count, 'internal_note': p.internal_note, 'all_mistakes': p.all_mistakes,
                                             'is_used': p.is_used, 'department': p.department, 'level': p.level,
                                         } | tojson | forceescape }}"
-                                        title="View plan details" class="promo-showdetails-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 py-1 px-2 rounded text-[10px] border border-slate-600/40 transition">
-                                        <i class="fa-solid fa-eye text-[10px]"></i>
+                                        title="View plan details" class="promo-showdetails-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 py-1 px-2 rounded text-[14px] border border-slate-600/40 transition">
+                                        <i class="fa-solid fa-eye text-[14px]"></i>
                                     </button>
                                     {% endif %}
                                     {% if p %}
                                     {% if not p.is_used %}
-                                    <button class="promo-copytext-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-1 px-2 rounded text-[10px] border border-slate-600/40 transition flex items-center gap-1" data-code="{{ p.code }}" title="Copy code">
-                                        <i class="fa-solid fa-share-nodes text-[9px]"></i> Share
+                                    <button class="promo-copytext-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-1 px-2 rounded text-[14px] border border-slate-600/40 transition flex items-center gap-1" data-code="{{ p.code }}" title="Copy code">
+                                        <i class="fa-solid fa-share-nodes text-[14px]"></i> Share
                                     </button>
                                     {% endif %}
-                                    <button class="promo-delete-btn text-rose-400 hover:text-rose-300 text-xs p-1 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20 transition" data-promoid="{{ p.id }}" title="Delete code (works even if already activated - removes access from the user too)">
-                                        <i class="fa-solid fa-trash-can text-[10px]"></i>
+                                    <button class="promo-delete-btn text-rose-400 hover:text-rose-300 text-[14px] p-1 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20 transition" data-promoid="{{ p.id }}" title="Delete code (works even if already activated - removes access from the user too)">
+                                        <i class="fa-solid fa-trash-can text-[14px]"></i>
                                     </button>
                                     {% elif row.payment_id %}
                                     <button
@@ -264,20 +264,20 @@
                                             'is_used': True, 'department': None, 'level': None,
                                             'test_title': row.test_title,
                                         } | tojson | forceescape }}"
-                                        title="View plan details" class="promo-showdetails-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 py-1 px-2 rounded text-[10px] border border-slate-600/40 transition">
-                                        <i class="fa-solid fa-eye text-[10px]"></i>
+                                        title="View plan details" class="promo-showdetails-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 py-1 px-2 rounded text-[14px] border border-slate-600/40 transition">
+                                        <i class="fa-solid fa-eye text-[14px]"></i>
                                     </button>
-                                    <button class="promo-deletepayment-btn text-rose-400 hover:text-rose-300 text-xs p-1 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20 transition" data-paymentid="{{ row.payment_id }}" title="Delete payment (removes access from the user too)">
-                                        <i class="fa-solid fa-trash-can text-[10px]"></i>
+                                    <button class="promo-deletepayment-btn text-rose-400 hover:text-rose-300 text-[14px] p-1 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20 transition" data-paymentid="{{ row.payment_id }}" title="Delete payment (removes access from the user too)">
+                                        <i class="fa-solid fa-trash-can text-[14px]"></i>
                                     </button>
                                     {% else %}
-                                    <span class="text-slate-500 text-[10px] italic">—</span>
+                                    <span class="text-slate-500 text-[14px] italic">—</span>
                                     {% endif %}
                                 </div>
                             </td>
                         </tr>
                         {% else %}
-                        <tr><td colspan="10" class="p-8 text-center text-slate-500 text-[11px]">No plans or promo codes yet</td></tr>
+                        <tr><td colspan="10" class="p-8 text-center text-slate-500 text-[14px]">No plans or promo codes yet</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -294,10 +294,10 @@
                     </div>
                     <h3 class="text-white font-bold text-sm">Are you sure?</h3>
                 </div>
-                <p id="confirmModalText" class="text-slate-400 text-xs mb-5 leading-relaxed">This action cannot be undone.</p>
+                <p id="confirmModalText" class="text-slate-400 text-[14px] mb-5 leading-relaxed">This action cannot be undone.</p>
                 <div class="flex gap-2">
-                    <button id="promo-confirm-cancel-btn" class="flex-1 bg-slate-700/50 hover:bg-slate-700 text-slate-200 font-bold py-2 rounded text-[11px] uppercase tracking-wider transition">Cancel</button>
-                    <button id="confirmModalBtn" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold py-2 rounded text-[11px] uppercase tracking-wider transition">Delete</button>
+                    <button id="promo-confirm-cancel-btn" class="flex-1 bg-slate-700/50 hover:bg-slate-700 text-slate-200 font-bold py-2 rounded text-[14px] uppercase tracking-wider transition">Cancel</button>
+                    <button id="confirmModalBtn" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold py-2 rounded text-[14px] uppercase tracking-wider transition">Delete</button>
                 </div>
             </div>
         </div>

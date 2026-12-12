@@ -18,32 +18,32 @@
             </a>
             <div>
                 <h1 class="text-[14px] font-black text-white uppercase tracking-wider">{{ test.title }} <span class="rd-testid-label">test #{{ test.id }}</span></h1>
-                <p class="text-[11px] text-slate-500">{{ user.name }} — {{ result.taken_at.strftime('%d.%m.%Y %H:%M') }}
+                <p class="text-[14px] text-slate-500">{{ user.name }} — {{ result.taken_at.strftime('%d.%m.%Y %H:%M') }}
                     {% if result.test_type == 'mistakes' %}
-                    &nbsp;<span class="font-bold rd-badge-mistakes"><i class="fa-solid fa-circle-xmark text-[9px]"></i> MISTAKES</span>
+                    &nbsp;<span class="font-bold rd-badge-mistakes"><i class="fa-solid fa-circle-xmark text-[14px]"></i> MISTAKES</span>
                     {% elif result.test_type == 'all_mistakes' %}
-                    &nbsp;<span class="font-bold rd-badge-mistakes"><i class="fa-solid fa-circle-xmark text-[9px]"></i> ALL MISTAKES</span>
+                    &nbsp;<span class="font-bold rd-badge-mistakes"><i class="fa-solid fa-circle-xmark text-[14px]"></i> ALL MISTAKES</span>
                     {% elif result.test_type == 'mix' %}
-                    &nbsp;<span class="font-bold rd-badge-mix"><i class="fa-solid fa-shuffle text-[9px]"></i> MIX</span>
+                    &nbsp;<span class="font-bold rd-badge-mix"><i class="fa-solid fa-shuffle text-[14px]"></i> MIX</span>
                     {% elif result.test_type == 'simulator' %}
-                    &nbsp;<span class="font-bold rd-badge-simulator"><i class="fa-solid fa-flag-checkered text-[9px]"></i> SIMULATOR</span>
+                    &nbsp;<span class="font-bold rd-badge-simulator"><i class="fa-solid fa-flag-checkered text-[14px]"></i> SIMULATOR</span>
                     {% else %}
-                    &nbsp;<span class="font-bold rd-badge-test"><i class="fa-solid fa-graduation-cap text-[9px]"></i> TEST</span>
+                    &nbsp;<span class="font-bold rd-badge-test"><i class="fa-solid fa-graduation-cap text-[14px]"></i> TEST</span>
                     {% endif %}
                 </p>
             </div>
         </div>
         <div class="flex items-center gap-3">
             <div class="text-center">
-                <span class="text-[10px] text-slate-500 block">Score</span>
+                <span class="text-[14px] text-slate-500 block">Score</span>
                 <span class="text-[14px] font-black {% if result.passed %}text-emerald-400{% else %}text-rose-400{% endif %}">{{ result.percent }}%</span>
             </div>
             <div class="text-center">
-                <span class="text-[10px] text-slate-500 block">Correct</span>
+                <span class="text-[14px] text-slate-500 block">Correct</span>
                 <span class="text-[14px] font-black text-white">{{ result.score }} / {{ result.total }}</span>
             </div>
             <button id="rd-delete-btn"
-                class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 font-black py-2 px-4 rounded-lg text-[11px] uppercase tracking-wider transition">
+                class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 font-black py-2 px-4 rounded-lg text-[14px] uppercase tracking-wider transition">
                 <i class="fa-solid fa-trash-can mr-1"></i> Delete
             </button>
             <!-- Настройки за четене (font size / theme) - визуален паритет с test.html -->
@@ -58,9 +58,9 @@
                         class="rd-prefs-slider">
                     <p class="rd-prefs-label rd-prefs-label-bg">Background</p>
                     <div class="rd-prefs-theme-row">
-                        <button data-review-theme="dark" class="review-theme-btn flex-1 py-1.5 rounded-md text-[10px] font-bold border">Dark</button>
-                        <button data-review-theme="light" class="review-theme-btn flex-1 py-1.5 rounded-md text-[10px] font-bold border">Light</button>
-                        <button data-review-theme="sepia" class="review-theme-btn flex-1 py-1.5 rounded-md text-[10px] font-bold border">Sepia</button>
+                        <button data-review-theme="dark" class="review-theme-btn flex-1 py-1.5 rounded-md text-[14px] font-bold border">Dark</button>
+                        <button data-review-theme="light" class="review-theme-btn flex-1 py-1.5 rounded-md text-[14px] font-bold border">Light</button>
+                        <button data-review-theme="sepia" class="review-theme-btn flex-1 py-1.5 rounded-md text-[14px] font-bold border">Sepia</button>
                     </div>
                 </div>
             </div>
@@ -76,16 +76,16 @@
 
                 {% if result.test_type == 'simulator' %}
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-4 flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Simulator outcome</span>
+                    <span class="text-[14px] font-bold text-slate-400 uppercase tracking-wider">Simulator outcome</span>
                     {% if result.passed %}
-                    <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px] font-bold uppercase">Passed</span>
+                    <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded text-[14px] font-bold uppercase">Passed</span>
                     {% else %}
-                    <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded text-[10px] font-bold uppercase">Failed</span>
+                    <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded text-[14px] font-bold uppercase">Failed</span>
                     {% endif %}
                 </div>
                 {% endif %}
 
-                <h4 class="text-[10px] font-bold text-white uppercase tracking-wider">Detailed answer review</h4>
+                <h4 class="text-[14px] font-bold text-white uppercase tracking-wider">Detailed answer review</h4>
 
                 {% for q in questions %}
                 {% set q_id_str = q.id|string %}
@@ -100,16 +100,16 @@
 
                 <div class="bg-[#0B132B] border {% if is_correct %}border-slate-700/30{% elif selected_oidx is none %}border-slate-700/20{% else %}border-rose-500/20{% endif %} rounded-xl p-4 space-y-2 review-question-card">
                     <div class="flex items-start justify-between gap-2">
-                        <p class="text-[12px] font-bold text-white leading-relaxed flex-1 review-question-text">
-                            <span class="text-slate-500 mr-1.5 text-[10px]">#{{ q.id }}</span>
+                        <p class="text-[14px] font-bold text-white leading-relaxed flex-1 review-question-text">
+                            <span class="text-slate-500 mr-1.5 text-[14px]">#{{ q.id }}</span>
                             {{ q.question }}
                         </p>
                         {% if selected_oidx is none %}
-                        <span class="bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase shrink-0">Skipped</span>
+                        <span class="bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase shrink-0">Skipped</span>
                         {% elif is_correct %}
-                        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase shrink-0">Correct</span>
+                        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase shrink-0">Correct</span>
                         {% else %}
-                        <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase shrink-0">Wrong</span>
+                        <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase shrink-0">Wrong</span>
                         {% endif %}
                     </div>
                     {% if q.image %}
@@ -122,15 +122,15 @@
                         {% for opt in q.options %}
                         {% set oIdx = loop.index0 %}
                         {% set isSel = (selected_oidx is not none and selected_oidx_int == oIdx) %}
-                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[11px] review-answer-text
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[14px] review-answer-text
                             {% if opt.isCorrect and isSel %}bg-emerald-500/10 border border-emerald-500/40 text-emerald-300 font-bold
                             {% elif opt.isCorrect %}bg-emerald-500/5 border border-emerald-600/40 text-emerald-500 font-bold
                             {% elif isSel %}bg-rose-500/10 border border-rose-500/30 text-rose-400
                             {% else %}text-slate-500{% endif %}">
-                            <span class="font-black text-[10px] w-4 shrink-0">{{ opt.letter|upper }})</span>
+                            <span class="font-black text-[14px] w-4 shrink-0">{{ opt.letter|upper }})</span>
                             {{ option_body(opt) }}
-                            {% if opt.isCorrect %}<i class="fa-solid fa-check text-[9px] ml-auto text-emerald-400"></i>{% endif %}
-                            {% if isSel and not opt.isCorrect %}<i class="fa-solid fa-xmark text-[9px] ml-auto text-rose-400"></i>{% endif %}
+                            {% if opt.isCorrect %}<i class="fa-solid fa-check text-[14px] ml-auto text-emerald-400"></i>{% endif %}
+                            {% if isSel and not opt.isCorrect %}<i class="fa-solid fa-xmark text-[14px] ml-auto text-rose-400"></i>{% endif %}
                         </div>
                         {% endfor %}
                     </div>

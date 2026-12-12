@@ -62,7 +62,7 @@
     .adm-cards td:first-child, .adm-cards td:last-child { grid-column: 1 / -1; }
     .adm-cards td.text-right, .adm-cards td.text-center { text-align: left; }
     .adm-cards td .justify-center { justify-content: flex-start; }
-    .adm-cards td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: rgba(148, 163, 184, .65); }
+    .adm-cards td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: rgba(148, 163, 184, .65); }
     .adm-cards td[colspan] { grid-column: 1 / -1; text-align: center; }
     .adm-cards .truncate { white-space: normal; overflow: visible; text-overflow: clip; }
     .adm-cards .flex.justify-end { justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
