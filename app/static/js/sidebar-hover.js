@@ -1,21 +1,17 @@
 // app/static/js/sidebar-hover.js
-// Side menu (user + admin) on devices with a mouse: it is always collapsed to the icons and opens, over the page, while the pointer is on it.
-// Touch devices keep the old behaviour (toggle button, remembered state) - see user_sidebar.js / admin_sidebar.js.
+// Admin side menu on devices with a mouse: it is always collapsed to the icons and opens, over the page, while the pointer is on it.
+// (The user menu does not hover: it opens by a click on the lighthouse and pushes the page - see user_sidebar.js.)
+// Touch devices keep the old behaviour (toggle button, remembered state) - see admin_sidebar.js.
 (function () {
     const MOUSE = '(hover: hover) and (pointer: fine)';
     const OPEN_DELAY = 150, CLOSE_DELAY = 300;
     if (!window.matchMedia(MOUSE).matches) return;
 
-    const user = document.getElementById('userSidebar');
-    const admin = document.getElementById('adminSidebar');
-    const el = user || admin;
+    const el = document.getElementById('adminSidebar');
     if (!el) return;
 
-    // The one place that knows how each menu marks its collapsed state.
-    const setCollapsed = user
-        ? v => el.setAttribute('data-collapsed', v ? 'true' : 'false')
-        : v => el.classList.toggle('collapsed', v);
-    const cookie = user ? 'sidebarCollapsed' : 'adminSidebarCollapsed';
+    const setCollapsed = v => el.classList.toggle('collapsed', v);
+    const cookie = 'adminSidebarCollapsed';
 
     setCollapsed(true);                                                     // the server may have rendered it open (old saved state)
     document.cookie = cookie + '=true;path=/;max-age=31536000';             // so the next page is rendered collapsed right away
