@@ -565,12 +565,6 @@
     <div class="f-col"><h4>Legal</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Terms of Service</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Privacy &amp; Data</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Cookies</a></div>
 {% endif %}
   </div>
-{% if position_links %}
-  <nav class="f-positions" aria-label="{{ 'Тестове по позиции' if lang == 'bg' else 'Tests by position' }}">
-    <h4>{{ 'Тестове по позиции' if lang == 'bg' else 'Tests by position' }}</h4>
-    {% for l in position_links %}<a href="{{ l.path }}">{{ l[lang] }}</a>{% endfor %}
-  </nav>
-{% endif %}
 {% if lang == 'bg' %}
   <div class="fb"><div class="fb-copy">© 2026 MARADTEST.COM. Всички права запазени.</div></div>
 {% else %}

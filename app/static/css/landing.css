@@ -420,7 +420,3 @@ body.rev-modal-open{overflow:hidden}
 @media (max-width:899px){.faq-sec{padding-top:210px}.faq-sec::before{height:200px}}
 
 /* Footer links to the public position pages (SEO + a way in for visitors) */
-.f-positions{display:flex;flex-wrap:wrap;gap:6px 18px;max-width:1100px;margin:0 auto 24px;padding:18px 0 0;border-top:1px solid rgba(255,255,255,0.06)}
-.f-positions h4{flex:0 0 100%;color:rgba(255,255,255,0.4);font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;margin:0 0 4px}
-.f-positions a{color:rgba(255,255,255,0.4);font-size:13px;text-decoration:none;padding:6px 0;min-height:36px;box-sizing:border-box;display:inline-flex;align-items:center}
-.f-positions a:hover{color:#e8a020}

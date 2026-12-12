@@ -216,23 +216,6 @@ def position_texts(lang, name, category, tonnage, count, position_id=None):
     }
 
 
-def position_links():
-    """Every position page that exists (has tests), for the links in the footer of the landing page: [{'path', 'bg', 'en'}, ...]."""
-    seen, out = set(), []
-    for t in indexable_tests():
-        if t.tonnage not in TONNAGES:
-            continue
-        for pid, name in positions_for(t):
-            key = (category_of(t), pid, t.tonnage)
-            if key not in seen:
-                seen.add(key)
-                out.append((key, name))
-    order = {(c, p[0]): i for c in POSITIONS for i, p in enumerate(POSITIONS[c])}
-    out.sort(key=lambda kn: (kn[0][2] != 'over_500', kn[0][0] != 'deck', order[(kn[0][0], kn[0][1])]))
-    return [{'path': position_path(*key), 'bg': f'{POSITION_NAMES_BG[key[:2]]} · {TONNAGE_LABELS_BG[key[2]]}', 'en': f'{name} · {TONNAGES[key[2]]}'}
-            for key, name in out]
-
-
 def _provider():
     return {'@type': 'Organization', 'name': 'MARADTEST.COM', 'url': site_url()}
 

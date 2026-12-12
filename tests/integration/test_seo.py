@@ -116,11 +116,10 @@ def test_card_data_follows_the_demo_js():
             assert seo.CARD[(cat, pid)] == (int(stripes), en + (' · ' + level if level else ''))
 
 
-def test_landing_links_to_position_pages(client, seo_tests):
-    bg = client.get('/').get_data(as_text=True)
-    assert 'Тестове по позиции' in bg and 'href="/positions/deck-master-over-500"' in bg and 'Капитан · над 500 БТ' in bg
-    en = client.get('/en').get_data(as_text=True)
-    assert 'Tests by position' in en and 'Captain / Master · 500 GT or more' in en
+def test_landing_footer_has_no_position_links(client, seo_tests):
+    for url in ('/', '/en'):
+        html = client.get(url).get_data(as_text=True)
+        assert 'f-positions' not in html and 'href="/positions/' not in html
 
 
 def test_private_pages_are_noindex_public_are_not_in_production(client, monkeypatch, seo_tests):
