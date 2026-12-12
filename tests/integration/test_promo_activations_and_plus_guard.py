@@ -131,3 +131,21 @@ def test_generated_codes_table_lists_active_first_and_keeps_deleted(client, db, 
     assert '>Deleted<' in table and '>Active<' in table
     assert 'id="codes_row_' in table and 'promo-delete-btn' in table
     assert table.count('promo-delete-btn') == 1                                            # a deleted code has no delete button
+
+
+def test_plans_table_has_no_generated_codes_only_their_users(client, db, admin_user, free_user):
+    from app.models.promo_grant import PromoGrant
+    now = datetime.utcnow()
+    p = PromoCode(code='GENONLY1', is_custom=True, plan='gold', usage_limit_type='multiple', created_at=now, expires_at=now + timedelta(days=5))
+    db.session.add(p)
+    db.session.add(PromoCode(code='GENSTAND1', is_custom=True, plan='gold', usage_limit_type='multiple', created_at=now, expires_at=now + timedelta(days=5)))
+    db.session.add(PromoGrant(user_id=free_user.id, promo_code='GENONLY1', test_ids='[]', activated_at=now, expires_at=now + timedelta(days=5)))
+    db.session.commit()
+    _login(client, admin_user.email, 'Admin123')
+    html = client.get('/admin/promos').get_data(as_text=True)
+    codes = html[html.index('id="codesTable"'):]
+    codes = codes[:codes.index('</table>')]
+    plans = html[html.index('id="promoTable"'):]
+    assert 'GENONLY1' in codes and 'GENSTAND1' in codes
+    assert 'GENSTAND1' not in plans                       # an unused generated code is not a user row
+    assert 'GENONLY1' in plans and free_user.email in plans   # its activation is

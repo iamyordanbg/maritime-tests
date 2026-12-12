@@ -50,7 +50,7 @@ def admin_promos():
     # отделни редове (виж activation rows), иначе се вижда само последният (promo.used_by се презаписва).
     grants_by_code = {}
     grants_all = {}
-    used_codes = [p.code for p in promos if p.is_used or (p.usage_limit_type or 'single') != 'single']
+    used_codes = [p.code for p in promos if p.is_used or p.is_custom or (p.usage_limit_type or 'single') != 'single']
     if used_codes:
         for G in (GoldGrant, PromoGrant):
             for g in G.query.filter(G.promo_code.in_(used_codes)).order_by(G.activated_at.asc()).all():
@@ -115,20 +115,22 @@ def admin_promos():
         # съществува - остава N/A само за тях, не защото сме мързеливи да
         # я намерим, а защото физически няма какво да покажем.
         std_activation_window = None if p.is_custom else (TESTING_ACTIVATION_DAYS if TESTING_MODE else 365)
-        rows.append({
-            'kind': 'custom' if p.is_custom else 'gold', 'promo': p, 'code': p.code,
-            'client_name': (None if p.is_custom else payer_emails.get(p.stripe_payment_intent)) or p.client_name,
-            'used_by': None if multi else p.used_by,
-            'activated_at': None if multi else p.used_at,
-            'plan_label': 'Custom' if p.is_custom else 'Gold',
-            'payment_date': payment_date, 'status': status,
-            'valid_until': (p.expires_at if multi else (grant.expires_at if p.is_used and grant else (legacy_valid_until or p.expires_at))),
-            'seq_number': None if multi else (grant.id if grant else None),
-            'std_duration_days': std_duration, 'std_tests_quota': std_quota,
-            'std_topics_allowed': std_topics, 'std_activation_window_days': std_activation_window,
-        })
+        # Generated (Custom) codes live in the "Promo codes" table; here a Custom code appears only through the users who activated it.
+        if not p.is_custom:
+            rows.append({
+                'kind': 'gold', 'promo': p, 'code': p.code,
+                'client_name': payer_emails.get(p.stripe_payment_intent) or p.client_name,
+                'used_by': None if multi else p.used_by,
+                'activated_at': None if multi else p.used_at,
+                'plan_label': 'Custom' if p.is_custom else 'Gold',
+                'payment_date': payment_date, 'status': status,
+                'valid_until': (p.expires_at if multi else (grant.expires_at if p.is_used and grant else (legacy_valid_until or p.expires_at))),
+                'seq_number': None if multi else (grant.id if grant else None),
+                'std_duration_days': std_duration, 'std_tests_quota': std_quota,
+                'std_topics_allowed': std_topics, 'std_activation_window_days': std_activation_window,
+            })
 
-        if multi:
+        if multi or p.is_custom:
             for g in grants_all.get(p.code, []):
                 rows.append({
                     'kind': 'activation', 'promo': None, 'code': p.code,
