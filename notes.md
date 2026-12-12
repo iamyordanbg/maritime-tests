@@ -205,3 +205,6 @@
 - Дашборд: платен план (Basic/Plus) или Gold/Custom код без избран тест е **празна карта** (`empty_cards` в `compute_dashboard_view_data`, partial `user/_dash_emptycard.html`, общият хедър е `user/_dash_cardhead.html`) с бутон „Избери тест“ към Библиотеката. Следващият избран тест отива в най-новия такъв достъп: за Basic/Plus както преди, за Gold/Custom — нов клон в `/library/select` (`waiting_code_grants()` в `utils/grants.py`; спазва `department_restriction` на кода).
 - Ограничение: код, въведен но недовършен (изход преди избор на тест), няма запис в системата (grant-ът се създава само при избор на тест) — той не прави карта, кодът остава неизползван и може да се въведе пак.
 - Библиотека, при активиране на промо код: избор на тест, който вече е активен в текущия достъп → попъп `#activeTestModal` („Зареди към промо кода“ / „Отвори в моя план“). Дните в картата („day/days“) вече са преведени.
+
+## Един код — веднъж на акаунт (2026-12-12)
+Всеки промо код (Gold/Custom, всякакъв вид употреба) може да се активира от един и същ акаунт само веднъж, за винаги: проверка `user_has_used_code()` (`utils/grants.py`) през `code_already_used_message()` (`routes/activate.py`) на трите входа — `/activate`, `/activate/confirm`, `/library/select` и `/library/gold-finish`. Други акаунти могат да ползват същия Multiple/Custom код.

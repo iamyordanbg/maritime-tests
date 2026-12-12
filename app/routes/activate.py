@@ -88,6 +88,14 @@ def paid_plan_block_message(user, now):
     return None
 
 
+def code_already_used_message(user, promo):
+    """Every code can be used by one account only once. The text, or None when this account has not used the code yet."""
+    from app.utils.grants import user_has_used_code
+    if user_has_used_code(user.id, promo.code):
+        return translate('You have already used this code. Each code can be used only once per account.')
+    return None
+
+
 @activate_bp.route('/activate')
 def activate_start():
     code = (request.args.get('code') or '').strip().upper()
@@ -113,6 +121,12 @@ def activate_start():
         if not current_user or current_user.email.strip().lower() != promo.restricted_email.strip().lower():
             flash('This code is reserved for a different email address.', 'error')
             return render_template('activate/enter_code.html')
+
+    current_user = User.query.get(session['user_id'])
+    used_msg = code_already_used_message(current_user, promo) if current_user else None
+    if used_msg:
+        flash(used_msg, 'error')
+        return render_template('activate/enter_code.html')
 
     session[PROMO_SESSION_KEY] = {'code': code}
     return redirect(url_for('dashboard.library'))
@@ -313,7 +327,7 @@ def confirm():
 
         # НЕ позволяваме Gold активацията да презаписва мълчаливо все още валиден Basic/Plus —
         # това би унищожило пълния им достъп в замяна на ограничения 2-тестов Gold достъп.
-        blocked = paid_plan_block_message(user, now)
+        blocked = paid_plan_block_message(user, now) or code_already_used_message(user, promo)
         if blocked:
             flash(blocked, 'error')
             return redirect(url_for('activate.activate_start', code=flow.get('code')))

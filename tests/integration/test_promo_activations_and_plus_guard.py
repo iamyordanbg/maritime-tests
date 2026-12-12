@@ -74,3 +74,40 @@ def test_library_activation_is_blocked_by_an_active_plus_or_basic(client, db, ba
     r = client.post('/library/gold-finish', json={})
     assert r.status_code == 400 and 'active Basic plan' in r.get_json()['message']
     assert PromoGrant.query.count() == 0
+
+
+def test_a_code_can_be_used_once_per_account(client, db, free_user, gold_user):
+    """A Multiple code is open to many accounts, but each account gets it only once (all three entry points)."""
+    from app.models.test import Test
+    import json
+    now = datetime.utcnow()
+    promo = PromoCode(code='ONCEPER1', is_custom=True, plan='gold', usage_limit_type='multiple', topics_allowed=1,
+                      expires_at=now + timedelta(days=5))
+    t = Test(title='T1', level='Operational Level', category='deck', is_demo=False,
+             questions_json=json.dumps([{"id": 1, "question": "Q", "options": [{"text": "A", "isCorrect": True}]}]))
+    db.session.add_all([promo, t])
+    db.session.commit()
+
+    _login(client, free_user.email, 'Test123')
+    # 1st time: the code is accepted and the test is picked in the Library
+    assert client.get('/activate?code=ONCEPER1').status_code == 302
+    r = client.post('/library/select', json={'test_id': t.id})
+    assert r.get_json()['success']
+    assert PromoGrant.query.filter_by(user_id=free_user.id, promo_code='ONCEPER1').count() == 1
+
+    # 2nd time, same account: refused at the entry, in the Library and at the confirm step
+    r = client.get('/activate?code=ONCEPER1')
+    assert r.status_code == 200 and 'already used this code' in r.get_data(as_text=True)
+    with client.session_transaction() as s:
+        s['activate_flow'] = {'code': 'ONCEPER1'}
+    r = client.post('/library/select', json={'test_id': t.id})
+    assert r.status_code == 400 and 'already used this code' in r.get_json()['message']
+    with client.session_transaction() as s:
+        s['activate_flow'] = {'code': 'ONCEPER1', 'department': 'deck', 'level': 'Operational Level'}
+    client.post('/activate/confirm', data={'test_ids': [str(t.id)]})
+    assert PromoGrant.query.filter_by(user_id=free_user.id, promo_code='ONCEPER1').count() == 1
+
+    # another account can still use the same Multiple code
+    client.get('/logout')
+    _login(client, gold_user.email, 'Test123')
+    assert client.get('/activate?code=ONCEPER1').status_code == 302

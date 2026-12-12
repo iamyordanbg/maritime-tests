@@ -116,8 +116,8 @@ def library_select():
             session.pop('gold_first_test_title', None)
             return jsonify({'success': False, 'message': _tr('The code is no longer valid.')}), 400
 
-        from app.routes.activate import paid_plan_block_message
-        blocked = paid_plan_block_message(user, datetime.utcnow())
+        from app.routes.activate import paid_plan_block_message, code_already_used_message
+        blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo)
         if blocked:
             return jsonify({'success': False, 'message': blocked}), 400
 
@@ -296,8 +296,8 @@ def library_gold_finish():
     if not test:
         return jsonify({'success': False, 'message': _tr('Invalid test.')}), 400
 
-    from app.routes.activate import paid_plan_block_message
-    blocked = paid_plan_block_message(user, datetime.utcnow())
+    from app.routes.activate import paid_plan_block_message, code_already_used_message
+    blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo)
     if blocked:
         return jsonify({'success': False, 'message': blocked}), 400
 

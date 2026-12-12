@@ -458,3 +458,12 @@ def waiting_code_grants(user_id, now):
     gold, promo, _plan = fetch_all_grants(user_id)
     waiting = [g for g in gold + promo if g.expires_at > now and not g.test_id_list()]
     return sorted(waiting, key=lambda g: g.activated_at, reverse=True)
+
+
+def user_has_used_code(user_id, code):
+    """One promo code can be activated by one account only once (ever): True if the user already has a Gold/Custom grant made from it."""
+    if not code:
+        return False
+    from app.models.gold_grant import GoldGrant
+    from app.models.promo_grant import PromoGrant
+    return any(M.query.filter_by(user_id=user_id, promo_code=code).first() is not None for M in (GoldGrant, PromoGrant))
