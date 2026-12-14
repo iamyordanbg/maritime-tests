@@ -192,6 +192,10 @@
                                     <button class="promo-delete-btn text-rose-400 hover:text-rose-300 text-[14px] p-1 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20 transition" data-promoid="{{ p.id }}" title="Delete code (removes access from the users who activated it too)">
                                         <i class="fa-solid fa-trash-can text-[14px]"></i>
                                     </button>
+                                    {% elif row.status in ['expired', 'used'] %}
+                                    <button class="promo-delete-btn text-rose-400 hover:text-rose-300 text-[14px] p-1 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20 transition" data-promoid="{{ p.id }}" data-keepaccess="1" title="Delete the code (the access of the users who activated it stays)">
+                                        <i class="fa-solid fa-trash-can text-[14px]"></i>
+                                    </button>
                                     {% endif %}
                                 </div>
                             </td>

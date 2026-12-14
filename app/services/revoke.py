@@ -35,13 +35,14 @@ def revoke_payment(payment, now=None):
     payment.revoked_at = now
 
 
-def revoke_promo(promo, now=None):
-    """Gold/Custom код: блокира активиране и спира вече активираните grant-ове, пази реда."""
+def revoke_promo(promo, now=None, end_access=True):
+    """Gold/Custom код: блокира активиране и спира вече активираните grant-ове, пази реда.
+    end_access=False (изтекъл/използван код): кодът се маха, но достъпът на вече активиралите остава - той се отнема от „Plans & Promo“."""
     from app.models.gold_grant import GoldGrant
     from app.models.promo_grant import PromoGrant
     now = now or datetime.utcnow()
     for model in (GoldGrant, PromoGrant):
-        for g in model.query.filter_by(promo_code=promo.code).all():
+        for g in (model.query.filter_by(promo_code=promo.code).all() if end_access else []):
             _end_grant(g, now)
     if not promo.is_used and (not promo.expires_at or promo.expires_at > now):
         promo.expires_at = now   # стоящ в stand-by код вече не може да се активира

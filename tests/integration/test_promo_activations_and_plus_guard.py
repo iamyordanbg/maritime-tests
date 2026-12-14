@@ -189,3 +189,25 @@ def test_admin_can_delete_one_users_activation_and_the_code_stays(client, db, ad
     plans = plans[plans.index('id="promoTable"'):]
     assert free_user.email not in plans.split('</table>')[0] or f'data-grantid="{g.id}"' not in plans    # the row is gone from the list
     assert client.post('/admin/grants/nope/1/delete').status_code == 404
+
+
+def test_expired_code_can_be_deleted_from_the_codes_table_and_users_keep_their_access(client, db, admin_user, free_user):
+    from app.models.promo_grant import PromoGrant
+    now = datetime.utcnow()
+    p = PromoCode(code='EXPDEL1', is_custom=True, plan='gold', usage_limit_type='multiple', created_at=now - timedelta(days=9),
+                  expires_at=now - timedelta(days=1))
+    g = PromoGrant(user_id=free_user.id, promo_code='EXPDEL1', test_ids='[]', activated_at=now - timedelta(days=2), expires_at=now + timedelta(days=5))
+    db.session.add_all([p, g])
+    db.session.commit()
+    _login(client, admin_user.email, 'Admin123')
+    html = client.get('/admin/promos').get_data(as_text=True)
+    codes = html[html.index('id="codesTable"'):]
+    codes = codes[:codes.index('</table>')]
+    assert 'data-keepaccess="1"' in codes and f'data-promoid="{p.id}"' in codes          # an expired code has its delete button
+    assert client.post(f'/admin/promos/{p.id}/delete?keep_access=1').get_json()['success']
+    db.session.expire_all()
+    assert PromoCode.query.get(p.id).revoked_at is not None
+    assert PromoGrant.query.get(g.id).expires_at > datetime.utcnow()                      # the user who activated it still has access
+    html = client.get('/admin/promos').get_data(as_text=True)
+    codes = html[html.index('id="codesTable"'):]
+    assert 'Deleted' in codes[:codes.index('</table>')]

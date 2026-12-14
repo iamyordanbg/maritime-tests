@@ -30,7 +30,7 @@ function promoTableClick(e) {
     const copyBtn = e.target.closest('.promo-copytext-btn');
     if (copyBtn) { copyText(copyBtn.dataset.code); return; }
     const delBtn = e.target.closest('.promo-delete-btn');
-    if (delBtn) { deletePromo(delBtn.dataset.promoid); return; }
+    if (delBtn) { deletePromo(delBtn.dataset.promoid, delBtn.dataset.keepaccess === '1'); return; }
     const delPayBtn = e.target.closest('.promo-deletepayment-btn');
     if (delPayBtn) { deletePayment(delPayBtn.dataset.paymentid); return; }
     const delGrantBtn = e.target.closest('.promo-deletegrant-btn');
@@ -122,10 +122,12 @@ function closeConfirmModal() {
     document.getElementById('confirmModal').classList.add('hidden');
 }
 
-async function deletePromo(id) {
-    openConfirmModal('This promo code will be permanently deleted. Continue?', async () => {
+async function deletePromo(id, keepAccess) {
+    const text = keepAccess ? 'This expired/used code will be deleted. The access of the users who activated it stays. Continue?'
+                            : 'This promo code will be permanently deleted. Continue?';
+    openConfirmModal(text, async () => {
         try {
-            const res = await fetch(`/admin/promos/${id}/delete`, { method: 'POST' });
+            const res = await fetch(`/admin/promos/${id}/delete` + (keepAccess ? '?keep_access=1' : ''), { method: 'POST' });
             if (!res.ok) { showToast('Error: server returned ' + res.status, false); return; }
             const data = await res.json();
             if (data.success) {

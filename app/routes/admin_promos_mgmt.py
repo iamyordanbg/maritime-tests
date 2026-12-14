@@ -407,8 +407,12 @@ def delete_promo(promo_id):
     if promo.used_by:
         affected_user = User.query.filter_by(email=promo.used_by).first()
 
-    revoke_promo(promo)
+    # An expired / used code (its row in the "Promo codes" table): the code is removed, the access of the users who activated it stays.
+    keep_access = request.args.get('keep_access') == '1'
+    revoke_promo(promo, end_access=not keep_access)
     db.session.commit()
+    if keep_access:
+        return jsonify({'success': True})
 
     # Синхронизираме плана на потребителя ВЕДНАГА — не да чака следваща проверка
     if affected_user:
