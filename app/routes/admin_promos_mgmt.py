@@ -53,7 +53,7 @@ def admin_promos():
     used_codes = [p.code for p in promos if p.is_used or p.is_custom or (p.usage_limit_type or 'single') != 'single']
     if used_codes:
         for G in (GoldGrant, PromoGrant):
-            for g in G.query.filter(G.promo_code.in_(used_codes)).order_by(G.activated_at.asc()).all():
+            for g in G.query.filter(G.promo_code.in_(used_codes), G.revoked_at.is_(None)).order_by(G.activated_at.asc()).all():
                 grants_by_code[g.promo_code] = g
                 grants_all.setdefault(g.promo_code, []).append(g)
     _g_users = {}
@@ -134,6 +134,7 @@ def admin_promos():
             for g in grants_all.get(p.code, []):
                 rows.append({
                     'kind': 'activation', 'promo': None, 'code': p.code,
+                    'grant_kind': 'promo' if isinstance(g, PromoGrant) else 'gold', 'grant_id': g.id,
                     'client_name': p.client_name, 'used_by': _g_users.get(g.user_id),
                     'activated_at': g.activated_at,
                     'plan_label': 'Custom' if p.is_custom else 'Gold',
@@ -371,6 +372,28 @@ def delete_payment(payment_id):
     if affected_user:
         _sync_user_plan_after_revoke(affected_user)
 
+    return jsonify({'success': True})
+
+
+@admin_promos_mgmt.route('/grants/<kind>/<int:grant_id>/delete', methods=['POST'])
+@admin_required
+def delete_grant(kind, grant_id):
+    """Deletes one user's activation of a code (a row of Plans & Promo): that user's access ends now, the row stays in the user's history,
+    the code itself and the other users' activations are not touched."""
+    from app.models.gold_grant import GoldGrant
+    from app.models.promo_grant import PromoGrant
+    from app.services.revoke import revoke_grant
+    model = {'gold': GoldGrant, 'promo': PromoGrant}.get(kind)
+    if not model:
+        return jsonify({'success': False, 'message': 'Unknown activation type'}), 404
+    grant = model.query.get_or_404(grant_id)
+    affected_user = User.query.get(grant.user_id)
+    revoke_grant(grant)
+    db.session.commit()
+    from app.utils.grant_cache import invalidate_cached_grants
+    invalidate_cached_grants(grant.user_id)
+    if affected_user:
+        _sync_user_plan_after_revoke(affected_user)
     return jsonify({'success': True})
 
 

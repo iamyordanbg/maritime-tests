@@ -246,6 +246,16 @@ def migrate_db(app):
                             except Exception:
                                 pass
 
+            # Grant колони: админът изтрива активация (достъпът свършва, редът остава в историята)
+            for _tbl in ('gold_grant', 'promo_grant'):
+                if _tbl in inspector.get_table_names() and 'revoked_at' not in [c['name'] for c in inspector.get_columns(_tbl)]:
+                    with db.engine.connect() as conn:
+                        try:
+                            conn.execute(text(f'ALTER TABLE {_tbl} ADD COLUMN revoked_at TIMESTAMP'))
+                            conn.commit()
+                        except Exception:
+                            pass
+
             # PromoCode колони (Gold активация)
             if 'promo_code' in inspector.get_table_names():
                 promo_cols = [c['name'] for c in inspector.get_columns('promo_code')]

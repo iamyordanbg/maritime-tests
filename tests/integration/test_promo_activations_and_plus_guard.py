@@ -167,3 +167,25 @@ def test_promo_without_time_limit_never_expires_and_still_activates(client, db, 
     client.get('/logout')
     _login(client, free_user.email, 'Test123')
     assert client.get(f'/activate?code={code}').status_code == 302
+
+
+def test_admin_can_delete_one_users_activation_and_the_code_stays(client, db, admin_user, free_user):
+    from app.models.promo_grant import PromoGrant
+    now = datetime.utcnow()
+    p = PromoCode(code='DELACT1', is_custom=True, plan='gold', usage_limit_type='multiple', created_at=now, expires_at=now + timedelta(days=5))
+    db.session.add(p)
+    g = PromoGrant(user_id=free_user.id, promo_code='DELACT1', test_ids='[]', activated_at=now, expires_at=now + timedelta(days=5))
+    db.session.add(g)
+    db.session.commit()
+    _login(client, admin_user.email, 'Admin123')
+    html = client.get('/admin/promos').get_data(as_text=True)
+    plans = html[html.index('id="promoTable"'):]
+    assert f'data-grantid="{g.id}"' in plans and 'promo-deletegrant-btn' in plans       # the activation row has its delete button
+    assert client.post(f'/admin/grants/promo/{g.id}/delete').get_json()['success']
+    db.session.expire_all()
+    assert PromoGrant.query.get(g.id).expires_at <= datetime.utcnow() and PromoGrant.query.get(g.id).revoked_at is not None
+    assert PromoCode.query.filter_by(code='DELACT1').one().revoked_at is None            # the code itself is untouched
+    plans = client.get('/admin/promos').get_data(as_text=True)
+    plans = plans[plans.index('id="promoTable"'):]
+    assert free_user.email not in plans.split('</table>')[0] or f'data-grantid="{g.id}"' not in plans    # the row is gone from the list
+    assert client.post('/admin/grants/nope/1/delete').status_code == 404

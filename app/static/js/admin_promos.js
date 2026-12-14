@@ -32,7 +32,9 @@ function promoTableClick(e) {
     const delBtn = e.target.closest('.promo-delete-btn');
     if (delBtn) { deletePromo(delBtn.dataset.promoid); return; }
     const delPayBtn = e.target.closest('.promo-deletepayment-btn');
-    if (delPayBtn) { deletePayment(delPayBtn.dataset.paymentid); }
+    if (delPayBtn) { deletePayment(delPayBtn.dataset.paymentid); return; }
+    const delGrantBtn = e.target.closest('.promo-deletegrant-btn');
+    if (delGrantBtn) { deleteGrant(delGrantBtn.dataset.grantkind, delGrantBtn.dataset.grantid); }
 }
 document.getElementById('promoTable').addEventListener('click', promoTableClick);
 document.getElementById('codesTable').addEventListener('click', promoTableClick);
@@ -159,6 +161,26 @@ async function deletePayment(id) {
         } catch (e) {
             showToast('Server connection error — check console', false);
             console.error('deletePayment failed:', e);
+        }
+    });
+}
+
+async function deleteGrant(kind, id) {
+    openConfirmModal('This activation will be deleted - the user will lose access. The code itself stays. Continue?', async () => {
+        try {
+            const res = await fetch(`/admin/grants/${kind}/${id}/delete`, { method: 'POST' });
+            if (!res.ok) { showToast('Error: server returned ' + res.status, false); return; }
+            const data = await res.json();
+            if (data.success) {
+                const row = document.getElementById(`grant_row_${kind}_${id}`);
+                if (row) row.remove();
+                showToast('✓ Activation deleted');
+            } else {
+                showToast(data.message || 'Delete failed', false);
+            }
+        } catch (e) {
+            showToast('Server connection error — check console', false);
+            console.error('deleteGrant failed:', e);
         }
     });
 }

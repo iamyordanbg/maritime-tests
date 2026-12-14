@@ -28,6 +28,7 @@ class GoldGrant(db.Model):
     grace_until = db.Column(db.DateTime, nullable=True)
 
     promo_code = db.Column(db.String(50), nullable=True)
+    revoked_at = db.Column(db.DateTime, nullable=True)      # the admin deleted this activation: access ended, the row stays in the user's history
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     def test_id_list(self):

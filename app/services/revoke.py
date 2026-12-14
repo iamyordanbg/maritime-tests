@@ -16,6 +16,13 @@ def _end_grant(grant, now):
         grant.grace_until = None
 
 
+def revoke_grant(grant, now=None):
+    """One user's activation of a Gold/Custom code: ends that user's access, keeps the row (hidden from the admin list)."""
+    now = now or datetime.utcnow()
+    _end_grant(grant, now)
+    grant.revoked_at = now
+
+
 def revoke_payment(payment, now=None):
     """Basic/Plus/All Mistakes плащане: спира свързания достъп, пази реда."""
     from app.models.plan_grant import PlanGrant

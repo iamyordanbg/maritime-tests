@@ -251,7 +251,7 @@
                         {% for row in rows %}
                         {% set p = row.promo %}
                         <tr class="hover:bg-[#1C2541]/20 transition {% if row.status in ['used','expired'] %}opacity-40 bg-slate-900/40{% endif %}"
-                            {% if p %}id="promo_row_{{ p.id }}"{% elif row.payment_id %}id="payment_row_{{ row.payment_id }}"{% endif %}>
+                            {% if p %}id="promo_row_{{ p.id }}"{% elif row.grant_id %}id="grant_row_{{ row.grant_kind }}_{{ row.grant_id }}"{% elif row.payment_id %}id="payment_row_{{ row.payment_id }}"{% endif %}>
                             <td class="p-3 pl-4">
                                 {% if p %}<input type="checkbox" class="promo-check accent-rose-500 cursor-pointer" value="{{ p.id }}">{% endif %}
                             </td>
@@ -319,6 +319,10 @@
                                         <i class="fa-solid fa-eye text-[14px]"></i>
                                     </button>
                                     <button class="promo-deletepayment-btn text-rose-400 hover:text-rose-300 text-[14px] p-1 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20 transition" data-paymentid="{{ row.payment_id }}" title="Delete payment (removes access from the user too)">
+                                        <i class="fa-solid fa-trash-can text-[14px]"></i>
+                                    </button>
+                                    {% elif row.grant_id %}
+                                    <button class="promo-deletegrant-btn text-rose-400 hover:text-rose-300 text-[14px] p-1 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20 transition" data-grantkind="{{ row.grant_kind }}" data-grantid="{{ row.grant_id }}" title="Delete this activation (the user loses access; the code stays)">
                                         <i class="fa-solid fa-trash-can text-[14px]"></i>
                                     </button>
                                     {% else %}
