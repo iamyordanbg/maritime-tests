@@ -6,6 +6,10 @@
 {# Several tests under one code: every test has its own counter and its own lock; otherwise the card's counter is used. #}
 {% set row_remaining = card.per_test[test.id].remaining if card.per_test else card.tests_remaining %}
 {# Изчисляваме дали има грешки за този тест — нужни са поне 2 резултата #}
+{% if card.per_test %}
+<div class="dash-testgroup">
+    <div class="dash-testgroup-count"><span class="dash-tests-label">{{ _('Tests') }}</span> <span class="dash-tests-count{% if row_remaining <= 10 %} low{% endif %}">{{ row_remaining }}/{{ card.per_test[test.id].quota }}</span></div>
+{% endif %}
 <div class="bg-[#0B132B]/40 rounded-lg p-2.5 hover:bg-[#0B132B]/60 transition dash-testrow">
     <div class="dash-testrow-info">
         <p class="text-[12px] font-medium text-white truncate">{{ test.title }}</p>
@@ -108,5 +112,6 @@
         {% endif %}
     </div>
 </div>
+{% if card.per_test %}</div>{% endif %}
 {% endfor %}
 </div>
