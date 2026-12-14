@@ -229,3 +229,6 @@
 
 ## Промо код: „Active period“ (2026-12-14)
 Полето „Activation period (stand-by days)“ е преименувано на „Active period (days the code stays valid)“. Отметка „No time limit (until I delete it)“ прави кода безсрочен (`expires_at` и `activation_window_days` = NULL) — важи, докато админът не го изтрие. Периодът засяга само валидността на самия код; колко дни ползва потребителят след активация е отделното „Duration after activation“. Махнат е скритият `default=30` на колоната `activation_window_days` (правило 8).
+
+## Код с няколко теми — празната карта остава (2026-12-14)
+Докато Gold/Custom код има избрани по-малко теми, отколкото са зададени в полето „Topics“ на генератора (`topics_allowed`, различно за всеки код), на дашборда стои празна карта „Остават за избор тестове към този код: N“ + „Избери тест“ (под заредените карти). Библиотеката добавя следващия тест към същия грант (`library_select`, без повторение на тест). Логика: `utils/grants.py: code_picks_left`, `waiting_code_grants`.

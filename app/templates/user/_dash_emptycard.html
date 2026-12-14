@@ -2,8 +2,13 @@
 <div class="dash-testcard dash-testcard--empty">
     {% include 'user/_dash_cardhead.html' %}
     <div class="dash-empty-slot">
+{% if card.picks_left %}
+        <p class="dash-empty-slot-title">{{ _('Tests left to choose for this code: {n}').format(n=card.picks_left) }}</p>
+        <p class="dash-empty-slot-text">{{ _('Pick the next test in the Library and it will be loaded here.') }}</p>
+{% else %}
         <p class="dash-empty-slot-title">{{ _('No test chosen for this plan yet') }}</p>
         <p class="dash-empty-slot-text">{{ _('Pick a test in the Library and it will be loaded here.') }}</p>
+{% endif %}
         <a href="{{ url_for('dashboard.library') }}" class="dash-action-btn dash-sim-active dash-empty-slot-btn"><i class="fa-solid fa-plus"></i> {{ _('Choose a test') }}</a>
     </div>
 </div>

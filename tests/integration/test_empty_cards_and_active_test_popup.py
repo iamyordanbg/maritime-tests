@@ -140,3 +140,34 @@ def test_active_plus_stops_the_code_at_the_entry_and_nothing_is_created(client, 
     r = client.get('/activate?code=MT-PLUS-0001')
     assert r.status_code == 200 and 'active Basic plan' in r.get_data(as_text=True)
     assert PromoGrant.query.count() == 0
+
+
+def test_code_with_three_tests_keeps_an_empty_card_until_all_are_picked(client, db, free_user):
+    now = datetime.utcnow()
+    promo = PromoCode(code='THREEPICK', is_custom=True, plan='gold', usage_limit_type='multiple', topics_allowed=3, duration_days=5,
+                      tests_quota_override=30, expires_at=now + timedelta(days=9))
+    tests = []
+    for i in range(3):
+        t = Test(title=f'T{i}', level='Operational Level', category='deck', is_demo=False,
+                 questions_json=json.dumps([{"id": 1, "question": "Q", "options": [{"text": "A", "isCorrect": True}]}]))
+        tests.append(t)
+    db.session.add(promo)
+    db.session.add_all(tests)
+    db.session.commit()
+    _login(client, free_user.email)
+    client.get('/activate?code=THREEPICK')
+    # first pick starts the flow; the page is then closed (session flow dropped) - the rest must not be lost
+    client.post('/library/select', json={'test_id': tests[0].id})
+    with client.session_transaction() as s:
+        s.pop('activate_flow', None); s.pop('gold_first_test_id', None); s.pop('gold_first_test_title', None)
+    html = client.get('/dashboard').get_data(as_text=True)
+    assert html.count('dash-testcard--empty') == 1 and 'Tests left to choose for this code: 2' in html and 'THREEPICK' in html
+    # the Library gives the next picks to the same grant, a repeated test is refused
+    assert client.post('/library/select', json={'test_id': tests[1].id}).get_json()['success']
+    assert client.post('/library/select', json={'test_id': tests[1].id}).status_code == 400
+    html = client.get('/dashboard').get_data(as_text=True)
+    assert 'Tests left to choose for this code: 1' in html
+    assert client.post('/library/select', json={'test_id': tests[2].id}).get_json()['success']
+    grant = PromoGrant.query.filter_by(user_id=free_user.id, promo_code='THREEPICK').one()
+    assert sorted(grant.test_id_list()) == sorted(t.id for t in tests)
+    assert 'dash-testcard--empty' not in client.get('/dashboard').get_data(as_text=True)

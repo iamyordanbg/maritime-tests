@@ -183,9 +183,12 @@ def library_select():
         promo = PromoCode.query.filter_by(code=code_grant.promo_code).first() if code_grant.promo_code else None
         if promo and promo.department_restriction and (test.category or '').lower() != promo.department_restriction:
             return jsonify({'success': False, 'message': _tr('This code is valid only for {dept} tests.').format(dept=_tr(promo.department_restriction.capitalize()))}), 400
-        code_grant.test_ids = json.dumps([test.id])
-        code_grant.department = (test.category or code_grant.department or 'deck').lower()
-        code_grant.level = test.level
+        already = code_grant.test_id_list()
+        if test.id in already:
+            return jsonify({'success': False, 'message': _tr('This test is already loaded to the code.')}), 400
+        code_grant.test_ids = json.dumps(already + [test.id])       # the next test of the code joins the ones already chosen
+        code_grant.department = code_grant.department or (test.category or 'deck').lower()
+        code_grant.level = code_grant.level or test.level
         db.session.commit()
         from app.utils.grant_cache import invalidate_cached_grants
         invalidate_cached_grants(user.id)

@@ -18,6 +18,7 @@ from app.services.all_mistakes import quota_used
 from app.services.usage import time_pct_remaining
 from app.services.plans import simulator_label
 from app.utils.codes import get_or_create_subscription_code, free_code
+from app.utils.grants import code_picks_left
 
 
 def needs_test_selection(user):
@@ -136,6 +137,9 @@ def compute_dashboard_view_data(user):
             g_plan_label = grant_plan_label(g)
             g_code = g.promo_code or get_or_create_subscription_code('gold', g.id)
             gold_grant_codes[g.id] = g_code
+            picks_left = code_picks_left(g)
+            if picks_left:       # the code allows more tests than were chosen: the empty card stays until they are all picked
+                empty_cards.append(_empty_card(g, g_plan_label, g_code, g_days_left, now, picks_left))
             gold_cards.append({
                 'grant': g, 'tests': g_tests, 'days_left': g_days_left,
                 'tests_remaining': g_remaining, 'tests_quota': g.quota,
@@ -251,13 +255,14 @@ def compute_dashboard_view_data(user):
 
 
 
-def _empty_card(grant, plan_label, code, days_left, now):
+def _empty_card(grant, plan_label, code, days_left, now, picks_left=None):
     """A dashboard card of a paid plan / code that has no test yet (no department, no test rows)."""
     return {
         'grant': grant, 'tests': [], 'days_left': days_left,
         'tests_remaining': grant.quota, 'tests_quota': grant.quota,
         'department': None, 'plan_label': plan_label, 'subscription_code': code,
         'pct_remaining': time_pct_remaining(grant.activated_at, grant.expires_at, now),
+        'picks_left': picks_left,      # set when some tests of the code are already chosen and the rest are still to pick
     }
 
 # Rating Level has its own library section per department (library.js: DECK_RATINGS / ENGINE_RATINGS)

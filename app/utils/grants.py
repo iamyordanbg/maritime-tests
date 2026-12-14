@@ -451,12 +451,23 @@ def test_access_lock(user, test_id, now=None):
     return has_ever_had_any_grant, None
 
 
+def code_picks_left(grant):
+    """How many more tests the code of this Gold/Custom grant still allows the account to choose (0 = all picked, or not a code grant)."""
+    from app.models.promo import PromoCode
+    from app.services.plans import promo_topics_allowed
+    picked = len(grant.test_id_list())
+    promo = PromoCode.query.filter_by(code=grant.promo_code).first() if grant.promo_code else None
+    if not promo:
+        return 0 if picked else 1
+    return max(0, max(1, promo_topics_allowed(promo)) - picked)
+
+
 def waiting_code_grants(user_id, now):
-    """Active Gold/Custom-promo grants that have no test yet (newest first): their card on the dashboard is empty and asks for a test,
-    and the Library gives the next picked test to the newest of them."""
+    """Active Gold/Custom-promo grants that still have tests to choose - none yet, or fewer than the code allows (newest first):
+    each keeps an empty card on the dashboard that asks for the next test, and the Library gives the next picked test to the newest of them."""
     from app.utils.grant_cache import fetch_all_grants
     gold, promo, _plan = fetch_all_grants(user_id)
-    waiting = [g for g in gold + promo if g.expires_at > now and not g.test_id_list()]
+    waiting = [g for g in gold + promo if g.expires_at > now and code_picks_left(g) > 0]
     return sorted(waiting, key=lambda g: g.activated_at, reverse=True)
 
 
