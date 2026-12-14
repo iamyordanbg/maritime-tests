@@ -237,6 +237,7 @@ def migrate_db(app):
                     for col, sql in [
                         ('stripe_fee', 'ALTER TABLE payment ADD COLUMN stripe_fee FLOAT'),
                         ('net_amount', 'ALTER TABLE payment ADD COLUMN net_amount FLOAT'),
+                        ('promo_code', 'ALTER TABLE payment ADD COLUMN promo_code VARCHAR(50)'),
                     ]:
                         if col not in pay_cols:
                             try:

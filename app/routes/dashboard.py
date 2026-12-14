@@ -118,8 +118,8 @@ def library_select():
             return jsonify({'success': False, 'message': _tr('The code is no longer valid.')}), 400
 
         if not open_code_grant(user.id, promo):      # a flow that was not started at the entry (old session): the entry rules apply here
-            from app.routes.activate import paid_plan_block_message, code_already_used_message
-            blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo)
+            from app.routes.activate import paid_plan_block_message, code_already_used_message, code_unpaid_message
+            blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
             if blocked:
                 return jsonify({'success': False, 'message': blocked}), 400
 
@@ -260,8 +260,8 @@ def library_gold_finish():
         return jsonify({'success': False, 'message': _tr('Invalid test.')}), 400
 
     if not open_code_grant(user.id, promo):      # a flow that was not started at the entry (old session): the entry rules apply here
-        from app.routes.activate import paid_plan_block_message, code_already_used_message
-        blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo)
+        from app.routes.activate import paid_plan_block_message, code_already_used_message, code_unpaid_message
+        blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
         if blocked:
             return jsonify({'success': False, 'message': blocked}), 400
 

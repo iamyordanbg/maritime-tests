@@ -88,6 +88,14 @@ def paid_plan_block_message(user, now):
     return None
 
 
+def code_unpaid_message(user, promo):
+    """A code with a price is used only after it is paid through Stripe. The text, or None when the code is free or already paid."""
+    from app.services.promo_payment import needs_payment
+    if needs_payment(user, promo):
+        return translate('This code has a price. Pay it first, then the code can be used.')
+    return None
+
+
 def code_already_used_message(user, promo):
     """Every code can be used by one account only once. The text, or None when this account has not used the code yet."""
     from app.utils.grants import user_has_used_code
@@ -127,6 +135,19 @@ def activate_start():
     if used_msg:
         flash(used_msg, 'error')
         return render_template('activate/enter_code.html')
+
+    # A code with a price goes through Stripe first; the activation starts when the payment is confirmed (billing.success / webhook).
+    from app.services.promo_payment import needs_payment, create_code_checkout_session
+    if current_user and needs_payment(current_user, promo):
+        base = request.host_url.rstrip('/')
+        url = create_code_checkout_session(
+            current_user, promo,
+            f"{base}/billing/success?session_id={{CHECKOUT_SESSION_ID}}&plan=promo_code&code={code}",
+            f"{base}/activate")
+        if not url:
+            flash('Could not connect to Stripe. Please try again.', 'error')
+            return render_template('activate/enter_code.html')
+        return redirect(url)
 
     # The grant is made now (empty: no test yet): a user who leaves before picking a test still has the code on the dashboard as an empty card.
     from app.services.promo_activation import pending_code_grant, start_code_activation
@@ -337,7 +358,7 @@ def confirm():
 
         # НЕ позволяваме Gold активацията да презаписва мълчаливо все още валиден Basic/Plus —
         # това би унищожило пълния им достъп в замяна на ограничения 2-тестов Gold достъп.
-        blocked = paid_plan_block_message(user, now) or code_already_used_message(user, promo)
+        blocked = paid_plan_block_message(user, now) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
         if blocked:
             flash(blocked, 'error')
             return redirect(url_for('activate.activate_start', code=flow.get('code')))

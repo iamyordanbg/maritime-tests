@@ -334,6 +334,7 @@ BG = {
     'No test chosen for this plan yet': 'Още не е избран тест за този план',
     'Pick a test in the Library and it will be loaded here.': 'Избери тест от Библиотеката и той ще се зареди тук.',
     'Choose a test': 'Избери тест',
+    'This code has a price. Pay it first, then the code can be used.': 'Този код има цена. Първо се плаща, след това кодът може да се ползва.',
     'This test is already loaded to the code.': 'Този тест вече е зареден към кода.',
     'Tests left to choose for this code: {n}': 'Остават за избор тестове към този код: {n}',
     'Pick the next test in the Library and it will be loaded here.': 'Избери следващия тест от Библиотеката и той ще се зареди тук.',

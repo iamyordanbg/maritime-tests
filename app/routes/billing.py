@@ -121,6 +121,16 @@ def success():
         if not ok:
             current_app.logger.warning(f"billing/success verify_and_grant failed: {message}")
 
+    if plan_name == 'promo_code':
+        # A paid promo code: the payment is confirmed above, the code's flow continues (the Library asks for the tests).
+        code = (request.args.get('code') or '').strip().upper()
+        from app.routes.activate import PROMO_SESSION_KEY
+        from app.services.promo_activation import pending_code_grant
+        if pending_code_grant(session['user_id'], code):
+            session[PROMO_SESSION_KEY] = {'code': code}
+            return redirect(url_for('dashboard.library'))
+        return redirect(url_for('activate.activate_start', code=code))
+
     user = User.query.get(session['user_id'])
     plan_display = get_plan_display(user) if user else None
 

@@ -202,6 +202,11 @@ def _handle_checkout_completed(session: dict) -> tuple[bool, str]:
                 current_app.logger.warning(f"All Mistakes email failed: {e}")
             return True, f"All Mistakes access granted for user {user.id}"
 
+        if plan_name == 'promo_code':
+            # A promo code that has a price: the payment is recorded and the code's activation starts (services/promo_payment.py).
+            from app.services.promo_payment import handle_code_payment
+            return handle_code_payment(user, session)
+
         if plan_name == 'gold':
             # ВАЖНО: не ъпгрейдваме автоматично акаунта на купувача тук.
             # Gold плащането купува 10 промокода за раздаване — самият купувач
