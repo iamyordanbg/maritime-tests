@@ -41,11 +41,7 @@
 .dash-meta-dot { font-size: 9px; color: rgba(255,255,255,0.3); }
 .dash-days-left { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.6); }
 .dash-days-left.low { color: #ef4444; }
-.dash-tests-meta { display: flex; align-items: center; gap: 6px; }
-/* A code with several tests: each test sits in its own faint frame, its counter above the row */
-.dash-testgroup { border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 6px; }
-.dash-testgroup + .dash-testgroup { margin-top: 8px; }
-.dash-testgroup-count { display: flex; align-items: center; gap: 6px; padding: 0 4px 6px; }
+.dash-tests-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .dash-tests-label { font-size: 9px; color: rgba(255,255,255,0.35); font-weight: 500; }
 .dash-tests-count { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.7); }
 .dash-tests-count.low { color: #ef4444; }

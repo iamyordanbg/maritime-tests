@@ -102,6 +102,7 @@
     }
     .dash-days-left { grid-column: 1; grid-row: 2; font-size: 13px; }
     .dash-tests-meta { grid-column: 2; grid-row: 2; justify-self: end; }
+    .dash-tests-meta--many { grid-column: 1 / -1; grid-row: 3; justify-self: start; }      /* a code with 3+ tests: its counters get their own line */
     .dash-tests-label { font-size: 13px; }
     .dash-tests-count { font-size: 14px; }
     .dash-d-short, .dash-q-short { display: none; }
