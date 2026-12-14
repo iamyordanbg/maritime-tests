@@ -16,7 +16,8 @@ from app.models.test import Test
 def _cleanup(db):
     yield
     db.session.rollback()
-    for model in (PromoGrant, GoldGrant, PlanGrant, PromoCode):
+    from app.models.result import TestResult
+    for model in (TestResult, PromoGrant, GoldGrant, PlanGrant, PromoCode):
         model.query.delete()
     db.session.commit()
 
@@ -180,3 +181,33 @@ def test_more_tests_popup_is_not_closed_by_pageshow_and_closes_itself_after_7_se
     js = Path('app/static/js/library.js').read_text(encoding='utf-8')
     assert "addEventListener('pageshow', function(e) {" in js and 'if (!e.persisted) return;' in js
     assert 'GOLD_SECOND_AUTO_CLOSE_MS = 7000' in js and 'setTimeout(closeGoldSecondPrompt, GOLD_SECOND_AUTO_CLOSE_MS)' in js
+
+
+def test_every_test_of_a_code_has_its_own_counter(client, db, free_user):
+    """Two tests under one code: the code's quota limits each test separately (the card stays one, every row has its counter)."""
+    from app.models.result import TestResult
+    from app.utils.grants import test_access_lock
+    now = datetime.utcnow()
+    tests = []
+    for i in range(2):
+        t = Test(title=f'Own{i}', level='Operational Level', category='deck', is_demo=False,
+                 questions_json=json.dumps([{"id": 1, "question": "Q", "options": [{"text": "A", "isCorrect": True}]}]))
+        tests.append(t)
+    db.session.add_all(tests)
+    db.session.commit()
+    a, b = tests
+    free_user.plan, free_user.is_active = 'gold', True
+    db.session.add(PromoGrant(user_id=free_user.id, department='deck', level='Operational Level', test_ids=json.dumps([a.id, b.id]),
+                              quota=2, tests_used=0, activated_at=now - timedelta(hours=1), expires_at=now + timedelta(days=5), promo_code='OWNCNT1'))
+    db.session.add(PromoCode(code='OWNCNT1', is_custom=True, plan='gold', usage_limit_type='multiple', topics_allowed=2, expires_at=now + timedelta(days=9)))
+    for _ in range(2):          # test A is solved twice = its own counter is used up
+        db.session.add(TestResult(user_id=free_user.id, test_id=a.id, score=0, total=1, percent=0, passed=False, answers_json='{}',
+                                  test_type='test', duration=1, question_ids_json='[]', taken_at=now))
+    db.session.commit()
+    assert test_access_lock(free_user, a.id)[0] is True        # A is used up ...
+    assert test_access_lock(free_user, b.id)[0] is False       # ... B still has its own 2
+    _login(client, free_user.email)
+    html = client.get('/dashboard').get_data(as_text=True)
+    assert html.count('OWNCNT1') >= 1 and '0/2' in html and '2/2' in html     # one card, a counter on each test row
+    TestResult.query.delete()
+    db.session.commit()

@@ -28,13 +28,15 @@ def _build_gold_or_promo_card(g, grant_type, user, now):
     # Реален брой решени — директно от TestResult, не от съхранено поле
     # (което никога не се актуализира надеждно) — вижте същата логика, ползвана
     # за самите карти на dashboard-а, за да няма разминаване между двете места.
-    used_real = quota_used(user.id, test_ids, g.activated_at) if test_ids else 0
-    from app.utils.grants import grant_plan_label
+    from app.utils.grants import grant_plan_label, grant_test_usage
+    per_test_used = grant_test_usage(g, user.id, test_ids)      # every test of the code has its own counter (the quota is the limit of each)
+    used_real = sum(per_test_used.values())
+    quota_total = g.quota * max(1, len(test_ids))
     plan_label = grant_plan_label(g)
     return {
         'plan': plan_label, 'test_names': titles,
-        'quota': g.quota, 'tests_used': used_real,
-        'tests_remaining': max(0, g.quota - used_real),
+        'quota': quota_total, 'tests_used': used_real,
+        'tests_remaining': sum(max(0, g.quota - u) for u in per_test_used.values()) if per_test_used else g.quota,
         'activated_at': g.activated_at.strftime('%d %b %Y, %H:%M') + ' (UTC)',
         'expires_at': g.expires_at.strftime('%d %b %Y, %H:%M') + ' (UTC)',
         'days_remaining': max(0, math.ceil((g.expires_at - now).total_seconds() / 86400)),

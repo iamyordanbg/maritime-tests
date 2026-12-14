@@ -208,7 +208,13 @@ def auto_delete_expired_results(grace_days=HISTORY_GRACE_DAYS):
     return deleted
 
 
-def grant_real_used(grant, user_id):
+def grant_test_usage(grant, user_id, test_ids=None):
+    """{test_id: solved under this grant}: every test of a Gold/Custom code has its OWN counter (the code's quota is the limit of each test)."""
+    from app.services.all_mistakes import quota_used, grant_test_ids
+    return {tid: quota_used(user_id, [tid], grant.activated_at) for tid in (test_ids if test_ids is not None else grant_test_ids(grant))}
+
+
+def grant_real_used(grant, user_id, test_id=None):
     """
     Реален брой решени тестове за дадения grant — броени ДИРЕКТНО от
     TestResult записите (същия начин, по който dashboard.py изчислява
@@ -233,6 +239,8 @@ def grant_real_used(grant, user_id):
     test_ids = grant_test_ids(grant)
     if not test_ids:
         return 0
+    if test_id is not None and test_id in test_ids:      # the counter of one test of the grant
+        test_ids = [test_id]
     return quota_used(user_id, test_ids, grant.activated_at)
 
 
@@ -297,12 +305,12 @@ def find_active_grant_for_test(user, test_id, now=None):
         return None
 
     for g in matches:
-        if grant_real_used(g, user.id) < g.quota:
+        if grant_real_used(g, user.id, test_id) < g.quota:
             return g
     return matches[0]
 
 
-def grant_quota_exceeded(grant, user_id):
+def grant_quota_exceeded(grant, user_id, test_id=None):
     """
     Дали дадения grant е изчерпал напълно лимита си от тестове — ползва
     РЕАЛНО преброени TestResult записи (grant_real_used), не съхраненото
@@ -311,7 +319,7 @@ def grant_quota_exceeded(grant, user_id):
     """
     if not grant:
         return False
-    return grant_real_used(grant, user_id) >= grant.quota
+    return grant_real_used(grant, user_id, test_id) >= grant.quota
 
 
 def find_any_grant_ever_for_test(user, test_id):
@@ -413,7 +421,7 @@ def test_access_lock(user, test_id, now=None):
 
     now = now or datetime.utcnow()
     active_grant = find_active_grant_for_test(user, test_id, now)
-    if active_grant and not grant_quota_exceeded(active_grant, user.id):
+    if active_grant and not grant_quota_exceeded(active_grant, user.id, test_id):
         return False, active_grant  # има покриващ grant С капацитет — директен достъп
 
     # Или няма никакъв покриващ grant, или намереният е ИЗЧЕРПАН — преди да

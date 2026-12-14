@@ -18,7 +18,7 @@ from app.services.all_mistakes import quota_used
 from app.services.usage import time_pct_remaining
 from app.services.plans import simulator_label
 from app.utils.codes import get_or_create_subscription_code, free_code
-from app.utils.grants import code_picks_left
+from app.utils.grants import code_picks_left, grant_test_usage
 
 
 def needs_test_selection(user):
@@ -132,8 +132,11 @@ def compute_dashboard_view_data(user):
                 gold_grant_codes[g.id] = g_code
                 empty_cards.append(_empty_card(g, grant_plan_label(g), g_code, g_days_left, now))
                 continue
-            g_used_real = quota_used(user.id, g_test_ids, g.activated_at) if g_test_ids else 0
-            g_remaining = max(0, g.quota - g_used_real)
+            # Every test of the code has its own counter (the code's quota is the limit of each test); the card sums them for the totals.
+            per_test_used = grant_test_usage(g, user.id, [t.id for t in g_tests])
+            per_test = {tid: {'remaining': max(0, g.quota - used), 'quota': g.quota} for tid, used in per_test_used.items()}
+            g_quota_total = g.quota * max(1, len(g_tests))
+            g_remaining = sum(v['remaining'] for v in per_test.values()) if per_test else g.quota
             g_plan_label = grant_plan_label(g)
             g_code = g.promo_code or get_or_create_subscription_code('gold', g.id)
             gold_grant_codes[g.id] = g_code
@@ -142,14 +145,15 @@ def compute_dashboard_view_data(user):
                 empty_cards.append(_empty_card(g, g_plan_label, g_code, g_days_left, now, picks_left))
             gold_cards.append({
                 'grant': g, 'tests': g_tests, 'days_left': g_days_left,
-                'tests_remaining': g_remaining, 'tests_quota': g.quota,
+                'tests_remaining': g_remaining, 'tests_quota': g_quota_total,
+                'per_test': per_test if len(g_tests) > 1 else None,      # several tests under one code: a counter on every test row
                 'department': g.department, 'plan_label': g_plan_label,
                 'subscription_code': g_code,
                 'pct_remaining': time_pct_remaining(g.activated_at, g.expires_at, now),
             })
             for t in g_tests:
                 test_grant_info[t.id] = {
-                    'days_left': g_days_left, 'tests_remaining': g_remaining,
+                    'days_left': g_days_left, 'tests_remaining': per_test[t.id]['remaining'],
                     'tests_quota': g.quota, 'grant_id': g.id, 'activated_at': g.activated_at,
                     'subscription_code': g_code,
                 }
