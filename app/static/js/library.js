@@ -16,7 +16,10 @@ function closeAwaitingTestPopup() {
 // потребителят виждаше 'Higher plan needed' попъпа да "проблясва" за момент
 // при връщане назад от плановата страница. Скриваме ги веднага - огледално
 // на вече установения pattern в base.js за login/register/forgot модалите.
-window.addEventListener('pageshow', function() {
+window.addEventListener('pageshow', function(e) {
+  // Only a bfcache restore is cleaned: on a normal load this handler ran right AFTER the "1 more test" popup was opened
+  // (DOMContentLoaded) and closed it again within a fraction of a second.
+  if (!e.persisted) return;
   ['upgradeOverlay', 'overlay', 'goldSecondOverlay', 'confirmSelectOverlay', 'awaitingTestOverlay', 'activeTestModal'].forEach(function(id) {
     var el = document.getElementById(id);
     // Само нулираме inline display (не го задаваме на 'none'), защото
@@ -342,10 +345,16 @@ function openActiveTestInPlan(){
   window.location.href = DASHBOARD_URL;
 }
 
+// The "more tests to choose" popup stays until its button is pressed, or closes by itself after 7 seconds without action.
+var GOLD_SECOND_AUTO_CLOSE_MS = 7000;
+var _goldSecondTimer = null;
 function showGoldSecondPrompt(firstTitle){
   document.getElementById('goldSecondOverlay').classList.add('show');
+  clearTimeout(_goldSecondTimer);
+  _goldSecondTimer = setTimeout(closeGoldSecondPrompt, GOLD_SECOND_AUTO_CLOSE_MS);
 }
 function closeGoldSecondPrompt(){
+  clearTimeout(_goldSecondTimer);
   document.getElementById('goldSecondOverlay').classList.remove('show');
 }
 

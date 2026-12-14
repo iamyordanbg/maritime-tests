@@ -171,3 +171,10 @@ def test_code_with_three_tests_keeps_an_empty_card_until_all_are_picked(client, 
     grant = PromoGrant.query.filter_by(user_id=free_user.id, promo_code='THREEPICK').one()
     assert sorted(grant.test_id_list()) == sorted(t.id for t in tests)
     assert 'dash-testcard--empty' not in client.get('/dashboard').get_data(as_text=True)
+
+
+def test_more_tests_popup_is_not_closed_by_pageshow_and_closes_itself_after_7_seconds():
+    from pathlib import Path
+    js = Path('app/static/js/library.js').read_text(encoding='utf-8')
+    assert "addEventListener('pageshow', function(e) {" in js and 'if (!e.persisted) return;' in js
+    assert 'GOLD_SECOND_AUTO_CLOSE_MS = 7000' in js and 'setTimeout(closeGoldSecondPrompt, GOLD_SECOND_AUTO_CLOSE_MS)' in js
