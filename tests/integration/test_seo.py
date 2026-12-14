@@ -210,3 +210,13 @@ def test_every_position_has_a_bulgarian_name_and_titles_differ():
         titles = [seo.position_texts('bg', n, c, ton, 3, p)['title'] for c in seo.POSITIONS for p, n, _l in seo.POSITIONS[c]]
         assert len(titles) == len(set(titles))
     assert seo.position_texts('bg', 'x', 'deck', 'up_to_500', 3, 'master')['title'].startswith('Тестове за Капитан до 500 БТ')
+
+
+def test_contact_popup_emails_copy_instead_of_opening_mail(client):
+    for url, copied in (('/', 'Копирано'), ('/en', 'Copied')):
+        html = client.get(url).get_data(as_text=True)
+        popup = html[html.index('id="contactModal"'):]
+        popup = popup[:popup.index('<!--', 20) if '<!--' in popup[20:] else len(popup)]
+        assert 'mailto:' not in popup
+        assert popup.count('class="ct-row ct-copy"') == 2 and f'data-copied="{copied}"' in popup
+        assert 'copyContactEmail' in popup

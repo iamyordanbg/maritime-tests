@@ -214,7 +214,7 @@ def test_contact_is_a_standard_popup_without_the_support_center_note(client):
     assert 'class="auth-overlay"' in html.split('id="contactModal"')[1][:80] or 'auth-overlay' in html.split('id="contactModal"')[1][:80]
     assert 'auth-panel narrow center' in box and 'dn-icon' in box
     assert 'info@maradtest.com' in box and 'support@maradtest.com' in box and 'До 24 часа' in box
-    assert 'Support Center' not in box and box.count('mailto:support@maradtest.com') == 1
+    assert 'Support Center' not in box and 'mailto:' not in box and box.count('data-email="support@maradtest.com"') == 1
     assert html.count('"openContactModal"') == 3 and '"openLegalModal","contact"' not in html
     assert client.get('/contact').status_code == 404
 

@@ -632,12 +632,12 @@
 {% endif %}
     <div class="ct-list">
 {% if lang == 'bg' %}
-      <a class="ct-row" href="mailto:info@maradtest.com"><span class="ct-label">Общи запитвания</span><span class="ct-value">info@maradtest.com</span></a>
-      <a class="ct-row" href="mailto:support@maradtest.com"><span class="ct-label">Техническа поддръжка</span><span class="ct-value">support@maradtest.com</span></a>
+      <button type="button" class="ct-row ct-copy" data-email="info@maradtest.com" data-copied="Копирано" data-on-click='[["copyContactEmail","$this"]]'><span class="ct-label">Общи запитвания</span><span class="ct-value">info@maradtest.com</span></button>
+      <button type="button" class="ct-row ct-copy" data-email="support@maradtest.com" data-copied="Копирано" data-on-click='[["copyContactEmail","$this"]]'><span class="ct-label">Техническа поддръжка</span><span class="ct-value">support@maradtest.com</span></button>
       <div class="ct-row"><span class="ct-label">Време за отговор</span><span class="ct-value">До 24 часа в работни дни</span></div>
 {% else %}
-      <a class="ct-row" href="mailto:info@maradtest.com"><span class="ct-label">General enquiries</span><span class="ct-value">info@maradtest.com</span></a>
-      <a class="ct-row" href="mailto:support@maradtest.com"><span class="ct-label">Technical support</span><span class="ct-value">support@maradtest.com</span></a>
+      <button type="button" class="ct-row ct-copy" data-email="info@maradtest.com" data-copied="Copied" data-on-click='[["copyContactEmail","$this"]]'><span class="ct-label">General enquiries</span><span class="ct-value">info@maradtest.com</span></button>
+      <button type="button" class="ct-row ct-copy" data-email="support@maradtest.com" data-copied="Copied" data-on-click='[["copyContactEmail","$this"]]'><span class="ct-label">Technical support</span><span class="ct-value">support@maradtest.com</span></button>
       <div class="ct-row"><span class="ct-label">Response time</span><span class="ct-value">Within 24 hours on business days</span></div>
 {% endif %}
     </div>

@@ -35,6 +35,30 @@ function closeContactModal() {
   document.getElementById('contactModal').style.display = 'none';
 }
 
+// Contact popup: a tap on an e-mail copies the address (no mail program is opened) and the row says "Copied" for a moment.
+function copyContactEmail(btn) {
+  var email = btn.dataset.email;
+  var value = btn.querySelector('.ct-value');
+  var done = function () {
+    value.textContent = btn.dataset.copied;
+    btn.classList.add('is-copied');
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(function () { value.textContent = email; btn.classList.remove('is-copied'); }, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(email).then(done, function () { copyContactFallback(email) && done(); }); return; }
+  if (copyContactFallback(email)) done();
+}
+
+function copyContactFallback(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
 // Footer "Blog": counts the interest and tells the visitor the blog is under construction.
 function blogClick() {
   fetch('/blog/interest', { method: 'POST' }).catch(function () {});

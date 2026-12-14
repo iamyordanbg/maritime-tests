@@ -254,7 +254,7 @@
     border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s;
 }
 .dn-secondary-btn:hover { background: #f3f4f6; }
-/* Contact popup rows (landing): label 13px + value 14px, the same sizes as the other popups */
+/* Contact popup rows (landing): descriptions (intro text and labels) 16px, values 14px; the e-mail rows are buttons that copy the address */
 .ct-list { display: flex; flex-direction: column; gap: 10px; }
 .ct-row {
     display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; text-decoration: none;
@@ -262,8 +262,11 @@
 }
 .ct-label { font-size: 13px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
 .ct-value { font-size: 14px; font-weight: 600; color: #111827; overflow-wrap: anywhere; }
-a.ct-row:hover { background: #f3f4f6; }
-a.ct-row .ct-value { color: #6366f1; }
+#contactModal .auth-subtitle, #contactModal .ct-label { font-size: 16px; }
+.ct-copy { width: 100%; text-align: center; font-family: inherit; cursor: pointer; }
+.ct-copy:hover { background: #f3f4f6; }
+.ct-copy .ct-value { color: #6366f1; }
+.ct-copy.is-copied .ct-value { color: #059669; }
 @media (max-width: 480px) {
     #contactModal .auth-panel { padding: 28px 20px 22px; max-height: 92vh; overflow-y: auto; }
 }
