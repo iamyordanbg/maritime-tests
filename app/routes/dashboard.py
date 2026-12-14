@@ -143,9 +143,10 @@ def library_select():
             # Планът позволява >1 тема - запомняме 1-вия избор, питаме за 2-ри.
             session['gold_first_test_id'] = test.id
             session['gold_first_test_title'] = test.title
-            fill_code_grant(user, promo, [test.id], (test.category or 'deck').lower(), test.level)   # the first test is kept even if the page is closed now
+            first_grant = fill_code_grant(user, promo, [test.id], (test.category or 'deck').lower(), test.level)   # the first test is kept even if the page is closed now
             db.session.commit()
-            return jsonify({'success': True, 'gold_prompt_second': True, 'first_test_title': test.title})
+            from app.utils.grants import code_picks_left
+            return jsonify({'success': True, 'gold_prompt_second': True, 'first_test_title': test.title, 'picks_left': code_picks_left(first_grant)})
         else:
             # Ограничение на теми/департаменти (topics_allowed) - ако е 1,
             # 2-рият избран тест трябва да е от СЪЩИЯ департамент като 1-вия

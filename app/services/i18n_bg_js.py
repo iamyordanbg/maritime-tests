@@ -2,6 +2,7 @@
 Same rule as services/i18n_bg.py: the English text is the key, a missing one is shown in English."""
 
 BG_JS = {
+    'Tests left to choose: {n}': 'Остават за избор тестове: {n}',
     'Verifying...': 'Проверка...',
     'Signing in...': 'Влизане...',
     'Login': 'Вход',

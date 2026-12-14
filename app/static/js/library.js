@@ -33,7 +33,7 @@ window.addEventListener('pageshow', function(e) {
 
 if (GOLD_ACTIVATION && GOLD_ACTIVATION.first_test_id) {
   document.addEventListener('DOMContentLoaded', function() {
-    showGoldSecondPrompt(GOLD_ACTIVATION.first_test_title);
+    showGoldSecondPrompt(GOLD_ACTIVATION.first_test_title, GOLD_ACTIVATION.picks_left);
   });
 }
 
@@ -315,7 +315,7 @@ function confirmSelectTest(){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if (d.gold_prompt_second) {
-        showGoldSecondPrompt(d.first_test_title);
+        showGoldSecondPrompt(d.first_test_title, d.picks_left);
       } else if (d.success) {
         window.location.href = DASHBOARD_URL;
       } else {
@@ -348,7 +348,8 @@ function openActiveTestInPlan(){
 // The "more tests to choose" popup stays until its button is pressed, or closes by itself after 7 seconds without action.
 var GOLD_SECOND_AUTO_CLOSE_MS = 7000;
 var _goldSecondTimer = null;
-function showGoldSecondPrompt(firstTitle){
+function showGoldSecondPrompt(firstTitle, picksLeft){
+  if (picksLeft) document.getElementById('goldSecondText').textContent = t('Tests left to choose: {n}').replace('{n}', picksLeft);   // the real number of tests the code still allows
   document.getElementById('goldSecondOverlay').classList.add('show');
   clearTimeout(_goldSecondTimer);
   _goldSecondTimer = setTimeout(closeGoldSecondPrompt, GOLD_SECOND_AUTO_CLOSE_MS);
@@ -386,7 +387,7 @@ function confirmSelect(){
     if (d.gold_prompt_second) {
       closeModal();
       btn.disabled=false; btn.textContent=t('Next');
-      showGoldSecondPrompt(d.first_test_title);
+      showGoldSecondPrompt(d.first_test_title, d.picks_left);
     } else if(d.success){ window.location.href=DASHBOARD_URL; }
     else{ btn.disabled=false; btn.textContent=t('Next'); alert(d.message||t('Error')); }
   })

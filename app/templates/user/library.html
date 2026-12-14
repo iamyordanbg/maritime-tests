@@ -113,7 +113,7 @@
     <div class="lib-modal-icon">
       <i class="fa-solid fa-crown"></i>
     </div>
-    <p class="lib-modal-title">{{ _('You have 1 more test to choose.') }}</p>
+    <p class="lib-modal-title" id="goldSecondText">{{ _('Tests left to choose: {n}').format(n=gold_activation.picks_left) if gold_activation and gold_activation.picks_left else '' }}</p>
     <button data-on-click='[["closeGoldSecondPrompt"]]' class="lib-modal-btn lib-modal-btn--primary lib-modal-btn--full">{{ _('OK') }}</button>
   </div>
 </div>

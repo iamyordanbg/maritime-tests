@@ -157,7 +157,9 @@ def test_code_with_three_tests_keeps_an_empty_card_until_all_are_picked(client, 
     _login(client, free_user.email)
     client.get('/activate?code=THREEPICK')
     # first pick starts the flow; the page is then closed (session flow dropped) - the rest must not be lost
-    client.post('/library/select', json={'test_id': tests[0].id})
+    first = client.post('/library/select', json={'test_id': tests[0].id}).get_json()
+    assert first['gold_prompt_second'] and first['picks_left'] == 2          # the popup counts the real tests left (3 allowed - 1 chosen)
+    assert 'Tests left to choose: 2' in client.get('/library').get_data(as_text=True)      # and so does a reloaded Library
     with client.session_transaction() as s:
         s.pop('activate_flow', None); s.pop('gold_first_test_id', None); s.pop('gold_first_test_title', None)
     html = client.get('/dashboard').get_data(as_text=True)

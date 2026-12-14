@@ -292,10 +292,13 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
     if gold_flow and gold_flow.get('code'):
         promo = flow_promo(user.id, gold_flow['code'])
         if promo:
+            from app.services.promo_activation import open_code_grant
+            open_grant = open_code_grant(user.id, promo)
             gold_activation = {
                 'code': promo.code,
                 'first_test_id': gold_first_test_id,
                 'first_test_title': gold_first_test_title,
+                'picks_left': code_picks_left(open_grant) if open_grant else None,    # the tests the code still allows to choose
             }
         else:
             clear_gold_session = True

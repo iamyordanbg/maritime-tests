@@ -346,7 +346,7 @@ BG = {
     'days': 'дни',
     'You have already used this code. Each code can be used only once per account.': 'Вече си използвал този код. Всеки код може да се ползва само веднъж от акаунт.',
     'You can still review your mistakes with the correct answers. To solve them again, unlock All Mistakes for this test:': 'Все още можеш да прегледаш грешките си с верните отговори. За да ги решаваш отново, отключи Всички грешки за този тест:',
-    'You have 1 more test to choose.': 'Остава ти още 1 тест за избор.',
+    'Tests left to choose: {n}': 'Остават за избор тестове: {n}',
     'You have not purchased any plans yet.': 'Още не си купувал планове.',
     'You have reached the question-solving limit for this plan. If you want to continue preparing, please activate a new subscription!': 'Достигна лимита за решаване на въпроси по този план. Ако искаш да продължиш подготовката, активирай нов абонамент!',
     'You have solved:': 'Решил си:',
