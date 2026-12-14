@@ -5,7 +5,7 @@
 
 REQUIRED_NUMBERS = (
     ('duration_days', 'Duration after activation'),
-    ('activation_window_days', 'Activation period'),
+    ('activation_window_days', 'Active period'),
     ('topics_allowed', 'Topics allowed'),
     ('tests_quota_override', 'Tests quota'),
 )
@@ -45,7 +45,11 @@ def parse_choice(raw, allowed, label):
 def parse_promo_numbers(form, usage_limit_type):
     """(числа, None) или (None, грешка). usage_limit_count е задължително само при custom лимит."""
     numbers = {}
+    no_expiry = form.get('no_expiry') in ('1', 'true', 'on')   # the code stays valid until the admin deletes it
     for field, label in REQUIRED_NUMBERS:
+        if field == 'activation_window_days' and no_expiry:
+            numbers[field] = None
+            continue
         numbers[field], error = _positive_int(form.get(field), label)
         if error:
             return None, error

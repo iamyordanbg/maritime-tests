@@ -226,3 +226,6 @@
 
 ## Попъп „Контакти“ (2026-12-14)
 Описанията (въведение и етикети) са 16px; стойностите са 14px. Имейлите са бутони (`.ct-copy`, `copyContactEmail` в `landing-notice.js`): натискане копира адреса и редът за 1,5 сек показва „Копирано“/„Copied“; вече не се отваря пощенска програма (`mailto:` е махнат от попъпа).
+
+## Промо код: „Active period“ (2026-12-14)
+Полето „Activation period (stand-by days)“ е преименувано на „Active period (days the code stays valid)“. Отметка „No time limit (until I delete it)“ прави кода безсрочен (`expires_at` и `activation_window_days` = NULL) — важи, докато админът не го изтрие. Периодът засяга само валидността на самия код; колко дни ползва потребителят след активация е отделното „Duration after activation“. Махнат е скритият `default=30` на колоната `activation_window_days` (правило 8).

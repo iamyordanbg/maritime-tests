@@ -149,3 +149,21 @@ def test_plans_table_has_no_generated_codes_only_their_users(client, db, admin_u
     assert 'GENONLY1' in codes and 'GENSTAND1' in codes
     assert 'GENSTAND1' not in plans                       # an unused generated code is not a user row
     assert 'GENONLY1' in plans and free_user.email in plans   # its activation is
+
+
+def test_promo_without_time_limit_never_expires_and_still_activates(client, db, admin_user, free_user):
+    _login(client, admin_user.email, 'Admin123')
+    base = {'duration_days': '3', 'topics_allowed': '1', 'tests_quota_override': '50', 'price': '0',
+            'access_type': 'Regular tests', 'usage_limit_type': 'multiple'}
+    # no_expiry: the days field is not needed and the code carries no end date
+    r = client.post('/admin/promos/create', data={**base, 'no_expiry': '1', 'activation_window_days': ''})
+    code = r.get_json()['code']
+    p = PromoCode.query.filter_by(code=code).one()
+    assert p.expires_at is None and p.activation_window_days is None
+    # without the tick the days are still required
+    r = client.post('/admin/promos/create', data={**base, 'activation_window_days': ''})
+    assert r.status_code == 400 and 'Active period' in r.get_json()['error']
+    # the code still opens the activation flow for a user (no end date to compare)
+    client.get('/logout')
+    _login(client, free_user.email, 'Test123')
+    assert client.get(f'/activate?code={code}').status_code == 302

@@ -1,6 +1,14 @@
 // app/static/js/admin_promos.js
 // Admin Plans & Promo управление — извлечена от app/templates/admin/promos.html (Правило 1).
 
+// "No time limit": the days field is not needed (and not sent as a number) while it is ticked.
+document.getElementById('noExpiry').addEventListener('change', function() {
+    const days = document.getElementById('activationWindowDays');
+    days.disabled = this.checked;
+    days.required = !this.checked;
+    if (this.checked) days.value = '';
+});
+
 document.getElementById('usageLimitType').addEventListener('change', function() {
     document.getElementById('usageLimitCountWrap').classList.toggle('hidden', this.value !== 'custom');
 });
@@ -58,6 +66,7 @@ async function createPromo() {
     fd.append('department_restriction', document.getElementById('departmentRestriction').value);
     fd.append('duration_days', document.getElementById('durationDays').value);
     fd.append('activation_window_days', document.getElementById('activationWindowDays').value);
+    fd.append('no_expiry', document.getElementById('noExpiry').checked ? '1' : '0');
     fd.append('topics_allowed', document.getElementById('topicsAllowed').value);
     fd.append('tests_quota_override', document.getElementById('testsQuotaOverride').value);
     fd.append('restricted_email', document.getElementById('restrictedEmail').value);
@@ -221,7 +230,7 @@ function showPlanDetails(p) {
         // докато той просто няма такава концепция. Никакъв hardcode
         // fallback вече не се прилага без изрично одобрение (виж
         // CLAUDE.md) - показва се честно 'N/A (стандартен план)'.
-        ['Activation period (stand-by)', (p.is_custom || p.activation_window_days != null) ? (p.activation_window_days + ' days') : 'N/A (direct activation)'],
+        ['Active period', p.activation_window_days != null ? (p.activation_window_days + ' days') : (p.is_custom ? 'No time limit' : 'N/A (direct activation)')],
         ['Topics allowed', p.topics_allowed],
         ['Tests quota', p.tests_quota_override],
         ['All Mistakes', p.is_custom ? (p.all_mistakes ? 'Included' : 'Not included') : 'Per plan'],

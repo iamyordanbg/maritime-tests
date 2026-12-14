@@ -321,7 +321,7 @@ def create_promo():
     auto_email = request.form.get('auto_email') in ('1', 'true', 'on')
     all_mistakes = request.form.get('all_mistakes') in ('1', 'true', 'on')
 
-    expires_at = datetime.utcnow() + timedelta(days=activation_window_days)
+    expires_at = datetime.utcnow() + timedelta(days=activation_window_days) if activation_window_days else None   # None = no time limit
 
     promo = PromoCode(
         code='__pending__', client_name=client, access_type=access_type, price=price,
