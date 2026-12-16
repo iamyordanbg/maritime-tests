@@ -31,6 +31,7 @@ def test_picture_is_laid_over_a_fixed_field_and_fills_it_cropped():
     assert 'position: absolute' in img and 'inset: 0' in img
     assert 'grid-area: 2 / 1 / 3 / 2' in img           # изрични краища - иначе полето се разтяга и върху лентата
     assert 'object-fit: cover' in img and 'object-fit: contain' not in img
+    assert 'object-position: center top' in img            # снимката започва от горния си ръб
     assert 'max-height' not in img
 
 
