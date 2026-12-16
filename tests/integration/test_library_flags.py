@@ -61,9 +61,9 @@ def test_carousel_has_both_flags_no_text_labels_and_is_hidden_with_one_administr
     assert 'id="libFlags"' not in html and _titles(html) == (True, False)     # only one administration has tests: nothing to choose
 
 
-def test_badge_shows_only_the_chosen_administration(both, client):
+def test_no_country_badge_on_the_maritime_card(both, client):
     html = _demo(client, US_IP)
-    assert 'role="note">US</span>' in html and 'BG · US' not in html
+    assert 'dept-badge' not in html and 'BG · US' not in html
 
 
 def test_library_page_follows_the_flag_too(both, client, basic_user):

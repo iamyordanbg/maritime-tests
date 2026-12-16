@@ -4,15 +4,12 @@
 {# The ONE back arrow of a page, right-aligned under the search row (identical in the library and the demo; it is never
    re-created inside a department, so it cannot shift). static/js/library-tonnage.js libBack() decides what "back" means. #}
 {% macro back_arrow() %}<div id="libBackStep" class="lib-step"><div class="lib-step-inner"><div class="lib-back-row"><button type="button" class="lib-back-btn" title="{{ _('Back') }}" aria-label="{{ _('Back') }}" data-on-click='[["libBack"]]'><svg width="61" height="26" viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M46 12H10M16 6l-6 6 6 6"/></svg></button></div></div></div>{% endmacro %}
-{# Administration badge in the top-right corner of the Maritime card: initials (BG ...) of the administration the uploaded tests belong to. Static, not clickable. #}
-{% macro administration_badge() %}{% set cur = library_admin() %}{% if cur %}<span class="dept-badge" title="{{ _(administrations[cur]) }}" role="note">{{ cur }}</span>{% endif %}{% endmacro %}
-{% macro tonnage_flow(dept_action, fade_class='fi', show_country=False) %}
+{% macro tonnage_flow(dept_action, fade_class='fi') %}
 <div id="libFlow" class="{{ fade_class }} lib-dept-select">
     <div id="maritimeStep" class="lib-step lib-step-open">
         <div class="lib-step-inner">
             <div class="lib-dept-grid lib-dept-grid-single">
                 <div class="dept-btn lib-dept-btn" data-on-click='[["showTonnages"]]'>
-                    {% if show_country %}{{ administration_badge() }}{% endif %}
                     <div class="lib-dept-icon-wrap">{{ icons.ship_icon(77) }}</div>
                     <div class="lib-dept-title">{{ _('Maritime') }}</div>
                 </div>
