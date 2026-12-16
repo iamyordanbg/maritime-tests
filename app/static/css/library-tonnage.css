@@ -36,4 +36,4 @@
 .lib-scroll { scrollbar-gutter: stable; }
 
 /* Phones: scrollIntoView() of a step / the flags stops below the header (fixed 62px demo header, library top bar) */
-#tonnageStep { scroll-margin-top: 78px; }
+#tonnageStep, #deptSelect { scroll-margin-top: 78px; }

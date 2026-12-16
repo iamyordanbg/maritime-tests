@@ -13,6 +13,15 @@ def shows_category_tags(code):
     return code in CATEGORY_TAG_ADMINISTRATIONS
 
 
+# Администрации, при които тонажът не е част от въпросника (САЩ: Rules of the Road е един и същ за всички степени) - там тестът няма тонаж
+# (NULL = „не се прилага“), в библиотеката и демото няма стъпка „500 GT / до 500 GT“, а при качване полето Tonnage се скрива.
+NO_TONNAGE_ADMINISTRATIONS = ('US',)
+
+
+def has_tonnage(code):
+    return code not in NO_TONNAGE_ADMINISTRATIONS
+
+
 def is_valid(value):
     return value in ADMINISTRATIONS
 

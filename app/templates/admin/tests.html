@@ -213,7 +213,7 @@
                 </select>
             </div>
         </div>
-        <div class="text-[14px]">
+        <div class="text-[14px]" id="uploadTonnageWrap">
             <label class="text-slate-400 block mb-1">Tonnage:</label>
             <select id="uploadTonnage" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-[#34d399]">
                 <option value="" selected disabled>Choose tonnage…</option>
@@ -224,7 +224,7 @@
         <div class="text-[14px]">
             <label class="text-slate-400 block mb-1">Administration:</label>
             <select id="uploadAdministration" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-[#34d399]">
-                {% for code, label in administrations.items() %}<option value="{{ code }}"{% if loop.first %} selected{% endif %}>{{ code }} — {{ label }}</option>{% endfor %}
+                {% for code, label in administrations.items() %}<option value="{{ code }}"{% if loop.first %} selected{% endif %}{% if not administration_has_tonnage(code) %} data-no-tonnage="1"{% endif %}>{{ code }} — {{ label }}</option>{% endfor %}
             </select>
         </div>
 

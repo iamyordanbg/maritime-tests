@@ -205,7 +205,7 @@ function demoDeepLink() {
     if (test.level_key === 'support') position = 'ratings';
     else (category === 'engine' ? ENGINE_RANKS : RANKS).some(function (r) { if (rankLevelMap[r.id] === test.level_key) { position = r.id; return true; } });
   }
-  if (!LIB_TONNAGE_LABELS[tonnage] || (category !== 'deck' && category !== 'engine') || !position) return;
+  if ((!libNoTonnage() && !LIB_TONNAGE_LABELS[tonnage]) || (category !== 'deck' && category !== 'engine') || !position) return;
   libSetTonnage(tonnage);
   showDemoDept(category);
   var cardId;

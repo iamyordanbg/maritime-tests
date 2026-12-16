@@ -61,8 +61,9 @@ def create_app(config_name=None):
     app.jinja_env.globals['_'] = _translate                # {{ _('English text') }} -> the interface language (services/i18n.py)
     app.jinja_env.globals['ui_lang'] = _current_lang
     from app.services.i18n import js_texts as _js_texts
-    from app.services.administration import ADMINISTRATIONS as _ADMINISTRATIONS
+    from app.services.administration import ADMINISTRATIONS as _ADMINISTRATIONS, has_tonnage as _has_tonnage
     app.jinja_env.globals['administrations'] = _ADMINISTRATIONS
+    app.jinja_env.globals['administration_has_tonnage'] = _has_tonnage   # False for US: no tonnage step / field
     from app.services import library_admin as _library_admin
     app.jinja_env.globals['library_admins'] = _library_admin.available   # flags of the library / demo carousel
     app.jinja_env.globals['library_admin'] = _library_admin.current

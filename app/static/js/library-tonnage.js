@@ -7,7 +7,13 @@ var LIB_TONNAGE_LABELS = { over_500: '500 GT or more', up_to_500: 'Up to 500 GT'
 function libTonnageLabel() { return libTonnage ? LIB_TONNAGE_LABELS[libTonnage] : ''; }
 
 // Tests of the chosen tonnage for one department and level.
-function libTonnageMatches(t) { return t.tonnage === libTonnage; }
+function libTonnageMatches(t) { return libNoTonnage() || t.tonnage === libTonnage; }
+
+// The country of the flag has no tonnage (US, services/administration.py): no tonnage step, every test of the flag is shown.
+function libNoTonnage() {
+  var f = document.getElementById('libFlow');
+  return !!(f && f.dataset.noTonnage);
+}
 
 function libTestsFor(cat, levelKey) {
   return TESTS.filter(function (t) { return t.category === cat && t.level_key === levelKey && libTonnageMatches(t); });
@@ -40,8 +46,9 @@ function showTonnages() {
   var m = document.getElementById('maritimeStep');
   m.classList.remove('lib-step-open');
   m.classList.add('lib-step-closed');
-  libStepOpen('tonnageStep', true);
   libStepOpen('libBackStep', true);
+  if (libNoTonnage()) { libStepOpen('deptSelect', true); libReveal('deptSelect'); return; }     // straight to Deck / Engine
+  libStepOpen('tonnageStep', true);
   libReveal('tonnageStep');
 }
 
@@ -55,6 +62,7 @@ function libBack() {
   if (open) { libBackFromDept(); return; }
   if (document.getElementById('deptSelect').classList.contains('lib-step-open')) {
     libStepOpen('deptSelect', false);
+    if (libNoTonnage()) { libShowMaritime(); return; }
     libTonnage = null;
     Object.keys(LIB_TONNAGE_LABELS).forEach(function (k) {
       document.getElementById('tonCard-' + k).classList.remove('is-chosen', 'is-faded');
@@ -62,6 +70,10 @@ function libBack() {
     return;
   }
   libStepOpen('tonnageStep', false);
+  libShowMaritime();
+}
+
+function libShowMaritime() {
   libStepOpen('libBackStep', false);
   var m = document.getElementById('maritimeStep');
   m.classList.remove('lib-step-closed');
@@ -88,7 +100,7 @@ function selectTonnage(key) {
 }
 
 // Search jumps straight to a test: show the flow state of that test's tonnage.
-function libSetTonnage(key) { libRevealOff = true; showTonnages(); selectTonnage(key); libRevealOff = false; }
+function libSetTonnage(key) { libRevealOff = true; showTonnages(); if (!libNoTonnage()) selectTonnage(key); libRevealOff = false; }
 
 // Shared by the library cards and the demo cards: HTML-escape a title, and expand/collapse a one-line (ellipsis) title on click.
 function libEsc(v){ return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }

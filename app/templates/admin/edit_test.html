@@ -65,12 +65,12 @@
                         {% endif %}
                     </select>
                 </div>
-                <div>
+                {% if administration_has_tonnage(test.administration) %}<div>
                     <label class="text-[14px] text-slate-400 block mb-1 uppercase tracking-wider">Tonnage:</label>
                     <select id="testTonnage" class="w-full bg-[#0B132B] border border-slate-700/60 text-white rounded-lg p-2 text-[14px] focus:outline-none focus:border-purple-500">
                         {% for key, label in tonnages.items() %}<option value="{{ key }}" {% if test.tonnage == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
                     </select>
-                </div>
+                </div>{% endif %}
             </div>
 
             <!-- Questions -->
