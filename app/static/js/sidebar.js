@@ -386,7 +386,7 @@ async function _fetchAndRenderUsage() {
 
         if (cards.length === 0) {
             el.innerHTML = `<div style="text-align:center;padding:24px 0">
-                <p style="font-size:13px;color:#6b7280;margin-bottom:12px">You are on the <strong>Free</strong> plan.</p>
+                <p style="font-size:13px;color:#6b7280;margin-bottom:12px">${t('You are on the Free plan.')}</p>
                 <a href="#" onclick="closePlansModal();openPlansModal();return false;"
                    style="background:#111827;color:#fff;border-radius:8px;padding:8px 20px;font-size:13px;font-weight:600;text-decoration:none">
                     Upgrade
@@ -450,7 +450,7 @@ function smBillCardClass(isActive, extra) {
     return 'sm-bill-card' + (extra ? ' ' + extra : '') +
         (isActive === true ? ' sm-bill-card--active' : isActive === false ? ' sm-bill-card--expired' : '');
 }
-function smPeriodLabel(isActive) { return isActive === false ? 'Period' : 'Active'; }
+function smPeriodLabel(isActive) { return isActive === false ? t('Period') : t('Active'); }
 
 let _billingLoaded = false;
 async function loadBillingCodes() {
@@ -481,11 +481,11 @@ async function loadBillingCodes() {
                 html += `<div class="${smBillCardClass(a.is_active, 'sm-bill-card--pad')}">`;
                 html += `<div style="font-size:13px;font-weight:700;color:#111827;text-transform:capitalize">${isCustom ? '📋 ' : '🥇 '}${a.plan}${smStatusBadge(a.is_active)}</div>`;
                 if (!isCustom) {
-                    html += `<div style="font-size:11px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-envelope" style="font-size:9px;margin-right:4px"></i>Sent from: ${a.paid_by_email}</div>`;
+                    html += `<div style="font-size:11px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-envelope" style="font-size:9px;margin-right:4px"></i>${t('Sent from:')} ${a.paid_by_email}</div>`;
                 } else {
-                    html += `<div style="font-size:11px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-user-shield" style="font-size:9px;margin-right:4px"></i>Issued by: ${a.paid_by_email}</div>`;
-                    if (a.quota) html += `<div style="font-size:11px;color:#374151;margin-top:2px"><i class="fa-solid fa-list-check" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>Quota: ${a.quota} tests</div>`;
-                    if (a.days_remaining !== null && a.days_remaining !== undefined) html += `<div style="font-size:11px;color:#374151;margin-top:2px"><i class="fa-solid fa-calendar-days" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>Days remaining: ${a.days_remaining}</div>`;
+                    html += `<div style="font-size:11px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-user-shield" style="font-size:9px;margin-right:4px"></i>${t('Issued by:')} ${a.paid_by_email}</div>`;
+                    if (a.quota) html += `<div style="font-size:11px;color:#374151;margin-top:2px"><i class="fa-solid fa-list-check" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>${t('Quota:')} ${a.quota} ${t('tests')}</div>`;
+                    if (a.days_remaining !== null && a.days_remaining !== undefined) html += `<div style="font-size:11px;color:#374151;margin-top:2px"><i class="fa-solid fa-calendar-days" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>${t('Days remaining:')} ${a.days_remaining}</div>`;
                     if (a.code) html += `<div style="font-size:11px;color:#9ca3af;margin-top:2px;font-family:monospace">${a.code}</div>`;
                 }
                 if (a.active_from && a.active_until) {
@@ -506,12 +506,12 @@ async function loadBillingCodes() {
 
         payments.forEach(p => {
             const goldBadge = p.plan === 'gold'
-                ? `<span class="sm-pay-codes"> · ${p.codes.length} codes</span>` : '';
+                ? `<span class="sm-pay-codes"> · ${p.codes.length} ${t('codes')}</span>` : '';
             html += `<div class="${smBillCardClass(p.is_active)}">`;
             html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#fafafa;${p.plan === 'gold' ? 'cursor:pointer' : ''}"` +
                     (p.plan === 'gold' ? ` onclick="toggleSmGold(${p.id})"` : '') + `>`;
             html += `<div><span class="sm-pay-plan">${p.plan === 'gold' ? '🥇 ' : ''}${p.plan}</span>${smStatusBadge(p.is_active)}${goldBadge}` +
-                    `<div class="sm-pay-meta">${p.amount} € · ${p.paid_at}${p.promo_email_sent ? ' · ✓ codes emailed' : ''}</div>` +
+                    `<div class="sm-pay-meta">${p.amount} € · ${p.paid_at}${p.promo_email_sent ? ' · ' + t('✓ codes emailed') : ''}</div>` +
                     (p.loaded_test ? `<div class="sm-pay-test"><i class="fa-solid fa-file-lines sm-pay-ico"></i>${p.loaded_test}</div>` : '') +
                     (p.active_from && p.active_until ? `<div class="sm-pay-period"><i class="fa-solid fa-clock sm-pay-ico"></i>${smPeriodLabel(p.is_active)}: ${p.active_from} → ${p.active_until}</div>` : '') +
                     (p.subscription_code ? `<div class="sm-pay-subcode">${p.subscription_code}</div>` : '') +
@@ -524,23 +524,23 @@ async function loadBillingCodes() {
                 p.codes.forEach((c, i) => {
                     let badge, label;
                     if (c.is_used && c.is_active === true) { badge = 'background:#dcfce7;color:#15803d'; label = t('● ACTIVE'); }
-                    else if (c.is_used && c.is_active === false) { badge = 'background:#e5e7eb;color:#6b7280'; label = 'EXPIRED'; }
-                    else if (c.is_used) { badge = 'background:#e5e7eb;color:#6b7280'; label = 'USED'; }
-                    else if (c.is_expired) { badge = 'background:#e5e7eb;color:#6b7280'; label = 'EXPIRED'; }
+                    else if (c.is_used && c.is_active === false) { badge = 'background:#e5e7eb;color:#6b7280'; label = t('EXPIRED'); }
+                    else if (c.is_used) { badge = 'background:#e5e7eb;color:#6b7280'; label = t('USED'); }
+                    else if (c.is_expired) { badge = 'background:#e5e7eb;color:#6b7280'; label = t('EXPIRED'); }
                     else if (c.shared_to) { badge = 'background:#f0fdf4;color:#16a34a'; label = t('✓ SENT'); }
-                    else { badge = 'background:#fffbeb;color:#d97706'; label = 'AVAILABLE'; }
-                    const sub = c.is_used ? `Activated by ${c.used_by}` : (c.shared_to ? `Sent to ${c.shared_to}` : t('Not shared yet'));
+                    else { badge = 'background:#fffbeb;color:#d97706'; label = t('AVAILABLE'); }
+                    const sub = c.is_used ? `${t('Activated by')} ${c.used_by}` : (c.shared_to ? `${t('Sent to')} ${c.shared_to}` : t('Not shared yet'));
                     const activePeriod = (c.is_used && c.active_from && c.active_until)
                         ? `<div class="sm-code-period"><i class="fa-solid fa-clock sm-pay-ico"></i>${c.active_from} → ${c.active_until}</div>`
                         : (!c.is_used && c.activate_by)
-                        ? `<div class="sm-code-hint" title="${c.is_expired ? 'The activation period has ended, this code can no longer be used.' : 'Activate this code by this date, otherwise it expires unused.'}"><i class="fa-solid fa-hourglass-half sm-pay-ico"></i>${c.is_expired ? 'Expired on' : 'Activate by'} ${c.activate_by}</div>`
+                        ? `<div class="sm-code-hint" title="${c.is_expired ? t('The activation period has ended, this code can no longer be used.') : t('Activate this code by this date, otherwise it expires unused.')}"><i class="fa-solid fa-hourglass-half sm-pay-ico"></i>${c.is_expired ? 'Expired on' : 'Activate by'} ${c.activate_by}</div>`
                         : '';
                     html += `<div class="sm-code-row${i < p.codes.length-1 ? ' sm-code-row--sep' : ''}">`;
                     html += `<div><span class="sm-code-id">${c.code}</span>` +
                             `<div class="sm-code-sub">${sub}</div>${activePeriod}</div>`;
                     html += `<div class="sm-code-actions">`;
                     html += `<span class="sm-code-badge" style="${badge}">${label}</span>`;
-                    if (!c.is_used && !c.is_expired) html += `<a href="/promo/share?code=${c.code}" class="sm-share-btn${c.shared_to ? ' sm-share-btn--again' : ''}"><i class="fa-solid ${c.shared_to ? 'fa-rotate-right' : 'fa-paper-plane'}"></i>${c.shared_to ? 'Resend' : 'Share'}</a>`;
+                    if (!c.is_used && !c.is_expired) html += `<a href="/promo/share?code=${c.code}" class="sm-share-btn${c.shared_to ? ' sm-share-btn--again' : ''}"><i class="fa-solid ${c.shared_to ? 'fa-rotate-right' : 'fa-paper-plane'}"></i>${c.shared_to ? t('Resend') : t('Share')}</a>`;
                     html += `</div></div>`;
                 });
                 html += `</div>`;

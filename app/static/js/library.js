@@ -59,20 +59,23 @@ var ENGINE_RATINGS = [
   {id:'er1',label:'Oiler · Motorman · Wiper',stripes:0,level:'rating_engine'}
 ];
 
+// A translated text placed inside a single-quoted argument of an inline handler string.
+function libArg(text) { return String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
 function buildLibDD(tid, simLabel) {
   // The dropdown of a Free-plan card: Test / Mix / Mistakes are for paid plans (dimmed), the Simulator opens the normal simulator
   // of the selected test (1 per day); when today's simulator is already used a small inline toast explains it instead of a page that sends the user back.
   var rows = '';
-  rows += '<div class="lib-dml dim"><span class="lib-dmi">📝</span><div><p class="lib-dmt">Test</p><p class="lib-dms">All questions in order</p></div></div>';
-  rows += '<div class="lib-dml dim"><span class="lib-dmi">🔀</span><div><p class="lib-dmt">Mix</p><p class="lib-dms">Questions shuffled</p></div></div>';
-  rows += '<div class="lib-dml dim"><span class="lib-dmi">❌</span><div><p class="lib-dmt">Mistakes</p><p class="lib-dms">Only questions you got wrong</p></div></div>';
+  rows += '<div class="lib-dml dim"><span class="lib-dmi">📝</span><div><p class="lib-dmt">' + t('Test') + '</p><p class="lib-dms">' + t('All questions in order') + '</p></div></div>';
+  rows += '<div class="lib-dml dim"><span class="lib-dmi">🔀</span><div><p class="lib-dmt">' + t('Mix') + '</p><p class="lib-dms">' + t('Questions shuffled') + '</p></div></div>';
+  rows += '<div class="lib-dml dim"><span class="lib-dmi">❌</span><div><p class="lib-dmt">' + t('Mistakes') + '</p><p class="lib-dms">' + t('Only questions you got wrong') + '</p></div></div>';
   var simLimitReached = LIB.simulator_available_today === false;
   rows += simLimitReached
-    ? '<div class="lib-dml lib-ddm-simulator" onclick="showLibInlineToast(event,\'Daily Limit Reached\',\'Your Free plan allows 1 simulator test per day. Please try again tomorrow.\')"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+simLabel+'</p></div></div>'
-    : '<a href="/test/'+tid+'/simulator" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+simLabel+'</p></div></a>';
+    ? '<div class="lib-dml lib-ddm-simulator" onclick="showLibInlineToast(event,\'' + libArg(t('Daily Limit Reached')) + '\',\'' + libArg(t('Your Free plan allows 1 simulator test per day. Please try again tomorrow.')) + '\')"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">' + t('Simulator') + '</p><p class="lib-dms">'+simLabel+'</p></div></div>'
+    : '<a href="/test/'+tid+'/simulator" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">' + t('Simulator') + '</p><p class="lib-dms">'+simLabel+'</p></div></a>';
 
   return '<div class="ddm lib-ddm">'
-    + '<div class="lib-ddm-header"><p class="lib-ddm-header-title">Choose Mode</p></div>'
+    + '<div class="lib-ddm-header"><p class="lib-ddm-header-title">' + t('Choose Mode') + '</p></div>'
     + rows + '</div>';
 }
 
@@ -132,7 +135,7 @@ function renderCard(t){
           : 'lib-card--premium';
     var pBtn;
     if (pLocked) {
-      pBtn = '<button onclick="openUpgradePopup(\'This test is not included in your current plan. Choose a suitable plan to unlock it.\')" class="lib-btn lib-btn--locked">Load</button>';
+      pBtn = '<button onclick="openUpgradePopup(\'' + libArg(window.t('This test is not included in your current plan. Choose a suitable plan to unlock it.')) + '\')" class="lib-btn lib-btn--locked">Load</button>';
     } else if (sel) {
       // Тестът е вече зареден в плана - Библиотеката е само информативна, без повторен избор.
       pBtn = '<button onclick="window.location.href=DASHBOARD_URL" class="lib-btn lib-btn--load">Loaded</button>';
@@ -180,7 +183,7 @@ function renderCard(t){
     // после да научи от Simulator опцията.
     var simLimitReachedForCard = sel && LIB.simulator_available_today === false;
     if (simLimitReachedForCard) {
-      btn = '<button onclick="showLibInlineToast(event,\'Daily Limit Reached\',\'Your Free plan allows 1 simulator test per day. If you want full access, please choose a suitable plan for your needs.\')" class="lib-btn lib-btn--load">'
+      btn = '<button onclick="showLibInlineToast(event,\'' + libArg(window.t('Daily Limit Reached')) + '\',\'' + libArg(window.t('Your Free plan allows 1 simulator test per day. If you want full access, please choose a suitable plan for your needs.')) + '\')" class="lib-btn lib-btn--load">'
         + label + '</button>';
     } else {
       btn = '<div class="lib-dd-wrap">'

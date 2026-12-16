@@ -392,12 +392,12 @@ async function submitTest() {
             `<span class="${data.passed ? 'text-emerald-400' : 'text-red-400'}">${data.percent}%</span>`;
 
         document.getElementById('resultStats').innerHTML = `
-            <p>Answered: <b class="text-white">${answered}</b> of <b class="text-white">${totalQuestions}</b></p>
-            <p><span class="text-emerald-400 font-bold">✓ Correct: ${data.score}</span>
+            <p>${t('Answered:')} <b class="text-white">${answered}</b> ${t('of')} <b class="text-white">${totalQuestions}</b></p>
+            <p><span class="text-emerald-400 font-bold">✓ ${t('Correct:')} ${data.score}</span>
                &nbsp;|&nbsp;
-               <span class="text-red-400 font-bold">✗ Wrong: ${wrong}</span>
+               <span class="text-red-400 font-bold">✗ ${t('Wrong:')} ${wrong}</span>
                &nbsp;|&nbsp;
-               <span class="text-slate-500">Skipped: ${skipped}</span>
+               <span class="text-slate-500">${t('Skipped:')} ${skipped}</span>
             </p>
             <p class="text-[10px] text-slate-600 mt-1">${t('Minimum 90% to pass')}</p>
         `;
@@ -454,7 +454,7 @@ async function submitTest() {
                 if (e.target === overlay) overlay.remove();
             });
         } else {
-            alert('Submission error: ' + (e && e.message ? e.message : e) + '\n\nPlease copy this message and send it to us for diagnosis.');
+            alert(t('Submission error:') + ' ' + (e && e.message ? e.message : e) + '\n\n' + t('Please copy this message and send it to us for diagnosis.'));
         }
     }
 }

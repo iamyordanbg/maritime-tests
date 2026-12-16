@@ -16,6 +16,9 @@ function upgEl(tag, className, text) {
     return node;
 }
 
+// A translated text with {name} placeholders filled in: upgFmt(t('Get {plan} →'), {plan: 'Plus'}).
+function upgFmt(text, vars) { return Object.keys(vars).reduce((s, k) => s.split('{' + k + '}').join(vars[k]), text); }
+
 function perDay(plan) { return (plan.price / plan.days).toFixed(2); }
 function planByKey(plans, key) { return plans.find(p => p.key === key); }
 
@@ -31,13 +34,13 @@ function upgradeShell(kind, title, sub, badge) {
 
 function upgradePrice(card, plan) {
     const price = upgEl('div', 'upg-price', `${plan.price} ${plan.currency}`);
-    price.appendChild(upgEl('span', 'upg-price-note', ` / ${plan.days} days · ${plan.tests} tests`));
+    price.appendChild(upgEl('span', 'upg-price-note', ' ' + upgFmt(t('/ {days} days · {tests} tests'), { days: plan.days, tests: plan.tests })));
     card.appendChild(price);
 }
 
 function upgradeList(card, items) {
     const list = upgEl('ul', 'upg-features');
-    items.forEach(f => list.appendChild(upgEl('li', '', f)));
+    items.forEach(f => list.appendChild(upgEl('li', '', t(f))));
     card.appendChild(list);
 }
 
@@ -50,67 +53,67 @@ function upgradeCta(card, label, url) {
 
 // ---- Overview: the three plans side by side (the common look) ----
 function overviewModel(plans, url) {
-    const card = upgradeShell('overview', 'Pick the plan that fits you', 'Full access to every test, until you pass.');
+    const card = upgradeShell('overview', t('Pick the plan that fits you'), t('Full access to every test, until you pass.'));
     const grid = upgEl('div', 'upg-grid');
     plans.forEach(plan => {
         const col = upgEl('div', `upg-col upg-col-${plan.key}`);
-        if (plan.key === 'plus') col.appendChild(upgEl('span', 'upg-col-badge', 'Most popular'));
+        if (plan.key === 'plus') col.appendChild(upgEl('span', 'upg-col-badge', t('Most popular')));
         col.appendChild(upgEl('div', 'upg-col-name', plan.name));
         col.appendChild(upgEl('div', 'upg-col-price', `${plan.price} ${plan.currency}`));
-        col.appendChild(upgEl('div', 'upg-col-note', plan.codes ? `${plan.codes} codes for a class or crew` : `${plan.days} days · ${plan.tests} tests`));
+        col.appendChild(upgEl('div', 'upg-col-note', plan.codes ? upgFmt(t('{n} codes for a class or crew'), { n: plan.codes }) : upgFmt(t('{days} days · {tests} tests'), { days: plan.days, tests: plan.tests })));
         grid.appendChild(col);
     });
     card.appendChild(grid);
-    upgradeCta(card, 'Compare plans →', url);
+    upgradeCta(card, t('Compare plans →'), url);
     return card;
 }
 
 // ---- Basic only ----
 function basicStartModel(plans, url) {
     const plan = planByKey(plans, 'basic');
-    const card = upgradeShell('basic', 'Start with Basic', plan.description);
+    const card = upgradeShell('basic', t('Start with Basic'), t(plan.description));
     upgradePrice(card, plan);
     upgradeList(card, plan.features);
-    upgradeCta(card, `Get ${plan.name} →`, url);
+    upgradeCta(card, upgFmt(t('Get {plan} →'), { plan: plan.name }), url);
     return card;
 }
 
 function basicDayModel(plans, url) {
     const plan = planByKey(plans, 'basic');
-    const card = upgradeShell('basic', `Exam prep for ${perDay(plan)} ${plan.currency} a day`, plan.features.slice(0, 3).join(' · '));
+    const card = upgradeShell('basic', upgFmt(t('Exam prep for {price} {cur} a day'), { price: perDay(plan), cur: plan.currency }), plan.features.slice(0, 3).map(f => t(f)).join(' · '));
     upgradePrice(card, plan);
-    upgradeCta(card, `Get ${plan.name} →`, url);
+    upgradeCta(card, upgFmt(t('Get {plan} →'), { plan: plan.name }), url);
     return card;
 }
 
 // ---- Plus only (three models, so Plus is shown three times as often) ----
 function plusPopularModel(plans, url) {
     const plan = planByKey(plans, 'plus');
-    const card = upgradeShell('plus', 'Most students choose Plus', plan.description, 'Most popular');
+    const card = upgradeShell('plus', t('Most students choose Plus'), t(plan.description), t('Most popular'));
     upgradePrice(card, plan);
     upgradeList(card, plan.features);
-    upgradeCta(card, `Get ${plan.name} →`, url);
+    upgradeCta(card, upgFmt(t('Get {plan} →'), { plan: plan.name }), url);
     return card;
 }
 
 function plusDayModel(plans, url) {
     const plan = planByKey(plans, 'plus');
-    const card = upgradeShell('plus', `${plan.days} days of full access for ${perDay(plan)} ${plan.currency} a day`,
-        plan.features.slice(0, 2).join(' · '), 'Most popular');
+    const card = upgradeShell('plus', upgFmt(t('{days} days of full access for {price} {cur} a day'), { days: plan.days, price: perDay(plan), cur: plan.currency }),
+        plan.features.slice(0, 2).map(f => t(f)).join(' · '), t('Most popular'));
     upgradePrice(card, plan);
     upgradeList(card, plan.features.slice(2));
-    upgradeCta(card, `Get ${plan.name} →`, url);
+    upgradeCta(card, upgFmt(t('Get {plan} →'), { plan: plan.name }), url);
     return card;
 }
 
 function plusVsBasicModel(plans, url) {
     const basic = planByKey(plans, 'basic'), plus = planByKey(plans, 'plus');
-    const card = upgradeShell('plus', 'Plus gives you more of everything', null, 'Most popular');
+    const card = upgradeShell('plus', t('Plus gives you more of everything'), null, t('Most popular'));
     const table = upgEl('div', 'upg-table');
     [['', basic.name, plus.name],
-     ['Access', `${basic.days} days`, `${plus.days} days`],
-     ['Tests', `${basic.tests}`, `${plus.tests}`],
-     ['Per day', `${perDay(basic)} ${basic.currency}`, `${perDay(plus)} ${plus.currency}`]
+     [t('Access'), upgFmt(t('{n} days'), { n: basic.days }), upgFmt(t('{n} days'), { n: plus.days })],
+     [t('Tests'), `${basic.tests}`, `${plus.tests}`],
+     [t('Per day'), `${perDay(basic)} ${basic.currency}`, `${perDay(plus)} ${plus.currency}`]
     ].forEach((row, i) => row.forEach((cell, c) => table.appendChild(upgEl('div', `upg-cell${i === 0 ? ' upg-head' : ''}${c === 2 ? ' upg-win' : ''}`, cell))));
     card.appendChild(table);
     upgradeCta(card, `Get ${plus.name} →`, url);
@@ -137,7 +140,7 @@ function externalAdCard(ad) {
     card.appendChild(upgEl('h2', 'auth-title', ad.title));
     if (ad.body) card.appendChild(upgEl('div', 'auth-subtitle', ad.body));
     if (!ad.link_url) return card;
-    const link = upgEl('a', 'auth-submit-btn upg-cta', 'Learn more →');
+    const link = upgEl('a', 'auth-submit-btn upg-cta', t('Learn more →'));
     link.href = ad.link_url; link.target = '_blank'; link.rel = 'noopener';
     link.addEventListener('click', () => fetch(`/api/ad-click/${ad.id}`, { method: 'POST' }));
     card.appendChild(link);

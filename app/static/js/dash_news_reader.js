@@ -54,7 +54,7 @@ function dnrCommentHTML(c, isReply) {
             <button type="button" class="dnr-clike${c.liked ? ' is-liked' : ''}" data-id="${c.id}" data-on-click='[["dashNewsCommentLike","$num:id"]]'>
                 <i class="${c.liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> <span>${countText(c.likes)}</span>
             </button>
-            <button type="button" class="dnr-reply-btn" data-id="${c.id}" data-on-click='[["dashNewsReply","$num:id"]]'>Reply</button>
+            <button type="button" class="dnr-reply-btn" data-id="${c.id}" data-on-click='[["dashNewsReply","$num:id"]]'>${t('Reply')}</button>
         </div>
         <div class="dnr-reply-slot"></div>
         ${isReply ? '' : `<div class="dnr-replies">${replies}</div>`}
@@ -149,18 +149,18 @@ async function openDashNewsPost(id) {
             </button>
         </div>
         <div class="dnr-comments">
-            <h3>Comments</h3>
+            <h3>${t('Comments')}</h3>
             <div class="dnr-comment-row">
                 <input type="text" id="dnrCommentInput" class="dnr-comment-input" data-id="${id}" maxlength="1000" placeholder="${t('Write a comment...')}"
                     data-on-keydown='[["!ifKey","Enter","dashNewsSubmitComment","$num:id"]]'>
                 <button type="button" class="dnr-comment-send" data-id="${id}" aria-label="${t('Send comment')}" data-on-click='[["dashNewsSubmitComment","$num:id"]]'>→</button>
             </div>
-            <p id="dnrNoComments" class="dnr-empty" style="display:none">No comments yet. Be the first.</p>
+            <p id="dnrNoComments" class="dnr-empty" style="display:none">${t('No comments yet. Be the first.')}</p>
             <div id="dnrCommentList"></div>
-            <button type="button" id="dnrViewMore" class="dnr-view-more" style="display:none" data-id="${id}" data-on-click='[["dashNewsMoreComments","$num:id"]]'>View more comments</button>
+            <button type="button" id="dnrViewMore" class="dnr-view-more" style="display:none" data-id="${id}" data-on-click='[["dashNewsMoreComments","$num:id"]]'>${t('View more comments')}</button>
         </div>
     </article>
-    ${others.length ? `<section class="dnr-more"><h3>More news</h3>${others.map(dnrMoreCardHTML).join('')}</section>` : ''}</div><div id="dnrResults" hidden></div>`;
+    ${others.length ? `<section class="dnr-more"><h3>${t('More news')}</h3>${others.map(dnrMoreCardHTML).join('')}</section>` : ''}</div><div id="dnrResults" hidden></div>`;
     dnrMarkTruncated();
     setNewsTitle(document.getElementById('dashNewsTitle'), data);   // the title scrolls with the post (it is the first thing in the body)
     try { await dnrLoadComments(id); } catch (e) { /* comments stay empty; the post itself is shown */ }
@@ -192,7 +192,7 @@ function dashNewsReply(cid) {
     const slot = item.querySelector(':scope > .dnr-reply-slot');
     if (slot.firstElementChild) { slot.innerHTML = ''; return; }
     slot.innerHTML = `<div class="dnr-comment-row">
-        <input type="text" class="dnr-comment-input" data-id="${cid}" maxlength="1000" placeholder="Write a reply..."
+        <input type="text" class="dnr-comment-input" data-id="${cid}" maxlength="1000" placeholder="${t('Write a reply...')}"
             data-on-keydown='[["!ifKey","Enter","dashNewsSendReply","$num:id"]]'>
         <button type="button" class="dnr-comment-send" data-id="${cid}" aria-label="${t('Send reply')}" data-on-click='[["dashNewsSendReply","$num:id"]]'>→</button>
     </div>`;

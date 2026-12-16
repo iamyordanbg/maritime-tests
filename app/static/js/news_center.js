@@ -133,7 +133,7 @@ function startNsReply(ctx, postId, commentId, name) {
     inp.placeholder = t('Reply to ') + name + '...';
     const row = inp.parentElement;
     row.insertAdjacentHTML('beforebegin', `<div class="nc-replying" data-ctx="${ctx}" data-pid="${postId}">
-        <span>Replying to <b>${ncEscape(name)}</b></span>
+        <span>${t('Replying to')} <b>${ncEscape(name)}</b></span>
         <button type="button" aria-label="${t('Cancel reply')}" data-ctx="${ctx}" data-pid="${postId}" data-on-click='[["cancelNsReply","$data:ctx","$num:pid"]]'>✕</button></div>`);
     inp.focus();
 }
@@ -162,7 +162,7 @@ async function nsPostComment(ctx, postId) {
     const res = await fetch('/feed/comment/' + postId, {
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
     });
-    if (res.status === 401) { nsToast('Log in to comment'); return; }
+    if (res.status === 401) { nsToast(t('Log in to comment')); return; }
     if (!res.ok) return;
     inp.value = '';
     cancelNsReply(ctx, postId);
@@ -194,16 +194,16 @@ function renderNewsFeed(posts) {
             </div>
             <div class="ns-actions">
                 <button type="button" class="ns-btn ns-like-btn" data-id="${p.id}" data-on-click='[["toggleNsLike","$num:id"]]'>
-                    <i class="${p.liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> Like
+                    <i class="${p.liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> ${t('Like')}
                 </button>
                 <button type="button" class="ns-btn" data-id="${p.id}" data-on-click='[["toggleNsComments","$num:id"]]'>
-                    <i class="fa-regular fa-comment"></i> Comment
+                    <i class="fa-regular fa-comment"></i> ${t('Comment')}
                 </button>
                 <button type="button" class="ns-btn" data-id="${p.id}" data-on-click='[["shareNsPost","$num:id"]]'>
-                    <i class="fa-solid fa-share"></i> Share
+                    <i class="fa-solid fa-share"></i> ${t('Share')}
                 </button>
                 ${isNewsAdmin() ? `<button type="button" class="ns-btn ns-edit-btn" data-id="${p.id}" data-on-click='[["openNewsEdit","$num:id"]]'>
-                    <i class="fa-solid fa-pen"></i> Edit
+                    <i class="fa-solid fa-pen"></i> ${t('Edit')}
                 </button>` : ''}
             </div>
             <div class="ns-comments-box">
@@ -233,7 +233,7 @@ function nsUpdateCount(id, key, value) {
 async function toggleNsLike(id) {
     let res;
     try { res = await fetch('/feed/like/' + id, {method: 'POST'}); } catch (e) { return; }
-    if (res.status === 401) { nsToast('Log in to like'); return; }
+    if (res.status === 401) { nsToast(t('Log in to like')); return; }
     if (!res.ok) return;
     const data = await res.json();
     const card = document.getElementById('ns-card-' + id);
@@ -311,7 +311,7 @@ async function openNewsPost(id, scrollToCommentId) {
     currentNewsPostId = id;
     window._newsFirstId = id;                                       // back in the list the opened post stays on top
     if (typeof pinDashNews === 'function') pinDashNews(id);
-    document.getElementById('newsCenterTitle').textContent = 'Post';
+    document.getElementById('newsCenterTitle').textContent = t('Post');
     document.getElementById('newsBackBtn').style.display = 'block';
     document.getElementById('newsListView').style.display = 'none';
     document.getElementById('newsAdminForm').style.display = 'none';
@@ -407,7 +407,7 @@ async function deleteNewsPost(id) {
         const res = await fetch('/admin/feed/post/' + id, {method: 'DELETE'});
         const data = await res.json().catch(() => ({}));
         if (!res.ok) { alert(data.error || t('The post could not be deleted.')); return; }
-    } catch (e) { alert('The post could not be deleted.'); return; }
+    } catch (e) { alert(t('The post could not be deleted.')); return; }
     loadNaPosts();
 }
 

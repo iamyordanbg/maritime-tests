@@ -27,12 +27,12 @@ async function loadMoreHistory() {
             div.innerHTML = `
                 <div class="dash-hist-main">
                 <div class="dash-hist-line1">
-                    <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="#${r.display_seq}" title="Click to copy" class="dash-hist-seq">#${r.display_seq}</span>
+                    <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="#${r.display_seq}" title="${t('Click to copy')}" class="dash-hist-seq">#${r.display_seq}</span>
                     <p class="text-white truncate dash-hist-title">${r.title}</p>
                 </div>
                     <div class="dash-hist-line2">
-                        <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="${r.taken_at}" title="Click to copy" class="text-[9px] text-slate-500 dash-hist-date">${r.taken_at}</span>
-                        <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="${r.display_id}" title="Click to copy" class="text-[9px] text-slate-500 dash-hist-did">${r.display_id}</span>
+                        <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="${r.taken_at}" title="${t('Click to copy')}" class="text-[9px] text-slate-500 dash-hist-date">${r.taken_at}</span>
+                        <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="${r.display_id}" title="${t('Click to copy')}" class="text-[9px] text-slate-500 dash-hist-did">${r.display_id}</span>
                         <span class="dash-hist-kind dash-hist-kind--${kind.toLowerCase()}">${r.test_type}</span>
                     </div>
                 </div>
