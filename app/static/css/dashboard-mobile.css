@@ -24,19 +24,20 @@
         position: static; width: auto; top: auto; right: auto; bottom: auto; z-index: auto;
         background: rgba(28, 37, 65, 0.55); border-color: rgba(51, 65, 85, 0.5); border-radius: 14px;
     }
-    /* With news: no card - the picture goes edge to edge of the screen. The news block takes ALL the height that is left between
-       the top bar and the stats + the selected-test card, so the title, the picture and the views / comments / likes bar always
-       sit at the same place on every phone: the bar is always right above the stats cards, whatever the picture's proportions.
+    /* With news: no card - the picture goes edge to edge of the screen. The news block (title, picture, views / comments / likes bar)
+       is exactly HALF of the visible screen (50dvh = the part of the browser that really shows the app, without the address bar
+       and the bottom bar of the browser; 50vh is the fallback of old browsers). The picture field takes what is left of it between
+       the title and the bar, so the bar sits at the same place on every phone, whatever the picture's proportions.
        The picture fills the whole field edge to edge (object-fit: cover, aligned to its top edge; the bottom is cropped when its proportions differ), see .dash-news-item-img.
        The "Last results" are not shown here (History). */
     .dash-scroll-area { flex: 1 0 auto; display: flex; flex-direction: column; padding-bottom: 12px; }
     .dash-scroll-area > main { flex: 1 0 auto; display: flex; flex-direction: column; margin-top: 12px; }
     #newsWidget:has(.dash-news-item) {
-        flex: 1 1 auto; min-height: 230px; margin-left: -16px; margin-right: -16px; margin-bottom: 12px;
+        flex: 0 0 auto; height: 50vh; height: 50dvh; min-height: 0; margin-left: -16px; margin-right: -16px; margin-bottom: 12px;
         background: none; border: none; border-radius: 0; overflow: hidden;
     }
     .dash-results-label, .dash-history-card { display: none; }
-    #newsWidget + .dash-stats { margin-top: 0; }      /* no spare gap: the news block above grows to fill the free height */
+    #newsWidget + .dash-stats { margin-top: 0; }      /* the news block above is exactly half of the visible screen; the stats follow directly */
     .dash-scroll-area > main > #tests { margin-top: 12px; }
     /* swipeable slides */
     #dashNewsFeed {

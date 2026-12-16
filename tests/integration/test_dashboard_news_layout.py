@@ -20,9 +20,10 @@ def _rule(selector_start):
     return m.group(1)
 
 
-def test_news_block_fills_free_height_and_stats_follow_directly():
+def test_news_block_is_half_of_the_visible_screen_and_stats_follow_directly():
     news = _rule('#newsWidget:has(.dash-news-item)')
-    assert 'flex: 1 1 auto' in news and 'min-height:' in news
+    assert 'height: 50vh; height: 50dvh' in news and 'flex: 0 0 auto' in news        # 50vh е резерва за стари браузъри
+    assert 'min-height: 230px' not in news
     assert 'margin-top: auto' not in _rule('#newsWidget + .dash-stats')
 
 
