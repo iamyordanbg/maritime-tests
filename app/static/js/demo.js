@@ -20,6 +20,16 @@ const ENGINE_RANKS = [
   {id:'enginecadet',bg:'Engine Cadet',en:'Engine Cadet',level:'Academy Level',stripes:0,tests:[{t:'Introduction to Marine Engineering',s:'Academy · 40 questions',demo:true},{t:'Engineering Basics',s:'Academy · 35 questions'}]},
 ];
 
+// The positions of the flag's country (library-ranks.js) in the demo card shape; the Bulgarian lists above are used for every other flag.
+function demoRanks(kind, bgList) {
+  var list = libRanks(kind, null);
+  if (!list) return bgList;
+  return list.map(function (r) {
+    rankLevelMap[r.id] = r.level;
+    return {id: r.id, bg: r.label, en: r.label, level: r.level === 'management' ? 'Management Level' : 'Operational Level', stripes: r.stripes, tests: []};
+  });
+}
+
 const openRanks = {};
 const rankLevelMap = {master:'management',chief:'management',second:'operational',third:'operational',cadet:'operational',chiefeng:'management',secondeng:'management',electrical:'eto',thirdeng:'operational',fourtheng:'operational',enginecadet:'operational'};
 
@@ -63,7 +73,7 @@ function showDemoMistakesNotice() {
 }
 
 function renderDeckRanks(){
-  document.getElementById('deckRanks').innerHTML = RANKS.map((r,i)=>{
+  document.getElementById('deckRanks').innerHTML = demoRanks('deck', RANKS).map((r,i)=>{
     const realTests = getRealTests(r.id, 'deck');
     const hasReal = realTests.length > 0;
     return `<div class="rank-card ${openRanks[r.id]?'open':''}" id="card-${r.id}" style="animation:fadeIn 0.35s ${i*60}ms ease both">
@@ -88,7 +98,7 @@ function renderDeckRanks(){
 }
 
 function renderEngineRanks(){
-  document.getElementById('engineRanks').innerHTML = ENGINE_RANKS.map((r,i)=>{
+  document.getElementById('engineRanks').innerHTML = demoRanks('engine', ENGINE_RANKS).map((r,i)=>{
     const realTests = getRealTests(r.id, 'engine');
     const hasReal = realTests.length > 0;
     return `<div class="rank-card ${openRanks[r.id]?'open':''}" id="card-${r.id}" style="animation:fadeIn 0.35s ${i*60}ms ease both">
@@ -122,7 +132,9 @@ function renderRatings(cat) {
   const tests = demoTests.filter(t => t.category === cat && t.level_key === 'support' && libTonnageMatches(t));
   const innerId  = cat === 'deck' ? 'deckRatingsInner'  : 'engineRatingsInner';
   const subId    = cat === 'deck' ? 'deckRatingsSub'    : 'engineRatingsSub';
-  const subTxt   = cat === 'deck' ? 'Bosun · Able Seaman · Ordinary Seaman'
+  const countrySub = libRanks(cat === 'deck' ? 'deckRatings' : 'engineRatings', null);
+  const subTxt   = countrySub ? countrySub[0].label
+                 : cat === 'deck' ? 'Bosun · Able Seaman · Ordinary Seaman'
                                   : 'Motorman · Oiler · Wiper';
   const subEl = document.getElementById(subId);
   if (subEl) subEl.textContent = subTxt;
@@ -203,7 +215,7 @@ function demoDeepLink() {
     category = test.category; tonnage = test.tonnage;
     position = null;
     if (test.level_key === 'support') position = 'ratings';
-    else (category === 'engine' ? ENGINE_RANKS : RANKS).some(function (r) { if (rankLevelMap[r.id] === test.level_key) { position = r.id; return true; } });
+    else demoRanks(category === 'engine' ? 'engine' : 'deck', category === 'engine' ? ENGINE_RANKS : RANKS).some(function (r) { if (rankLevelMap[r.id] === test.level_key) { position = r.id; return true; } });
   }
   if ((!libNoTonnage() && !LIB_TONNAGE_LABELS[tonnage]) || (category !== 'deck' && category !== 'engine') || !position) return;
   libSetTonnage(tonnage);

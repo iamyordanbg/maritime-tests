@@ -59,3 +59,21 @@ def test_flow_js_skips_the_tonnage_step_for_a_country_without_tonnage():
     js = (ROOT / 'static/js/library-tonnage.js').read_text()
     assert 'function libNoTonnage' in js and 'libNoTonnage() || t.tonnage === libTonnage' in js
     assert "libStepOpen('deptSelect', true); libReveal('deptSelect')" in js and 'function libShowMaritime' in js
+
+
+def test_us_flag_uses_the_us_positions_in_library_and_demo(db, client):
+    Test.query.delete()
+    db.session.commit()
+    _mk(db, 'American test', 'US')
+    _mk(db, 'Bulgarian test', 'BG')
+    us = _demo(client, US_IP)
+    assert 'data-admin="US"' in us and 'js/library-ranks.js' in us
+    client.delete_cookie('lib_admin')
+    assert 'data-admin="BG"' in _demo(client, BG_IP)
+    js = (ROOT / 'static/js/library-ranks.js').read_text()
+    for name in ('Master', 'Chief Mate', 'Second Mate', 'Third Mate', 'Chief Engineer', 'First Assistant Engineer',
+                 'Second Assistant Engineer', 'Third Assistant Engineer', 'Able Seafarer', 'QMED'):
+        assert name in js
+    assert 'Cadet' not in js and 'Fourth' not in js                       # Bulgarian-only grades are not shown for the US flag
+    for page in ('library.js', 'demo.js'):
+        assert 'libRanks(' in (ROOT / 'static/js' / page).read_text()

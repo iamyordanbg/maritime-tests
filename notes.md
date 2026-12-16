@@ -330,3 +330,8 @@
 ## САЩ: без тонаж (ПР 20)
 - `administration.py: NO_TONNAGE_ADMINISTRATIONS = ('US',)`, `has_tonnage()` (jinja `administration_has_tonnage`). За US: при качване полето Tonnage се скрива и тестът се създава без тонаж (NULL = „не се прилага“, един тест на ниво); в библиотеката и демото „Морски“ води директно към Deck/Engine (`library-tonnage.js: libNoTonnage()`), назад връща към „Морски“. БГ не се променя (тонажът е задължителен при качване).
 - Старо качен US тест с тонаж се показва под всеки (ако е качен „both“ - два пъти): да се изтрие и качи наново.
+
+
+## САЩ: позиции (степени) на US Coast Guard (ПР 20)
+- `static/js/library-ranks.js` (`LIB_COUNTRY_RANKS.US`, `libRanks(kind, fallback)`, `libAdmin()` чете `data-admin` на `#libFlow`): с US флага библиотеката и демото показват Master, Chief Mate, Second Mate, Third Mate; Chief Engineer, First/Second/Third Assistant Engineer; рейтинги Able Seafarer · Ordinary Seaman и QMED · Wiper. Без Cadet, Fourth Engineer и ETO. Нивата по STCW: management = Master, Chief Mate, Chief Engineer, First Assistant; operational = Second/Third Mate, Second/Third Assistant. България не се променя (списъците си остават в library.js / demo.js).
+- Не са пипани: публичните SEO страници на позициите (само БГ, изискват тонаж).

@@ -232,7 +232,7 @@ function renderDeckRatings(){
     + '<span>Deck Ratings</span>'
     + '<div class="lib-ratings-divider-line"></div>'
     + '</div>';
-  DECK_RATINGS.forEach(function(r, i){
+  libRanks('deckRatings', DECK_RATINGS).forEach(function(r, i){
     var tests = libTestsFor('deck', r.level);
     var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">Coming soon</div>';
     html += '<div class="rank-card" id="rc'+r.id+'" style="animation:fi 0.3s '+(i*60)+'ms ease both">'
@@ -259,7 +259,7 @@ function renderEngineRatings(){
     + '<span>Engine Ratings</span>'
     + '<div class="lib-ratings-divider-line"></div>'
     + '</div>';
-  ENGINE_RATINGS.forEach(function(r, i){
+  libRanks('engineRatings', ENGINE_RATINGS).forEach(function(r, i){
     var tests = libTestsFor('engine', r.level);
     var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">Coming soon</div>';
     html += '<div class="rank-card" id="rc'+r.id+'" style="animation:fi 0.3s '+(i*60)+'ms ease both">'
@@ -289,10 +289,10 @@ function showDept(d){
   document.getElementById('deckDept').style.display=d==='deck'?'block':'none';
   document.getElementById('engineDept').style.display=d==='engine'?'block':'none';
   if(d==='deck') {
-    renderRanks(RANKS,'deck','deckRanks');
+    renderRanks(libRanks('deck', RANKS),'deck','deckRanks');
     renderDeckRatings();
   } else {
-    renderRanks(ENGINE,'engine','engineRanks');
+    renderRanks(libRanks('engine', ENGINE),'engine','engineRanks');
     renderEngineRatings();
   }
 }
@@ -496,7 +496,7 @@ function searchSelectTest(id, category) {
   showDept(dept);
 
   setTimeout(function(){
-    var ranks = dept === 'deck' ? RANKS : ENGINE;
+    var ranks = dept === 'deck' ? libRanks('deck', RANKS) : libRanks('engine', ENGINE);
     var rank = ranks.find(function(r){ return r.level === test.level_key; });
     if (rank) {
       var rankCard = document.getElementById('rc' + rank.id);
