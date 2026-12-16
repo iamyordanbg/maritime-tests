@@ -7,14 +7,12 @@ A text that has no Bulgarian entry is shown in English (tests/unit/test_i18n.py 
 """
 from flask import request, has_request_context
 
-from app.services.geo_lang import lang_for_request
 from app.services.i18n_bg import BG
 
 SUPPORTED = ('bg', 'en')
 DEFAULT_LANG = 'en'        # admin panel / no request
-# First visit with no choice yet: by the IP country (services/geo_lang.py: Bulgaria -> Bulgarian, elsewhere -> English; search
-# engines always get the standard version). When the IP cannot be placed: Bulgarian, as all tests are by the Bulgarian Maritime
-# Administration. The visitor's own choice (cookie) always wins.
+# First visit with no choice yet: Bulgarian, while all tests are by the Bulgarian Maritime Administration (no IP detection, SEO-safe).
+# The visitor's own choice (cookie) always wins.
 FIRST_VISIT_LANG = 'bg'
 COOKIE_NAME = 'landing_lang'
 COOKIE_MAX_AGE = 31536000   # 1 year
@@ -35,7 +33,7 @@ def current_lang():
     else:
         lang = request.cookies.get(COOKIE_NAME)
         if lang not in SUPPORTED:
-            lang = lang_for_request() or FIRST_VISIT_LANG   # first visit: by the visitor's IP country, else the default
+            lang = FIRST_VISIT_LANG
     request.environ['maradtest.ui_lang'] = lang
     return lang
 
