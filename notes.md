@@ -271,3 +271,15 @@
 - Още на английски (не са пипани): текстовете на Условия за ползване и Политика за поверителност (`legal/_terms_body.html`, `legal/_privacy_body.html`), картите в Библиотеката („Load“, „Premium“, „Coming soon“, имена на длъжности), останалото съдържание на `/feed`. Админ панелът остава само на английски.
 - Тест: `tests/integration/test_popup_texts_translated.py`. Бележка за тестовете: Jinja macro, който вика `_()`, пази контекста (потребителя) до събирането на боклука и може да обърка `tests/integration/test_i18n.py` (SQLite преизползва id на изтрит потребител) — затова `_()` се вика при извикването на `row(...)` в `plans.html`, не вътре в macro-то.
 - Допълнение (2026-12-16): на телефон (<768px) новинарският блок на таблото (`#newsWidget:has(.dash-news-item)` в `dashboard-mobile.css`) е точно **50% от видимата височина на екрана**: `height: 50vh; height: 50dvh` (dvh = частта от браузъра, която реално показва приложението, без адресната лента; 50vh е резерва за стари браузъри). Полето за снимката взема останалото между заглавието и лентата с харесвания (напр. 390×844 → блок 422px, снимка 390×343). Преди беше „цялата свободна височина“ с минимум 230px. Компютър/таблет не са пипани.
+
+## MA USA: администрация + значка INL / INT / INT/INL пред въпроса (2026-12-16, ПР 21)
+- `services/administration.py`: нова администрация `'US': 'MA USA'` — появява се сама в падащото „Administration“ на импорта (`US — MA USA`). `CATEGORY_TAG_ADMINISTRATIONS = ('US',)` / `shows_category_tags()` — само такива тестове показват значка.
+- В банката етикетът е първото в текста на въпроса: `[INL] …`, `[INT] …`, `[INT/INL] …` (въпрос без етикет остава чист). `services/question_tag.py` го отделя в поле `tag` (`Test.get_playable_questions()` — единственото място); `demo.public_questions` и ревюто на резултата (`routes/tests.py`) пренасят `tag`. Български тест с такъв текст се показва както е записан.
+- Рисуване: Jinja макрос `layouts/_q_tag.html` (test, result_review, all_mistakes_review) и `common.js: qTextHtml(q)` (test.js, simulator.js — 2 места). Стил „вариант E“: `.q-tag` в `reading-theme.css` — неутрална сива кутийка (прозрачен сив върху темата, работи на Dark/Light/Sepia/Ink), 11px, един и същ вид за трите етикета.
+- Файлът за импорт `Rules of the Road for import.pdf` трябва да има етикета в началото на клетката на въпроса (колоната Category се игнорира от импортера).
+- Тестове: `tests/unit/test_question_tag.py`, `tests/integration/test_question_tag_pages.py`.
+
+## Език по IP на първо посещение (2026-12-16, ПР 21)
+- `services/geo_lang.py` (пакет `geoip2fast`, офлайн база, без заявки навън): без избран език (няма бисквитка `landing_lang`) IP от България → български, от друга държава → английски; `services/i18n.py: current_lang()` и `/` (пренасочва към `/en`). Изборът на посетителя (бисквитката) винаги печели.
+- Търсачките (User-Agent с bot/crawl/spider…) получават стандартната версия — SEO. Ако IP-то не може да се определи (локален адрес, IPv6 извън базата) — както досега: български (`FIRST_VISIT_LANG`).
+- IP се чете от `X-Forwarded-For` (първият адрес) — както в `turnstile.py`. Тест: `tests/integration/test_language_by_ip.py`.

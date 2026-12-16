@@ -2,7 +2,15 @@
 
 ADMINISTRATIONS = {
     'BG': 'Bulgarian Maritime Administration',
+    'US': 'MA USA',
 }
+
+# Администрации, чийто въпросник е с категории по режим на плаване (INL / INT / INT/INL): само там се показва етикетът пред въпроса.
+CATEGORY_TAG_ADMINISTRATIONS = ('US',)
+
+
+def shows_category_tags(code):
+    return code in CATEGORY_TAG_ADMINISTRATIONS
 
 
 def is_valid(value):
