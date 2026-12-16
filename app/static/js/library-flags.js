@@ -6,6 +6,7 @@ function libSetAdmin(code) {
   var nav = document.getElementById('libFlags');
   if (!nav || !code || code === nav.dataset.current) return;
   document.cookie = nav.dataset.cookie + '=' + code + '; path=/; max-age=31536000; SameSite=Lax';
+  try { sessionStorage.setItem('libFlagsReveal', '1'); } catch (e) {}     // phones: after the reload the flags go to the top of the screen
   window.location.reload();
 }
 
@@ -30,4 +31,17 @@ function libStepAdmin(dir) {
     x0 = null;
     if (Math.abs(dx) > 40) libStepAdmin(dx < 0 ? 1 : -1);
   }, { passive: true });
+})();
+
+// Phones, after a flag was chosen: bring the flags to the top, so the choice below them (Maritime card / tonnage) is fully visible.
+(function () {
+  var pending = false;
+  try { pending = sessionStorage.getItem('libFlagsReveal') === '1'; sessionStorage.removeItem('libFlagsReveal'); } catch (e) {}
+  if (!pending || !window.matchMedia('(max-width: 767px)').matches) return;
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var nav = document.getElementById('libFlags');
+      if (nav) nav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 250);
+  });
 })();

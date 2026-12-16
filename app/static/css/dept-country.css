@@ -7,6 +7,7 @@
 /* ==== Flag carousel above the search row of the library and the demo (layouts/_library_flags.html, js/library-flags.js).
    No frame or text: round flags, the chosen one full size with a soft glow, the others small and faded. ==== */
 .lib-flags { display: flex; align-items: center; justify-content: center; gap: 34px; max-width: 100%; margin: 4px auto 22px; touch-action: pan-y; }
+.lib-flags { scroll-margin-top: 78px; }
 .lib-flag { flex: 0 0 auto; width: 86px; height: 86px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
   opacity: .2; filter: grayscale(.6); transform: scale(.72); transition: transform .25s, opacity .25s, filter .25s; -webkit-tap-highlight-color: transparent; }
 .lib-flag:hover { opacity: .45; }

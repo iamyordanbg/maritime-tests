@@ -20,6 +20,17 @@ function libScrollTop() {
   if (sc) sc.scrollTop = 0;
 }
 
+// Phones: a step that just opened (tonnage choice, then the Deck / Engine choice under it) is scrolled up under the header, so the choice
+// below the one just made is not left half hidden at the bottom of the screen. Not used while a search jumps straight to a test.
+var libRevealOff = false;
+function libReveal(id) {
+  if (libRevealOff || !window.matchMedia('(max-width: 767px)').matches) return;
+  setTimeout(function () {
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 560);                                    // after the step's open animation (.5s) has made room, else the page is still too short to scroll
+}
+
 function libStepOpen(id, open) {
   var el = document.getElementById(id);
   if (el) el.classList.toggle('lib-step-open', open);
@@ -31,6 +42,7 @@ function showTonnages() {
   m.classList.add('lib-step-closed');
   libStepOpen('tonnageStep', true);
   libStepOpen('libBackStep', true);
+  libReveal('tonnageStep');
 }
 
 // One step back: department view -> Maritime flow; department choice -> tonnage choice -> Maritime.
@@ -72,10 +84,11 @@ function selectTonnage(key) {
     c.classList.toggle('is-faded', k !== key);
   });
   libStepOpen('deptSelect', true);
+  libReveal('tonnageStep');
 }
 
 // Search jumps straight to a test: show the flow state of that test's tonnage.
-function libSetTonnage(key) { showTonnages(); selectTonnage(key); }
+function libSetTonnage(key) { libRevealOff = true; showTonnages(); selectTonnage(key); libRevealOff = false; }
 
 // Shared by the library cards and the demo cards: HTML-escape a title, and expand/collapse a one-line (ellipsis) title on click.
 function libEsc(v){ return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }

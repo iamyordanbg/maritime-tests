@@ -133,3 +133,14 @@ def test_inactive_flag_is_paler_and_the_blue_dots_are_gone():
     css = (root / 'static' / 'css' / 'dept-country.css').read_text()
     assert 'opacity: .2; filter: grayscale(.6)' in css and 'lib-flag-dot' not in css
     assert 'lib-flag-dot' not in (root / 'templates' / 'layouts' / '_library_flags.html').read_text()
+
+
+def test_phones_scroll_the_next_choice_into_view_after_picking_an_icon():
+    from pathlib import Path
+    static = Path(__file__).resolve().parents[2] / 'app' / 'static'
+    tonnage = (static / 'js' / 'library-tonnage.js').read_text()
+    assert "max-width: 767px" in tonnage and "scrollIntoView({ behavior: 'smooth', block: 'start' })" in tonnage
+    assert "libReveal('tonnageStep')" in tonnage and 'libRevealOff = true' in tonnage       # not while a search jumps to a test
+    flags = (static / 'js' / 'library-flags.js').read_text()
+    assert 'libFlagsReveal' in flags and "getElementById('libFlags')" in flags
+    assert 'scroll-margin-top' in (static / 'css' / 'library-tonnage.css').read_text()
