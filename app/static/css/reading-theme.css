@@ -307,3 +307,8 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 .prefs-select { width:100%; background:var(--pp-field); border:1px solid var(--pp-field-border); border-radius:8px; padding:7px 8px; color:var(--pp-text); font-size:12px; margin-bottom:8px; }
 .prefs-reset { width:100%; background:rgba(239,68,68,0.1); color:#dc2626; border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:8px 0; font-size:11px; font-weight:700; cursor:pointer; }
 [data-theme="dark"] .prefs-reset { color:#f87171; border-color:rgba(239,68,68,0.25); }
+
+/* ==== Значка на режима пред въпроса (INL / INT / INT/INL; services/question_tag.py): неутрална сива кутийка като
+   отговорите. Цветът е прозрачен сив върху текущата тема, затова става еднакво на Dark / Light / Sepia / Ink. */
+.q-tag { display: inline-block; margin-right: 8px; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3);
+  background: rgba(128,128,128,0.14); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; line-height: 1; vertical-align: 3px; opacity: 0.75; }

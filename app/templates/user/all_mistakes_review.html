@@ -1,4 +1,5 @@
 {% extends 'layouts/base.html' %}
+{% from 'layouts/_q_tag.html' import q_tag %}
 {% from 'layouts/_option_image.html' import option_body %}
 {% block title %}All Mistakes - {{ test.title }} | MARADTEST.COM{% endblock %}
 
@@ -67,7 +68,7 @@
                 </button>
             </div>
             <p class="text-white text-[17px] font-bold leading-relaxed">
-                <span class="mr-1.5">#{{ q.id }}.</span>{{ q.question }}
+                <span class="mr-1.5">#{{ q.id }}.</span>{{ q_tag(q) }}{{ q.question }}
             </p>
             {% if q.image %}
             <div class="mt-3">

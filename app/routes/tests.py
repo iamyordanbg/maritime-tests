@@ -59,6 +59,7 @@ def view_result(result_id):
         review_questions.append({
             'id': q['id'],
             'question': q['question'],
+            'tag': q.get('tag'),
             'options': q['options'],
             'selected_idx': selected_idx,
             'has_image': q.get('has_image', False)

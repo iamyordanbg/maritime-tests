@@ -25,8 +25,11 @@ class Test(db.Model):
 
     def get_playable_questions(self):
         """Въпросите, които се дават на потребителите: без тези, чийто верен отговор админът още не е отбелязал."""
+        from app.services.administration import shows_category_tags
         from app.services.question_review import playable
-        return playable(self.get_questions())
+        from app.services.question_tag import with_tags
+        questions = playable(self.get_questions())
+        return with_tags(questions) if shows_category_tags(self.administration) else questions
 
 
 class DemoVisit(db.Model):
