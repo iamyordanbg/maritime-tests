@@ -169,13 +169,13 @@ function renderCard(t){
   var btn;
   if (locked) {
     // Заключен — само Premium бутон без dropdown
-    btn = '<button onclick="openUpgradePopup()" class="lib-btn lib-btn--locked">' + t('Open') + '</button>';
+    btn = '<button onclick="openUpgradePopup()" class="lib-btn lib-btn--locked">' + window.t('Open') + '</button>';
   } else if (!LIB.window_active && !sel) {
     // Няма активен прозорец → Load за избор на тест
     btn = '<button onclick="openModal('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">Load</button>';
   } else {
     // Избран тест (free) → бутон с dropdown
-    var label = t('Open');
+    var label = window.t('Open');
     // Заредения (sel) тест, чийто дневен лимит на симулатора вече е
     // изчерпан - кликването на "Open" вече НЕ отваря dropdown-а изобщо,
     // а директно показва известие за дневния лимит + препратка към избор
