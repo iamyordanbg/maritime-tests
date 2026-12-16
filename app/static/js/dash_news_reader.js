@@ -15,6 +15,7 @@ function closeDashNews() {
 
 // Phones: a tile opens the full-screen News Center (feed); there the post itself opens on a second tap.
 function openDashNews(id) {
+    if (typeof pinDashNews === 'function') pinDashNews(id);          // the opened post becomes the first tile
     if (window.matchMedia('(max-width: 767px)').matches) openNewsCenter(id);
     else openDashNewsPost(id);
 }
@@ -115,6 +116,7 @@ function dashNewsSearch(q) {
 }
 
 async function openDashNewsPost(id) {
+    if (typeof pinDashNews === 'function') pinDashNews(id);
     const overlay = dnrOverlay();
     overlay.style.display = 'flex';
     document.body.style.overflow = 'hidden';

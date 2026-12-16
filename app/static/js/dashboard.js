@@ -232,8 +232,12 @@ document.addEventListener('click', function(e) {
 // ── News feed ──
 (async function loadDashNews() {
     let allPosts = [];
+    let firstId = null;          // the post that was opened last: it is always the first tile (all screens)
     let order = null;            // post ids in the order picked at page load (random on every load, kept while the page lives)
     function applyOrder(posts) {
+        return pinNewsFirst(applyBaseOrder(posts), firstId);
+    }
+    function applyBaseOrder(posts) {
         if (!window.matchMedia('(max-width: 767px)').matches) return posts;   // phones only: desktop keeps newest first
         if (!order) {
             order = posts.map(p => p.id);
@@ -253,7 +257,8 @@ document.addEventListener('click', function(e) {
             document.getElementById('dashNewsFeed').innerHTML = '<p style="color:#475569;font-size:10px;text-align:center;padding:20px 0">—</p>';
         }
     }
-    window.refreshDashNews = fetchPosts;   // called when the News Center closes: views / comments / likes changed while it was open
+    window.pinDashNews = id => { firstId = id; };   // called when a post is opened; the tiles are redrawn when the reader closes (refreshDashNews)
+    window.refreshDashNews = () => { const el = document.getElementById('dashNewsFeed'); if (el) { el.scrollLeft = 0; el.scrollTop = 0; } return fetchPosts(); };   // called when the News Center closes: views / comments / likes changed while it was open
     function postHTML(p) {
         return `<div data-on-click='[["openDashNews","$num:id"]]' data-id="${p.id}" class="dash-news-item${p.image_url ? ' has-image' : ''}">
             ${p.image_url ? `<img class="dash-news-item-img" src="${p.image_url}" alt="" loading="lazy">` : '<div class="dash-news-item-img dash-news-item-img--none"></div>'}

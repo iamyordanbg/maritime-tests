@@ -15,6 +15,7 @@ function lockPopupScroll(overlay, scrollSelector) {
 }
 
 async function openNewsCenter(scrollToId) {
+    if (typeof scrollToId === 'number') window._newsFirstId = scrollToId;   // opened from a tile: that post is the first in the feed
     lockPopupScroll(document.getElementById('newsCenterModal'), '.nc-content');
     document.getElementById('newsCenterModal').style.display = 'flex';
     document.body.style.overflow = 'hidden';
@@ -41,7 +42,7 @@ async function showNewsList() {
     if(document.getElementById('newsSearchInput')) document.getElementById('newsSearchInput').value = '';
 
     const res = await fetch('/feed/latest?limit=50');
-    window._newsPosts = await res.json();
+    window._newsPosts = pinNewsFirst(await res.json(), window._newsFirstId);
     renderNewsFeed(window._newsPosts);
 }
 
@@ -54,6 +55,15 @@ function filterNews(q) {
 function isNewsAdmin() {
     const m = document.getElementById('newsCenterModal');
     return !!m && m.dataset.admin === '1';
+}
+
+// The post that was opened goes to the very top of the news column; the others keep their order below it (all screens).
+// Used by the dashboard tiles (dashboard.js) and by the News Center feed.
+function pinNewsFirst(posts, id) {
+    if (id == null) return posts;
+    const i = posts.findIndex(p => p.id === id);
+    if (i <= 0) return posts;
+    return [posts[i]].concat(posts.slice(0, i), posts.slice(i + 1));
 }
 
 function ncEscape(s) {
@@ -299,6 +309,8 @@ async function openNewsPost(id, scrollToCommentId) {
     // Admin on a laptop / desktop: the post opens in the same reader the users see (dash_news_reader.js)
     if (isNewsAdmin() && typeof openDashNewsPost === 'function' && window.matchMedia('(min-width: 768px)').matches) { openDashNewsPost(id); return; }
     currentNewsPostId = id;
+    window._newsFirstId = id;                                       // back in the list the opened post stays on top
+    if (typeof pinDashNews === 'function') pinDashNews(id);
     document.getElementById('newsCenterTitle').textContent = 'Post';
     document.getElementById('newsBackBtn').style.display = 'block';
     document.getElementById('newsListView').style.display = 'none';
