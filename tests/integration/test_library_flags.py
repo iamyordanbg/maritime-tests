@@ -144,3 +144,10 @@ def test_phones_scroll_the_next_choice_into_view_after_picking_an_icon():
     flags = (static / 'js' / 'library-flags.js').read_text()
     assert 'libFlagsReveal' in flags and "getElementById('libFlags')" in flags
     assert 'scroll-margin-top' in (static / 'css' / 'library-tonnage.css').read_text()
+
+
+def test_card_shows_uscg_under_maritime_only_for_the_us_flag(both, client):
+    us = _demo(client, US_IP)
+    assert '<div class="lib-dept-admin">USCG</div>' in us
+    client.delete_cookie('lib_admin')
+    assert 'lib-dept-admin' not in _demo(client, BG_IP)          # BG has no abbreviation defined: nothing is invented

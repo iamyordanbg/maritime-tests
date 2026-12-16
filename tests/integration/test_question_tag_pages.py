@@ -1,4 +1,4 @@
-"""Значката INL / INT пред въпроса се вижда на страницата на теста само за MA USA, и е опция в импорта."""
+"""Значката INL / INT пред въпроса се вижда на страницата на теста само за USCG, и е опция в импорта."""
 import json
 
 
@@ -31,7 +31,7 @@ def test_import_popup_offers_ma_usa(client, admin_user):
     with client.session_transaction() as s:
         s['user_id'] = admin_user.id; s['is_admin'] = True
     html = client.get('/admin/tests').get_data(as_text=True)
-    assert '<option value="US">US — MA USA</option>' in html or '<option value="US"' in html and 'MA USA' in html
+    assert '<option value="US">US — USCG</option>' in html or '<option value="US"' in html and 'USCG' in html
 
 
 def test_tag_style_and_shared_js_exist():

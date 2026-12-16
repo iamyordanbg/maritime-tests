@@ -313,3 +313,7 @@
 ## Телефон: следващият избор се вдига нагоре (ПР 20)
 - `library-tonnage.js: libReveal(id)`: <768px, след избор на Maritime/тонаж стъпката се превърта под хедъра (след анимацията .5s), та избора под нея да не остава полускрит; не се прави при търсене, което скача директно до тест (`libRevealOff`).
 - `library-flags.js`: след избор на флаг и презареждане, на телефон флаговете отиват най-горе (sessionStorage `libFlagsReveal`).
+
+
+## Администрация US = „USCG“, кратко име под „Maritime“ в иконката (ПР 20)
+- `administration.py`: `ADMINISTRATIONS['US'] = 'USCG'` (вместо „MA USA“; US Coast Guard издава американските сертификати), `ADMINISTRATION_ABBREVIATIONS`/`abbreviation()`; под „Maritime“ в картата (`_tonnage_flow.html`, `.lib-dept-admin`) се показва USCG за US флага. За BG няма определено съкращение - нищо не се показва.

@@ -61,7 +61,8 @@ def create_app(config_name=None):
     app.jinja_env.globals['_'] = _translate                # {{ _('English text') }} -> the interface language (services/i18n.py)
     app.jinja_env.globals['ui_lang'] = _current_lang
     from app.services.i18n import js_texts as _js_texts
-    from app.services.administration import used_codes as _administration_codes, ADMINISTRATIONS as _ADMINISTRATIONS
+    from app.services.administration import used_codes as _administration_codes, ADMINISTRATIONS as _ADMINISTRATIONS, abbreviation as _administration_abbr
+    app.jinja_env.globals['administration_abbr'] = _administration_abbr   # USCG ... under "Maritime" in the card
     app.jinja_env.globals['administration_codes'] = _administration_codes   # BG ... of the uploaded tests (the badge on the Maritime card)
     app.jinja_env.globals['administrations'] = _ADMINISTRATIONS
     from app.services import library_admin as _library_admin

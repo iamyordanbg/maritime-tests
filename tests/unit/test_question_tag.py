@@ -1,4 +1,4 @@
-"""Етикетът на режима пред въпроса (INL / INT / INT/INL) и администрацията MA USA."""
+"""Етикетът на режима пред въпроса (INL / INT / INT/INL) и администрацията USCG."""
 import json
 
 from app.services.administration import ADMINISTRATIONS, is_valid, shows_category_tags
@@ -24,7 +24,7 @@ def test_with_tags_moves_the_tag_out_of_the_text_and_keeps_untagged_questions():
 
 
 def test_ma_usa_is_a_valid_administration_and_only_it_shows_tags():
-    assert is_valid('US') and ADMINISTRATIONS['US'] == 'MA USA' and is_valid('BG')
+    assert is_valid('US') and ADMINISTRATIONS['US'] == 'USCG' and is_valid('BG')
     assert shows_category_tags('US') and not shows_category_tags('BG') and not shows_category_tags(None)
 
 

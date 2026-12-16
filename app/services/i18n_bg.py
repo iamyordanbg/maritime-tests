@@ -18,7 +18,7 @@ BG = {
     'Advertisement': 'Реклама',
     'All Mistakes': 'Грешките',
     'Bulgarian Maritime Administration': 'Българска морска администрация',
-    'MA USA': 'MA USA',
+    'USCG': 'USCG',
     'Library country': 'Държава на библиотеката',
     'Previous library': 'Предишна библиотека',
     'Next library': 'Следваща библиотека',
