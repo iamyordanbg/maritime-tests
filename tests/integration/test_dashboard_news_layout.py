@@ -26,11 +26,11 @@ def test_news_block_fills_free_height_and_stats_follow_directly():
     assert 'margin-top: auto' not in _rule('#newsWidget + .dash-stats')
 
 
-def test_picture_is_laid_over_a_fixed_field_and_never_cropped():
+def test_picture_is_laid_over_a_fixed_field_and_fills_it_cropped():
     img = _rule('.dash-news-item-img')
     assert 'position: absolute' in img and 'inset: 0' in img
     assert 'grid-area: 2 / 1 / 3 / 2' in img           # изрични краища - иначе полето се разтяга и върху лентата
-    assert 'object-fit: contain' in img
+    assert 'object-fit: cover' in img and 'object-fit: contain' not in img
     assert 'max-height' not in img
 
 
