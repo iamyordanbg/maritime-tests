@@ -6,6 +6,17 @@
     max-width: calc(100vw - 16px); touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .img-lightbox.open { display: block; }
+.img-lightbox-label-touch { display: none; }
+/* Phones: the viewer is the whole window (js/image-lightbox.js fit() sizes the picture to it); not draggable, pinch to zoom. */
+@media (max-width: 767px) {
+    .img-lightbox { top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; border-radius: 0; border: 0; box-sizing: border-box;
+        padding: 10px 12px 14px; cursor: default; touch-action: pinch-zoom; }
+    .img-lightbox.open { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .img-lightbox-header { align-self: stretch; margin-bottom: 8px; flex: 0 0 auto; }
+    .img-lightbox-label-drag { display: none; }
+    .img-lightbox-label-touch { display: inline; }
+    .img-lightbox-img { flex: 0 1 auto; min-height: 0; }
+}
 .img-lightbox-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .img-lightbox-label { color: var(--lb-label, #94a3b8); font-size: 11px; font-weight: bold; }
 .img-lightbox-close {
@@ -14,10 +25,10 @@
 }
 .img-lightbox-img { display: block; border-radius: 8px; max-width: 100%; height: auto; cursor: zoom-out; -webkit-user-drag: none; }
 
-/* Every question image has the same box (the size of the smallest one); the full picture opens in the lightbox.
-   Box = full size x --q-img-scale (default 0.7; the 'Image Size' slider in Reading settings sets it, js/reading-prefs.js). */
-.q-image { display: block; width: calc(180px * var(--q-img-scale, 0.7)); height: calc(180px * var(--q-img-scale, 0.7)); max-width: 100%; object-fit: contain; cursor: zoom-in; }
+/* Every question image has the same box; the full picture opens in the lightbox. Box = base size x --q-img-scale (default 0.7;
+   the 'Image Size' slider in Reading settings sets it, js/reading-prefs.js). Large enough for the labels of a diagram to be readable on the page. */
+.q-image { display: block; width: calc(430px * var(--q-img-scale, 0.7)); height: calc(345px * var(--q-img-scale, 0.7)); max-width: 100%; object-fit: contain; cursor: zoom-in; }
 
 /* Laptops and desktop monitors: a larger (still identical) box for every question image */
-@media (min-width: 1024px) { .q-image { width: calc(300px * var(--q-img-scale, 0.7)); height: calc(220px * var(--q-img-scale, 0.7)); } }
-@media (min-width: 1440px) and (min-height: 850px) { .q-image { width: calc(360px * var(--q-img-scale, 0.7)); height: calc(260px * var(--q-img-scale, 0.7)); } }
+@media (min-width: 1024px) { .q-image { width: calc(690px * var(--q-img-scale, 0.7)); height: calc(552px * var(--q-img-scale, 0.7)); } }
+@media (min-width: 1440px) and (min-height: 850px) { .q-image { width: calc(800px * var(--q-img-scale, 0.7)); height: calc(640px * var(--q-img-scale, 0.7)); } }

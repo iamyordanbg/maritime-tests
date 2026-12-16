@@ -136,6 +136,7 @@ BG = {
     'How should we show your review?': 'Как да покажем отзива ти?',
     'ID': 'ID',
     'IMAGE (drag to move, click image to close)': 'СНИМКА (дръпни за преместване, натисни върху нея за затваряне)',
+    'IMAGE (tap the image to close)': 'СНИМКА (докосни снимката, за да я затвориш)',
     'Image (optional)': 'Снимка (по желание)',
     'Image Size': 'Размер на снимките',
     'Ink': 'Мастило',

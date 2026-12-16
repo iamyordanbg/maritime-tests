@@ -1,15 +1,17 @@
 // app/static/js/image-lightbox.js
 // Shared question-image viewer (test.html, simulator.html, admin result_detail.html).
 // Markup: app/templates/layouts/_image_lightbox.html; styles: css/image-lightbox.css.
-// Opens at ZOOM x (+100%) the size the picture has on the page (never beyond the screen), is framed in the page's
-// current background colour (so it matches the Dark/Light/Sepia/Ink reading theme), can be dragged by any
-// part of it (mouse or touch), and a click (not a drag) anywhere on the image closes it. Esc and the X button close it too.
+// Laptops and desktops: a large window (up to ~90% of the screen width and ~86% of its height, never beyond MAX_UPSCALE x the file's own
+// size), framed in the page's current background colour (so it matches the Dark/Light/Sepia/Ink reading theme), can be dragged by any
+// part of it, and a click (not a drag) anywhere on the image closes it. Phones (< 768px): the viewer is the whole window, the picture
+// fills it, no dragging (pinch to zoom); a tap on the image closes it. Esc and the X button close it too.
 (function () {
-    var ZOOM = 2;             // opened picture = 2x (+100%) the size it has on the page
-    var MAX_UPSCALE = 4;      // fallback (no thumbnail known): never enlarge more than 4x of the file's own size
+    var MAX_UPSCALE = 3;      // never enlarge more than 3x of the file's own size (a larger picture would only be blurred)
     var DRAG_THRESHOLD = 5;   // px of movement before a press counts as a drag
+    var PHONE_MAX = 767;      // same breakpoint as css/image-lightbox.css
     var drag = null;
-    var thumb = null;         // {w, h}: the box the clicked picture is drawn in on the page
+
+    function isPhone() { return window.innerWidth <= PHONE_MAX; }
 
     function modal() { return document.getElementById('imgModal'); }
     function img() { return document.getElementById('modalImg'); }
@@ -18,16 +20,12 @@
         var m = modal(), im = img();
         if (!m || !im || !im.naturalWidth) return;
         var vw = window.innerWidth, vh = window.innerHeight;
-        var maxW = vw * (vw < 768 ? 0.88 : 0.7) - 32;
-        var maxH = vh * 0.72;
-        var scale = Math.min(maxW / im.naturalWidth, maxH / im.naturalHeight);
-        if (thumb) {
-            // size the picture has on the page (object-fit: contain inside its box), times ZOOM
-            var shown = Math.min(thumb.w / im.naturalWidth, thumb.h / im.naturalHeight);
-            scale = Math.min(scale, shown * ZOOM);
-        } else {
-            scale = Math.min(scale, MAX_UPSCALE);
-        }
+        var header = m.querySelector('.img-lightbox-header');
+        var headerH = header ? header.offsetHeight + 8 : 44;
+        var maxW, maxH;
+        if (isPhone()) { maxW = vw - 24; maxH = vh - headerH - 24; }
+        else { maxW = vw * 0.9 - 32; maxH = vh * 0.86 - headerH - 24; }
+        var scale = Math.min(maxW / im.naturalWidth, maxH / im.naturalHeight, MAX_UPSCALE);
         im.style.width = Math.round(im.naturalWidth * scale) + 'px';
         im.style.height = 'auto';
         center();
@@ -58,6 +56,7 @@
 
     function center() {
         var m = modal();
+        if (isPhone()) { m.style.left = ''; m.style.top = ''; return; }      // phones: the CSS makes it the whole window
         m.style.transform = 'none';
         var r = m.getBoundingClientRect();
         m.style.left = Math.max(8, Math.round((window.innerWidth - r.width) / 2)) + 'px';
@@ -71,13 +70,11 @@
         if (m) m.classList.remove('open');
     };
 
-    // toggleLightbox(src, el): el = the clicked thumbnail (optional; gives the on-page size the zoom is based on).
-    window.toggleLightbox = function (src, el) {
+    // toggleLightbox(src): opens the picture (or closes the viewer when it is already open).
+    window.toggleLightbox = function (src) {
         var m = modal(), im = img();
         if (!m || !im) return;
         if (isOpen()) { window.closeImgModal(); return; }
-        var r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-        thumb = r && r.width && r.height ? { w: r.width, h: r.height } : null;
         applyFrameColors();
         im.onload = fit;
         im.src = src;
@@ -87,6 +84,7 @@
 
     function onDown(e) {
         if (e.target.closest('.img-lightbox-close')) return;
+        if (isPhone()) { drag = { moved: false, onImg: e.target === img() }; return; }      // phones: a tap on the image closes it, no dragging
         var m = modal(), r = m.getBoundingClientRect();
         drag = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false, onImg: e.target === img() };
         m.setPointerCapture(e.pointerId);
@@ -94,6 +92,7 @@
     function onMove(e) {
         if (!drag) return;
         if (!drag.moved && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < DRAG_THRESHOLD) return;
+        if (isPhone()) return;
         drag.moved = true;
         var m = modal(), r = m.getBoundingClientRect();
         var left = Math.min(Math.max(e.clientX - drag.dx, Math.min(0, window.innerWidth - r.width)), Math.max(0, window.innerWidth - r.width));
