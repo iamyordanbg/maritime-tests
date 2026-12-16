@@ -18,6 +18,7 @@ from app.services.all_mistakes import quota_used
 from app.services.usage import time_pct_remaining
 from app.services.plans import simulator_label
 from app.utils.codes import get_or_create_subscription_code, free_code
+from app.utils.grants import code_picks_left, grant_test_usage
 
 
 def needs_test_selection(user):
@@ -102,6 +103,7 @@ def compute_dashboard_view_data(user):
         tests = []
 
     gold_cards = []
+    empty_cards = []      # paid plan / code with no test chosen yet: an empty card on the dashboard asks for one
     test_grant_info = {}
     # БЪГ ФИКС: преди тук беше 'if user.plan == 'gold':' - остаряло legacy
     # поле, което activate_plan() ПРЕЗАПИСВА при всяка нова Basic/Plus
@@ -124,21 +126,34 @@ def compute_dashboard_view_data(user):
             g_test_ids = g.test_id_list()
             g_tests = [t for t in all_tests if t.id in g_test_ids]
             g_days_left = max(0, math.ceil((g.expires_at - now).total_seconds() / 86400))
-            g_used_real = quota_used(user.id, g_test_ids, g.activated_at) if g_test_ids else 0
-            g_remaining = max(0, g.quota - g_used_real)
+            if not g_test_ids:
+                # Gold/Custom grant with no test yet: an empty card that asks for a test (not a card with no rows)
+                g_code = g.promo_code or get_or_create_subscription_code('gold', g.id)
+                gold_grant_codes[g.id] = g_code
+                empty_cards.append(_empty_card(g, grant_plan_label(g), g_code, g_days_left, now))
+                continue
+            # Every test of the code has its own counter (the code's quota is the limit of each test); the card sums them for the totals.
+            per_test_used = grant_test_usage(g, user.id, [t.id for t in g_tests])
+            per_test = {tid: {'remaining': max(0, g.quota - used), 'quota': g.quota} for tid, used in per_test_used.items()}
+            g_quota_total = g.quota * max(1, len(g_tests))
+            g_remaining = sum(v['remaining'] for v in per_test.values()) if per_test else g.quota
             g_plan_label = grant_plan_label(g)
             g_code = g.promo_code or get_or_create_subscription_code('gold', g.id)
             gold_grant_codes[g.id] = g_code
+            picks_left = code_picks_left(g)
+            if picks_left:       # the code allows more tests than were chosen: the empty card stays until they are all picked
+                empty_cards.append(_empty_card(g, g_plan_label, g_code, g_days_left, now, picks_left))
             gold_cards.append({
                 'grant': g, 'tests': g_tests, 'days_left': g_days_left,
-                'tests_remaining': g_remaining, 'tests_quota': g.quota,
+                'tests_remaining': g_remaining, 'tests_quota': g_quota_total,
+                'per_test': per_test if len(g_tests) > 1 else None,      # several tests under one code: a counter on every test row
                 'department': g.department, 'plan_label': g_plan_label,
                 'subscription_code': g_code,
                 'pct_remaining': time_pct_remaining(g.activated_at, g.expires_at, now),
             })
             for t in g_tests:
                 test_grant_info[t.id] = {
-                    'days_left': g_days_left, 'tests_remaining': g_remaining,
+                    'days_left': g_days_left, 'tests_remaining': per_test[t.id]['remaining'],
                     'tests_quota': g.quota, 'grant_id': g.id, 'activated_at': g.activated_at,
                     'subscription_code': g_code,
                 }
@@ -156,6 +171,7 @@ def compute_dashboard_view_data(user):
         g_code = get_or_create_subscription_code('plan', g.id)
         plan_grant_codes[g.id] = g_code
         if not g.library_test_id:
+            empty_cards.append(_empty_card(g, g.plan.capitalize(), g_code, max(0, math.ceil((g.expires_at - now).total_seconds() / 86400)), now))
             continue
         g_test = next((t for t in all_tests if t.id == g.library_test_id), None)
         if not g_test:
@@ -235,12 +251,23 @@ def compute_dashboard_view_data(user):
         'library_state': library_state,
         'plan_days_left': plan_days_left, 'mistakes_unlocked_by_test': mistakes_unlocked_by_test,
         'tests_quota': tests_quota, 'tests_used': tests_used, 'tests_remaining': tests_remaining,
-        'gold_cards': gold_cards, 'plan_cards': plan_cards, 'test_grant_info': test_grant_info,
+        'gold_cards': gold_cards, 'plan_cards': plan_cards, 'empty_cards': empty_cards, 'test_grant_info': test_grant_info,
         'all_cards': gold_cards + plan_cards + free_cards,
         'result_code_by_id': result_code_by_id,
         'plan_grant_codes': plan_grant_codes, 'gold_grant_codes': gold_grant_codes,
     }
 
+
+
+def _empty_card(grant, plan_label, code, days_left, now, picks_left=None):
+    """A dashboard card of a paid plan / code that has no test yet (no department, no test rows)."""
+    return {
+        'grant': grant, 'tests': [], 'days_left': days_left,
+        'tests_remaining': grant.quota, 'tests_quota': grant.quota,
+        'department': None, 'plan_label': plan_label, 'subscription_code': code,
+        'pct_remaining': time_pct_remaining(grant.activated_at, grant.expires_at, now),
+        'picks_left': picks_left,      # set when some tests of the code are already chosen and the rest are still to pick
+    }
 
 # Rating Level has its own library section per department (library.js: DECK_RATINGS / ENGINE_RATINGS)
 RATING_LEVEL_KEYS = {'deck': 'rating_deck', 'engine': 'rating_engine'}
@@ -262,17 +289,20 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
     from app.models.plan_grant import PlanGrant
     from app.models.gold_grant import GoldGrant
     from app.models.promo_grant import PromoGrant
-    from app.routes.activate import _get_valid_promo
+    from app.services.promo_activation import flow_promo
 
     gold_activation = None
     clear_gold_session = False
     if gold_flow and gold_flow.get('code'):
-        promo = _get_valid_promo(gold_flow['code'])
+        promo = flow_promo(user.id, gold_flow['code'])
         if promo:
+            from app.services.promo_activation import open_code_grant
+            open_grant = open_code_grant(user.id, promo)
             gold_activation = {
                 'code': promo.code,
                 'first_test_id': gold_first_test_id,
                 'first_test_title': gold_first_test_title,
+                'picks_left': code_picks_left(open_grant) if open_grant else None,    # the tests the code still allows to choose
             }
         else:
             clear_gold_session = True
@@ -336,11 +366,13 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
         for g in active_gold_grants + active_promo_grants:
             already_selected_ids.extend(g.test_id_list())
         waiting_grant = next((g for g in active_grants if g.library_test_id is None), None)
+        from app.utils.grants import waiting_code_grants
+        waiting_code = waiting_code_grants(user.id, now)
         library_state = {
             'is_premium': True,
             'selected_test_id': already_selected_ids[0] if already_selected_ids else None,
             'selected_test_ids': already_selected_ids,
-            'awaiting_selection': waiting_grant is not None,
+            'awaiting_selection': waiting_grant is not None or bool(waiting_code),
             # По-точен флаг САМО за случая "изобщо няма избран тест още"
             # (напр. клиентът е платил и е затворил страницата преди избор).
             # awaiting_selection по-горе е "предозиран" - става True и когато
@@ -350,7 +382,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
             # Има платен Basic/Plus план, който още чака свой тест (напр. току-що
             # платен, дори ако потребителят има ДРУГ, вече използван grant) ->
             # library.js не заключва тестовете, а ги показва като достъпни.
-            'has_unassigned_plan_grant': any(g.library_test_id is None for g in active_grants),
+            'has_unassigned_plan_grant': any(g.library_test_id is None for g in active_grants) or bool(waiting_code),
             'days_left': user.effective_days_left(),
             'window_active': False,
             'simulator_available_today': user.library_simulator_available() and user.library_quota_remaining() > 0,

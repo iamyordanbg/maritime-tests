@@ -1,9 +1,18 @@
 // app/static/js/user_sidebar.js
 // User Sidebar (toggle + свързани функции) — извлечена от app/templates/layouts/user_sidebar.html (Правило 1).
 
+// Devices with a mouse (laptop/desktop): the menu opens/closes only by a click on the lighthouse, stays as left, and pushes the page.
+// CSS (user-layout.css) does the whole look from data-collapsed; the remembered state is the same cookie the server renders from.
+const USER_SIDEBAR_MOUSE = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 function toggleUserSidebar() {
-        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;     // with a mouse the menu opens on hover (js/sidebar-hover.js)
         const sidebar = document.getElementById('userSidebar');
+        if (USER_SIDEBAR_MOUSE) {
+            const collapsed = sidebar.getAttribute('data-collapsed') !== 'true';
+            sidebar.setAttribute('data-collapsed', collapsed);
+            document.cookie = 'sidebarCollapsed=' + collapsed + ';path=/;max-age=31536000';
+            return;
+        }
         const isCollapsed = sidebar.getAttribute('data-collapsed') === 'true';
         const newCollapsed = !isCollapsed;
         document.cookie = 'sidebarCollapsed=' + newCollapsed + ';path=/;max-age=31536000';
@@ -15,6 +24,13 @@ function toggleUserSidebar() {
         if (btn) btn.style.left = newCollapsed ? '34px' : '132px';
         const icon = document.getElementById('sidebarToggleIcon');
         if (icon) { icon.className = newCollapsed ? 'fa-solid fa-chevron-right text-[9px]' : 'fa-solid fa-chevron-left text-[9px]'; }
+    }
+
+    // First visit with a mouse (no saved state): the menu starts collapsed to the icons.
+    if (USER_SIDEBAR_MOUSE && !/(?:^|; )sidebarCollapsed=/.test(document.cookie)) {
+        const sb = document.getElementById('userSidebar');
+        if (sb) sb.setAttribute('data-collapsed', 'true');
+        document.cookie = 'sidebarCollapsed=true;path=/;max-age=31536000';
     }
 
     function applySidebarState(collapsed) {

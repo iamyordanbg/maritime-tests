@@ -140,10 +140,15 @@
 /* Phones: the app must never zoom (no double-tap zoom; pinch/input-focus zoom is blocked by the viewport meta + base.js) */
 html, body, * { touch-action: manipulation; }
 
-/* ---- Devices with a mouse: no toggle button; the menu is always collapsed and opens over the page on hover (js/sidebar-hover.js) ---- */
+/* ---- Devices with a mouse: no toggle button; the menu is always collapsed and opens over the page on hover (admin: js/sidebar-hover.js; user: click on the lighthouse, js/user_sidebar.js) ---- */
 @media (hover: hover) and (pointer: fine) {
     .sidebar-toggle-btn, #adminSidebarToggleBtn { display: none !important; }
     #userSidebar, #adminSidebar { cursor: default; }
+    /* User menu: the lighthouse is the open/close button in both states; the open menu pushes the page (it is a flex column of the layout) */
+    #userSidebar { transition: width 0.2s ease; }
+    #userSidebar #sidebarLogo { display: block; }
+    #userSidebar:not([data-collapsed="true"]) { width: 170px; }          /* room for the lighthouse + the MARADTEST.COM title */
+    #userSidebar:not([data-collapsed="true"]) #sidebarHeader { gap: 8px; }
 }
 #userSidebar.sb-hover, #adminSidebar.sb-hover { position: relative; z-index: 60; box-shadow: 10px 0 28px rgba(0,0,0,0.4); }
 

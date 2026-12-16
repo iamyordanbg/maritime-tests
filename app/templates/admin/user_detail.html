@@ -15,7 +15,7 @@
         <header class="flex justify-end items-center border-b border-slate-700/30 shrink-0 px-5 bg-[#0B132B] ud-header">
             <a href="mailto:admin@maritime.bg" title="Admin mailbox"
                class="w-[29px] h-[29px] bg-[#1C2541] hover:bg-[#3A506B] border border-slate-700/60 rounded-lg flex items-center justify-center text-slate-300 hover:text-white transition shrink-0">
-                <i class="fa-solid fa-envelope text-xs"></i>
+                <i class="fa-solid fa-envelope text-[14px]"></i>
             </a>
         </header>
 
@@ -32,35 +32,35 @@
                         </div>
                         <div>
                             <h2 class="text-base font-black text-white">{{ user.name }}</h2>
-                            <p class="text-[11px] text-slate-400">{{ user.email }}</p>
-                            <p class="text-[11px] text-slate-400 mt-0.5">{{ user.rank or 'No rank given' }}</p>
+                            <p class="text-[14px] text-slate-400">{{ user.email }}</p>
+                            <p class="text-[14px] text-slate-400 mt-0.5">{{ user.rank or 'No rank given' }}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
                         {% if user.is_active %}
-                        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-1 rounded text-[9px] font-bold uppercase">Active</span>
+                        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-1 rounded text-[14px] font-bold uppercase">Active</span>
                         {% else %}
-                        <span class="bg-white/10 text-white border border-white/20 px-2 py-1 rounded text-[9px] font-bold uppercase">Blocked</span>
+                        <span class="bg-white/10 text-white border border-white/20 px-2 py-1 rounded text-[14px] font-bold uppercase">Blocked</span>
                         {% endif %}
                     </div>
                 </div>
 
                 <div class="grid grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-700/30 adm-cols-2">
                     <div class="text-center">
-                        <span class="text-[9px] text-slate-500 uppercase tracking-wider block">Total tests</span>
+                        <span class="text-[14px] text-slate-500 uppercase tracking-wider block">Total tests</span>
                         <span class="text-xl font-black text-white">{{ results|length }}</span>
                     </div>
                     <div class="text-center">
-                        <span class="text-[9px] text-slate-500 uppercase tracking-wider block">Passed</span>
+                        <span class="text-[14px] text-slate-500 uppercase tracking-wider block">Passed</span>
                         <span class="text-xl font-black text-emerald-400">{{ results|selectattr('passed')|list|length }}</span>
                     </div>
                     <div class="text-center">
-                        <span class="text-[9px] text-slate-500 uppercase tracking-wider block">Failed</span>
+                        <span class="text-[14px] text-slate-500 uppercase tracking-wider block">Failed</span>
                         <span class="text-xl font-black text-rose-400">{{ results|rejectattr('passed')|list|length }}</span>
                     </div>
                     <div class="text-center">
-                        <span class="text-[9px] text-slate-500 uppercase tracking-wider block">Promo code</span>
-                        <span class="text-[11px] font-black text-[#4CC9F0] font-mono">{{ user.promo_code or '—' }}</span>
+                        <span class="text-[14px] text-slate-500 uppercase tracking-wider block">Promo code</span>
+                        <span class="text-[14px] font-black text-[#4CC9F0] font-mono">{{ user.promo_code or '—' }}</span>
                     </div>
                 </div>
             </div>
@@ -68,12 +68,12 @@
             <!-- Test history -->
             <div id="tests-section" class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden adm-tscroll">
                 <div class="flex items-center gap-2 p-4 border-b border-slate-700/30">
-                    <i class="fa-solid fa-clock-rotate-left text-[#4CC9F0] text-xs"></i>
-                    <h5 class="text-[10px] font-bold uppercase tracking-wider text-white">Test history</h5>
+                    <i class="fa-solid fa-clock-rotate-left text-[#4CC9F0] text-[14px]"></i>
+                    <h5 class="text-[14px] font-bold uppercase tracking-wider text-white">Test history</h5>
                 </div>
                 <table class="w-full text-left">
                     <thead>
-                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-700/50">
+                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[14px] font-bold uppercase tracking-wider border-b border-slate-700/50">
                             <th class="p-3 pl-4">ID</th>
                             <th class="p-3">Test</th>
                             <th class="p-3">Result</th>
@@ -82,7 +82,7 @@
                             <th class="p-3">Date</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-700/30 text-[11px]">
+                    <tbody class="divide-y divide-slate-700/30 text-[14px]">
                         {% for r in results %}
                         <tr class="hover:bg-[#1C2541]/20 transition">
                             <td class="p-3 pl-4 font-mono text-slate-500">
@@ -107,15 +107,15 @@
                             </td>
                             <td class="p-3">
                                 {% if r.passed %}
-                                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Passed</span>
+                                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Passed</span>
                                 {% else %}
-                                <span class="bg-white/10 text-white border border-white/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Failed</span>
+                                <span class="bg-white/10 text-white border border-white/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Failed</span>
                                 {% endif %}
                             </td>
                             <td class="p-3 text-slate-500">{{ r.taken_at.strftime('%d.%m.%Y %H:%M') }}</td>
                         </tr>
                         {% else %}
-                        <tr><td colspan="6" class="p-6 text-center text-slate-500 text-[11px]">No tests taken</td></tr>
+                        <tr><td colspan="6" class="p-6 text-center text-slate-500 text-[14px]">No tests taken</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

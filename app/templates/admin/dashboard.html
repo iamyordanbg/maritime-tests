@@ -160,34 +160,34 @@
             <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden dash-span-8">
                 <div class="flex items-center justify-between p-4 border-b border-slate-700/30 gap-3 adm-wrap">
                     <div class="flex items-center gap-2 shrink-0">
-                        <i class="fa-solid fa-clock-rotate-left text-white text-xs"></i>
+                        <i class="fa-solid fa-clock-rotate-left text-white text-[14px]"></i>
                         <h5 class="text-[14px] font-semibold text-white">Last Results</h5>
                     </div>
                     <form method="GET" class="flex-1 promo-search-form">
                         <div class="relative">
                             <input type="text" name="q" value="{{ search_q }}" placeholder="by email & ID"
-                                class="w-full bg-[#0B132B] border border-slate-700/60 rounded-full pl-4 pr-8 py-1.5 text-[11px] text-white focus:outline-none focus:border-[#4CC9F0] transition">
+                                class="w-full bg-[#0B132B] border border-slate-700/60 rounded-full pl-4 pr-8 py-1.5 text-[14px] text-white focus:outline-none focus:border-[#4CC9F0] transition">
                             <button type="submit" class="absolute text-slate-500 hover:text-[#4CC9F0] transition promo-search-btn">
-                                <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+                                <i class="fa-solid fa-magnifying-glass text-[14px]"></i>
                             </button>
                         </div>
                     </form>
                     <div class="flex items-center gap-2 shrink-0">
-                        <button id="dash-cleanup-expired-btn" class="bg-[#3A506B]/30 hover:bg-amber-500/20 text-slate-400 hover:text-amber-400 font-bold py-1 px-2 rounded text-[9px] border border-slate-700/40 hover:border-amber-500/20 transition flex items-center gap-1">
-                            <i class="fa-solid fa-user-clock text-[9px]"></i> Clean expired
+                        <button id="dash-cleanup-expired-btn" class="bg-[#3A506B]/30 hover:bg-amber-500/20 text-slate-400 hover:text-amber-400 font-bold py-1 px-2 rounded text-[14px] border border-slate-700/40 hover:border-amber-500/20 transition flex items-center gap-1">
+                            <i class="fa-solid fa-user-clock text-[14px]"></i> Clean expired
                         </button>
-                        <button id="dash-cleanup-old-btn" class="bg-[#3A506B]/30 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 font-bold py-1 px-2 rounded text-[9px] border border-slate-700/40 hover:border-rose-500/20 transition flex items-center gap-1">
-                            <i class="fa-solid fa-broom text-[9px]"></i> Clean old
+                        <button id="dash-cleanup-old-btn" class="bg-[#3A506B]/30 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 font-bold py-1 px-2 rounded text-[14px] border border-slate-700/40 hover:border-rose-500/20 transition flex items-center gap-1">
+                            <i class="fa-solid fa-broom text-[14px]"></i> Clean old
                         </button>
                     </div>
                 </div>
                 {% if auto_deleted %}
-                <div class="px-4 py-2 text-[10px] text-amber-400 bg-amber-500/5 border-b border-amber-500/10">
-                    <i class="fa-solid fa-robot text-[9px]"></i> Auto-cleanup: removed {{ auto_deleted }} result(s) whose subscription expired more than 7 days ago.
+                <div class="px-4 py-2 text-[14px] text-amber-400 bg-amber-500/5 border-b border-amber-500/10">
+                    <i class="fa-solid fa-robot text-[14px]"></i> Auto-cleanup: removed {{ auto_deleted }} result(s) whose subscription expired more than 7 days ago.
                 </div>
                 {% endif %}
                 {% if search_q %}
-                <div class="px-4 py-2 text-[10px] text-slate-400 bg-[#0B132B]/30 border-b border-slate-700/20">
+                <div class="px-4 py-2 text-[14px] text-slate-400 bg-[#0B132B]/30 border-b border-slate-700/20">
                     Showing results for "<span class="text-white font-semibold">{{ search_q }}</span>" ({{ recent_results|length }} found)
                     <a href="{{ url_for('admin.admin_dashboard') }}" class="text-[#4CC9F0] ml-2">Clear ✕</a>
                 </div>
@@ -195,7 +195,7 @@
                 <div class="dash-lr-table-wrap">
                 <table class="adm-cards w-full text-left dash-lr-table">
                     <thead>
-                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-700/50">
+                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[14px] font-bold uppercase tracking-wider border-b border-slate-700/50">
                             <th class="p-3 pl-4 dash-col-sailor">Sailor</th>
                             <th class="p-3 dash-col-test">Test</th>
                             <th class="p-3 dash-col-plan">Plan</th>
@@ -206,29 +206,29 @@
                             <th class="p-3 text-right pr-2 dash-col-actions"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-700/30 text-[11px]">
+                    <tbody class="divide-y divide-slate-700/30 text-[14px]">
                         {% for r in recent_results %}
                         <tr class="hover:bg-[#1C2541]/20 transition">
                             <td class="p-3 pl-4 dash-td-overflow">
-                                <span class="text-slate-300 text-[11px] truncate block dash-cursor-default" data-tip="{{ r.user.email }}">
+                                <span class="text-slate-300 text-[14px] truncate block dash-cursor-default" data-tip="{{ r.user.email }}">
                                     {{ r.user.email }}
                                 </span>
                             </td>
                             <td class="p-3 dash-td-overflow">
-                                <span class="text-[8px] font-bold px-1 py-0.5 rounded uppercase
+                                <span class="text-[14px] font-bold px-1 py-0.5 rounded uppercase
                                     {% if r.test_type == 'simulator' %}bg-[#4CC9F0]/20 text-[#4CC9F0]
                                     {% elif r.test_type == 'mix' %}bg-amber-500/20 text-amber-400
                                     {% elif r.test_type in ('mistakes', 'all_mistakes') %}bg-rose-500/20 text-rose-400
                                     {% else %}bg-blue-500/20 text-blue-400{% endif %}">
                                     {{ (r.test_type or 'test')|replace('_', ' ') }}
                                 </span>
-                                <p class="text-[13px] font-semibold text-white mt-0.5 truncate" data-tip="{{ r.test.title }}">
+                                <p class="text-[14px] font-semibold text-white mt-0.5 truncate" data-tip="{{ r.test.title }}">
                                     {{ r.test.title }}
                                 </p>
                             </td>
                             <td data-label="Plan" class="p-3 dash-td-overflow">
                                 {% set ptype = plan_type_by_result_id.get(r.id, 'Free') %}
-                                <span class="text-[11px] font-normal uppercase opacity-60
+                                <span class="text-[14px] font-normal uppercase opacity-60
                                     {% if ptype == 'Gold' %}text-amber-400
                                     {% elif ptype == 'Custom' %}text-teal-400
                                     {% elif ptype == 'Plus' %}text-purple-400
@@ -237,14 +237,14 @@
                                     {{ ptype }}
                                 </span>
                                 {% if not plan_status_by_result_id.get(r.id) %}
-                                <span class="text-[8px] text-slate-500 block mt-0.5 uppercase">Expired</span>
+                                <span class="text-[14px] text-slate-500 block mt-0.5 uppercase">Expired</span>
                                 {% endif %}
                             </td>
-                            <td data-label="ID" class="p-3 text-slate-400 font-mono text-[10px] truncate">
+                            <td data-label="ID" class="p-3 text-slate-400 font-mono text-[14px] truncate">
                                 {{ public_code_by_result_id.get(r.id) or r.display_id }}
                             </td>
-                            <td data-label="Date" class="p-3 text-slate-500 text-[10px] dash-nowrap">{{ r.taken_at.strftime('%d.%m.%Y %H:%M') }}</td>
-                            <td data-label="Duration" class="p-3 text-slate-400 font-mono text-[10px] dash-nowrap">
+                            <td data-label="Date" class="p-3 text-slate-500 text-[14px] dash-nowrap">{{ r.taken_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                            <td data-label="Duration" class="p-3 text-slate-400 font-mono text-[14px] dash-nowrap">
                                 {% if r.duration %}{{ '%02d:%02d'|format(r.duration // 60, r.duration % 60) }}{% else %}—{% endif %}
                             </td>
                             <td data-label="Result" class="p-3 dash-nowrap">
@@ -254,7 +254,7 @@
                                     {% else %}
                                     <i class="fa-solid fa-thumbs-down text-rose-400 text-sm"></i>
                                     {% endif %}
-                                    <span class="font-bold text-[11px] dash-nowrap {% if r.passed %}text-emerald-400{% else %}text-rose-400{% endif %}">
+                                    <span class="font-bold text-[14px] dash-nowrap {% if r.passed %}text-emerald-400{% else %}text-rose-400{% endif %}">
                                         {{ r.score }}/{{ r.total }} ({{ r.percent }}%)
                                     </span>
                                 </div>
@@ -262,17 +262,17 @@
                             <td class="p-3 text-right dash-nowrap">
                                 <div class="flex justify-end items-center gap-1">
                                     <a href="{{ url_for('admin.admin_result_detail', result_id=r.id) }}"
-                                        class="bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-0.5 px-2 rounded text-[9px] border border-slate-600/40 transition">
-                                        <i class="fa-solid fa-eye text-[9px] text-cyan-400"></i>
+                                        class="bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-0.5 px-2 rounded text-[14px] border border-slate-600/40 transition">
+                                        <i class="fa-solid fa-eye text-[14px] text-cyan-400"></i>
                                     </a>
                                     <button class="dash-delete-result-btn text-rose-400 p-0.5 px-1.5 bg-rose-500/10 hover:bg-rose-500/20 rounded border border-rose-500/20 transition" data-resultid="{{ r.id }}">
-                                        <i class="fa-solid fa-trash-can text-[9px]"></i>
+                                        <i class="fa-solid fa-trash-can text-[14px]"></i>
                                     </button>
                                 </div>
                             </td>
                         </tr>
                         {% else %}
-                        <tr><td colspan="8" class="p-6 text-center text-slate-500 text-[11px]">No results yet</td></tr>
+                        <tr><td colspan="8" class="p-6 text-center text-slate-500 text-[14px]">No results yet</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -296,25 +296,25 @@
                     <!-- Средата: Support -->
                     <span class="kpi-card-title">Support</span>
                     <!-- Дясно: бутон -->
-                    <a href="{{ url_for('admin.admin_signals') }}" class="text-[9px] text-slate-400 hover:text-white font-bold uppercase transition">View all →</a>
+                    <a href="{{ url_for('admin.admin_signals') }}" class="text-[14px] text-slate-400 hover:text-white font-bold uppercase transition">View all →</a>
                 </div>
                 <div class="divide-y divide-slate-700/20">
                     {% for signal in recent_signals %}
                     <div class="p-3 space-y-1 {% if signal.status == 'open' %}bg-amber-500/3{% endif %}">
                         <div class="flex justify-between items-center">
-                            <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded
+                            <span class="text-[14px] font-bold uppercase px-1.5 py-0.5 rounded
                                 {% if signal.type == 'bug' %}bg-white/10 text-white border border-white/20
                                 {% elif signal.type == 'suggestion' %}bg-white/10 text-white border border-white/20
                                 {% else %}bg-white/10 text-white border border-white/20{% endif %}">
                                 {{ signal.type }}
                             </span>
-                            <span class="text-[9px] text-slate-500">{{ signal.created_at.strftime('%d.%m %H:%M') }}</span>
+                            <span class="text-[14px] text-slate-500">{{ signal.created_at.strftime('%d.%m %H:%M') }}</span>
                         </div>
-                        <p class="text-white text-[10px] font-medium truncate">{{ signal.message[:80] }}{% if signal.message|length > 80 %}...{% endif %}</p>
-                        <p class="text-[9px] text-slate-400">from {{ signal.user_name }}</p>
+                        <p class="text-white text-[14px] font-medium truncate">{{ signal.message[:80] }}{% if signal.message|length > 80 %}...{% endif %}</p>
+                        <p class="text-[14px] text-slate-400">from {{ signal.user_name }}</p>
                     </div>
                     {% else %}
-                    <div class="p-6 text-center text-slate-500 text-[11px]">
+                    <div class="p-6 text-center text-slate-500 text-[14px]">
                         <i class="fa-solid fa-inbox text-2xl mb-2 block opacity-30"></i>
                         No signals
                     </div>

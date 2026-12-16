@@ -13,10 +13,13 @@ def paused(monkeypatch):
 
 
 def test_landing_has_maintenance_popup_and_flag_when_paused(client, paused):
-    html = client.get('/').get_data(as_text=True)
+    html = client.get('/en').get_data(as_text=True)
     assert 'window.REG_PAUSED = true' in html
     assert 'id="maintenanceModal"' in html and 'Temporary maintenance' in html
     assert 'new subscriptions are paused' in html
+    bg = client.get('/').get_data(as_text=True)               # the Bulgarian landing: the popup is fully Bulgarian
+    assert 'Временна профилактика' in bg and 'новите абонаменти са спрени' in bg
+    assert 'Temporary maintenance' not in bg and 'new subscriptions are paused' not in bg
 
 
 def test_flag_is_false_when_open(client):

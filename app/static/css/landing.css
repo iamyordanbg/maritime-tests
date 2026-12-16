@@ -340,6 +340,7 @@ body{font-family:'Inter',sans-serif;background:var(--navy);color:#e8edf2;overflo
 .faq-in{max-width:760px;margin:0 auto}
 .faq-sec .sec-title{color:#1a2a3a}
 .faq-sec .sec-sub{color:#4a6070}
+.faq-intro{font-size:15px;color:#4a6070;line-height:1.8;text-align:center;margin:0 0 24px}
 .faq-item{border:1px solid rgba(13,59,110,0.12);border-radius:12px;margin-bottom:12px;background:#fff;overflow:hidden}
 .faq-q{padding:18px 22px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:500;color:#1a2a3a;transition:background 0.2s}
 .faq-q:hover{background:rgba(13,59,110,0.04)}
@@ -417,3 +418,5 @@ body.rev-modal-open{overflow:hidden}
 .faq-sec{position:relative;padding-top:330px}
 .faq-sec::before{content:'';position:absolute;left:0;right:0;top:0;height:320px;background:linear-gradient(to bottom,rgba(10,37,64,1.000) 0%,rgba(10,37,64,0.972) 10%,rgba(10,37,64,0.896) 20%,rgba(10,37,64,0.784) 30%,rgba(10,37,64,0.648) 40%,rgba(10,37,64,0.500) 50%,rgba(10,37,64,0.352) 60%,rgba(10,37,64,0.216) 70%,rgba(10,37,64,0.104) 80%,rgba(10,37,64,0.028) 90%,rgba(10,37,64,0.000) 100%);pointer-events:none}
 @media (max-width:899px){.faq-sec{padding-top:210px}.faq-sec::before{height:200px}}
+
+/* Footer links to the public position pages (SEO + a way in for visitors) */

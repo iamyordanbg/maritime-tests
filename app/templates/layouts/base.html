@@ -125,8 +125,8 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
   <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="maintenanceTitle" aria-describedby="maintenanceText">
     <button data-on-click='[["closeMaintenanceModal"]]' class="auth-close-btn" aria-label="{{ _('Close') }}">✕</button>
     <div class="dn-icon" aria-hidden="true">!</div>
-    <h2 id="maintenanceTitle" class="auth-title">{{ maintenance_title }}</h2>
-    <p id="maintenanceText" class="auth-subtitle dn-text">{{ maintenance_text }}</p>
+    <h2 id="maintenanceTitle" class="auth-title">{{ _(maintenance_title) }}</h2>
+    <p id="maintenanceText" class="auth-subtitle dn-text">{{ _(maintenance_text) }}</p>
     <button type="button" class="auth-submit-btn" data-on-click='[["closeMaintenanceModal"]]'>{{ _('OK') }}</button>
   </div>
 </div>
@@ -366,5 +366,6 @@ window.REG_PAUSED = {{ registrations_paused()|tojson }};
 
 
 <!-- DEPLOY MARKER: {{ config.get('DEPLOYED_COMMIT', 'unknown') }} -->
+{% include 'layouts/_analytics.html' %}
 </body>
 </html>

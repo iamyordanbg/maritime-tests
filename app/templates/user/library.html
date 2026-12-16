@@ -86,12 +86,24 @@
     </div>
     <div class="lib-modal-title">{{ _('You selected') }} <span id="testName" class="lib-modal-highlight"></span></div>
     <p class="lib-modal-text lib-modal-text--tight">{{ _('You\'ll be able to solve 1 simulator test per day for') }} {{ free_plan_days }} {{ _('days.') }}</p>
-    <p class="lib-modal-device-note"><i class="fa-solid fa-mobile-screen-button"></i> {{ device_policy_notice }}</p>
+    <p class="lib-modal-device-note"><i class="fa-solid fa-mobile-screen-button"></i> {{ _(device_policy_notice) }}</p>
     <p class="lib-modal-eyebrow">{{ _('Confirm your selection') }}</p>
     <div class="lib-modal-btn-row">
       <button data-on-click='[["closeModal"]]' class="lib-modal-btn lib-modal-btn--secondary">{{ _('Back') }}</button>
       <button id="nextBtn" data-on-click='[["confirmSelect"]]' class="lib-modal-btn lib-modal-btn--primary">{{ _('Next') }}</button>
     </div>
+  </div>
+</div>
+
+<!-- Promo code activation + a test that is already active in the user's current access: load it into the code or just open it where it is -->
+<div id="activeTestModal" class="auth-overlay" data-on-click='[["!ifSelf","closeActiveTestPopup"]]'>
+  <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="activeTestTitle">
+    <button type="button" class="auth-close-btn" data-on-click='[["closeActiveTestPopup"]]' aria-label="{{ _('Close') }}">&#10005;</button>
+    <div class="dn-icon" aria-hidden="true">!</div>
+    <h2 id="activeTestTitle" class="auth-title">{{ _('This test is still active') }}</h2>
+    <p class="auth-subtitle dn-text"><strong id="activeTestName"></strong> {{ _('is still active in your current access. Do you want to load it into the promo code as well, or just open it in your current plan and solve it there?') }}</p>
+    <button type="button" class="auth-submit-btn" data-on-click='[["loadActiveTestIntoPromo"]]'>{{ _('Load into the promo code') }}</button>
+    <button type="button" class="dn-secondary-btn" data-on-click='[["openActiveTestInPlan"]]'>{{ _('Open in my plan') }}</button>
   </div>
 </div>
 
@@ -101,7 +113,7 @@
     <div class="lib-modal-icon">
       <i class="fa-solid fa-crown"></i>
     </div>
-    <p class="lib-modal-title">{{ _('You have 1 more test to choose.') }}</p>
+    <p class="lib-modal-title" id="goldSecondText">{{ _('Tests left to choose: {n}').format(n=gold_activation.picks_left) if gold_activation and gold_activation.picks_left else '' }}</p>
     <button data-on-click='[["closeGoldSecondPrompt"]]' class="lib-modal-btn lib-modal-btn--primary lib-modal-btn--full">{{ _('OK') }}</button>
   </div>
 </div>

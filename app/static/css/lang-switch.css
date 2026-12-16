@@ -38,3 +38,7 @@
 /* where the picker lives: only in the dashboard header (laptops/tablets, >=768px) and in the phone "More" sheet; the header is hidden below 768px with the rest of the desktop header */
 .lang-pick--header{display:flex}
 @media (max-width:767px){.lang-pick--header{display:none}}
+/* free demo header (layouts/_public_header.html): next to Login / Sign Up on every screen size, white initials like the landing */
+.lang-pick--public .lang-btn{height:36px;min-width:36px;padding:0 4px}
+.app-lang.lang-pick--public .lang-code{color:#fff}
+.app-lang.lang-pick--public .lang-opt:hover .lang-code,.app-lang.lang-pick--public .lang-opt:focus-visible .lang-code{color:#e8a020}

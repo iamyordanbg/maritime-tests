@@ -24,19 +24,20 @@
         position: static; width: auto; top: auto; right: auto; bottom: auto; z-index: auto;
         background: rgba(28, 37, 65, 0.55); border-color: rgba(51, 65, 85, 0.5); border-radius: 14px;
     }
-    /* With news: no card - the picture goes edge to edge of the screen. The news block takes ALL the height that is left between
-       the top bar and the stats + the selected-test card, so the title, the picture and the views / comments / likes bar always
-       sit at the same place on every phone: the bar is always right above the stats cards, whatever the picture's proportions.
-       The picture is shown whole (never cropped), centred in that fixed field on a dark background (see .dash-news-item-img).
+    /* With news: no card - the picture goes edge to edge of the screen. The news block (title, picture, views / comments / likes bar)
+       is exactly HALF of the visible screen (50dvh = the part of the browser that really shows the app, without the address bar
+       and the bottom bar of the browser; 50vh is the fallback of old browsers). The picture field takes what is left of it between
+       the title and the bar, so the bar sits at the same place on every phone, whatever the picture's proportions.
+       The picture fills the whole field edge to edge (object-fit: cover, aligned to its top edge; the bottom is cropped when its proportions differ), see .dash-news-item-img.
        The "Last results" are not shown here (History). */
     .dash-scroll-area { flex: 1 0 auto; display: flex; flex-direction: column; padding-bottom: 12px; }
     .dash-scroll-area > main { flex: 1 0 auto; display: flex; flex-direction: column; margin-top: 12px; }
     #newsWidget:has(.dash-news-item) {
-        flex: 1 1 auto; min-height: 230px; margin-left: -16px; margin-right: -16px; margin-bottom: 12px;
+        flex: 0 0 auto; height: 50vh; height: 50dvh; min-height: 0; margin-left: -16px; margin-right: -16px; margin-bottom: 12px;
         background: none; border: none; border-radius: 0; overflow: hidden;
     }
     .dash-results-label, .dash-history-card { display: none; }
-    #newsWidget + .dash-stats { margin-top: 0; }      /* no spare gap: the news block above grows to fill the free height */
+    #newsWidget + .dash-stats { margin-top: 0; }      /* the news block above is exactly half of the visible screen; the stats follow directly */
     .dash-scroll-area > main > #tests { margin-top: 12px; }
     /* swipeable slides */
     #dashNewsFeed {
@@ -52,11 +53,11 @@
         scroll-snap-align: center; background: none; text-align: center;
     }
     /* row 1: the title, above the picture; row 2: the picture field (takes all the free height; the picture is laid over that field with
-       position:absolute, so its own size never changes the field; it is whole, never cropped); row 3: likes / comments / shares */
+       position:absolute, so its own size never changes the field; it fills the field and is cropped); row 3: likes / comments / shares */
     .dash-news-item-head { grid-area: 1 / 1; padding: 8px 14px; text-align: left; gap: 10px; }
     .dash-news-item-head .news-avatar { width: 32px; height: 32px; font-size: 13px; }
-    .dash-news-item-title { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; color: #fff; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }   /* TWO lines max, then an ellipsis (padding is on .dash-news-item-head) */
-    .dash-news-item-img { grid-area: 2 / 1 / 3 / 2; position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: 100%; aspect-ratio: auto; object-fit: contain; object-position: center; background: #060e1a; }
+    .dash-news-item-title { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; color: #fff; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }   /* TWO lines max, then an ellipsis (padding is on .dash-news-item-head) */
+    .dash-news-item-img { grid-area: 2 / 1 / 3 / 2; position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: 100%; aspect-ratio: auto; object-fit: cover; object-position: center top; background: #060e1a; }
     .dash-news-item-img--none { background: linear-gradient(135deg, rgba(6, 214, 160, 0.12), rgba(13, 59, 110, 0.35)); }
     .dash-news-item-text { display: none; }                          /* the tile shows the title and the views / comments / likes; the full text opens on tap */
     .dash-news-item-meta { grid-area: 3 / 1; display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 22px; margin: 0; padding: 8px 12px 6px; }
@@ -64,20 +65,6 @@
     .dash-news-item-likes { display: inline-block; }
     .dash-news-item-meta span { font-size: 15px; color: #94A3B8; white-space: nowrap; }
     .dash-news-item-meta i { font-size: 17px; }
-
-    /* Opened post: full screen, vertical scroll */
-    .dash-news-overlay { align-items: stretch; justify-content: stretch; }
-    .dash-news-modal { width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
-    .dash-news-modal-head { position: static; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; align-items: center; justify-content: flex-start; }
-    #dashNewsTitle { font-size: 18px; margin-right: 0; }
-    .dash-news-modal-close { display: none; }          /* replaced by the Home button */
-    .dash-news-modal-home {
-        display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
-        min-height: 44px; padding: 0 14px; border-radius: 22px; cursor: pointer;
-        background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #E2E8F0; font: 600 14px/1 'Inter', system-ui, sans-serif;
-    }
-    #dashNewsBody { padding: 16px; font-size: 15px; line-height: 1.6; -webkit-overflow-scrolling: touch; }
-    .dash-news-modal-img { max-height: none; height: auto; border-radius: 10px; background: #060e1a; }
 
     /* ---- Deck / Engine sections ---- */
     .dash-dept-grid.grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -216,7 +203,7 @@
     .dash-scroll-area > main > #tests { margin-top: 8px; }
     #newsWidget:has(.dash-news-item) { margin-bottom: 8px; }
     .dash-news-item-head { padding: 6px 12px; }
-    .dash-news-item-title { font-size: 14px; }
+    .dash-news-item-title { font-size: 18px; }
     .dash-news-item-meta { padding: 6px 12px 4px; }
     .dash-stats { gap: 8px; }
     .dash-stats > div { padding: 6px 10px; }

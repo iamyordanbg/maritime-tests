@@ -185,7 +185,7 @@ async function submitLogin(e) {
   }
   const text = await res.text();
   if (text.includes('Wrong') || text.includes('Invalid') || res.status >= 400) {
-    err.textContent = 'Wrong email or password.';
+    err.textContent = t('Wrong email or password.');
     err.style.display = 'block';
     resetTurnstile('loginModal');
   } else {
@@ -270,8 +270,8 @@ async function submitRegister(e) {
   const err = document.getElementById('registerError');
   const suc = document.getElementById('registerSuccess');
   const btn = document.getElementById('regSubmit');
-  if (pass.length < 6) { err.textContent='Password must be at least 6 characters.'; err.style.display='block'; return; }
-  if (!/[0-9]/.test(pass) || !/[a-zA-Z]/.test(pass)) { err.textContent='Password must contain letters AND numbers.'; err.style.display='block'; return; }
+  if (pass.length < 6) { err.textContent=t('Password must be at least 6 characters.'); err.style.display='block'; return; }
+  if (!/[0-9]/.test(pass) || !/[a-zA-Z]/.test(pass)) { err.textContent=t('Password must contain letters AND numbers.'); err.style.display='block'; return; }
   btn.textContent=t('Verifying...'); btn.disabled=true; err.style.display='none';
   const token = await getTurnstileToken('registerModal');
   if (token === null) { turnstileFailed(err, btn, t('Create account')); return; }
@@ -305,11 +305,11 @@ async function submitRegister(e) {
   let errMsg = flashEl ? flashEl.textContent.trim() : '';
   
   if (!errMsg) {
-    if (text.includes('already registered')) errMsg = 'This email is already registered.';
-    else if (text.includes('Invalid email')) errMsg = 'Invalid email address.';
-    else if (text.includes('Too many')) errMsg = 'Too many attempts. Try again in 1 hour.';
+    if (text.includes('already registered')) errMsg = t('This email is already registered.');
+    else if (text.includes('Invalid email')) errMsg = t('Invalid email address.');
+    else if (text.includes('Too many')) errMsg = t('Too many attempts. Try again in 1 hour.');
     else if (text.includes('verification')) errMsg = t('Anti-bot verification failed.');
-    else errMsg = 'Registration error. Please try again.';
+    else errMsg = t('Registration error. Please try again.');
   }
   
   err.textContent = errMsg;
@@ -418,7 +418,7 @@ async function submitOTP(e) {
   const btn = document.getElementById('otpSubmit');
 
   if (otp.length < 6) {
-    err.textContent = 'Enter all 6 digits.';
+    err.textContent = t('Enter all 6 digits.');
     err.style.display = 'block';
     return;
   }
@@ -459,15 +459,15 @@ async function submitOTP(e) {
 
     const text = await res.text();
     if (text.includes('Wrong')) {
-      err.textContent = 'Wrong code. Try again.';
+      err.textContent = t('Wrong code. Try again.');
     } else if (text.includes('expired')) {
-      err.textContent = 'Code expired. Please register again.';
+      err.textContent = t('Code expired. Please register again.');
     } else {
-      err.textContent = 'Something went wrong. Try again.';
+      err.textContent = t('Something went wrong. Try again.');
     }
     err.style.display = 'block';
   } catch (ex) {
-    err.textContent = 'Something went wrong. Try again.';   // network error: the form must stay usable
+    err.textContent = t('Something went wrong. Try again.');   // network error: the form must stay usable
     err.style.display = 'block';
   } finally {
     if (!leaving) {
@@ -525,7 +525,7 @@ async function forgotSendOTP(btn) {
       err.textContent = d.message||t('Error'); err.style.display='block';
     }
   } catch (e) {
-    err.textContent = 'Something went wrong. Try again.'; err.style.display='block';
+    err.textContent = t('Something went wrong. Try again.'); err.style.display='block';
   } finally {
     _forgotSending = false;
     btn.disabled = false; btn.textContent = label;
@@ -594,7 +594,7 @@ async function forgotResend() {
     startForgotTimer();
     document.querySelector('.fotp').focus();
   } else {
-    btn.textContent='Error. Please try again.'; btn.disabled=false;
+    btn.textContent=t('Error. Please try again.'); btn.disabled=false;
   }
 }
 
@@ -675,7 +675,7 @@ function resendOTP() {
           btn.style.display = 'none';
         }, 3000);
       } else {
-        btn.textContent = 'Something went wrong. Try again.';
+        btn.textContent = t('Something went wrong. Try again.');
         btn.disabled = false;
       }
     });

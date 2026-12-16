@@ -46,13 +46,20 @@ def admin_promos():
     # таблици по изрично искане, виж activate.py: GrantModel = PromoGrant if promo.is_custom
     # else GoldGrant) — затова тук трябва да проверим И двете таблици, иначе lookup-ът за
     # Custom кодовете винаги връща None и погрешно пада в legacy fallback клона по-долу.
+    # Код с много активации (Custom/Multiple) има по един grant на всеки активирал потребител — те стават
+    # отделни редове (виж activation rows), иначе се вижда само последният (promo.used_by се презаписва).
     grants_by_code = {}
-    used_codes = [p.code for p in promos if p.is_used]
+    grants_all = {}
+    used_codes = [p.code for p in promos if p.is_used or p.is_custom or (p.usage_limit_type or 'single') != 'single']
     if used_codes:
-        for g in GoldGrant.query.filter(GoldGrant.promo_code.in_(used_codes)).all():
-            grants_by_code[g.promo_code] = g
-        for g in PromoGrant.query.filter(PromoGrant.promo_code.in_(used_codes)).all():
-            grants_by_code[g.promo_code] = g
+        for G in (GoldGrant, PromoGrant):
+            for g in G.query.filter(G.promo_code.in_(used_codes), G.revoked_at.is_(None)).order_by(G.activated_at.asc()).all():
+                grants_by_code[g.promo_code] = g
+                grants_all.setdefault(g.promo_code, []).append(g)
+    _g_users = {}
+    _g_user_ids = {g.user_id for lst in grants_all.values() for g in lst}
+    if _g_user_ids:
+        _g_users = {u.id: u.email for u in User.query.filter(User.id.in_(_g_user_ids)).all()}
 
     rows = []
     for p in promos:
@@ -67,7 +74,10 @@ def admin_promos():
             from app.services.plans import gold_code_terms
             return gold_code_terms(p)[0]
 
-        if not p.is_used:
+        multi = (p.usage_limit_type or 'single') != 'single'    # Custom/Multiple: редът на кода е само кодът, активациите са отделни редове
+        if multi:
+            status = 'used' if p.is_used else ('expired' if (p.expires_at and p.expires_at < now) else 'stand-by')
+        elif not p.is_used:
             status = 'expired' if (p.expires_at and p.expires_at < now) else 'stand-by'
         else:
             grant = grants_by_code.get(p.code)
@@ -78,7 +88,9 @@ def admin_promos():
                 legacy_days = _legacy_days()
                 status = 'active' if (p.activated_at and (now - p.activated_at).days < legacy_days) else 'used'
 
-        if p.is_used and not grants_by_code.get(p.code) and p.activated_at:
+        if multi:
+            legacy_valid_until = None
+        elif p.is_used and not grants_by_code.get(p.code) and p.activated_at:
             legacy_valid_until = p.activated_at + timedelta(days=_legacy_days())
         else:
             legacy_valid_until = None
@@ -103,17 +115,34 @@ def admin_promos():
         # съществува - остава N/A само за тях, не защото сме мързеливи да
         # я намерим, а защото физически няма какво да покажем.
         std_activation_window = None if p.is_custom else (TESTING_ACTIVATION_DAYS if TESTING_MODE else 365)
-        rows.append({
-            'kind': 'custom' if p.is_custom else 'gold', 'promo': p, 'code': p.code,
-            'client_name': (None if p.is_custom else payer_emails.get(p.stripe_payment_intent)) or p.client_name,
-            'used_by': p.used_by,
-            'plan_label': 'Custom' if p.is_custom else 'Gold',
-            'payment_date': payment_date, 'status': status,
-            'valid_until': (grant.expires_at if p.is_used and grant else (legacy_valid_until or p.expires_at)),
-            'seq_number': grant.id if grant else None,
-            'std_duration_days': std_duration, 'std_tests_quota': std_quota,
-            'std_topics_allowed': std_topics, 'std_activation_window_days': std_activation_window,
-        })
+        # Generated (Custom) codes live in the "Promo codes" table; here a Custom code appears only through the users who activated it.
+        if not p.is_custom:
+            rows.append({
+                'kind': 'gold', 'promo': p, 'code': p.code,
+                'client_name': payer_emails.get(p.stripe_payment_intent) or p.client_name,
+                'used_by': None if multi else p.used_by,
+                'activated_at': None if multi else p.used_at,
+                'plan_label': 'Custom' if p.is_custom else 'Gold',
+                'payment_date': payment_date, 'status': status,
+                'valid_until': (p.expires_at if multi else (grant.expires_at if p.is_used and grant else (legacy_valid_until or p.expires_at))),
+                'seq_number': None if multi else (grant.id if grant else None),
+                'std_duration_days': std_duration, 'std_tests_quota': std_quota,
+                'std_topics_allowed': std_topics, 'std_activation_window_days': std_activation_window,
+            })
+
+        if multi or p.is_custom:
+            for g in grants_all.get(p.code, []):
+                rows.append({
+                    'kind': 'activation', 'promo': None, 'code': p.code,
+                    'grant_kind': 'promo' if isinstance(g, PromoGrant) else 'gold', 'grant_id': g.id,
+                    'client_name': p.client_name, 'used_by': _g_users.get(g.user_id),
+                    'activated_at': g.activated_at,
+                    'plan_label': 'Custom' if p.is_custom else 'Gold',
+                    'payment_date': g.activated_at, 'status': 'active' if g.expires_at > now else 'used',
+                    'valid_until': g.expires_at, 'seq_number': g.id, 'access_type': p.access_type,
+                    'std_duration_days': None, 'std_tests_quota': None,
+                    'std_topics_allowed': None, 'std_activation_window_days': None,
+                })
 
     # Basic/Plus плащания — нямат промокод (директна активация), обединяваме в същия списък.
     # Всяко плащане е свой собствен, автономен период на достъп — статусът му се смята
@@ -192,11 +221,36 @@ def admin_promos():
             or (r['seq_number'] is not None and q_lower in str(r['seq_number']))
         ]
 
+    code_rows = _generated_code_rows(now)
+
     from app.services.plans import PLANS
     gold = PLANS['gold']     # единствен източник на предложените стойности във формата за ново промо
     promo_defaults = {'duration_days': gold['valid_days_per_code'], 'tests_quota': gold['tests_quota'], 'topics': gold['themes']}
     return render_template('admin/promos.html', rows=rows, promos=promos, active=active, used=used, total_count=total_count,
-                           search_q=search_q, promo_defaults=promo_defaults)
+                           search_q=search_q, promo_defaults=promo_defaults, code_rows=code_rows)
+
+
+def _generated_code_rows(now):
+    """The "Promo codes" table under the generator: every code made with the generator (Custom), newest first - the active ones on top, the
+    deleted ones (revoked_at) stay at the bottom with the status Deleted, so an old code never has to be searched for."""
+    codes = PromoCode.query.filter(PromoCode.is_custom.is_(True)).order_by(PromoCode.created_at.desc()).all()
+    rows = []
+    for p in codes:
+        limit_type = p.usage_limit_type or 'single'
+        used = p.used_count or (1 if p.is_used else 0)
+        limit = {'single': '1', 'custom': str(p.usage_limit_count or ''), 'multiple': '∞'}.get(limit_type, '1')
+        if p.revoked_at:
+            status = 'deleted'
+        elif p.is_used:
+            status = 'used'
+        elif p.expires_at and p.expires_at < now:
+            status = 'expired'
+        else:
+            status = 'active'
+        rows.append({'promo': p, 'status': status, 'usage': f'{used} / {limit}',
+                     'std_duration_days': None, 'std_tests_quota': None, 'std_topics_allowed': None, 'std_activation_window_days': None})
+    rows.sort(key=lambda r: r['status'] == 'deleted')      # stable: the newest-first order stays inside each group
+    return rows
 
 
 def _all_mistakes_rows(now):
@@ -268,7 +322,7 @@ def create_promo():
     auto_email = request.form.get('auto_email') in ('1', 'true', 'on')
     all_mistakes = request.form.get('all_mistakes') in ('1', 'true', 'on')
 
-    expires_at = datetime.utcnow() + timedelta(days=activation_window_days)
+    expires_at = datetime.utcnow() + timedelta(days=activation_window_days) if activation_window_days else None   # None = no time limit
 
     promo = PromoCode(
         code='__pending__', client_name=client, access_type=access_type, price=price,
@@ -321,6 +375,28 @@ def delete_payment(payment_id):
     return jsonify({'success': True})
 
 
+@admin_promos_mgmt.route('/grants/<kind>/<int:grant_id>/delete', methods=['POST'])
+@admin_required
+def delete_grant(kind, grant_id):
+    """Deletes one user's activation of a code (a row of Plans & Promo): that user's access ends now, the row stays in the user's history,
+    the code itself and the other users' activations are not touched."""
+    from app.models.gold_grant import GoldGrant
+    from app.models.promo_grant import PromoGrant
+    from app.services.revoke import revoke_grant
+    model = {'gold': GoldGrant, 'promo': PromoGrant}.get(kind)
+    if not model:
+        return jsonify({'success': False, 'message': 'Unknown activation type'}), 404
+    grant = model.query.get_or_404(grant_id)
+    affected_user = User.query.get(grant.user_id)
+    revoke_grant(grant)
+    db.session.commit()
+    from app.utils.grant_cache import invalidate_cached_grants
+    invalidate_cached_grants(grant.user_id)
+    if affected_user:
+        _sync_user_plan_after_revoke(affected_user)
+    return jsonify({'success': True})
+
+
 @admin_promos_mgmt.route('/promos/<int:promo_id>/delete', methods=['POST'])
 @admin_required
 def delete_promo(promo_id):
@@ -331,8 +407,12 @@ def delete_promo(promo_id):
     if promo.used_by:
         affected_user = User.query.filter_by(email=promo.used_by).first()
 
-    revoke_promo(promo)
+    # An expired / used code (its row in the "Promo codes" table): the code is removed, the access of the users who activated it stays.
+    keep_access = request.args.get('keep_access') == '1'
+    revoke_promo(promo, end_access=not keep_access)
     db.session.commit()
+    if keep_access:
+        return jsonify({'success': True})
 
     # Синхронизираме плана на потребителя ВЕДНАГА — не да чака следваща проверка
     if affected_user:

@@ -15,6 +15,7 @@ function lockPopupScroll(overlay, scrollSelector) {
 }
 
 async function openNewsCenter(scrollToId) {
+    if (typeof scrollToId === 'number') window._newsFirstId = scrollToId;   // opened from a tile: that post is the first in the feed
     lockPopupScroll(document.getElementById('newsCenterModal'), '.nc-content');
     document.getElementById('newsCenterModal').style.display = 'flex';
     document.body.style.overflow = 'hidden';
@@ -41,7 +42,7 @@ async function showNewsList() {
     if(document.getElementById('newsSearchInput')) document.getElementById('newsSearchInput').value = '';
 
     const res = await fetch('/feed/latest?limit=50');
-    window._newsPosts = await res.json();
+    window._newsPosts = pinNewsFirst(await res.json(), window._newsFirstId);
     renderNewsFeed(window._newsPosts);
 }
 
@@ -54,6 +55,15 @@ function filterNews(q) {
 function isNewsAdmin() {
     const m = document.getElementById('newsCenterModal');
     return !!m && m.dataset.admin === '1';
+}
+
+// The post that was opened goes to the very top of the news column; the others keep their order below it (all screens).
+// Used by the dashboard tiles (dashboard.js) and by the News Center feed.
+function pinNewsFirst(posts, id) {
+    if (id == null) return posts;
+    const i = posts.findIndex(p => p.id === id);
+    if (i <= 0) return posts;
+    return [posts[i]].concat(posts.slice(0, i), posts.slice(i + 1));
 }
 
 function ncEscape(s) {
@@ -123,7 +133,7 @@ function startNsReply(ctx, postId, commentId, name) {
     inp.placeholder = t('Reply to ') + name + '...';
     const row = inp.parentElement;
     row.insertAdjacentHTML('beforebegin', `<div class="nc-replying" data-ctx="${ctx}" data-pid="${postId}">
-        <span>Replying to <b>${ncEscape(name)}</b></span>
+        <span>${t('Replying to')} <b>${ncEscape(name)}</b></span>
         <button type="button" aria-label="${t('Cancel reply')}" data-ctx="${ctx}" data-pid="${postId}" data-on-click='[["cancelNsReply","$data:ctx","$num:pid"]]'>✕</button></div>`);
     inp.focus();
 }
@@ -152,7 +162,7 @@ async function nsPostComment(ctx, postId) {
     const res = await fetch('/feed/comment/' + postId, {
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
     });
-    if (res.status === 401) { nsToast('Log in to comment'); return; }
+    if (res.status === 401) { nsToast(t('Log in to comment')); return; }
     if (!res.ok) return;
     inp.value = '';
     cancelNsReply(ctx, postId);
@@ -184,16 +194,16 @@ function renderNewsFeed(posts) {
             </div>
             <div class="ns-actions">
                 <button type="button" class="ns-btn ns-like-btn" data-id="${p.id}" data-on-click='[["toggleNsLike","$num:id"]]'>
-                    <i class="${p.liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> Like
+                    <i class="${p.liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> ${t('Like')}
                 </button>
                 <button type="button" class="ns-btn" data-id="${p.id}" data-on-click='[["toggleNsComments","$num:id"]]'>
-                    <i class="fa-regular fa-comment"></i> Comment
+                    <i class="fa-regular fa-comment"></i> ${t('Comment')}
                 </button>
                 <button type="button" class="ns-btn" data-id="${p.id}" data-on-click='[["shareNsPost","$num:id"]]'>
-                    <i class="fa-solid fa-share"></i> Share
+                    <i class="fa-solid fa-share"></i> ${t('Share')}
                 </button>
                 ${isNewsAdmin() ? `<button type="button" class="ns-btn ns-edit-btn" data-id="${p.id}" data-on-click='[["openNewsEdit","$num:id"]]'>
-                    <i class="fa-solid fa-pen"></i> Edit
+                    <i class="fa-solid fa-pen"></i> ${t('Edit')}
                 </button>` : ''}
             </div>
             <div class="ns-comments-box">
@@ -223,7 +233,7 @@ function nsUpdateCount(id, key, value) {
 async function toggleNsLike(id) {
     let res;
     try { res = await fetch('/feed/like/' + id, {method: 'POST'}); } catch (e) { return; }
-    if (res.status === 401) { nsToast('Log in to like'); return; }
+    if (res.status === 401) { nsToast(t('Log in to like')); return; }
     if (!res.ok) return;
     const data = await res.json();
     const card = document.getElementById('ns-card-' + id);
@@ -236,15 +246,44 @@ async function toggleNsLike(id) {
     if (post) post.liked = data.liked;
 }
 
-// Shared by the News Center and the desktop reader: share the post link, then count the share once per user.
-// Resolves to the new share total, or null when nothing was shared (cancelled / no clipboard).
-async function newsSharePost(id, title) {
-    const url = window.location.origin + '/dashboard?news=' + id;
+// Copy text to the clipboard. Resolves to true when it worked (modern API, or the old textarea trick on plain http).
+async function nsCopyText(text) {
     try {
-        if (navigator.share) await navigator.share({title: title || '', url});
-        else if (navigator.clipboard) { await navigator.clipboard.writeText(url); nsToast('✓ Link copied'); }
-        else return null;
-    } catch (e) { return null; }
+        if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+    } catch (e) { /* fall through to the textarea copy */ }
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+}
+
+// A small notice right under the Share button for 2 seconds: the link is copied, and which address was copied.
+function nsShowCopied(btn, url) {
+    const old = document.querySelector('.ns-copied');
+    if (old) old.remove();
+    if (!btn) { nsToast(t('✓ Link copied')); return; }
+    const tip = document.createElement('div');
+    tip.className = 'ns-copied';
+    tip.setAttribute('role', 'status');
+    tip.innerHTML = `<b>${ncEscape(t('✓ Link copied'))}</b><span>${ncEscape(url.replace(/^https?:\/\//, ''))}</span>`;
+    document.body.appendChild(tip);
+    const r = btn.getBoundingClientRect();
+    const left = Math.max(8, Math.min(r.left + r.width / 2 - tip.offsetWidth / 2, window.innerWidth - tip.offsetWidth - 8));
+    tip.style.left = left + 'px';
+    tip.style.top = (r.bottom + 8) + 'px';
+    setTimeout(() => tip.remove(), 2000);
+}
+
+// Shared by the News Center and the reader: Share copies the post link (no system share sheet), shows the notice under the
+// button, then counts the share once per user. Resolves to the new share total, or null when nothing was copied.
+async function newsSharePost(id, title, btn) {
+    const url = window.location.origin + '/dashboard?news=' + id;
+    if (!(await nsCopyText(url))) { nsToast(t('The link could not be copied')); return null; }
+    nsShowCopied(btn, url);
     try {
         const res = await fetch('/feed/share/' + id, {method: 'POST'});
         return res.ok ? (await res.json()).shares : null;
@@ -253,7 +292,8 @@ async function newsSharePost(id, title) {
 
 async function shareNsPost(id) {
     const post = (window._newsPosts || []).find(p => p.id === id);
-    const shares = await newsSharePost(id, post ? post.title : '');
+    const btn = document.querySelector(`#ns-card-${id} .ns-btn[data-on-click*="shareNsPost"]`);
+    const shares = await newsSharePost(id, post ? post.title : '', btn);
     if (shares !== null) nsUpdateCount(id, 'shares', shares);
 }
 
@@ -266,8 +306,12 @@ function submitNsComment(id) { return nsPostComment('c', id); }
 
 
 async function openNewsPost(id, scrollToCommentId) {
+    // Admin on a laptop / desktop: the post opens in the same reader the users see (dash_news_reader.js)
+    if (isNewsAdmin() && typeof openDashNewsPost === 'function' && window.matchMedia('(min-width: 768px)').matches) { openDashNewsPost(id); return; }
     currentNewsPostId = id;
-    document.getElementById('newsCenterTitle').textContent = 'Post';
+    window._newsFirstId = id;                                       // back in the list the opened post stays on top
+    if (typeof pinDashNews === 'function') pinDashNews(id);
+    document.getElementById('newsCenterTitle').textContent = t('Post');
     document.getElementById('newsBackBtn').style.display = 'block';
     document.getElementById('newsListView').style.display = 'none';
     document.getElementById('newsAdminForm').style.display = 'none';
@@ -282,7 +326,7 @@ async function openNewsPost(id, scrollToCommentId) {
     document.getElementById('newsPostMeta').innerHTML = `${newsViewsHTML(data, 'ns-count')} <span class="ns-count"><i class="fa-regular fa-thumbs-up"></i> ${countText(data.likes)}</span> <span class="ns-count"><i class="fa-regular fa-comment"></i> ${data.comments.length}</span> <span class="ns-count"><i class="fa-solid fa-share"></i> ${countText(data.shares)}</span><span class="ns-date"> · ${ncEscape(data.time_ago)}</span>`;
     document.getElementById('newsPostBody').textContent = data.body;
     const imgEl = document.getElementById('newsPostImage');
-    imgEl.innerHTML = data.image_url ? `<img src="${data.image_url}" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px 10px 0 0">` : '';
+    imgEl.innerHTML = data.image_url ? `<img class="nc-post-img" src="${ncEscape(data.image_url)}" alt="">` : '';
 
     cancelNsReply('d', id);
     document.getElementById('newsCommentsList').innerHTML = nsThreadHTML(data.comments, 'd', id);
@@ -363,7 +407,7 @@ async function deleteNewsPost(id) {
         const res = await fetch('/admin/feed/post/' + id, {method: 'DELETE'});
         const data = await res.json().catch(() => ({}));
         if (!res.ok) { alert(data.error || t('The post could not be deleted.')); return; }
-    } catch (e) { alert('The post could not be deleted.'); return; }
+    } catch (e) { alert(t('The post could not be deleted.')); return; }
     loadNaPosts();
 }
 

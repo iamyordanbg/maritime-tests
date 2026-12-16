@@ -26,4 +26,4 @@ def test_deck_and_engine_rows_show_level_in_blue_with_tonnage(db, admin_user, ap
     assert 'Operational Level</span> | <span class="text-blue-400 font-medium tt-tonnage">Up to 500 GT' in eng
     assert 'tt-tonnage">N/A<' in none                                   # няма тонаж -> честно N/A, не измислена стойност
     assert all('text-amber-400 font-medium' not in r for r in (deck, eng, none))   # жълтото е само за „има проблем“
-    assert 'fa-bolt text-xs text-blue-400' in html and 'fa-bolt text-xs text-amber-400' not in html
+    assert 'fa-bolt text-[14px] text-blue-400' in html and 'fa-bolt text-[14px] text-amber-400' not in html

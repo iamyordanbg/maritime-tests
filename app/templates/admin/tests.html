@@ -28,14 +28,14 @@
             <div class="flex justify-between items-center adm-wrap">
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-database text-sm text-[#4CC9F0]"></i>
-                    <h4 class="text-[11px] font-bold text-white tracking-wide uppercase opacity-90">Management of exam questions by category</h4>
+                    <h4 class="text-[14px] font-bold text-white tracking-wide uppercase opacity-90">Management of exam questions by category</h4>
                 </div>
                 <div class="flex items-center gap-3">
                     <div class="relative flex items-center h-[26px]">
                         <input type="text" id="searchInput" placeholder="Search specific question..."
-                            class="bg-[#1C2541] border border-slate-700/60 rounded-l-lg text-[10px] text-white px-2.5 h-full w-48 placeholder-slate-500 focus:outline-none focus:border-[#4CC9F0] transition">
-                        <button id="tt-search-btn" class="bg-[#3A506B] hover:bg-[#3A506B]/80 text-white font-black px-3 rounded-r-lg text-[10px] transition flex items-center gap-1 h-full uppercase tracking-wider shadow-md border-y border-r border-slate-700/60 shrink-0">
-                            <i class="fa-solid fa-magnifying-glass text-[10px] text-slate-300"></i> Find
+                            class="bg-[#1C2541] border border-slate-700/60 rounded-l-lg text-[14px] text-white px-2.5 h-full w-48 placeholder-slate-500 focus:outline-none focus:border-[#4CC9F0] transition">
+                        <button id="tt-search-btn" class="bg-[#3A506B] hover:bg-[#3A506B]/80 text-white font-black px-3 rounded-r-lg text-[14px] transition flex items-center gap-1 h-full uppercase tracking-wider shadow-md border-y border-r border-slate-700/60 shrink-0">
+                            <i class="fa-solid fa-magnifying-glass text-[14px] text-slate-300"></i> Find
                         </button>
                     </div>
                 </div>
@@ -48,33 +48,33 @@
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-4 space-y-3">
                     <div class="flex justify-between items-center pb-2 border-b border-slate-700/30">
                         <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 bg-white/10 text-white border border-white/20 rounded-lg flex items-center justify-center text-xs">
+                            <div class="w-7 h-7 bg-white/10 text-white border border-white/20 rounded-lg flex items-center justify-center text-[14px]">
                                 <i class="fa-solid fa-compass"></i>
                             </div>
-                            <h5 class="text-xs font-black text-white uppercase tracking-wider">DECK</h5>
+                            <h5 class="text-[14px] font-black text-white uppercase tracking-wider">DECK</h5>
                         </div>
-                        <button class="tt-upload-btn bg-[#06D6A0] hover:bg-[#05b88a] text-[#0B132B] font-black py-1 px-2 rounded-md text-[9px] transition flex items-center gap-1 shadow-sm uppercase tracking-wider h-[24px]" data-cat="deck">
-                            <i class="fa-solid fa-plus-circle text-[10px]"></i> Add
+                        <button class="tt-upload-btn bg-[#06D6A0] hover:bg-[#05b88a] text-[#0B132B] font-black py-1 px-2 rounded-md text-[14px] transition flex items-center gap-1 shadow-sm uppercase tracking-wider h-[24px]" data-cat="deck">
+                            <i class="fa-solid fa-plus-circle text-[14px]"></i> Add
                         </button>
                     </div>
                     <div class="space-y-2" id="deckList">
                         {% for test in deck_tests %}
                         <div class="bg-[#1C2541] border border-slate-700/30 rounded-lg p-2.5 flex justify-between items-start gap-2 hover:border-slate-600/40 transition test-row" id="test_row_{{ test.id }}" data-title="{{ test.title | lower }}">
                             <div class="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
-                                <i class="fa-solid fa-anchor text-xs text-blue-400 opacity-80"></i>
+                                <i class="fa-solid fa-anchor text-[14px] text-blue-400 opacity-80"></i>
                                 <div class="truncate">
                                     <p class="tt-title truncate" data-tip="{{ test.title }}">{{ test.title }}</p>
                                     <span class="tt-meta">{{ counters(card_counters[test.id]) }} | {{ level_tonnage(test, tonnages) }}</span>
                                 </div>
                             </div>
                             <div class="flex flex-wrap gap-1 shrink-0">
-                                <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}" class="bg-[#3A506B]/50 hover:bg-[#4E6E96] text-slate-200 text-[9px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider">
+                                <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}" class="bg-[#3A506B]/50 hover:bg-[#4E6E96] text-slate-200 text-[14px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider">
                                     <i class="fa-solid fa-graduation-cap text-cyan-400"></i> Test
                                 </a>
-                                <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}?shuffle=true" class="bg-[#3A506B]/50 hover:bg-[#4CC9F0] text-slate-200 text-[9px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider">
+                                <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}?shuffle=true" class="bg-[#3A506B]/50 hover:bg-[#4CC9F0] text-slate-200 text-[14px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider">
                                     <i class="fa-solid fa-shuffle text-[#4CC9F0]"></i> Mix
                                 </a>
-                                <a href="{{ url_for('test_taking.simulator', test_id=test.id) }}" class="bg-emerald-500/10 hover:bg-emerald-600 text-emerald-400 hover:text-white text-[9px] font-bold py-1 px-2 rounded-md border border-emerald-500/20 transition flex items-center gap-1 uppercase tracking-wider">
+                                <a href="{{ url_for('test_taking.simulator', test_id=test.id) }}" class="bg-emerald-500/10 hover:bg-emerald-600 text-emerald-400 hover:text-white text-[14px] font-bold py-1 px-2 rounded-md border border-emerald-500/20 transition flex items-center gap-1 uppercase tracking-wider">
                                     <i class="fa-solid fa-flag-checkered"></i> Sim
                                 </a>
                                 <span title="{% if test.is_demo %}Demo ON — active{% else %}Demo OFF{% endif %}"
@@ -82,22 +82,22 @@
                                     ★ Demo
                                 </span>
                                 {% if mistakes_ready and mistakes_ready[test.id] %}
-                                <a href="{{ url_for('test_taking.test_mistakes', test_id=test.id) }}" class="bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white text-[9px] font-bold py-1 px-2 rounded-md border border-rose-500/20 transition flex items-center gap-1 uppercase tracking-wider">
+                                <a href="{{ url_for('test_taking.test_mistakes', test_id=test.id) }}" class="bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white text-[14px] font-bold py-1 px-2 rounded-md border border-rose-500/20 transition flex items-center gap-1 uppercase tracking-wider">
                                     <i class="fa-solid fa-circle-xmark"></i> Error
                                 </a>
                                 {% else %}
-                                <span class="bg-slate-700/20 text-slate-600 text-[9px] font-bold py-1 px-2 rounded-md border border-slate-700/20 flex items-center gap-1 uppercase tracking-wider" title="Resolve at least 2 tests">
+                                <span class="bg-slate-700/20 text-slate-600 text-[14px] font-bold py-1 px-2 rounded-md border border-slate-700/20 flex items-center gap-1 uppercase tracking-wider" title="Resolve at least 2 tests">
                                     <i class="fa-solid fa-circle-xmark"></i> Error
                                 </span>
                                 {% endif %}
-                                <button class="tt-edit-btn bg-[#3A506B]/50 hover:bg-amber-600 text-slate-200 hover:text-white text-[9px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider" data-testid="{{ test.id }}" data-title="{{ test.title }}">
+                                <button class="tt-edit-btn bg-[#3A506B]/50 hover:bg-amber-600 text-slate-200 hover:text-white text-[14px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider" data-testid="{{ test.id }}" data-title="{{ test.title }}">
                                     <i class="fa-solid fa-pen-to-square text-amber-400"></i> Edit
                                 </button>
 
                             </div>
                         </div>
                         {% else %}
-                        <p class="text-slate-500 text-[10px] text-center py-4">No tests added</p>
+                        <p class="text-slate-500 text-[14px] text-center py-4">No tests added</p>
                         {% endfor %}
                     </div>
                 </div>
@@ -106,33 +106,33 @@
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-4 space-y-3">
                     <div class="flex justify-between items-center pb-2 border-b border-slate-700/30">
                         <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 bg-white/10 text-white border border-white/20 rounded-lg flex items-center justify-center text-xs">
+                            <div class="w-7 h-7 bg-white/10 text-white border border-white/20 rounded-lg flex items-center justify-center text-[14px]">
                                 <i class="fa-solid fa-gears"></i>
                             </div>
-                            <h5 class="text-xs font-black text-white uppercase tracking-wider">ENGINE</h5>
+                            <h5 class="text-[14px] font-black text-white uppercase tracking-wider">ENGINE</h5>
                         </div>
-                        <button class="tt-upload-btn bg-[#06D6A0] hover:bg-[#05b88a] text-[#0B132B] font-black py-1 px-2 rounded-md text-[9px] transition flex items-center gap-1 shadow-sm uppercase tracking-wider h-[24px]" data-cat="engine">
-                            <i class="fa-solid fa-plus-circle text-[10px]"></i> Add
+                        <button class="tt-upload-btn bg-[#06D6A0] hover:bg-[#05b88a] text-[#0B132B] font-black py-1 px-2 rounded-md text-[14px] transition flex items-center gap-1 shadow-sm uppercase tracking-wider h-[24px]" data-cat="engine">
+                            <i class="fa-solid fa-plus-circle text-[14px]"></i> Add
                         </button>
                     </div>
                     <div class="space-y-2" id="engineList">
                         {% for test in engine_tests %}
                         <div class="bg-[#1C2541] border border-slate-700/30 rounded-lg p-2.5 flex justify-between items-start gap-2 hover:border-slate-600/40 transition test-row" id="test_row_{{ test.id }}" data-title="{{ test.title | lower }}">
                             <div class="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
-                                <i class="fa-solid fa-bolt text-xs text-blue-400 opacity-80"></i>
+                                <i class="fa-solid fa-bolt text-[14px] text-blue-400 opacity-80"></i>
                                 <div class="truncate">
                                     <p class="tt-title truncate" data-tip="{{ test.title }}">{{ test.title }}</p>
                                     <span class="tt-meta">{{ counters(card_counters[test.id]) }} | {{ level_tonnage(test, tonnages) }}</span>
                                 </div>
                             </div>
                             <div class="flex flex-wrap gap-1 shrink-0">
-                                <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}" class="bg-[#3A506B]/50 hover:bg-[#4E6E96] text-slate-200 text-[9px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider">
+                                <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}" class="bg-[#3A506B]/50 hover:bg-[#4E6E96] text-slate-200 text-[14px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider">
                                     <i class="fa-solid fa-graduation-cap text-cyan-400"></i> Test
                                 </a>
-                                <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}?shuffle=true" class="bg-[#3A506B]/50 hover:bg-[#4CC9F0] text-slate-200 text-[9px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider">
+                                <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}?shuffle=true" class="bg-[#3A506B]/50 hover:bg-[#4CC9F0] text-slate-200 text-[14px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider">
                                     <i class="fa-solid fa-shuffle text-[#4CC9F0]"></i> Mix
                                 </a>
-                                <a href="{{ url_for('test_taking.simulator', test_id=test.id) }}" class="bg-emerald-500/10 hover:bg-emerald-600 text-emerald-400 hover:text-white text-[9px] font-bold py-1 px-2 rounded-md border border-emerald-500/20 transition flex items-center gap-1 uppercase tracking-wider">
+                                <a href="{{ url_for('test_taking.simulator', test_id=test.id) }}" class="bg-emerald-500/10 hover:bg-emerald-600 text-emerald-400 hover:text-white text-[14px] font-bold py-1 px-2 rounded-md border border-emerald-500/20 transition flex items-center gap-1 uppercase tracking-wider">
                                     <i class="fa-solid fa-flag-checkered"></i> Sim
                                 </a>
                                 <span title="{% if test.is_demo %}Demo ON — active{% else %}Demo OFF{% endif %}"
@@ -140,22 +140,22 @@
                                     ★ Demo
                                 </span>
                                 {% if mistakes_ready and mistakes_ready[test.id] %}
-                                <a href="{{ url_for('test_taking.test_mistakes', test_id=test.id) }}" class="bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white text-[9px] font-bold py-1 px-2 rounded-md border border-rose-500/20 transition flex items-center gap-1 uppercase tracking-wider">
+                                <a href="{{ url_for('test_taking.test_mistakes', test_id=test.id) }}" class="bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white text-[14px] font-bold py-1 px-2 rounded-md border border-rose-500/20 transition flex items-center gap-1 uppercase tracking-wider">
                                     <i class="fa-solid fa-circle-xmark"></i> Error
                                 </a>
                                 {% else %}
-                                <span class="bg-slate-700/20 text-slate-600 text-[9px] font-bold py-1 px-2 rounded-md border border-slate-700/20 flex items-center gap-1 uppercase tracking-wider" title="Resolve at least 2 tests">
+                                <span class="bg-slate-700/20 text-slate-600 text-[14px] font-bold py-1 px-2 rounded-md border border-slate-700/20 flex items-center gap-1 uppercase tracking-wider" title="Resolve at least 2 tests">
                                     <i class="fa-solid fa-circle-xmark"></i> Error
                                 </span>
                                 {% endif %}
-                                <button class="tt-edit-btn bg-[#3A506B]/50 hover:bg-amber-600 text-slate-200 hover:text-white text-[9px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider" data-testid="{{ test.id }}" data-title="{{ test.title }}">
+                                <button class="tt-edit-btn bg-[#3A506B]/50 hover:bg-amber-600 text-slate-200 hover:text-white text-[14px] font-bold py-1 px-2 rounded-md border border-slate-600/30 transition flex items-center gap-1 uppercase tracking-wider" data-testid="{{ test.id }}" data-title="{{ test.title }}">
                                     <i class="fa-solid fa-pen-to-square text-amber-400"></i> Edit
                                 </button>
 
                             </div>
                         </div>
                         {% else %}
-                        <p class="text-slate-500 text-[10px] text-center py-4">No tests added</p>
+                        <p class="text-slate-500 text-[14px] text-center py-4">No tests added</p>
                         {% endfor %}
                     </div>
                 </div>
@@ -163,8 +163,8 @@
             </div>
 
             <div class="flex justify-end pt-1">
-                <button class="bg-[#1C2541] hover:bg-[#3A506B]/40 text-slate-300 hover:text-white text-[9px] font-bold py-1 px-3 rounded-md border border-slate-700/80 transition flex items-center gap-1.5 shadow-sm uppercase tracking-wider">
-                    Load more tests <i class="fa-solid fa-chevron-down text-[8px] text-[#4CC9F0]"></i>
+                <button class="bg-[#1C2541] hover:bg-[#3A506B]/40 text-slate-300 hover:text-white text-[14px] font-bold py-1 px-3 rounded-md border border-slate-700/80 transition flex items-center gap-1.5 shadow-sm uppercase tracking-wider">
+                    Load more tests <i class="fa-solid fa-chevron-down text-[14px] text-[#4CC9F0]"></i>
                 </button>
             </div>
 
@@ -181,7 +181,7 @@
         <div class="flex justify-between items-center border-b border-slate-700/40 pb-2.5">
             <div class="flex items-center gap-2">
                 <i class="fa-solid fa-file-excel text-emerald-400 text-sm"></i>
-                <h5 class="text-xs font-bold text-white uppercase tracking-wider">Import questions from Excel</h5>
+                <h5 class="text-[14px] font-bold text-white uppercase tracking-wider">Import questions from Excel</h5>
             </div>
             <button id="tt-upload-close-x" class="text-slate-400 hover:text-white transition text-sm">
                 <i class="fa-solid fa-xmark"></i>
@@ -193,12 +193,12 @@
             The system scans cells deeply. Any answer with a color <strong class="text-white">different from standard black text</strong>, becomes automatically correct.
         </div>
 
-        <div class="grid grid-cols-2 gap-2 text-[10px]">
+        <div class="grid grid-cols-2 gap-2 text-[14px]">
             <div>
                 <label class="text-slate-400 block mb-1">Subcategory name:</label>
                 <input type="text" id="uploadTitle" placeholder="e.g. COLREG exam"
                     class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-[#34d399]">
-                <div id="titleDupNote" class="hidden mt-1 text-[10px] text-amber-400">
+                <div id="titleDupNote" class="hidden mt-1 text-[14px] text-amber-400">
                     <i class="fa-solid fa-triangle-exclamation"></i> <span id="titleDupText"></span>
                 </div>
             </div>
@@ -213,7 +213,7 @@
                 </select>
             </div>
         </div>
-        <div class="text-[10px]">
+        <div class="text-[14px]">
             <label class="text-slate-400 block mb-1">Tonnage:</label>
             <select id="uploadTonnage" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-[#34d399]">
                 <option value="" selected disabled>Choose tonnage…</option>
@@ -221,7 +221,7 @@
             </select>
         </div>
 
-        <div class="text-[10px]">
+        <div class="text-[14px]">
             <label class="text-slate-400 block mb-1">Administration:</label>
             <select id="uploadAdministration" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-[#34d399]">
                 {% for code, label in administrations.items() %}<option value="{{ code }}"{% if loop.first %} selected{% endif %}>{{ code }} — {{ label }}</option>{% endfor %}
@@ -234,16 +234,16 @@
             class="border-2 border-dashed border-slate-600/60 hover:border-[#34d399]/60 bg-[#0B132B]/40 rounded-xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center group select-none">
             <input type="file" id="fileInput" accept=".xlsx,.xls,.pdf" class="hidden">
             <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 group-hover:text-[#34d399] mb-2 transition"></i>
-            <p class="text-[11px] text-white font-semibold">Drag and drop Excel file here</p>
-            <p class="text-[9px] text-slate-500 mt-0.5">or click to select file (.xls / .xlsx / .pdf)</p>
+            <p class="text-[14px] text-white font-semibold">Drag and drop Excel file here</p>
+            <p class="text-[14px] text-slate-500 mt-0.5">or click to select file (.xls / .xlsx / .pdf)</p>
         </div>
 
-        <div id="fileInfo" class="hidden bg-[#3A506B]/20 border border-slate-600/30 rounded-lg p-2 flex items-center justify-between text-[10px]">
+        <div id="fileInfo" class="hidden bg-[#3A506B]/20 border border-slate-600/30 rounded-lg p-2 flex items-center justify-between text-[14px]">
             <div class="flex items-center gap-2 text-slate-200">
                 <i class="fa-solid fa-file-excel text-emerald-400"></i>
                 <span id="fileName" class="font-medium truncate max-w-[280px]"></span>
             </div>
-            <span class="text-emerald-400 font-bold uppercase text-[8px] bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20">Ready</span>
+            <span class="text-emerald-400 font-bold uppercase text-[14px] bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20">Ready</span>
         </div>
 
         <div id="fileCount" class="tt-filecount hidden">
@@ -263,15 +263,15 @@
 
         <div id="uploadProgress" class="hidden">
             <div class="flex items-center gap-2 mb-1.5">
-                <i class="fa-solid fa-spinner fa-spin text-[#34d399] text-xs"></i>
-                <span class="text-[10px] text-slate-300">Parsing and color detection...</span>
+                <i class="fa-solid fa-spinner fa-spin text-[#34d399] text-[14px]"></i>
+                <span class="text-[14px] text-slate-300">Parsing and color detection...</span>
             </div>
             <div class="w-full bg-[#0B132B] rounded-full h-1.5">
                 <div class="bg-[#34d399] h-1.5 rounded-full animate-pulse w-full"></div>
             </div>
         </div>
 
-        <div class="flex justify-end gap-2 text-[10px] pt-1">
+        <div class="flex justify-end gap-2 text-[14px] pt-1">
             <button id="tt-upload-cancel-btn" class="bg-[#3A506B]/30 hover:bg-[#3A506B]/50 text-slate-300 font-bold py-1.5 px-3 rounded transition uppercase tracking-wider">Cancel</button>
             <button id="submitBtn" class="bg-[#34d399] hover:bg-[#1fa77a] text-white font-bold py-1.5 px-4 rounded transition uppercase tracking-wider shadow-md">
                 <i class="fa-solid fa-upload mr-1"></i> Import

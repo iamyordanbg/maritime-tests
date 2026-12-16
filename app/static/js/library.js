@@ -16,8 +16,11 @@ function closeAwaitingTestPopup() {
 // потребителят виждаше 'Higher plan needed' попъпа да "проблясва" за момент
 // при връщане назад от плановата страница. Скриваме ги веднага - огледално
 // на вече установения pattern в base.js за login/register/forgot модалите.
-window.addEventListener('pageshow', function() {
-  ['upgradeOverlay', 'overlay', 'goldSecondOverlay', 'confirmSelectOverlay', 'awaitingTestOverlay'].forEach(function(id) {
+window.addEventListener('pageshow', function(e) {
+  // Only a bfcache restore is cleaned: on a normal load this handler ran right AFTER the "1 more test" popup was opened
+  // (DOMContentLoaded) and closed it again within a fraction of a second.
+  if (!e.persisted) return;
+  ['upgradeOverlay', 'overlay', 'goldSecondOverlay', 'confirmSelectOverlay', 'awaitingTestOverlay', 'activeTestModal'].forEach(function(id) {
     var el = document.getElementById(id);
     // Само нулираме inline display (не го задаваме на 'none'), защото
     // 'pageshow' се изпълнява и при НОРМАЛНО зареждане - inline
@@ -30,7 +33,7 @@ window.addEventListener('pageshow', function() {
 
 if (GOLD_ACTIVATION && GOLD_ACTIVATION.first_test_id) {
   document.addEventListener('DOMContentLoaded', function() {
-    showGoldSecondPrompt(GOLD_ACTIVATION.first_test_title);
+    showGoldSecondPrompt(GOLD_ACTIVATION.first_test_title, GOLD_ACTIVATION.picks_left);
   });
 }
 
@@ -56,20 +59,23 @@ var ENGINE_RATINGS = [
   {id:'er1',label:'Oiler · Motorman · Wiper',stripes:0,level:'rating_engine'}
 ];
 
+// A translated text placed inside a single-quoted argument of an inline handler string.
+function libArg(text) { return String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
 function buildLibDD(tid, simLabel) {
   // The dropdown of a Free-plan card: Test / Mix / Mistakes are for paid plans (dimmed), the Simulator opens the normal simulator
   // of the selected test (1 per day); when today's simulator is already used a small inline toast explains it instead of a page that sends the user back.
   var rows = '';
-  rows += '<div class="lib-dml dim"><span class="lib-dmi">📝</span><div><p class="lib-dmt">Test</p><p class="lib-dms">All questions in order</p></div></div>';
-  rows += '<div class="lib-dml dim"><span class="lib-dmi">🔀</span><div><p class="lib-dmt">Mix</p><p class="lib-dms">Questions shuffled</p></div></div>';
-  rows += '<div class="lib-dml dim"><span class="lib-dmi">❌</span><div><p class="lib-dmt">Mistakes</p><p class="lib-dms">Only questions you got wrong</p></div></div>';
+  rows += '<div class="lib-dml dim"><span class="lib-dmi">📝</span><div><p class="lib-dmt">' + t('Test') + '</p><p class="lib-dms">' + t('All questions in order') + '</p></div></div>';
+  rows += '<div class="lib-dml dim"><span class="lib-dmi">🔀</span><div><p class="lib-dmt">' + t('Mix') + '</p><p class="lib-dms">' + t('Questions shuffled') + '</p></div></div>';
+  rows += '<div class="lib-dml dim"><span class="lib-dmi">❌</span><div><p class="lib-dmt">' + t('Mistakes') + '</p><p class="lib-dms">' + t('Only questions you got wrong') + '</p></div></div>';
   var simLimitReached = LIB.simulator_available_today === false;
   rows += simLimitReached
-    ? '<div class="lib-dml lib-ddm-simulator" onclick="showLibInlineToast(event,\'Daily Limit Reached\',\'Your Free plan allows 1 simulator test per day. Please try again tomorrow.\')"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+simLabel+'</p></div></div>'
-    : '<a href="/test/'+tid+'/simulator" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">Simulator</p><p class="lib-dms">'+simLabel+'</p></div></a>';
+    ? '<div class="lib-dml lib-ddm-simulator" onclick="showLibInlineToast(event,\'' + libArg(t('Daily Limit Reached')) + '\',\'' + libArg(t('Your Free plan allows 1 simulator test per day. Please try again tomorrow.')) + '\')"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">' + t('Simulator') + '</p><p class="lib-dms">'+simLabel+'</p></div></div>'
+    : '<a href="/test/'+tid+'/simulator" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">' + t('Simulator') + '</p><p class="lib-dms">'+simLabel+'</p></div></a>';
 
   return '<div class="ddm lib-ddm">'
-    + '<div class="lib-ddm-header"><p class="lib-ddm-header-title">Choose Mode</p></div>'
+    + '<div class="lib-ddm-header"><p class="lib-ddm-header-title">' + t('Choose Mode') + '</p></div>'
     + rows + '</div>';
 }
 
@@ -90,8 +96,9 @@ function renderCard(t){
     var pbadge = sel ? '<span class="lib-badge lib-badge--selected">✓ SELECTED</span>' : '';
     var pCardClass = sel ? 'lib-card--selected' : 'lib-card--premium';
     var pBtn;
-    if (sel && !LIB.awaiting_selection) {
-      pBtn = '<button onclick="window.location.href=DASHBOARD_URL" class="lib-btn lib-btn--load">Load</button>';
+    if (sel) {
+      // The test is already active in the user's current access: ask whether to load it into the code too or just open it where it is.
+      pBtn = '<button onclick="openActiveTestPopup('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">Load</button>';
     } else {
       pBtn = '<button onclick="selectLibraryTest('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">Load</button>';
     }
@@ -128,7 +135,7 @@ function renderCard(t){
           : 'lib-card--premium';
     var pBtn;
     if (pLocked) {
-      pBtn = '<button onclick="openUpgradePopup(\'This test is not included in your current plan. Choose a suitable plan to unlock it.\')" class="lib-btn lib-btn--locked">Load</button>';
+      pBtn = '<button onclick="openUpgradePopup(\'' + libArg(window.t('This test is not included in your current plan. Choose a suitable plan to unlock it.')) + '\')" class="lib-btn lib-btn--locked">Load</button>';
     } else if (sel) {
       // Тестът е вече зареден в плана - Библиотеката е само информативна, без повторен избор.
       pBtn = '<button onclick="window.location.href=DASHBOARD_URL" class="lib-btn lib-btn--load">Loaded</button>';
@@ -176,7 +183,7 @@ function renderCard(t){
     // после да научи от Simulator опцията.
     var simLimitReachedForCard = sel && LIB.simulator_available_today === false;
     if (simLimitReachedForCard) {
-      btn = '<button onclick="showLibInlineToast(event,\'Daily Limit Reached\',\'Your Free plan allows 1 simulator test per day. If you want full access, please choose a suitable plan for your needs.\')" class="lib-btn lib-btn--load">'
+      btn = '<button onclick="showLibInlineToast(event,\'' + libArg(window.t('Daily Limit Reached')) + '\',\'' + libArg(window.t('Your Free plan allows 1 simulator test per day. If you want full access, please choose a suitable plan for your needs.')) + '\')" class="lib-btn lib-btn--load">'
         + label + '</button>';
     } else {
       btn = '<div class="lib-dd-wrap">'
@@ -311,20 +318,47 @@ function confirmSelectTest(){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if (d.gold_prompt_second) {
-        showGoldSecondPrompt(d.first_test_title);
+        showGoldSecondPrompt(d.first_test_title, d.picks_left);
       } else if (d.success) {
         window.location.href = DASHBOARD_URL;
       } else {
-        alert(d.message || 'Could not select the test.');
+        alert(d.message || t('Could not select the test.'));
       }
     })
-    .catch(function(){ alert('Could not select the test.'); });
+    .catch(function(){ alert(t('Could not select the test.')); });
 }
 
-function showGoldSecondPrompt(firstTitle){
+var activeTestId = null;
+function openActiveTestPopup(id, title){
+  activeTestId = id;
+  document.getElementById('activeTestName').textContent = title;
+  document.getElementById('activeTestModal').classList.add('show');
+}
+function closeActiveTestPopup(){
+  document.getElementById('activeTestModal').classList.remove('show');
+}
+function loadActiveTestIntoPromo(){
+  if (activeTestId === null) return;
+  var overlay = document.getElementById('confirmSelectOverlay');
+  overlay.dataset.testId = activeTestId;
+  closeActiveTestPopup();
+  confirmSelectTest();      // the same request as a normal pick: the test becomes a test of the promo code
+}
+function openActiveTestInPlan(){
+  window.location.href = DASHBOARD_URL;
+}
+
+// The "more tests to choose" popup stays until its button is pressed, or closes by itself after 7 seconds without action.
+var GOLD_SECOND_AUTO_CLOSE_MS = 7000;
+var _goldSecondTimer = null;
+function showGoldSecondPrompt(firstTitle, picksLeft){
+  if (picksLeft) document.getElementById('goldSecondText').textContent = t('Tests left to choose: {n}').replace('{n}', picksLeft);   // the real number of tests the code still allows
   document.getElementById('goldSecondOverlay').classList.add('show');
+  clearTimeout(_goldSecondTimer);
+  _goldSecondTimer = setTimeout(closeGoldSecondPrompt, GOLD_SECOND_AUTO_CLOSE_MS);
 }
 function closeGoldSecondPrompt(){
+  clearTimeout(_goldSecondTimer);
   document.getElementById('goldSecondOverlay').classList.remove('show');
 }
 
@@ -356,7 +390,7 @@ function confirmSelect(){
     if (d.gold_prompt_second) {
       closeModal();
       btn.disabled=false; btn.textContent=t('Next');
-      showGoldSecondPrompt(d.first_test_title);
+      showGoldSecondPrompt(d.first_test_title, d.picks_left);
     } else if(d.success){ window.location.href=DASHBOARD_URL; }
     else{ btn.disabled=false; btn.textContent=t('Next'); alert(d.message||t('Error')); }
   })

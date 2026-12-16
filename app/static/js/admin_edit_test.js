@@ -85,7 +85,7 @@ async function saveAll() {
         if (info.level) document.getElementById('testLevel').value = info.level;
         if (data.success && info.success) {
             const t = document.createElement('div');
-            t.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-xl text-[11px] font-bold shadow-2xl border bg-emerald-500/20 border-emerald-500/40 text-emerald-300';
+            t.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-xl text-[14px] font-bold shadow-2xl border bg-emerald-500/20 border-emerald-500/40 text-emerald-300';
             t.textContent = '✓ Changes saved!' + (info.created_levels && info.created_levels.length ? ' Copy created for: ' + info.created_levels.join(', ') : '');
             document.body.appendChild(t);
             setTimeout(() => t.remove(), 3000);

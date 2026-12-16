@@ -64,7 +64,7 @@ def test_test_page_has_exact_title_meta_and_demo_button(client, seo_tests):
     assert f'<h1 class="seo-h1">{a.title}</h1>' in html
     assert '<meta name="description"' in html and 'rel="canonical"' in html and 'og:title' in html and 'application/ld+json' in html
     assert f'href="/demo?test={a.id}"' in html
-    assert '/positions/deck-master-over-500' in html and 'Captain / Master Mariner' in html
+    assert '/positions/deck-master-over-500' in html and 'Captain / Master' in html
 
 
 def test_test_page_wrong_slug_redirects_and_unknown_is_404(client, seo_tests):
@@ -80,6 +80,46 @@ def test_position_page(client, seo_tests):
     assert 'href="/demo?category=deck&amp;position=master&amp;tonnage=over_500"' in html or 'href="/demo?category=deck&position=master&tonnage=over_500"' in html
     assert client.get('/positions/deck-master-up-to-500').status_code == 404      # no tests there
     assert client.get('/positions/deck-nobody-over-500').status_code == 404
+
+
+def test_position_page_is_the_demo_card_in_bulgarian(client, seo_tests):
+    client.set_cookie('landing_lang', 'bg')
+    html = client.get('/positions/deck-master-over-500').get_data(as_text=True)
+    assert '<div class="rank-title">Капитан над 500 БТ</div>' in html and 'class="rank-card open seo-rank"' in html and html.count('class="stripe"') == 4 and 'class="epaulette"' in html
+    assert 'Captain · Management Level' in html and 'Тестове за Капитан' in html and 'Налични тестове' in html and '>Load<' in html
+    assert '<h1 class="seo-h1">Тестове за Капитан над 500 БТ</h1>' in html
+    assert 'Морска администрация' in html and 'Палубна команда · над 500 БТ · ' in html and '<html lang="bg"' in html
+
+
+def test_position_page_in_english_follows_the_language_cookie(client, seo_tests):
+    client.set_cookie('landing_lang', 'en')
+    html = client.get('/positions/deck-master-over-500').get_data(as_text=True)
+    assert 'Captain / Master exam tests' in html and 'Available tests' in html and '500 GT or more' in html
+    assert '<div class="rank-title">Captain / Master 500 GT or more</div>' in html
+    assert '<p class="seo-text seo-intro">Bulgarian Maritime Administration exam questions</p>' in html
+
+
+def test_position_texts_fit_search_result_limits():
+    for lang in ('bg', 'en'):
+        for cat in seo.POSITIONS:
+            for pid, name, _l in seo.POSITIONS[cat]:
+                for ton in seo.TONNAGE_LABELS_BG:
+                    t = seo.position_texts(lang, name, cat, ton, 12, pid)
+                    assert len(t['title']) <= 60 and len(t['description']) <= 155, (lang, name, ton, t['title'], len(t['description']))
+
+
+def test_card_data_follows_the_demo_js():
+    js = open('app/static/js/demo.js', encoding='utf-8').read()
+    for cat, const in (('deck', 'RANKS'), ('engine', 'ENGINE_RANKS')):
+        block = re.search(r'const %s = \[(.*?)\n\];' % const, js, re.S).group(1)
+        for pid, en, level, stripes in re.findall(r"\{id:'(\w+)',bg:'[^']*',en:'([^']*)',level:'([^']*)',stripes:(\d)", block):
+            assert seo.CARD[(cat, pid)] == (int(stripes), en + (' · ' + level if level else ''))
+
+
+def test_landing_footer_has_no_position_links(client, seo_tests):
+    for url in ('/', '/en'):
+        html = client.get(url).get_data(as_text=True)
+        assert 'f-positions' not in html and 'href="/positions/' not in html
 
 
 def test_private_pages_are_noindex_public_are_not_in_production(client, monkeypatch, seo_tests):
@@ -162,3 +202,21 @@ def test_pages_declare_real_icon_files_and_they_load(client):
         r = client.get(url)
         assert r.status_code == 200 and len(r.data) > 100
         assert 'noindex' not in r.headers.get('X-Robots-Tag', '')
+
+
+def test_every_position_has_a_bulgarian_name_and_titles_differ():
+    assert set(seo.POSITION_NAMES_BG) == set(seo.CARD)
+    for ton in seo.TONNAGE_LABELS_BG:
+        titles = [seo.position_texts('bg', n, c, ton, 3, p)['title'] for c in seo.POSITIONS for p, n, _l in seo.POSITIONS[c]]
+        assert len(titles) == len(set(titles))
+    assert seo.position_texts('bg', 'x', 'deck', 'up_to_500', 3, 'master')['title'].startswith('Тестове за Капитан до 500 БТ')
+
+
+def test_contact_popup_emails_copy_instead_of_opening_mail(client):
+    for url, copied in (('/', 'Копирано'), ('/en', 'Copied')):
+        html = client.get(url).get_data(as_text=True)
+        popup = html[html.index('id="contactModal"'):]
+        popup = popup[:popup.index('<!--', 20) if '<!--' in popup[20:] else len(popup)]
+        assert 'mailto:' not in popup
+        assert popup.count('class="ct-row ct-copy"') == 2 and f'data-copied="{copied}"' in popup
+        assert 'copyContactEmail' in popup

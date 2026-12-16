@@ -193,7 +193,7 @@ async function submitUpload(onlySheets) {
         if (existing) existing.remove();
         const note = document.createElement('div');
         note.id = 'duplicateNote';
-        note.className = 'mt-2 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 text-[11px] text-amber-300';
+        note.className = 'mt-2 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 text-[14px] text-amber-300';
         note.innerHTML = `⚠️ Test with name <b>"${checkTitle}"</b> already exists.<br>
             <div class="tt-dupnote-actions">
                 <button class="tt-dupnote-save" data-mode="continue" data-title="${checkData.title}">Save as "${checkData.title}"</button>
@@ -240,7 +240,7 @@ async function continueUpload(finalTitle, onlySheets) {
 
             const note = document.createElement('div');
             note.id = 'duplicateNote';
-            note.className = 'mt-2 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 text-[11px] text-amber-300';
+            note.className = 'mt-2 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 text-[14px] text-amber-300';
             note.innerHTML = `⚠️ Test with name <b>"${data.title}"</b> already exists.<br>
                 <div class="tt-dupnote-actions">
                     <button class="tt-dupnote-save" data-mode="force" data-title="${nextTitle}">Save as "${nextTitle}"</button>

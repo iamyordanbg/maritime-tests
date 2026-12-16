@@ -237,6 +237,7 @@ def migrate_db(app):
                     for col, sql in [
                         ('stripe_fee', 'ALTER TABLE payment ADD COLUMN stripe_fee FLOAT'),
                         ('net_amount', 'ALTER TABLE payment ADD COLUMN net_amount FLOAT'),
+                        ('promo_code', 'ALTER TABLE payment ADD COLUMN promo_code VARCHAR(50)'),
                     ]:
                         if col not in pay_cols:
                             try:
@@ -244,6 +245,16 @@ def migrate_db(app):
                                 conn.commit()
                             except Exception:
                                 pass
+
+            # Grant колони: админът изтрива активация (достъпът свършва, редът остава в историята)
+            for _tbl in ('gold_grant', 'promo_grant'):
+                if _tbl in inspector.get_table_names() and 'revoked_at' not in [c['name'] for c in inspector.get_columns(_tbl)]:
+                    with db.engine.connect() as conn:
+                        try:
+                            conn.execute(text(f'ALTER TABLE {_tbl} ADD COLUMN revoked_at TIMESTAMP'))
+                            conn.commit()
+                        except Exception:
+                            pass
 
             # PromoCode колони (Gold активация)
             if 'promo_code' in inspector.get_table_names():

@@ -9,6 +9,7 @@ from app.models.promo import PromoCode
 from app.services.email import send_otp_email, send_otp_async, send_verification_email, OTP_VALID_MINUTES
 from app.services.plans import PLANS, simulator_label
 from app.services.turnstile import verify_request as turnstile_ok
+from app.services.i18n import translate
 from app.services.session_guard import start_single_session
 from app.services.device_signals import note_ip_change
 import os
@@ -233,7 +234,7 @@ _reg_attempts = {}
 def register():
     if request.method == 'POST':
         if registration_gate.is_paused():
-            return jsonify({'success': False, 'message': registration_gate.MAINTENANCE_TEXT}), 403
+            return jsonify({'success': False, 'message': translate(registration_gate.MAINTENANCE_TEXT)}), 403
         if not turnstile_ok():
             flash('Anti-bot verification failed. Please try again.', 'error')
             return render_template('auth/register.html', recaptcha_site_key=RECAPTCHA_SITE_KEY)
@@ -385,7 +386,7 @@ def verify_otp():
                 return redirect(redirect_url)
 
             if registration_gate.is_paused():
-                flash(registration_gate.MAINTENANCE_TEXT, 'error')
+                flash(translate(registration_gate.MAINTENANCE_TEXT), 'error')
                 return redirect(url_for('auth.index', register=1))
 
             user = User(

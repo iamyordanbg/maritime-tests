@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, Response, abort, current_app
 
 from app.extensions import db
+from app.services.i18n import translate
 from app.models.user import User
 from app.models.test import Test
 from app.models.promo import PromoCode
@@ -76,6 +77,33 @@ def _get_valid_promo(code: str):
     return promo
 
 
+def paid_plan_block_message(user, now):
+    """A still valid Basic/Plus must not be overwritten by a Gold/promo activation (it would end the full access early in exchange for the
+    limited 2-test one). The one rule for every activation path (/activate and the Library). The text, or None when activation is allowed."""
+    if user.plan in ('basic', 'plus') and user.plan_expires_at and user.plan_expires_at > now:
+        return translate(
+            'You have an active {plan} plan with {days} days left. Activating a code now would end your current plan early. '
+            'Wait until your {plan} plan expires on {date}, or contact support and we will activate it manually.'
+        ).format(plan=user.plan.capitalize(), days=(user.plan_expires_at - now).days, date=user.plan_expires_at.strftime('%d.%m.%Y'))
+    return None
+
+
+def code_unpaid_message(user, promo):
+    """A code with a price is used only after it is paid through Stripe. The text, or None when the code is free or already paid."""
+    from app.services.promo_payment import needs_payment
+    if needs_payment(user, promo):
+        return translate('This code has a price. Pay it first, then the code can be used.')
+    return None
+
+
+def code_already_used_message(user, promo):
+    """Every code can be used by one account only once. The text, or None when this account has not used the code yet."""
+    from app.utils.grants import user_has_used_code
+    if user_has_used_code(user.id, promo.code):
+        return translate('You have already used this code. Each code can be used only once per account.')
+    return None
+
+
 @activate_bp.route('/activate')
 def activate_start():
     code = (request.args.get('code') or '').strip().upper()
@@ -101,6 +129,35 @@ def activate_start():
         if not current_user or current_user.email.strip().lower() != promo.restricted_email.strip().lower():
             flash('This code is reserved for a different email address.', 'error')
             return render_template('activate/enter_code.html')
+
+    current_user = User.query.get(session['user_id'])
+    used_msg = code_already_used_message(current_user, promo) if current_user else None
+    if used_msg:
+        flash(used_msg, 'error')
+        return render_template('activate/enter_code.html')
+
+    # A code with a price goes through Stripe first; the activation starts when the payment is confirmed (billing.success / webhook).
+    from app.services.promo_payment import needs_payment, create_code_checkout_session
+    if current_user and needs_payment(current_user, promo):
+        base = request.host_url.rstrip('/')
+        url = create_code_checkout_session(
+            current_user, promo,
+            f"{base}/billing/success?session_id={{CHECKOUT_SESSION_ID}}&plan=promo_code&code={code}",
+            f"{base}/activate")
+        if not url:
+            flash('Could not connect to Stripe. Please try again.', 'error')
+            return render_template('activate/enter_code.html')
+        return redirect(url)
+
+    # The grant is made now (empty: no test yet): a user who leaves before picking a test still has the code on the dashboard as an empty card.
+    from app.services.promo_activation import pending_code_grant, start_code_activation
+    blocked = paid_plan_block_message(current_user, datetime.utcnow()) if current_user else None
+    if blocked:
+        flash(blocked, 'error')
+        return render_template('activate/enter_code.html')
+    if current_user and not pending_code_grant(current_user.id, promo.code):
+        start_code_activation(current_user, promo)
+        db.session.commit()
 
     session[PROMO_SESSION_KEY] = {'code': code}
     return redirect(url_for('dashboard.library'))
@@ -301,15 +358,9 @@ def confirm():
 
         # НЕ позволяваме Gold активацията да презаписва мълчаливо все още валиден Basic/Plus —
         # това би унищожило пълния им достъп в замяна на ограничения 2-тестов Gold достъп.
-        if (user.plan in ('basic', 'plus') and user.plan_expires_at and user.plan_expires_at > now):
-            days_left = (user.plan_expires_at - now).days
-            flash(
-                f'You have an active {user.plan.capitalize()} plan with {days_left} days left. '
-                f'Activating a Gold code now would end your current plan early. '
-                f'Wait until your {user.plan.capitalize()} plan expires on {user.plan_expires_at.strftime("%d.%m.%Y")}, '
-                f'or contact support and we will activate it manually.',
-                'error'
-            )
+        blocked = paid_plan_block_message(user, now) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
+        if blocked:
+            flash(blocked, 'error')
             return redirect(url_for('activate.activate_start', code=flow.get('code')))
 
         # Всяка активация на Gold код е напълно автономна — свой собствен

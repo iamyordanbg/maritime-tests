@@ -70,15 +70,15 @@
           {% set no  = '<span style="color:#ef4444;font-size:16px;font-weight:700">✗</span>' %}
           {% set dash = '<span style="color:#cbd5e1">—</span>' %}
 
-          {{ row("fa-solid fa-tag",              "Price",         (plans.basic.price ~ " €"), (plans.plus.price ~ " €"), (plans.gold.price ~ " €"), false, false, "One-time cost of the subscription plan.") }}
-          {{ row("fa-regular fa-calendar",        "Access",       (plans.basic.days ~ " days"), (plans.plus.days ~ " days"), (plans.gold.valid_days_per_code ~ " days (per code)"), true, false, "Usage period after activating the subscription.") }}
-          {{ row("fa-solid fa-list-check",        "Tests",        (plans.basic.tests_quota ~ " / test"), (plans.plus.tests_quota ~ " / test"), (plans.gold.tests_quota ~ " / code"), false, false, "Number of available tests.") }}
-          {{ row("fa-solid fa-book",              "Topics",       "1 topic",        "1 topic",        "2 topics", true, false, "Choice of a specific topic to prepare for.") }}
-          {{ row("fa-solid fa-circle-exclamation","Mistakes",     yes,              yes,              yes,       false, true, "Mistakes made in your last 2 solved tests.") }}
-          {{ row("fa-solid fa-folder-open",       "All tests",    no,               yes,              yes,       true,  true, "All mistakes made since the start of your session.") }}
-          {{ row("fa-solid fa-graduation-cap",    "Functions",    "All",            "All",            "All", false, false, "The system offers 4 solving functions: Test, Mix (shuffled questions), Mistakes, and an Exam Simulator.") }}
-          {{ row("fa-solid fa-link",              "Validity",     "Immediately",    "Immediately",    "12 months", true, false, "Period for activating the subscription after payment.") }}
-          {{ row("fa-solid fa-ticket",            "Subscription", "1",              "1",              "10", true, false, "Number of subscriptions included in the plan.") }}
+          {{ row("fa-solid fa-tag",              _('Price'),         (plans.basic.price ~ " €"), (plans.plus.price ~ " €"), (plans.gold.price ~ " €"), false, false, _('One-time cost of the subscription plan.')) }}
+          {{ row("fa-regular fa-calendar",        _('Access'),       (_('{n} days')|replace('{n}', plans.basic.days)), (_('{n} days')|replace('{n}', plans.plus.days)), (_('{n} days (per code)')|replace('{n}', plans.gold.valid_days_per_code)), true, false, _('Usage period after activating the subscription.')) }}
+          {{ row("fa-solid fa-list-check",        _('Tests'),        (_('{n} / test')|replace('{n}', plans.basic.tests_quota)), (_('{n} / test')|replace('{n}', plans.plus.tests_quota)), (_('{n} / code')|replace('{n}', plans.gold.tests_quota)), false, false, _('Number of available tests.')) }}
+          {{ row("fa-solid fa-book",              _('Topics'),       _('1 topic'), _('1 topic'), _('2 topics'), true, false, _('Choice of a specific topic to prepare for.')) }}
+          {{ row("fa-solid fa-circle-exclamation",_('Mistakes'),     yes,              yes,              yes,       false, true, _('Mistakes made in your last 2 solved tests.')) }}
+          {{ row("fa-solid fa-folder-open",       _('All tests'),    no,               yes,              yes,       true,  true, _('All mistakes made since the start of your session.')) }}
+          {{ row("fa-solid fa-graduation-cap",    _('Functions'),    _('All'), _('All'), _('All'), false, false, _('The system offers 4 solving functions: Test, Mix (shuffled questions), Mistakes, and an Exam Simulator.')) }}
+          {{ row("fa-solid fa-link",              _('Validity'),     _('Immediately'), _('Immediately'), _('12 months'), true, false, _('Period for activating the subscription after payment.')) }}
+          {{ row("fa-solid fa-ticket",            _('Subscription'), "1",              "1",              "10", true, false, _('Number of subscriptions included in the plan.')) }}
 
           <!-- Buttons -->
           <tr>

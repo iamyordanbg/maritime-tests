@@ -20,18 +20,18 @@
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-users text-sm text-[#4CC9F0]"></i>
-                    <h4 class="text-[11px] font-bold text-white tracking-wide uppercase">Registered Sailors ({{ users|length }})</h4>
+                    <h4 class="text-[14px] font-bold text-white tracking-wide uppercase">Registered Sailors ({{ users|length }})</h4>
                 </div>
                 <form method="GET" class="flex-1 promo-search-form">
                     <div class="relative">
                         <input type="text" name="q" value="{{ search_q }}" placeholder="by email & ID" autocomplete="off"
-                            class="w-full border border-slate-700/60 rounded-full pl-4 pr-8 py-1.5 text-[11px] text-white focus:outline-none focus:border-[#4CC9F0] transition promo-search-input">
+                            class="w-full border border-slate-700/60 rounded-full pl-4 pr-8 py-1.5 text-[14px] text-white focus:outline-none focus:border-[#4CC9F0] transition promo-search-input">
                         <button type="submit" class="absolute text-slate-500 hover:text-[#4CC9F0] transition promo-search-btn">
-                            <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+                            <i class="fa-solid fa-magnifying-glass text-[14px]"></i>
                         </button>
                     </div>
                 </form>
-                <div class="flex gap-2 text-[9px] shrink-0">
+                <div class="flex gap-2 text-[14px] shrink-0">
                     <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-1 rounded font-bold">
                         Free: {{ users|length }}
                     </span>
@@ -39,7 +39,7 @@
             </div>
 
             {% if search_q %}
-            <div class="px-1 text-[10px] text-slate-400">
+            <div class="px-1 text-[14px] text-slate-400">
                 Showing results for "<span class="text-white font-semibold">{{ search_q }}</span>" ({{ users|length }} found)
                 <a href="{{ url_for('admin_users_mgmt.admin_users') }}" class="text-[#4CC9F0] ml-2">Clear ✕</a>
             </div>
@@ -48,7 +48,7 @@
             <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden adm-tscroll">
                 <table class="adm-cards w-full text-left" id="usersTable">
                     <thead>
-                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-700/50">
+                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[14px] font-bold uppercase tracking-wider border-b border-slate-700/50">
                             <th class="p-3 pl-4">Sailor</th>
                             <th class="p-3">Rank</th>
                             <th class="p-3">Promo code</th>
@@ -59,32 +59,32 @@
                             <th class="p-3 text-right pr-4">Action</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-700/30 text-[11px]" id="usersBody">
+                    <tbody class="divide-y divide-slate-700/30 text-[14px]" id="usersBody">
                         {% for user in users %}
                         <tr class="hover:bg-[#1C2541]/20 transition user-row" id="user_row_{{ user.id }}"
                             data-name="{{ user.name|lower }}" data-email="{{ user.email|lower }}">
                             <td class="p-3 pl-4">
                                 <div class="flex items-center gap-2">
-                                    <div class="w-7 h-7 bg-[#3A506B] rounded-full flex items-center justify-center text-[10px] font-black text-white shrink-0">
+                                    <div class="w-7 h-7 bg-[#3A506B] rounded-full flex items-center justify-center text-[14px] font-black text-white shrink-0">
                                         {{ user.name[0]|upper }}
                                     </div>
                                     <div>
                                         <p class="font-bold text-white">{{ user.name }}</p>
-                                        <p class="text-[9px] text-slate-500">{{ user.email }}</p>
+                                        <p class="text-[14px] text-slate-500">{{ user.email }}</p>
                                     </div>
                                 </div>
                             </td>
                             <td data-label="Rank" class="p-3 text-slate-300">{{ user.rank or '—' }}</td>
-                            <td data-label="Promo code" class="p-3 font-mono text-[#4CC9F0] text-[10px]">{{ user.promo_code or '—' }}</td>
+                            <td data-label="Promo code" class="p-3 font-mono text-[#4CC9F0] text-[14px]">{{ user.promo_code or '—' }}</td>
                             <td data-label="Tests" class="p-3 text-slate-300">{{ user.results|length }}</td>
                             <td data-label="Registered" class="p-3 text-slate-500">{{ user.created_at.strftime('%d.%m.%Y') }}</td>
                             <td data-label="Status" class="p-3">
                                 <div class="us-plans-wrap">
                                 {% for label in plan_labels.get(user.id, ['FREE']) %}
                                     {% if label == 'FREE' %}
-                                    <span class="bg-white/10 text-white border border-white/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">FREE</span>
+                                    <span class="bg-white/10 text-white border border-white/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">FREE</span>
                                     {% else %}
-                                    <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">{{ label }}</span>
+                                    <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">{{ label }}</span>
                                     {% endif %}
                                     {% if not loop.last %}<span class="us-plans-sep">/</span>{% endif %}
                                 {% endfor %}
@@ -92,7 +92,7 @@
                             </td>
                             <td data-label="Block" class="p-3">
                                 {% if not user.email_verified %}
-                                <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">Block</span>
+                                <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[14px] font-bold uppercase">Block</span>
                                 {% else %}
                                 <span class="us-verified-dash">—</span>
                                 {% endif %}
@@ -103,13 +103,13 @@
                                     {% if not user.is_admin %}
                                     <button class="us-delete-btn w-7 h-7 flex items-center justify-center rounded border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 transition"
                                         data-userid="{{ user.id }}" data-email="{{ user.email }}" title="Delete">
-                                        <i class="fa-solid fa-trash text-[10px] text-red-400"></i>
+                                        <i class="fa-solid fa-trash text-[14px] text-red-400"></i>
                                     </button>
                                     {% endif %}
                                     <!-- Block/Unblock -->
                                     <button class="us-toggle-btn w-7 h-7 flex items-center justify-center rounded border border-{% if user.email_verified %}rose{% else %}emerald{% endif %}-500/20 bg-{% if user.email_verified %}rose{% else %}emerald{% endif %}-500/10 hover:bg-{% if user.email_verified %}rose{% else %}emerald{% endif %}-500/30 transition"
                                         id="toggle_btn_{{ user.id }}" data-userid="{{ user.id }}" title="{% if user.email_verified %}Block{% else %}Unblock{% endif %}">
-                                        <i class="fa-solid fa-{% if user.email_verified %}ban{% else %}check{% endif %} text-[10px] text-{% if user.email_verified %}rose{% else %}emerald{% endif %}-400"></i>
+                                        <i class="fa-solid fa-{% if user.email_verified %}ban{% else %}check{% endif %} text-[14px] text-{% if user.email_verified %}rose{% else %}emerald{% endif %}-400"></i>
                                     </button>
                                     <!-- Съобщение - директно отваря СЪЩЕСТВУВАЩИЯ Support Center
                                          widget (вграден в admin_sidebar.html, достъпен и от
@@ -119,14 +119,14 @@
                                     {% if not user.is_admin %}
                                     <button class="us-support-btn w-7 h-7 flex items-center justify-center rounded border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 transition"
                                         data-userid="{{ user.id }}" data-email="{{ user.email }}" title="Message in Support Chat">
-                                        <i class="fa-solid fa-envelope text-[10px] text-blue-400"></i>
+                                        <i class="fa-solid fa-envelope text-[14px] text-blue-400"></i>
                                     </button>
                                     {% endif %}
                                     <!-- Details -->
                                     <div class="relative us-eyemenu-wrap">
                                         <button class="us-eyemenu-btn w-7 h-7 flex items-center justify-center rounded border border-slate-600/40 bg-[#3A506B]/50 hover:bg-[#3A506B] transition"
                                             data-userid="{{ user.id }}" title="Details">
-                                            <i class="fa-solid fa-eye text-[10px] text-cyan-400"></i>
+                                            <i class="fa-solid fa-eye text-[14px] text-cyan-400"></i>
                                         </button>
                                         <div id="eyeMenu_{{ user.id }}" class="hidden us-eyemenu">
                                             <a href="#" class="us-eyemenu-link us-billing-link" data-userid="{{ user.id }}" data-email="{{ user.email }}">
@@ -147,7 +147,7 @@
                             </td>
                         </tr>
                         {% else %}
-                        <tr><td colspan="7" class="p-8 text-center text-slate-500 text-[11px]">
+                        <tr><td colspan="7" class="p-8 text-center text-slate-500 text-[14px]">
                             <i class="fa-solid fa-users-slash text-2xl mb-2 block opacity-30"></i>
                             No registered sailors
                         </td></tr>

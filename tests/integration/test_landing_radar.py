@@ -1,5 +1,6 @@
 """Landing: радар + телефон с изглед от дашборда и слоган между „How it works“ и плановете."""
 import pathlib
+import re
 import shutil
 import subprocess
 
@@ -213,7 +214,7 @@ def test_contact_is_a_standard_popup_without_the_support_center_note(client):
     assert 'class="auth-overlay"' in html.split('id="contactModal"')[1][:80] or 'auth-overlay' in html.split('id="contactModal"')[1][:80]
     assert 'auth-panel narrow center' in box and 'dn-icon' in box
     assert 'info@maradtest.com' in box and 'support@maradtest.com' in box and 'До 24 часа' in box
-    assert 'Support Center' not in box and box.count('mailto:support@maradtest.com') == 1
+    assert 'Support Center' not in box and 'mailto:' not in box and box.count('data-email="support@maradtest.com"') == 1
     assert html.count('"openContactModal"') == 3 and '"openLegalModal","contact"' not in html
     assert client.get('/contact').status_code == 404
 
@@ -261,20 +262,23 @@ def test_landing_is_bulgarian_and_carries_the_search_keywords(client):
     html = client.get('/').get_data(as_text=True)
     assert '<html lang="bg">' in html
     title = html.split('<title>')[1].split('</title>')[0]
-    assert 'Тестове за степен Морска администрация' in title and 'Марад тест' in title
+    assert title.strip() == 'Тестове за изпити пред Морска администрация'
     h1 = html.split('<h1>')[1].split('</h1>')[0]
-    assert 'Тестове за степен Морска администрация' in h1
+    assert 'Тестове за изпити пред Морска администрация' in h1 and 'за палуба и машина' in h1
+    assert 'правоспособност на море' in html.split('class="faq-intro"')[1].split('</p>')[0]
     hero = html.split('class="hero-sub"')[1].split('</p>')[0]
-    assert 'тестове ма' in hero.lower() and 'тестове Морска администрация' in hero and 'Марад тест' in hero
-    assert 'name="description"' in html and 'Тестове МА' in html.split('name="description"')[1][:300]
+    assert hero.lstrip('>').startswith('Тестове за степени с въпроси от Морска администрация:') and 'тестове МА' not in hero and 'Самоподготовка' not in hero
+    en_hero = client.get('/en').get_data(as_text=True).split('class="hero-sub"')[1].split('</p>')[0]
+    assert en_hero.lstrip('>').startswith('Tests by grade with questions from the Bulgarian Maritime Administration:') and 'Self-study' not in en_hero
+    assert 'name="description"' in html and 'Тестове за степен и тестови въпроси за правоспособност на море' in html.split('name="description"')[1][:300]
 
 
 def test_english_landing_is_kept_at_en_with_a_language_switch(client):
     bg = client.get('/').get_data(as_text=True)
     en = client.get('/en').get_data(as_text=True)
     assert '<html lang="en">' in en and '<html lang="bg">' in bg
-    assert 'Maritime Exam Preparation Tests' in en and 'Prepare for your exam' in en and 'Как работи' not in en
-    assert 'Тестове за степен Морска администрация' not in en.split('<body')[1]
+    assert 'Bulgarian Maritime Administration Exam Tests' in en and 'Tests for Bulgarian Maritime Administration exams' in en and 'Как работи' not in en
+    assert 'Тестове за изпити пред Морска администрация' not in en.split('<body')[1] and 'faq-intro' in en and 'В Марад тест решаваш' not in en
     assert 'href="/en"' in bg and 'href="/"' in en.split('<body')[1]
     for page in (bg, en):
         assert 'hreflang="bg"' in page and 'hreflang="en"' in page and 'hreflang="x-default"' in page
@@ -310,7 +314,7 @@ def test_reviews_title_says_users_not_customers(client):
 def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
     import os
     html = client.get('/').get_data(as_text=True)
-    for alt in ('Тестове Морска администрация', 'Тестове за степен', 'Морски тестове', 'Тестове за степен МА', 'Тестове за моряци'):
+    for alt in ('Тестове Морска администрация', 'Тестове за степен', 'Морски тестове', 'Тестове за степен МА', 'Подготовка за правоспособност на море', 'Механици ремонтират главната машина'):
         assert 'alt="%s' % alt in html, alt
     assert '<h2 class="radar-slogan">Тестове МА' in html
     # phones/tablets get WebP, laptops keep the original; the lighthouse is one URL (no second ?v= copy)
@@ -342,3 +346,39 @@ def test_language_picker_has_initials_on_all_screens(client):
 def test_language_picker_has_no_frames_or_focus_rings():
     css = open('app/static/css/lang-switch.css').read()
     assert '.lang-btn:focus,.lang-btn:focus-visible' in css and 'outline:none' in css and 'outline:2px' not in css
+
+
+def test_bridge_slogans_carry_keywords_in_bulgarian_and_stay_short(client):
+    """Видимите слогани на снимките в каросела: ключови думи в подзаглавието, слоганите са кратки; английската версия е непроменена."""
+    html = client.get('/').get_data(as_text=True)
+    slogans = re.findall(r'<p class="bridge-slogan">(.*?)</p>', html)
+    subs = re.findall(r'<p class="bridge-sub">(.*?)</p>', html)
+    assert len(slogans) == len(subs) == 6
+    assert all(len(h) <= 50 for h in slogans)
+    joined = ' '.join(subs) + ' ' + ' '.join(slogans)
+    for kw in ('Морска администрация', 'Тестови въпроси за степен', 'правоспособност на море', 'Тестове по степени', 'палубна команда', 'машинна команда', 'изпълнително, оперативно и командно ниво'):
+        assert kw in joined, kw
+    en = client.get('/en').get_data(as_text=True)
+    assert 'Prepare for the Bulgarian Maritime exam' in en and 'Подготви се за изпита' not in en
+
+
+def test_english_landing_is_optimised_for_bulgarian_maritime_administration_exam_searches(client):
+    """/en: заглавие, описание, H1, абзац, слогани и alt с „Bulgarian Maritime Administration“ (без самотно MARAD, което е американската администрация)."""
+    en = client.get('/en').get_data(as_text=True)
+    title = en.split('<title>')[1].split('</title>')[0].strip()
+    assert title == 'Bulgarian Maritime Administration Exam Tests' and len(title) <= 60
+    desc = re.search(r'name="description" content="(.*?)"', en).group(1)
+    assert 'Bulgarian Maritime Administration exams' in desc and 20 < len(desc) <= 155
+    h1 = en.split('<h1>')[1].split('</h1>')[0]
+    assert 'Bulgarian Maritime Administration' in h1 and 'deck and engine' in h1
+    assert 'Bulgarian Maritime Administration exam questions' in en.split('class="faq-intro"')[1].split('</p>')[0]
+    slogans = re.findall(r'<p class="bridge-slogan">(.*?)</p>', en)
+    subs = re.findall(r'<p class="bridge-sub">(.*?)</p>', en)
+    assert len(slogans) == len(subs) == 6 and all(len(x) <= 50 for x in slogans)
+    assert sum('Bulgarian Maritime Administration' in x for x in subs) >= 4
+    assert any('ratings' in x and 'management level officers' in x for x in subs) and not any('support' in x for x in subs)
+    alts = re.findall(r'<img[^>]*class="bridge-img"[^>]*alt="(.*?)"', en) or re.findall(r'<img[^>]*alt="(.*?)"[^>]*class="bridge-img"', en)
+    import html as _html
+    alts = [_html.unescape(a) for a in alts]
+    assert len(alts) >= 6 and all(len(a) <= 125 for a in alts), [len(a) for a in alts]
+    assert any('exam' in a.lower() for a in alts)

@@ -404,13 +404,13 @@ async function finishExam() {
             `<span class="${examPassed ? 'text-emerald-400' : 'text-red-400'}">${data.percent}%</span>`;
 
         document.getElementById('resultStats').innerHTML = `
-            <p>Answered: <b class="text-white">${answered}</b> of <b class="text-white">${answerableTotal}</b></p>
+            <p>${t('Answered:')} <b class="text-white">${answered}</b> ${t('of')} <b class="text-white">${answerableTotal}</b></p>
             <p>
-                <span class="text-emerald-400 font-bold">✓ Correct: ${data.score}</span> &nbsp;|&nbsp;
-                <span class="text-red-400 font-bold">✗ Wrong: ${wrong}</span> &nbsp;|&nbsp;
-                <span class="text-slate-500">Skipped: ${skipped}</span>
+                <span class="text-emerald-400 font-bold">✓ ${t('Correct:')} ${data.score}</span> &nbsp;|&nbsp;
+                <span class="text-red-400 font-bold">✗ ${t('Wrong:')} ${wrong}</span> &nbsp;|&nbsp;
+                <span class="text-slate-500">${t('Skipped:')} ${skipped}</span>
             </p>
-            <p class="text-slate-500">Time: ${String(mUsed).padStart(2,'0')}:${String(sUsed).padStart(2,'0')} minutes</p>
+            <p class="text-slate-500">${t('Time:')} ${String(mUsed).padStart(2,'0')}:${String(sUsed).padStart(2,'0')} ${t('minutes')}</p>
             <p class="text-[10px] text-slate-600 mt-1">${t('Minimum 90% to pass')}</p>
         `;
 
@@ -424,7 +424,7 @@ async function finishExam() {
         }
     } catch(e) {
         examFinished = false;
-        alert('Error submitting the test: ' + (e && e.message ? e.message : e) + '\n\nPlease copy this message and send it for diagnostics.');
+        alert(t('Error submitting the test:') + ' ' + (e && e.message ? e.message : e) + '\n\n' + t('Please copy this message and send it for diagnostics.'));
     }
 }
 
@@ -458,7 +458,7 @@ function reviewAnswers() {
                     ${q.question}
                 </p>
                 ${!isAnswered
-                    ? '<span class="bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase shrink-0">Skipped</span>'
+                    ? '<span class="bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase shrink-0">' + t('Skipped') + '</span>'
                     : ''
                 }
             </div>

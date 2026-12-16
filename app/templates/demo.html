@@ -13,18 +13,19 @@
 {% block body %}
 {% import 'layouts/_tonnage_flow.html' as tonnage_flow %}
 
+{% set public_lang_picker = true %}
 {% include 'layouts/_public_header.html' %}
 
 <main class="demo-main">
 
   <div class="demo-hero fade-in">
-    <h1 class="demo-h1">Try free demo</h1>
-    <p class="demo-lead">Browse sample questions without registering</p>
+    <h1 class="demo-h1">{{ _('Try free demo') }}</h1>
+    <p class="demo-lead">{{ _('Browse sample questions without registering') }}</p>
   </div>
 
   <div class="lib-search-wrap fade-in">
     <i class="fa-solid fa-magnifying-glass lib-search-icon"></i>
-    <input type="text" id="searchInput" class="search-input" placeholder="Search tests..." data-on-input='[["filterDemoTests","$value"]]' autocomplete="off">
+    <input type="text" id="searchInput" class="search-input" placeholder="{{ _('Search tests...') }}" data-on-input='[["filterDemoTests","$value"]]' autocomplete="off">
   </div>
 
   <div id="searchResults" style="display:none;margin-bottom:32px"></div>
@@ -36,7 +37,7 @@
   <div id="deckDept" style="display:none" class="fade-in">
     <div class="dept-head">
       <div>
-        <div class="dept-head-title"><span class="dept-title-full">Questions from the Bulgarian Maritime Administration for deck command staff</span><span class="dept-title-short">Deck</span></div>
+        <div class="dept-head-title"><span class="dept-title-full">{{ _('Questions from the Bulgarian Maritime Administration for deck command staff') }}</span><span class="dept-title-short">{{ _('Deck') }}</span></div>
       </div>
     </div>
     <div id="deckRanks"></div>
@@ -58,14 +59,14 @@
       </div>
       <div class="ratings-body">
         <div class="rank-inner" id="deckRatingsInner">
-          <p style="text-align:center;padding:20px;color:rgba(232,237,242,0.3);font-size:13px">Loading...</p>
+          <p style="text-align:center;padding:20px;color:rgba(232,237,242,0.3);font-size:13px">{{ _('Loading...') }}</p>
         </div>
       </div>
     </div>
     <div class="demo-cta">
       <div>
-        <p class="demo-cta-title">Want access to all tests?</p>
-        <p class="demo-cta-text">Sign up and get full access to hundreds of questions</p>
+        <p class="demo-cta-title">{{ _('Want access to all tests?') }}</p>
+        <p class="demo-cta-text">{{ _('Sign up and get full access to hundreds of questions') }}</p>
       </div>
       <a href="#" data-on-click='[["openRegisterModal"],["!prevent"]]' class="demo-cta-btn">Sign Up →</a>
     </div>
@@ -74,7 +75,7 @@
   <div id="engineDept" style="display:none" class="fade-in">
     <div class="dept-head">
       <div>
-        <div class="dept-head-title"><span class="dept-title-full">Questions from the Bulgarian Maritime Administration for engine command staff</span><span class="dept-title-short">Engine</span></div>
+        <div class="dept-head-title"><span class="dept-title-full">{{ _('Questions from the Bulgarian Maritime Administration for engine command staff') }}</span><span class="dept-title-short">{{ _('Engine') }}</span></div>
       </div>
     </div>
     <div id="engineRanks"></div>
@@ -96,14 +97,14 @@
       </div>
       <div class="ratings-body">
         <div class="rank-inner" id="engineRatingsInner">
-          <p style="text-align:center;padding:20px;color:rgba(232,237,242,0.3);font-size:13px">Loading...</p>
+          <p style="text-align:center;padding:20px;color:rgba(232,237,242,0.3);font-size:13px">{{ _('Loading...') }}</p>
         </div>
       </div>
     </div>
     <div class="demo-cta">
       <div>
-        <p class="demo-cta-title">Want access to all tests?</p>
-        <p class="demo-cta-text">Sign up and get full access to hundreds of questions</p>
+        <p class="demo-cta-title">{{ _('Want access to all tests?') }}</p>
+        <p class="demo-cta-text">{{ _('Sign up and get full access to hundreds of questions') }}</p>
       </div>
       <a href="#" data-on-click='[["openRegisterModal"],["!prevent"]]' class="demo-cta-btn">Sign Up →</a>
     </div>
