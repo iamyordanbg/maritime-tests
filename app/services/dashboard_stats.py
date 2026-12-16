@@ -281,6 +281,22 @@ def library_level_key(level, cat, level_map):
     return level_map.get(level) or level_map.get((level or '').strip())
 
 
+def user_selected_test_ids(user):
+    """Ids на тестовете, които потребителят вече е избрал: активни Basic/Plus (library_test_id), Gold/Custom (test_ids) и
+    безплатният/текущият избор, докато важи."""
+    from app.models.plan_grant import PlanGrant
+    from app.models.gold_grant import GoldGrant
+    from app.models.promo_grant import PromoGrant
+    now = datetime.utcnow()
+    ids = [g.library_test_id for g in PlanGrant.query.filter(PlanGrant.user_id == user.id, PlanGrant.expires_at > now) if g.library_test_id]
+    for model in (GoldGrant, PromoGrant):
+        for g in model.query.filter(model.user_id == user.id, model.expires_at > now):
+            ids.extend(g.test_id_list())
+    if user.library_test_id and (user.has_active_plan() or user.library_window_active()):
+        ids.append(user.library_test_id)
+    return ids
+
+
 def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test_title):
     """Business логика за library() route — извлечена от
     app/routes/dashboard.py (Правило 4). Session четенето (gold_flow) става
@@ -312,7 +328,8 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
     if refreshed:
         db.session.commit()
 
-    from app.services.library_admin import only_current
+    from app.services.library_admin import only_current, lock_to_user_tests
+    lock_to_user_tests(user, user_selected_test_ids(user))
     all_tests_raw = only_current(Test.query.options(db.defer(Test.questions_json))).order_by(Test.category, Test.level).all()
 
     now = datetime.utcnow()

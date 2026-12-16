@@ -7,5 +7,4 @@
     {% for c in codes %}<button type="button" class="lib-flag{% if c == cur %} is-active{% endif %}" data-code="{{ c }}" aria-label="{{ _(administrations[c]) }}" aria-pressed="{{ 'true' if c == cur else 'false' }}" data-on-click='[["libPickAdmin","$data:code"]]'>{{ flag(c) }}</button>{% endfor %}
     <button type="button" class="lib-flag-arrow" aria-label="{{ _('Next library') }}" data-on-click='[["libStepAdmin",1]]'><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 2l5 5-5 5"/></svg></button>
 </nav>
-<div class="lib-flag-dots" aria-hidden="true">{% for c in codes %}<span class="lib-flag-dot{% if c == cur %} is-active{% endif %}"></span>{% endfor %}</div>
 {% endif %}{% endmacro %}

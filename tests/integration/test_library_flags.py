@@ -80,3 +80,56 @@ def test_flag_js_and_css_exist():
     js = (root / 'js' / 'library-flags.js').read_text()
     assert 'function libPickAdmin' in js and 'function libStepAdmin' in js and 'touchend' in js
     assert '.lib-flag.is-active' in (root / 'css' / 'dept-country.css').read_text()
+
+
+def _basic_with_test(db, test):
+    """Платен потребител, който вече е избрал `test`."""
+    from datetime import datetime, timedelta
+    from werkzeug.security import generate_password_hash
+    from app.models.user import User
+    from app.models.plan_grant import PlanGrant
+    u = User(name='Chosen', email=f'chosen{test.id}@test.bg', password=generate_password_hash('Test123'), plan='basic', is_active=True,
+             is_admin=False, email_verified=True)
+    db.session.add(u)
+    db.session.commit()
+    db.session.add(PlanGrant(user_id=u.id, plan='basic', quota=5, tests_used=0, library_test_id=test.id,
+                             activated_at=datetime.utcnow(), expires_at=datetime.utcnow() + timedelta(days=7)))
+    db.session.commit()
+    return u
+
+
+def _library(client, user, cookie=None, ip=None):
+    with client.session_transaction() as s:
+        s['user_id'] = user.id
+    if cookie:
+        client.set_cookie('lib_admin', cookie)
+    return client.get('/library', headers={'X-Forwarded-For': ip or '127.0.0.1'}).get_data(as_text=True)
+
+
+def test_user_who_chose_a_bulgarian_test_sees_only_the_bulgarian_library_without_flags(db, both, client):
+    html = _library(client, _basic_with_test(db, both[0]), cookie='US', ip=US_IP)      # even a US cookie / IP does not matter
+    assert 'Bulgarian test' in html and 'American test' not in html
+    assert 'id="libFlags"' not in html
+
+
+def test_user_who_chose_an_american_test_sees_only_the_american_library(db, both, client):
+    html = _library(client, _basic_with_test(db, both[1]), ip=BG_IP)
+    assert 'American test' in html and 'Bulgarian test' not in html and 'id="libFlags"' not in html
+
+
+def test_user_without_a_chosen_test_still_gets_the_flags(db, both, client):
+    from werkzeug.security import generate_password_hash
+    from app.models.user import User
+    u = User(name='New', email='new@test.bg', password=generate_password_hash('Test123'), plan='free', is_active=False,
+             is_admin=False, email_verified=True)
+    db.session.add(u)
+    db.session.commit()
+    assert 'id="libFlags"' in _library(client, u)
+
+
+def test_inactive_flag_is_paler_and_the_blue_dots_are_gone():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2] / 'app'
+    css = (root / 'static' / 'css' / 'dept-country.css').read_text()
+    assert 'opacity: .2; filter: grayscale(.6)' in css and 'lib-flag-dot' not in css
+    assert 'lib-flag-dot' not in (root / 'templates' / 'layouts' / '_library_flags.html').read_text()
