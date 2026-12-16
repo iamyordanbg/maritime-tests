@@ -312,7 +312,8 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
     if refreshed:
         db.session.commit()
 
-    all_tests_raw = Test.query.options(db.defer(Test.questions_json)).order_by(Test.category, Test.level).all()
+    from app.services.library_admin import only_current
+    all_tests_raw = only_current(Test.query.options(db.defer(Test.questions_json))).order_by(Test.category, Test.level).all()
 
     now = datetime.utcnow()
     active_grants = (PlanGrant.query

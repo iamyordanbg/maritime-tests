@@ -12,6 +12,7 @@
 {% endblock %}
 {% block body %}
 {% import 'layouts/_tonnage_flow.html' as tonnage_flow %}
+{% from 'layouts/_library_flags.html' import library_flags %}
 
 {% set public_lang_picker = true %}
 {% include 'layouts/_public_header.html' %}
@@ -22,6 +23,8 @@
     <h1 class="demo-h1">{{ _('Try free demo') }}</h1>
     <p class="demo-lead">{{ _('Browse sample questions without registering') }}</p>
   </div>
+
+  {{ library_flags() }}
 
   <div class="lib-search-wrap fade-in">
     <i class="fa-solid fa-magnifying-glass lib-search-icon"></i>
@@ -116,5 +119,6 @@
 window.DEMO_DATA = { tests: {{ demo_tests | tojson | default("[]") | safe }} };
 </script>
 <script src="{{ static_url('js/library-tonnage.js') }}"></script>
+<script src="{{ static_url('js/library-flags.js') }}"></script>
 <script src="{{ static_url('js/demo.js') }}"></script>
 {% endblock %}

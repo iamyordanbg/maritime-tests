@@ -64,6 +64,10 @@ def create_app(config_name=None):
     from app.services.administration import used_codes as _administration_codes, ADMINISTRATIONS as _ADMINISTRATIONS
     app.jinja_env.globals['administration_codes'] = _administration_codes   # BG ... of the uploaded tests (the badge on the Maritime card)
     app.jinja_env.globals['administrations'] = _ADMINISTRATIONS
+    from app.services import library_admin as _library_admin
+    app.jinja_env.globals['library_admins'] = _library_admin.available   # flags of the library / demo carousel
+    app.jinja_env.globals['library_admin'] = _library_admin.current
+    app.jinja_env.globals['library_admin_cookie'] = _library_admin.COOKIE_NAME
     app.jinja_env.globals['i18n_js'] = _js_texts           # window.I18N for static/js/i18n.js       # {{ ui_lang() }} -> 'en' / 'bg'
 
     # Регистрираме blueprints

@@ -1,0 +1,11 @@
+{# Каросел с флаговете на администрациите над търсачката в библиотеката и демото (static/js/library-flags.js, css/dept-country.css).
+   Показва се само когато има тестове за повече от една администрация. Без надписи; aria-label за екранни четци. #}
+{% from 'layouts/_flags.html' import flag %}
+{% macro library_flags() %}{% set codes = library_admins() %}{% if codes|length > 1 %}{% set cur = library_admin() %}
+<nav id="libFlags" class="lib-flags" data-codes="{{ codes|join(',') }}" data-current="{{ cur }}" data-cookie="{{ library_admin_cookie }}" aria-label="{{ _('Library country') }}">
+    <button type="button" class="lib-flag-arrow" aria-label="{{ _('Previous library') }}" data-on-click='[["libStepAdmin",-1]]'><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 2L4 7l5 5"/></svg></button>
+    {% for c in codes %}<button type="button" class="lib-flag{% if c == cur %} is-active{% endif %}" data-code="{{ c }}" aria-label="{{ _(administrations[c]) }}" aria-pressed="{{ 'true' if c == cur else 'false' }}" data-on-click='[["libPickAdmin","$data:code"]]'>{{ flag(c) }}</button>{% endfor %}
+    <button type="button" class="lib-flag-arrow" aria-label="{{ _('Next library') }}" data-on-click='[["libStepAdmin",1]]'><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 2l5 5-5 5"/></svg></button>
+</nav>
+<div class="lib-flag-dots" aria-hidden="true">{% for c in codes %}<span class="lib-flag-dot{% if c == cur %} is-active{% endif %}"></span>{% endfor %}</div>
+{% endif %}{% endmacro %}

@@ -630,7 +630,8 @@ def demo_limit_reached():
 @auth.route('/demo')
 def demo():
     from app.services.demo import level_key, category_key
-    demo_tests_raw = Test.query.order_by(Test.category, Test.level).all()
+    from app.services.library_admin import only_current
+    demo_tests_raw = only_current(Test.query).order_by(Test.category, Test.level).all()
     tests_data = []
     for t in demo_tests_raw:
         tests_data.append({
