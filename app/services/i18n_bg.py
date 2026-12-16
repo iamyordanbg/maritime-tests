@@ -246,7 +246,6 @@ BG = {
     'Sailor': 'Моряк',
     'Save changes': 'Запази промените',
     'Score': 'Резултат',
-    'Seafarer certification tests': 'Тестове за морски удостоверения',
     'Search tests...': 'Търси тестове...',
     'Search...': 'Търси...',
     'Security': 'Сигурност',

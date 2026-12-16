@@ -5,14 +5,6 @@ ADMINISTRATIONS = {
     'US': 'USCG',
 }
 
-# Кратко име, което се показва под „Maritime“ в иконката (US Coast Guard издава американските сертификати). Само за администрации, които имат такова.
-ADMINISTRATION_ABBREVIATIONS = {'US': 'USCG'}
-
-
-def abbreviation(code):
-    return ADMINISTRATION_ABBREVIATIONS.get(code, '')
-
-
 # Администрации, чийто въпросник е с категории по режим на плаване (INL / INT / INT/INL): само там се показва етикетът пред въпроса.
 CATEGORY_TAG_ADMINISTRATIONS = ('US',)
 

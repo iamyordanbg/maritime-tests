@@ -146,8 +146,11 @@ def test_phones_scroll_the_next_choice_into_view_after_picking_an_icon():
     assert 'scroll-margin-top' in (static / 'css' / 'library-tonnage.css').read_text()
 
 
-def test_card_shows_uscg_under_maritime_only_for_the_us_flag(both, client):
-    us = _demo(client, US_IP)
-    assert '<div class="lib-dept-admin">USCG</div>' in us
-    client.delete_cookie('lib_admin')
-    assert 'lib-dept-admin' not in _demo(client, BG_IP)          # BG has no abbreviation defined: nothing is invented
+def test_maritime_card_has_no_abbreviation_and_no_subtitle(both, client):
+    """The flag already says which country it is: no USCG line and no "Seafarer certification tests" under "Maritime"."""
+    for ip in (US_IP, BG_IP):
+        client.delete_cookie('lib_admin')
+        html = _demo(client, ip)
+        assert 'lib-dept-admin' not in html and 'USCG</div>' not in html
+        assert 'Seafarer certification tests' not in html and 'Тестове за морски удостоверения' not in html
+        assert 'class="lib-dept-title">Maritime<' in html or 'class="lib-dept-title">Морски<' in html

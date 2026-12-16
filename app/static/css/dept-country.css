@@ -4,9 +4,6 @@
 .dept-btn { position: relative; }
 .dept-badge { position: absolute; top: 12px; right: 12px; color: #439EB2; font-size: 14px; font-weight: 700; letter-spacing: .06em; line-height: 1; pointer-events: none; user-select: none; }
 
-/* Short name of the administration (USCG) under "Maritime" inside the card; same colour as the badge. */
-.lib-dept-admin { margin-top: 2px; color: #439EB2; font-size: 14px; font-weight: 700; letter-spacing: .06em; line-height: 1.2; }
-
 /* ==== Flag carousel above the search row of the library and the demo (layouts/_library_flags.html, js/library-flags.js).
    No frame or text: round flags, the chosen one full size with a soft glow, the others small and faded. ==== */
 .lib-flags { display: flex; align-items: center; justify-content: center; gap: 34px; max-width: 100%; margin: 4px auto 22px; touch-action: pan-y; }
