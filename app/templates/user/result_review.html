@@ -22,7 +22,7 @@
             </a>
             <div style="min-width:0" class="rr-text">
                 <div class="flex items-center gap-2 rr-titlerow">
-                    <h1 class="text-[15px] font-black text-white uppercase tracking-wider truncate">{{ test.title }}</h1>
+                    <h1 class="text-[15px] font-black text-white uppercase tracking-wider truncate">{{ test.title }}{% if result.part %} · {{ result.part }}/{{ parts_total }}{% endif %}</h1>
                     <span class="rr-type" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;background:rgba(67,158,178,0.15);color:#439EB2;text-transform:uppercase;letter-spacing:0.04em;shrink:0">{{ test_type_label }}</span>
                 </div>
                 <div class="flex items-center gap-2 rr-meta" style="margin-top:3px">

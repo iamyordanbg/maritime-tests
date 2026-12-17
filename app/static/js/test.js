@@ -320,6 +320,7 @@ async function submitTest() {
                 answers: payload,
                 question_ids: questionIds,
                 test_type: window.TEST_DATA.testType,
+                part: window.TEST_DATA.part,
                 duration: duration
             })
         });

@@ -10,11 +10,28 @@
 <div class="dash-testgroup">
     <div class="dash-testgroup-count"><span class="dash-tests-label">{{ _('Tests') }}</span> <span class="dash-tests-count{% if row_remaining <= 10 %} low{% endif %}">{{ row_remaining }}/{{ card.per_test[test.id].quota }}</span></div>
 {% endif %}
-<div class="bg-[#0B132B]/40 rounded-lg p-2.5 hover:bg-[#0B132B]/60 transition dash-testrow">
+{# Very large test: parts 1/5 ... 5/5 above the four buttons (static/js/test-parts.js) #}
+{% set has_parts = parts_for(test.question_count) and library_state.is_premium and row_remaining > 0 and card.plan_label != 'Free' %}
+<div class="bg-[#0B132B]/40 rounded-lg p-2.5 hover:bg-[#0B132B]/60 transition dash-testrow{% if has_parts %} dash-testrow--parts{% endif %}">
     <div class="dash-testrow-info">
         <p class="text-[12px] font-medium text-white truncate">{{ test.title }}</p>
         <span class="text-[11px] text-slate-500">{{ test.question_count }} <span class="dash-q-short">q</span><span class="dash-q-long">{{ _('questions') }}</span> · <span class="text-slate-400">{{ test.level }}</span></span>
     </div>
+    {# The tick next to the part buttons switches them on (faint and inactive until it is ticked). With no part chosen the whole test loads. #}
+    <div class="dash-testrow-ctl">
+    {% if has_parts %}
+    <div class="dash-parts" data-on="0" data-sel="">
+        <div class="dash-parts-row">
+            {% for n in range(1, parts_total + 1) %}
+            <button type="button" class="dash-action-btn slate dash-part-btn" data-n="{{ n }}" disabled aria-pressed="false"
+                    aria-label="{{ _('Part') }} {{ n }}/{{ parts_total }}" data-on-click='[["pickPart","$this"]]'>{{ n }}/{{ parts_total }}</button>
+            {% endfor %}
+            <button type="button" class="dash-parts-tick" role="checkbox" aria-checked="false"
+                    aria-label="{{ _('Solve the test in parts') }}" title="{{ _('Solve the test in parts') }}"
+                    data-on-click='[["toggleParts","$this"]]'><span class="dash-parts-box"></span></button>
+        </div>
+    </div>
+    {% endif %}
     <div class="dash-testrow-actions">
         {% if (library_state.is_premium and row_remaining <= 0) or card.plan_label == 'Free' %}
         <!-- Планът е активен, но лимитът от тестове е изчерпан (0 оставащи) -
@@ -60,10 +77,10 @@
         </div>
         {% endif %}
         {% elif library_state.is_premium %}
-        <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}" class="dash-action-btn blue">
+        <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}"{% if has_parts %} data-part-link data-base="{{ url_for('test_taking.take_test', test_id=test.id) }}"{% endif %} class="dash-action-btn blue">
             <i class="fa-solid fa-graduation-cap"></i> {{ _('Test') }}
         </a>
-        <a href="{{ url_for('test_taking.take_test', test_id=test.id) + '?shuffle=true' }}" class="dash-action-btn purple">
+        <a href="{{ url_for('test_taking.take_test', test_id=test.id) + '?shuffle=true' }}"{% if has_parts %} data-part-link data-base="{{ url_for('test_taking.take_test', test_id=test.id) + '?shuffle=true' }}"{% endif %} class="dash-action-btn purple">
             <i class="fa-solid fa-shuffle"></i> {{ _('Mix') }}
         </a>
         {% if mistakes_unlocked_by_test.get(test.id, False) %}
@@ -105,11 +122,12 @@
         </div>
         </div>
         {% else %}
-        <a href="{{ url_for('test_taking.simulator', test_id=test.id) }}" class="dash-action-btn dash-sim-active">
+        <a href="{{ url_for('test_taking.simulator', test_id=test.id) }}"{% if has_parts %} data-part-link data-base="{{ url_for('test_taking.simulator', test_id=test.id) }}"{% endif %} class="dash-action-btn dash-sim-active">
             <i class="fa-solid fa-flag-checkered"></i> {{ _('Sim') }}
         </a>
         {% endif %}
         {% endif %}
+    </div>
     </div>
 </div>
 {% if card.per_test %}</div>{% endif %}

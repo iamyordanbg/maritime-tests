@@ -435,4 +435,6 @@ BG = {
     'The site is temporarily under maintenance, so new subscriptions are paused. Once normal operation resumes, the site will be open to new subscribers again.': 'Сайтът е временно в профилактика, затова новите абонаменти са спрени. Когато работата се възстанови, сайтът отново ще е отворен за нови абонати.',
     'Log in': 'Влез',
     'to comment.': 'за да коментираш.',
+    'Part': 'Част',
+    'Solve the test in parts': 'Решавай теста на части',
 }

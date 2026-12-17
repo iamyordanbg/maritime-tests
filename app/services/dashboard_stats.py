@@ -17,6 +17,7 @@ from app.models.result import TestResult
 from app.services.all_mistakes import quota_used
 from app.services.usage import time_pct_remaining
 from app.services.plans import simulator_label
+from app.services.test_parts import title_with_part
 from app.utils.codes import get_or_create_subscription_code, free_code
 from app.utils.grants import code_picks_left, grant_test_usage
 
@@ -535,7 +536,7 @@ def get_history_page(user, offset, limit):
             public_code = f"{base_code}{r.taken_at.strftime('%d%m%y')}-{seq:03d}"
 
         items.append({
-            'title': r.test.title[:45] + ('...' if len(r.test.title) > 45 else ''),
+            'title': title_with_part(r.test.title[:45] + ('...' if len(r.test.title) > 45 else ''), r.part),
             'taken_at': r.taken_at.strftime('%d.%m.%Y %H:%M'),
             'percent': r.percent,
             'score': r.score,

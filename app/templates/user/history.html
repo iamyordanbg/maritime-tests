@@ -57,7 +57,7 @@
                         {% for r in results %}
                         <tr class="history-row hover:bg-[#1C2541]/20 transition">
                             <td class="history-cell-test p-3 pl-4">
-                                <p class="history-row-title font-bold text-white">{{ r.test.title[:45] }}{% if r.test.title|length > 45 %}...{% endif %}</p>
+                                <p class="history-row-title font-bold text-white">{{ r.test.title[:45] }}{% if r.test.title|length > 45 %}...{% endif %}{% if r.part %} · {{ r.part }}/{{ parts_total }}{% endif %}</p>
                                 <p class="history-row-muted text-[9px] text-slate-500 mt-0.5">{{ r.test.level }}</p>
                             </td>
                             <td class="p-3" data-label="ID">

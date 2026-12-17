@@ -178,6 +178,17 @@ def migrate_db(app):
                     except Exception:
                         pass
 
+            # TestResult.part - which part (1..5) of a very large test was solved; NULL = the whole test
+            if 'test_result' in inspector.get_table_names():
+                tr_cols = [c['name'] for c in inspector.get_columns('test_result')]
+                if 'part' not in tr_cols:
+                    with db.engine.connect() as conn:
+                        try:
+                            conn.execute(text('ALTER TABLE test_result ADD COLUMN part INTEGER'))
+                            conn.commit()
+                        except Exception:
+                            pass
+
             # Ticket таблици
             if 'ticket' not in inspector.get_table_names():
                 from app.models.ticket import Ticket, TicketMessage

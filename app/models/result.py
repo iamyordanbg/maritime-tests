@@ -15,6 +15,7 @@ class TestResult(db.Model):
     duration = db.Column(db.Integer, default=0)  # секунди
     question_ids_json = db.Column(db.Text, default='[]')  # ID-та на въпросите
     taken_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    part = db.Column(db.Integer, nullable=True)  # 1..5 = solved part of a very large test (services/test_parts.py); NULL = the whole test
     user_seq = db.Column(db.Integer, nullable=True)  # #N ЗАПИСАН ВЕДНЪЖ при създаване (user.lifetime_test_count в момента на решаването) -
                                                         # ако по-стари резултати се изтрият после, номерацията НЕ се разбърква/преизчислява.
 

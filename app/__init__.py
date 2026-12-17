@@ -64,6 +64,9 @@ def create_app(config_name=None):
     from app.services.administration import ADMINISTRATIONS as _ADMINISTRATIONS, has_tonnage as _has_tonnage
     app.jinja_env.globals['administrations'] = _ADMINISTRATIONS
     app.jinja_env.globals['administration_has_tonnage'] = _has_tonnage   # False for US: no tonnage step / field
+    from app.services.test_parts import PARTS as _PARTS, parts_for as _parts_for
+    app.jinja_env.globals['parts_total'] = _PARTS          # 5: a very large test is solved in parts 1/5 ... 5/5
+    app.jinja_env.globals['parts_for'] = _parts_for        # parts_for(test.question_count): 5, or 0 for a test too small to split
     from app.services import library_admin as _library_admin
     app.jinja_env.globals['library_admins'] = _library_admin.available   # flags of the library / demo carousel
     app.jinja_env.globals['library_admin'] = _library_admin.current

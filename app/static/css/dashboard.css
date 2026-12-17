@@ -203,3 +203,40 @@
 @media (min-width: 768px) {
     .dash-testrow-info > p { font-size: 18px; line-height: 1.25; }
 }
+
+/* Parts 1/5 ... 5/5 of a very large test (templates/user/_dash_testcard.html, static/js/test-parts.js).
+   Same look as the slate action buttons but fainter; the small tick at the far right of the row switches them on. */
+.dash-testrow-ctl { display: grid; gap: 4px; min-width: 0; }
+.dash-parts-row { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.dash-part-btn.dash-action-btn {
+    padding: 0; min-height: 22px; letter-spacing: 0; cursor: pointer;
+    background: rgba(148,163,184,0.12); color: #cbd5e1; border-color: rgba(148,163,184,0.09);
+}
+.dash-part-btn.dash-action-btn:hover { background: rgba(148,163,184,0.2); color: #fff; }
+.dash-part-btn.dash-action-btn:disabled,
+.dash-part-btn.dash-action-btn:disabled:hover {
+    cursor: not-allowed; background: rgba(148,163,184,0.04); color: rgba(203,213,225,0.28); border-color: rgba(148,163,184,0.04);
+}
+.dash-part-btn.dash-action-btn.is-picked,
+.dash-part-btn.dash-action-btn.is-picked:hover { background: rgba(148,163,184,0.34); color: #fff; border-color: rgba(148,163,184,0.2); }
+.dash-parts-tick {
+    position: absolute; top: 0; bottom: 0; left: 100%; width: 14px; padding: 0; border: 0; background: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+}
+.dash-parts-box {
+    width: 9px; height: 9px; box-sizing: border-box; border-radius: 2px; border: 1px solid rgba(148,163,184,0.28);
+    display: flex; align-items: center; justify-content: center;
+}
+.dash-parts-tick.is-on .dash-parts-box { background: rgba(148,163,184,0.16); }
+.dash-parts-tick.is-on .dash-parts-box::after {
+    content: ""; width: 3px; height: 5px; margin-top: -1px; border: solid rgba(203,213,225,0.9); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.dash-parts-tick:focus-visible, .dash-part-btn:focus-visible { outline: 1px solid rgba(203,213,225,0.6); outline-offset: 1px; }
+/* Tablet with two narrow card columns: a row with part buttons stacks like on the phone so the buttons and the tick keep inside the card */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .dash-testrow--parts { display: block; }
+    .dash-testrow--parts .dash-testrow-info { margin-bottom: 8px; }
+    .dash-testrow--parts .dash-testrow-info > p { white-space: normal; overflow-wrap: anywhere; }
+    .dash-testrow--parts .dash-testrow-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .dash-testrow--parts .dash-action-btn { min-height: 30px; }
+}
