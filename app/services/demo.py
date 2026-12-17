@@ -8,7 +8,7 @@ DEMO_ANSWER_LIMIT = 10          # единствен източник: толк�
 
 DEMO_MODES = ('test', 'mix', 'simulator')     # какво се отваря от Try free demo (грешките се трупат с акаунта — не са налични)
 
-_QUESTION_KEYS = ('id', 'question', 'image', 'has_image')
+_QUESTION_KEYS = ('id', 'question', 'tag', 'image', 'has_image')
 _OPTION_KEYS = ('letter', 'text', 'image', 'has_image')
 
 

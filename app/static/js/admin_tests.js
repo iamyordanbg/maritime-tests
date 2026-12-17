@@ -175,9 +175,21 @@ document.addEventListener('click', function(e) {
     }
 });
 
+// An administration without tonnage (US) hides the Tonnage field of the upload popup: its tests have no tonnage.
+function uploadUsesTonnage() {
+    const sel = document.getElementById('uploadAdministration');
+    return !(sel && sel.selectedOptions[0] && sel.selectedOptions[0].dataset.noTonnage);
+}
+function syncUploadTonnage() {
+    const wrap = document.getElementById('uploadTonnageWrap');
+    if (wrap) wrap.classList.toggle('hidden', !uploadUsesTonnage());
+}
+document.getElementById('uploadAdministration')?.addEventListener('change', syncUploadTonnage);
+syncUploadTonnage();
+
 async function submitUpload(onlySheets) {
     if (!selectedFile) { alert('Select file!'); return; }
-    if (!document.getElementById('uploadTonnage').value) { alert('Choose the vessel tonnage first.'); return; }
+    if (uploadUsesTonnage() && !document.getElementById('uploadTonnage').value) { alert('Choose the vessel tonnage first.'); return; }
     if (!document.getElementById('uploadAdministration').value) { alert('Choose the administration first.'); return; }
 
     const titleVal = document.getElementById('uploadTitle').value;
@@ -220,7 +232,7 @@ async function continueUpload(finalTitle, onlySheets) {
     fd.append('title', finalTitle);
     fd.append('category', uploadCategory);
     fd.append('level', document.getElementById('uploadLevel').value);
-    fd.append('tonnage', document.getElementById('uploadTonnage').value);
+    if (uploadUsesTonnage()) fd.append('tonnage', document.getElementById('uploadTonnage').value);
     fd.append('administration', document.getElementById('uploadAdministration').value);
     if (sheetData.length) {
         fd.append('sheets', JSON.stringify(onlySheets || sheetsWithQuestions().map(sh => sh.index)));

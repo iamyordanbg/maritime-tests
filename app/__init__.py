@@ -61,9 +61,15 @@ def create_app(config_name=None):
     app.jinja_env.globals['_'] = _translate                # {{ _('English text') }} -> the interface language (services/i18n.py)
     app.jinja_env.globals['ui_lang'] = _current_lang
     from app.services.i18n import js_texts as _js_texts
-    from app.services.administration import used_codes as _administration_codes, ADMINISTRATIONS as _ADMINISTRATIONS
-    app.jinja_env.globals['administration_codes'] = _administration_codes   # BG ... of the uploaded tests (the badge on the Maritime card)
+    from app.services.administration import ADMINISTRATIONS as _ADMINISTRATIONS, has_tonnage as _has_tonnage
     app.jinja_env.globals['administrations'] = _ADMINISTRATIONS
+    app.jinja_env.globals['administration_has_tonnage'] = _has_tonnage   # False for US: no tonnage step / field
+    from app.services.test_parts import splits_for as _splits_for
+    app.jinja_env.globals['splits_for'] = _splits_for      # splits_for(test.question_count): (2, 3, 4, 5, 6), or () for a test too small to split into parts
+    from app.services import library_admin as _library_admin
+    app.jinja_env.globals['library_admins'] = _library_admin.available   # flags of the library / demo carousel
+    app.jinja_env.globals['library_admin'] = _library_admin.current
+    app.jinja_env.globals['library_admin_cookie'] = _library_admin.COOKIE_NAME
     app.jinja_env.globals['i18n_js'] = _js_texts           # window.I18N for static/js/i18n.js       # {{ ui_lang() }} -> 'en' / 'bg'
 
     # Регистрираме blueprints

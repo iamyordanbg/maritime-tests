@@ -1,7 +1,7 @@
 {# Shared question-image viewer markup. JS: js/image-lightbox.js, CSS: css/image-lightbox.css #}
 <div id="imgModal" class="img-lightbox">
     <div class="img-lightbox-header">
-        <span class="img-lightbox-label">{{ _('IMAGE (drag to move, click image to close)') }}</span>
+        <span class="img-lightbox-label"><span class="img-lightbox-label-drag">{{ _('IMAGE (drag to move, click image to close)') }}</span><span class="img-lightbox-label-touch">{{ _('IMAGE (tap the image to close)') }}</span></span>
         <button type="button" class="img-lightbox-close" aria-label="{{ _('Close image') }}">✕</button>
     </div>
     <img id="modalImg" class="img-lightbox-img" src="" alt="{{ _('Enlarged question image') }}">

@@ -231,12 +231,14 @@ from app.utils.images import inject_images, save_test_images, copy_test_images
 
 
 from app.services.test_levels import expand_levels, apply_level_choice, invalid_levels
-from app.services.administration import is_valid as is_valid_administration
+from app.services.administration import is_valid as is_valid_administration, has_tonnage
+from app.services.question_tag import apply_category_tags
 from app.services.tonnage import is_valid_choice as is_valid_tonnage, expand_tonnages, TONNAGES, TONNAGE_CHOICES
 
 
 def create_tests_for_levels(title, category, level, questions, images, tonnage, administration):
     """Създава по един Test за всяка реална комбинация ниво × тонаж (комбинирана опция -> няколко) и записва снимките им."""
+    questions = apply_category_tags(questions, administration)       # колоната „Category“ -> етикет (само MA USA)
     combos = [(lv, tn) for lv in expand_levels(level) for tn in expand_tonnages(tonnage)]
     levels = [lv for lv, _tn in combos]
     tests = []
@@ -366,10 +368,12 @@ def upload_test():
 
     if not file:
         return jsonify({'error': 'No file'}), 400
-    if not is_valid_tonnage(tonnage):
-        return jsonify({'error': 'Choose the vessel tonnage (500 GT or more / Up to 500 GT / both)'}), 400
     if not is_valid_administration(administration):
         return jsonify({'error': 'Choose the administration of the test'}), 400
+    if not has_tonnage(administration):
+        tonnage = None                                  # the administration has no tonnage (US): one test per level, tonnage stays empty
+    elif not is_valid_tonnage(tonnage):
+        return jsonify({'error': 'Choose the vessel tonnage (500 GT or more / Up to 500 GT / both)'}), 400
     if invalid_levels(level):
         return jsonify({'error': f'Unknown level: {level}'}), 400
 
@@ -488,11 +492,12 @@ def update_test_info(test_id):
     data = request.json
     if 'level' in data and invalid_levels(data['level']):
         return jsonify({'error': f"Unknown level: {data['level']}"}), 400
-    if 'tonnage' in data and not is_valid_tonnage(data['tonnage']):
+    uses_tonnage = has_tonnage(test.administration)
+    if uses_tonnage and 'tonnage' in data and not is_valid_tonnage(data['tonnage']):
         return jsonify({'error': 'Invalid tonnage'}), 400
     test.title = data.get('title', test.title)
     db.session.commit()
-    created = apply_level_choice(test, data.get('level', test.level), data.get('tonnage', test.tonnage))
+    created = apply_level_choice(test, data.get('level', test.level), data.get('tonnage', test.tonnage) if uses_tonnage else test.tonnage)
     return jsonify({'success': True, 'level': test.level, 'created_levels': created})
 
 @admin_tests_mgmt.route('/tests/<int:test_id>/delete', methods=['POST'])
@@ -527,6 +532,8 @@ def save_test_questions(test_id):
             orig = original.get(str(q['id']))
             if orig and orig.get('has_image'):
                 q['has_image'] = True
+            if orig and orig.get('tag'):
+                q['tag'] = orig['tag']                     # етикетът на режима не е в редактора - остава
 
             # Разминаването с колоната на файла остава върху въпроса само докато админът не го потвърди в Edit
             if q.pop('conflict', False) and (orig or {}).get('conflict'):

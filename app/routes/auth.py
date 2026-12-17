@@ -9,6 +9,7 @@ from app.models.promo import PromoCode
 from app.services.email import send_otp_email, send_otp_async, send_verification_email, OTP_VALID_MINUTES
 from app.services.plans import PLANS, simulator_label
 from app.services.turnstile import verify_request as turnstile_ok
+from app.services.geo_lang import lang_for_request
 from app.services.i18n import translate
 from app.services.session_guard import start_single_session
 from app.services.device_signals import note_ip_change
@@ -174,7 +175,10 @@ def google_callback():
 @auth.route('/')
 def index():
     # a visitor who picked English in the language menu gets the English landing (cookie set by js/lang-switch.js)
-    if request.cookies.get('landing_lang') == 'en' and 'user_id' not in session:
+    # no choice yet: a visitor from outside Bulgaria (by IP, services/geo_lang.py) gets the English landing too
+    chosen = request.cookies.get('landing_lang')
+    wants_en = chosen == 'en' or (chosen not in ('bg', 'en') and lang_for_request() == 'en')
+    if wants_en and 'user_id' not in session:
         return redirect(url_for('auth.index_en'))
     return _landing('bg')
 
@@ -626,7 +630,8 @@ def demo_limit_reached():
 @auth.route('/demo')
 def demo():
     from app.services.demo import level_key, category_key
-    demo_tests_raw = Test.query.order_by(Test.category, Test.level).all()
+    from app.services.library_admin import only_current
+    demo_tests_raw = only_current(Test.query).order_by(Test.category, Test.level).all()
     tests_data = []
     for t in demo_tests_raw:
         tests_data.append({

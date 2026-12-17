@@ -18,6 +18,7 @@ from app.models.user import User
 from app.models.test import Test
 from app.models.result import TestResult
 from app.utils.decorators import login_required
+from app.services.test_parts import parse_part, PART_TYPES
 import json
 from datetime import datetime, timedelta
 
@@ -59,6 +60,7 @@ def view_result(result_id):
         review_questions.append({
             'id': q['id'],
             'question': q['question'],
+            'tag': q.get('tag'),
             'options': q['options'],
             'selected_idx': selected_idx,
             'has_image': q.get('has_image', False)
@@ -111,6 +113,8 @@ def _submit_test_impl(test_id):
     answers = request.json.get('answers', {})
     test_type = request.json.get('test_type', 'test')
     question_ids = request.json.get('question_ids', [])
+    # Solved part (2 of 3) of a very large test - saved on the result; only for Test / Mix / Simulator
+    part, part_of = parse_part(request.json.get('part'), request.json.get('part_of'), len(all_questions)) if test_type in PART_TYPES else (None, None)
 
     answers_normalized = {str(k): int(v) for k, v in answers.items()}
 
@@ -215,6 +219,8 @@ def _submit_test_impl(test_id):
         duration=duration,
         question_ids_json=json.dumps(question_ids),
         user_seq=next_seq,
+        part=part,
+        part_of=part_of,
     )
     db.session.add(result)
 

@@ -142,6 +142,18 @@
     .dash-sim-active, .dash-action-btn.green.disabled        { background: rgba(16, 185, 129, 0.14); color: #5EEAD4; border-color: rgba(52, 211, 153, 0.55); }
     .dash-action-btn.disabled { opacity: 0.4; }
     .dash-action-btn.disabled { cursor: not-allowed; }
+    /* A very large test in parts: "Custom" / the split / the parts above the four buttons (see dashboard.css) */
+    .dash-testrow-ctl { gap: 8px; }
+    .dash-parts-row { gap: 8px; }
+    .dash-parts-custom.dash-action-btn, .dash-part-btn.dash-action-btn { min-height: 40px; font-size: 13px; border-radius: 10px; padding: 0; gap: 0; }
+    .dash-parts-custom.dash-action-btn { letter-spacing: 0.05em; }
+    .dash-part-btn.dash-action-btn { letter-spacing: 0; }
+    .dash-parts-ctl { width: 18px; }
+    .dash-parts-ctl--tick { top: -16px; }
+    .dash-parts-ctl--tick ~ .dash-parts-ctl--x { bottom: -16px; }
+    .dash-parts-box { width: 12px; height: 12px; border-radius: 3px; }
+    .dash-parts-ctl--tick.is-on .dash-parts-box::after { width: 4px; height: 7px; }
+    .dash-parts-x { font-size: 16px; }
     .dash-lock-wrap { min-width: 0; }
     .dash-lock-wrap > button:disabled { pointer-events: none; }   /* a disabled button swallows the tap; let the wrapper (tooltip toggle) receive it */
     .dash-lock-wrap .dash-action-btn { height: 100%; }

@@ -48,6 +48,18 @@ def find_header(rows):
     return None
 
 
+CATEGORY_HEADERS = ('CATEGORY', 'КАТЕГОРИЯ')
+
+
+def category_column(rows, header_last, question_col):
+    """Колоната „Category/Категория“ преди колоната на въпроса (по заглавните редове до header_last) или None, ако я няма."""
+    for row in rows[:header_last + 1]:
+        for c in range(min(question_col, len(row))):
+            if _norm(row[c]) in CATEGORY_HEADERS:
+                return c
+    return None
+
+
 def reconcile(options, value, question_id, row):
     """Сверява отбелязаните отговори с колоната. Променя options само когато нищо не е отбелязано. Връща None или
     {'id', 'row', 'marked': [букви], 'column': буква} при несъответствие."""

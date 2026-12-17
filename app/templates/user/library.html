@@ -11,6 +11,7 @@
 
 {% block body %}
 {% import 'layouts/_tonnage_flow.html' as tonnage_flow %}
+{% from 'layouts/_library_flags.html' import library_flags %}
 <!-- Фар background -->
 <div class="lib-bg-image" style="background-image:url('{{ url_for('static',filename='img/lighthouse.png') }}')"></div>
 <div class="lib-bg-overlay"></div>
@@ -29,6 +30,8 @@
         <!-- Content -->
         <div class="flex-1 overflow-y-auto px-6 py-6 lib-z1 lib-scroll">
 
+            {{ library_flags() }}
+
             <!-- Search -->
             <div class="fi lib-search-wrap">
                 <i class="fa-solid fa-magnifying-glass lib-search-icon"></i>
@@ -40,7 +43,7 @@
             {{ tonnage_flow.back_arrow() }}
 
             <!-- Maritime -> tonnage -> department -->
-            {{ tonnage_flow.tonnage_flow('showDept', 'fi', true) }}
+            {{ tonnage_flow.tonnage_flow('showDept', 'fi') }}
 
             <!-- Deck dept -->
             <div id="deckDept" class="fi lib-dept-section lib-hidden">
@@ -162,6 +165,8 @@ window.DASHBOARD_URL = '{{ url_for("dashboard.user_dashboard") }}';
 window.PLANS_URL = '{{ url_for("billing.plans") }}';
 </script>
 <script src="{{ static_url('js/library-tonnage.js') }}"></script>
+<script src="{{ static_url('js/library-flags.js') }}"></script>
+<script src="{{ static_url('js/library-ranks.js') }}"></script>
 <script src="{{ static_url('js/library.js') }}"></script>
 
 

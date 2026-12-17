@@ -1,4 +1,4 @@
-"""Administration of a test (BG ...): chosen at upload, stored per test, copied to level copies, shown as a static badge on the Maritime card."""
+"""Administration of a test (BG ...): chosen at upload, stored per test, copied to level copies, used by the library / demo flags (no badge on the Maritime card any more)."""
 from pathlib import Path
 from app.models.test import Test
 from app.services.administration import ADMINISTRATIONS, used_codes
@@ -31,20 +31,14 @@ def test_upload_stores_the_administration_and_copies_keep_it(db, admin_user, app
     _cleanup(db, 'AdmB')
 
 
-def test_badge_replaces_the_flag_on_the_maritime_card(db, admin_user, app, client):
+def test_maritime_card_has_no_badge_or_flag_of_its_own(db, admin_user, app, client):
     c = _login_admin(app, admin_user)
     _upload(c, 'AdmC', tonnage='over_500', administration='BG')
     html = client.get('/demo').get_data(as_text=True)
     card = html.split('id="maritimeStep"')[1].split('id="tonnageStep"')[0]
-    assert '<span class="dept-badge"' in card and '>BG<' in card
-    assert 'dept-flag' not in html
+    assert 'dept-badge' not in card and 'dept-flag' not in html
+    assert 'dept-badge' not in (ROOT / 'app/static/css/dept-country.css').read_text()
     _cleanup(db, 'AdmC')
-
-
-def test_badge_css_is_static_and_not_clickable():
-    css = (ROOT / 'app/static/css/dept-country.css').read_text()
-    assert '@keyframes' not in css and 'animation:' not in css and 'pointer-events: none' in css and '#439EB2' in css
-    assert 'BG' in ADMINISTRATIONS
 
 
 def test_upload_popup_has_the_administration_field():

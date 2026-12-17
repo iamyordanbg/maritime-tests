@@ -7,7 +7,13 @@ var LIB_TONNAGE_LABELS = { over_500: '500 GT or more', up_to_500: 'Up to 500 GT'
 function libTonnageLabel() { return libTonnage ? LIB_TONNAGE_LABELS[libTonnage] : ''; }
 
 // Tests of the chosen tonnage for one department and level.
-function libTonnageMatches(t) { return t.tonnage === libTonnage; }
+function libTonnageMatches(t) { return libNoTonnage() || t.tonnage === libTonnage; }
+
+// The country of the flag has no tonnage (US, services/administration.py): no tonnage step, every test of the flag is shown.
+function libNoTonnage() {
+  var f = document.getElementById('libFlow');
+  return !!(f && f.dataset.noTonnage);
+}
 
 function libTestsFor(cat, levelKey) {
   return TESTS.filter(function (t) { return t.category === cat && t.level_key === levelKey && libTonnageMatches(t); });
@@ -20,6 +26,17 @@ function libScrollTop() {
   if (sc) sc.scrollTop = 0;
 }
 
+// Phones: a step that just opened (tonnage choice, then the Deck / Engine choice under it) is scrolled up under the header, so the choice
+// below the one just made is not left half hidden at the bottom of the screen. Not used while a search jumps straight to a test.
+var libRevealOff = false;
+function libReveal(id) {
+  if (libRevealOff || !window.matchMedia('(max-width: 767px)').matches) return;
+  setTimeout(function () {
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 560);                                    // after the step's open animation (.5s) has made room, else the page is still too short to scroll
+}
+
 function libStepOpen(id, open) {
   var el = document.getElementById(id);
   if (el) el.classList.toggle('lib-step-open', open);
@@ -29,8 +46,10 @@ function showTonnages() {
   var m = document.getElementById('maritimeStep');
   m.classList.remove('lib-step-open');
   m.classList.add('lib-step-closed');
-  libStepOpen('tonnageStep', true);
   libStepOpen('libBackStep', true);
+  if (libNoTonnage()) { libStepOpen('deptSelect', true); libReveal('deptSelect'); return; }     // straight to Deck / Engine
+  libStepOpen('tonnageStep', true);
+  libReveal('tonnageStep');
 }
 
 // One step back: department view -> Maritime flow; department choice -> tonnage choice -> Maritime.
@@ -43,6 +62,7 @@ function libBack() {
   if (open) { libBackFromDept(); return; }
   if (document.getElementById('deptSelect').classList.contains('lib-step-open')) {
     libStepOpen('deptSelect', false);
+    if (libNoTonnage()) { libShowMaritime(); return; }
     libTonnage = null;
     Object.keys(LIB_TONNAGE_LABELS).forEach(function (k) {
       document.getElementById('tonCard-' + k).classList.remove('is-chosen', 'is-faded');
@@ -50,6 +70,10 @@ function libBack() {
     return;
   }
   libStepOpen('tonnageStep', false);
+  libShowMaritime();
+}
+
+function libShowMaritime() {
   libStepOpen('libBackStep', false);
   var m = document.getElementById('maritimeStep');
   m.classList.remove('lib-step-closed');
@@ -72,10 +96,11 @@ function selectTonnage(key) {
     c.classList.toggle('is-faded', k !== key);
   });
   libStepOpen('deptSelect', true);
+  libReveal('tonnageStep');
 }
 
 // Search jumps straight to a test: show the flow state of that test's tonnage.
-function libSetTonnage(key) { showTonnages(); selectTonnage(key); }
+function libSetTonnage(key) { libRevealOff = true; showTonnages(); if (!libNoTonnage()) selectTonnage(key); libRevealOff = false; }
 
 // Shared by the library cards and the demo cards: HTML-escape a title, and expand/collapse a one-line (ellipsis) title on click.
 function libEsc(v){ return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }

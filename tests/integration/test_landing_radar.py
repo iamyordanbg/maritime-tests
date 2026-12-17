@@ -130,7 +130,7 @@ def test_phone_layouts_history_all_mistakes_and_library_flag():
     am = (root / 'static' / 'css' / 'all-mistakes.css').read_text(encoding='utf-8')
     assert 'minmax(min(380px, 100%), 1fr)' in am and 'overflow-wrap: anywhere' in am
     lib = (root / 'templates' / 'user' / 'library.html').read_text(encoding='utf-8')
-    assert "tonnage_flow('showDept', 'fi', true)" in lib and 'dept-country.css' in lib
+    assert "tonnage_flow('showDept', 'fi')" in lib and 'dept-country.css' in lib
 
 
 def test_landing_loads_the_demo_limit_popup_script(client):

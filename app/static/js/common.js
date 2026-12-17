@@ -12,6 +12,13 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
+// Текстът на въпроса за показване: водещата значка на режима (INL / INT / INT/INL, само ако въпросът има `tag`)
+// и самият текст, екраниран. Стилът на значката е .q-tag в css/reading-theme.css.
+function qTextHtml(q) {
+    const tag = q.tag ? '<span class="q-tag">' + escapeHtml(q.tag) + '</span>' : '';
+    return tag + escapeHtml(q.question);
+}
+
 // Показване/скриване на модален слой по id (напр. потвърждение за изтриване на акаунт)
 function showOverlay(id) {
     document.getElementById(id).style.display = 'flex';

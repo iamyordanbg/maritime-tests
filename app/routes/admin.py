@@ -337,12 +337,23 @@ def admin_dashboard():
         recent_signals=recent_signals,
         **stats)
 
+ADMIN_TESTS_COOKIE = 'admin_tests_admin'      # the flag chosen in Admin → Tests (static/js/library-flags.js sets it)
+
+
 @admin.route('/tests')
 @admin_required
 def admin_tests():
     from app.services.test_counters import card_counters
-    deck_tests = Test.query.filter_by(category='deck').order_by(Test.created_at.desc()).all()
-    engine_tests = Test.query.filter_by(category='engine').order_by(Test.created_at.desc()).all()
+    from sqlalchemy import or_
+    from app.services.administration import ADMINISTRATIONS
+    # Like the library: a flag per administration (country); the cards show only the tests of the chosen one (a test without an
+    # administration is shown under every flag, never hidden silently).
+    codes = list(ADMINISTRATIONS)
+    cookie = request.cookies.get(ADMIN_TESTS_COOKIE)
+    cur = cookie if cookie in codes else codes[0]
+    by_admin = or_(Test.administration == cur, Test.administration.is_(None))
+    deck_tests = Test.query.filter_by(category='deck').filter(by_admin).order_by(Test.created_at.desc()).all()
+    engine_tests = Test.query.filter_by(category='engine').filter(by_admin).order_by(Test.created_at.desc()).all()
     admin_user = User.query.filter_by(is_admin=True).first()
     deck_q = sum(t.question_count for t in deck_tests)
     engine_q = sum(t.question_count for t in engine_tests)
@@ -352,7 +363,8 @@ def admin_tests():
         deck_tests=deck_tests, engine_tests=engine_tests,
         deck_q=deck_q, engine_q=engine_q,
         mistakes_ready=mistakes_ready, admin_user=admin_user,
-        card_counters=card_counters(deck_tests + engine_tests), tonnages=TONNAGE_CHOICES)
+        card_counters=card_counters(deck_tests + engine_tests), tonnages=TONNAGE_CHOICES,
+        admin_flag_codes=codes, admin_flag_current=cur, admin_flag_cookie=ADMIN_TESTS_COOKIE)
 
 @admin.route('/demo')
 @admin_required

@@ -1,12 +1,14 @@
 {% extends 'layouts/base.html' %}
 {% from 'admin/_test_counters.html' import counters %}
 {% from 'admin/_test_level.html' import level_tonnage %}
+{% from 'layouts/_library_flags.html' import library_flags %}
 {% block title %}Admin Tests | MARADTEST.COM
 
 {% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ static_url('css/admin-pages.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/admin.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/dept-country.css') }}">
 {% endblock %}
 
 
@@ -23,6 +25,8 @@
     <div class="flex-1 px-6 adm-page h-full overflow-y-auto flex flex-col justify-between pb-4">
 
         <main class="flex-1 mt-4 space-y-5">
+
+            {{ library_flags(admin_flag_codes, admin_flag_current, admin_flag_cookie) }}
 
             <!-- Title + Search -->
             <div class="flex justify-between items-center adm-wrap">
@@ -213,7 +217,7 @@
                 </select>
             </div>
         </div>
-        <div class="text-[14px]">
+        <div class="text-[14px]" id="uploadTonnageWrap">
             <label class="text-slate-400 block mb-1">Tonnage:</label>
             <select id="uploadTonnage" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-[#34d399]">
                 <option value="" selected disabled>Choose tonnage…</option>
@@ -224,7 +228,7 @@
         <div class="text-[14px]">
             <label class="text-slate-400 block mb-1">Administration:</label>
             <select id="uploadAdministration" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1.5 text-white focus:outline-none focus:border-[#34d399]">
-                {% for code, label in administrations.items() %}<option value="{{ code }}"{% if loop.first %} selected{% endif %}>{{ code }} — {{ label }}</option>{% endfor %}
+                {% for code, label in administrations.items() %}<option value="{{ code }}"{% if code == admin_flag_current %} selected{% endif %}{% if not administration_has_tonnage(code) %} data-no-tonnage="1"{% endif %}>{{ code }} — {{ label }}</option>{% endfor %}
             </select>
         </div>
 
@@ -319,5 +323,6 @@ window.ALL_TESTS = [
 ];
 </script>
 <script src="{{ static_url('js/admin_tests_notes.js') }}"></script>
+<script src="{{ static_url('js/library-flags.js') }}"></script>
 <script src="{{ static_url('js/admin_tests.js') }}"></script>
 {% endblock %}
