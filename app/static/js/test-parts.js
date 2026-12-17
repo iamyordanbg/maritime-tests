@@ -64,6 +64,7 @@
         custom.hidden = stage !== 'custom';
         row.hidden = stage === 'custom';
         row.textContent = '';
+        row.classList.remove('has-pick');
         if (stage === 'split') {
             var splits = root.dataset.splits.split(',');
             row.style.setProperty('--n', splits.length);
@@ -74,6 +75,7 @@
         } else if (stage === 'parts') {
             var of = Number(root.dataset.of), on = root.dataset.on === '1';
             row.style.setProperty('--n', of);
+            row.classList.toggle('has-pick', on && !!root.dataset.sel);   // a part is chosen: it stays clear, the others go back to the faint look
             for (var i = 1; i <= of; i++) {
                 var b = button(i + '/' + of, 'pickPart', { n: String(i) }, 'dash-part-btn');
                 var picked = on && root.dataset.sel === String(i);

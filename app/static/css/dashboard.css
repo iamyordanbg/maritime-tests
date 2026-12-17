@@ -221,7 +221,9 @@
     cursor: not-allowed; background: rgba(148,163,184,0.04); color: rgba(203,213,225,0.28); border-color: rgba(148,163,184,0.04);
 }
 .dash-part-btn.dash-action-btn.is-picked,
-.dash-part-btn.dash-action-btn.is-picked:hover { background: rgba(148,163,184,0.34); color: #fff; border-color: rgba(148,163,184,0.2); }
+.dash-part-btn.dash-action-btn.is-picked:hover { background: rgba(148,163,184,0.38); color: #fff; border-color: rgba(148,163,184,0.45); }
+.dash-parts-row.has-pick .dash-part-btn.dash-action-btn:not(.is-picked) { background: rgba(148,163,184,0.04); color: rgba(203,213,225,0.28); border-color: rgba(148,163,184,0.04); }
+.dash-parts-row.has-pick .dash-part-btn.dash-action-btn:not(.is-picked):hover { background: rgba(148,163,184,0.12); color: #cbd5e1; }
 .dash-parts-ctl {
     position: absolute; top: 0; bottom: 0; left: 100%; width: 14px; padding: 0; border: 0; background: none; cursor: pointer;
     display: flex; align-items: center; justify-content: center;

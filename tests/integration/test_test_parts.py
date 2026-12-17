@@ -135,3 +135,4 @@ def test_js_and_css_exist_and_mistakes_link_has_no_part():
     assert tpl.count('data-part-link') == 3          # Test, Mix, Sim - not Mistakes
     css = (ROOT / 'static/css/dashboard.css').read_text() + (ROOT / 'static/css/dashboard-mobile.css').read_text()
     assert '.dash-parts-ctl' in css and '.dash-part-btn' in css and '.dash-parts-custom' in css
+    assert 'has-pick' in js and '.dash-parts-row.has-pick' in css       # a chosen part stays clear, the others stay faint
