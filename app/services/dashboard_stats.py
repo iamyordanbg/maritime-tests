@@ -536,7 +536,7 @@ def get_history_page(user, offset, limit):
             public_code = f"{base_code}{r.taken_at.strftime('%d%m%y')}-{seq:03d}"
 
         items.append({
-            'title': title_with_part(r.test.title[:45] + ('...' if len(r.test.title) > 45 else ''), r.part),
+            'title': title_with_part(r.test.title[:45] + ('...' if len(r.test.title) > 45 else ''), r.part, r.part_of),
             'taken_at': r.taken_at.strftime('%d.%m.%Y %H:%M'),
             'percent': r.percent,
             'score': r.score,

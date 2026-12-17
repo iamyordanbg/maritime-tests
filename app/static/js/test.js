@@ -321,6 +321,7 @@ async function submitTest() {
                 question_ids: questionIds,
                 test_type: window.TEST_DATA.testType,
                 part: window.TEST_DATA.part,
+                part_of: window.TEST_DATA.partOf,
                 duration: duration
             })
         });

@@ -437,4 +437,6 @@ BG = {
     'to comment.': 'за да коментираш.',
     'Part': 'Част',
     'Solve the test in parts': 'Решавай теста на части',
+    'Custom': 'По избор',
+    'Back to the whole test': 'Обратно към целия тест',
 }

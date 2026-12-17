@@ -153,6 +153,7 @@ window.TEST_DATA = {
     isDemo: {{ "true" if is_demo else "false" }},
     demoLimit: {{ (demo_limit if demo_limit is defined else none)|tojson }},
     part: {{ (part if part is defined else none)|tojson }},
+    partOf: {{ (part_of if part_of is defined else none)|tojson }},
     totalQuestions: {{ questions|length }},
     allQuestions: {{ questions | tojson }},
     initialRendered: {{ questions[:12] | length }},

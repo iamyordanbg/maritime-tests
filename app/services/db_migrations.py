@@ -178,16 +178,22 @@ def migrate_db(app):
                     except Exception:
                         pass
 
-            # TestResult.part - which part (1..5) of a very large test was solved; NULL = the whole test
+            # TestResult.part / part_of - which part of a very large test was solved (part 2 of 3); NULL = the whole test
             if 'test_result' in inspector.get_table_names():
                 tr_cols = [c['name'] for c in inspector.get_columns('test_result')]
-                if 'part' not in tr_cols:
-                    with db.engine.connect() as conn:
-                        try:
-                            conn.execute(text('ALTER TABLE test_result ADD COLUMN part INTEGER'))
-                            conn.commit()
-                        except Exception:
-                            pass
+                with db.engine.connect() as conn:
+                    for col in ('part', 'part_of'):
+                        if col not in tr_cols:
+                            try:
+                                conn.execute(text(f'ALTER TABLE test_result ADD COLUMN {col} INTEGER'))
+                                conn.commit()
+                            except Exception:
+                                pass
+                    try:   # results saved while the split was fixed at 5 parts (part without part_of)
+                        conn.execute(text('UPDATE test_result SET part_of = 5 WHERE part IS NOT NULL AND part_of IS NULL'))
+                        conn.commit()
+                    except Exception:
+                        pass
 
             # Ticket таблици
             if 'ticket' not in inspector.get_table_names():

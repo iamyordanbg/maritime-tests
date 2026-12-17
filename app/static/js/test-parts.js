@@ -1,51 +1,140 @@
 /*
- * test-parts.js - parts 1/5 ... 5/5 of a very large test on the dashboard test card (templates/user/_dash_testcard.html).
- * The tick next to the part buttons switches them on; a chosen part is added as ?part=N to the Test, Mix and Sim links
- * of the same card (Mistakes always covers the whole test). Nothing chosen = the whole test.
- * Handlers are wired by data-on-click (ui-actions.js).
+ * test-parts.js - a very large test in parts, on the dashboard test card (templates/user/_dash_testcard.html).
+ *
+ * Stages of the control above the Test / Mix / Mistakes / Sim buttons:
+ *   custom - one "Custom" button;
+ *   split  - into how many parts: 1/2 ... 1/6 (data-splits), with a small x that goes back to "Custom";
+ *   parts  - the parts of that split (1/3, 2/3, 3/3 ...). A small tick at the far right of the row switches them on (they are faint and
+ *            inactive until it is ticked); a small x goes back to "Custom". The part chosen is added as ?part=N&of=K to the Test, Mix and
+ *            Sim links of the same card (Mistakes always covers the whole test). No part chosen = the whole test.
+ * Handlers are wired by data-on-click (ui-actions.js); the buttons of the row are built here.
  */
 (function () {
     'use strict';
 
-    function apply(root) {
+    function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text) e.textContent = text;
+        return e;
+    }
+
+    function button(label, handler, data, cls) {
+        var b = el('button', 'dash-action-btn slate ' + cls, label);
+        b.type = 'button';
+        b.setAttribute('data-on-click', '[["' + handler + '","$this"]]');
+        Object.keys(data).forEach(function (k) { b.dataset[k] = data[k]; });
+        return b;
+    }
+
+    // A small control in the gutter at the right of the row: the tick (on / off) or the x (back to "Custom").
+    function slotButton(root, kind) {
+        var b = el('button', 'dash-parts-ctl dash-parts-ctl--' + kind);
+        b.type = 'button';
+        var box = el('span', kind === 'tick' ? 'dash-parts-box' : 'dash-parts-x', kind === 'tick' ? '' : '×');
+        b.appendChild(box);
+        if (kind === 'tick') {
+            b.setAttribute('role', 'checkbox');
+            b.setAttribute('aria-label', root.dataset.labelTick);
+            b.title = root.dataset.labelTick;
+            b.setAttribute('data-on-click', '[["toggleParts","$this"]]');
+        } else {
+            b.setAttribute('aria-label', root.dataset.labelReset);
+            b.title = root.dataset.labelReset;
+            b.setAttribute('data-on-click', '[["partsCustom","$this"]]');
+        }
+        return b;
+    }
+
+    function setLinks(root) {
         var on = root.dataset.on === '1';
-        var sel = on ? root.dataset.sel : '';
-        root.querySelectorAll('.dash-part-btn').forEach(function (b) {
-            var picked = on && b.dataset.n === sel;
-            b.disabled = !on;
-            b.setAttribute('aria-pressed', picked ? 'true' : 'false');
-            b.classList.toggle('is-picked', picked);
-        });
-        var tick = root.querySelector('.dash-parts-tick');
-        tick.setAttribute('aria-checked', on ? 'true' : 'false');
-        tick.classList.toggle('is-on', on);
+        var part = on ? root.dataset.sel : '';
+        var of = root.dataset.of;
         var ctl = root.closest('.dash-testrow-ctl');
         ctl.querySelectorAll('[data-part-link]').forEach(function (a) {
             var base = a.dataset.base;
-            a.href = sel ? base + (base.indexOf('?') === -1 ? '?' : '&') + 'part=' + encodeURIComponent(sel) : base;
+            a.href = part ? base + (base.indexOf('?') === -1 ? '?' : '&') + 'part=' + encodeURIComponent(part) + '&of=' + encodeURIComponent(of) : base;
         });
     }
+
+    function render(root) {
+        var stage = root.dataset.stage;
+        var custom = root.querySelector('.dash-parts-custom');
+        var row = root.querySelector('.dash-parts-row');
+        custom.hidden = stage !== 'custom';
+        row.hidden = stage === 'custom';
+        row.textContent = '';
+        if (stage === 'split') {
+            var splits = root.dataset.splits.split(',');
+            row.style.setProperty('--n', splits.length);
+            splits.forEach(function (n) {
+                row.appendChild(button('1/' + n, 'pickSplit', { of: n }, 'dash-part-btn is-live'));
+            });
+            row.appendChild(slotButton(root, 'x'));
+        } else if (stage === 'parts') {
+            var of = Number(root.dataset.of), on = root.dataset.on === '1';
+            row.style.setProperty('--n', of);
+            for (var i = 1; i <= of; i++) {
+                var b = button(i + '/' + of, 'pickPart', { n: String(i) }, 'dash-part-btn');
+                var picked = on && root.dataset.sel === String(i);
+                b.disabled = !on;
+                b.classList.toggle('is-picked', picked);
+                b.setAttribute('aria-pressed', picked ? 'true' : 'false');
+                b.setAttribute('aria-label', root.dataset.labelPart + ' ' + i + '/' + of);
+                row.appendChild(b);
+            }
+            var tick = slotButton(root, 'tick');
+            tick.setAttribute('aria-checked', on ? 'true' : 'false');
+            tick.classList.toggle('is-on', on);
+            row.appendChild(tick);
+            row.appendChild(slotButton(root, 'x'));
+        }
+        setLinks(root);
+    }
+
+    function reset(root) {
+        root.dataset.stage = 'custom';
+        root.dataset.on = '0';
+        root.dataset.of = '';
+        root.dataset.sel = '';
+        render(root);
+    }
+
+    window.partsCustom = function (btn) {
+        var root = btn.closest('.dash-parts');
+        if (root.dataset.stage === 'custom') {
+            root.dataset.stage = 'split';
+            render(root);
+        } else {
+            reset(root);        // the x: back to "Custom" and the whole test
+        }
+    };
+
+    window.pickSplit = function (btn) {
+        var root = btn.closest('.dash-parts');
+        root.dataset.stage = 'parts';
+        root.dataset.of = btn.dataset.of;
+        root.dataset.on = '0';
+        root.dataset.sel = '';
+        render(root);
+    };
 
     window.toggleParts = function (tick) {
         var root = tick.closest('.dash-parts');
         root.dataset.on = root.dataset.on === '1' ? '0' : '1';
         if (root.dataset.on !== '1') root.dataset.sel = '';
-        apply(root);
+        render(root);
     };
 
     window.pickPart = function (btn) {
         var root = btn.closest('.dash-parts');
         if (root.dataset.on !== '1') return;
         root.dataset.sel = root.dataset.sel === btn.dataset.n ? '' : btn.dataset.n;
-        apply(root);
+        render(root);
     };
 
-    // Coming back with the browser's Back button: start again with the tick off and the whole test.
+    // Coming back with the browser's Back button: start again with "Custom" and the whole test.
     window.addEventListener('pageshow', function () {
-        document.querySelectorAll('.dash-parts').forEach(function (root) {
-            root.dataset.on = '0';
-            root.dataset.sel = '';
-            apply(root);
-        });
+        document.querySelectorAll('.dash-parts').forEach(reset);
     });
 })();

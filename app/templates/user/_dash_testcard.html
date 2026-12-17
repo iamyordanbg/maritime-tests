@@ -10,26 +10,20 @@
 <div class="dash-testgroup">
     <div class="dash-testgroup-count"><span class="dash-tests-label">{{ _('Tests') }}</span> <span class="dash-tests-count{% if row_remaining <= 10 %} low{% endif %}">{{ row_remaining }}/{{ card.per_test[test.id].quota }}</span></div>
 {% endif %}
-{# Very large test: parts 1/5 ... 5/5 above the four buttons (static/js/test-parts.js) #}
-{% set has_parts = parts_for(test.question_count) and library_state.is_premium and row_remaining > 0 and card.plan_label != 'Free' %}
+{# Very large test: "Custom" above the four buttons - choose into how many parts to split it, then the part (static/js/test-parts.js) #}
+{% set has_parts = splits_for(test.question_count) and library_state.is_premium and row_remaining > 0 and card.plan_label != 'Free' %}
 <div class="bg-[#0B132B]/40 rounded-lg p-2.5 hover:bg-[#0B132B]/60 transition dash-testrow{% if has_parts %} dash-testrow--parts{% endif %}">
     <div class="dash-testrow-info">
         <p class="text-[12px] font-medium text-white truncate">{{ test.title }}</p>
         <span class="text-[11px] text-slate-500">{{ test.question_count }} <span class="dash-q-short">q</span><span class="dash-q-long">{{ _('questions') }}</span> · <span class="text-slate-400">{{ test.level }}</span></span>
     </div>
-    {# The tick next to the part buttons switches them on (faint and inactive until it is ticked). With no part chosen the whole test loads. #}
+    {# "Custom" -> choose the split (1/2 ... 1/6) -> the parts (1/3, 2/3, 3/3). The tick next to the parts switches them on (faint and inactive until ticked). With no part chosen the whole test loads. #}
     <div class="dash-testrow-ctl">
     {% if has_parts %}
-    <div class="dash-parts" data-on="0" data-sel="">
-        <div class="dash-parts-row">
-            {% for n in range(1, parts_total + 1) %}
-            <button type="button" class="dash-action-btn slate dash-part-btn" data-n="{{ n }}" disabled aria-pressed="false"
-                    aria-label="{{ _('Part') }} {{ n }}/{{ parts_total }}" data-on-click='[["pickPart","$this"]]'>{{ n }}/{{ parts_total }}</button>
-            {% endfor %}
-            <button type="button" class="dash-parts-tick" role="checkbox" aria-checked="false"
-                    aria-label="{{ _('Solve the test in parts') }}" title="{{ _('Solve the test in parts') }}"
-                    data-on-click='[["toggleParts","$this"]]'><span class="dash-parts-box"></span></button>
-        </div>
+    <div class="dash-parts" data-stage="custom" data-on="0" data-of="" data-sel="" data-splits="{{ splits_for(test.question_count)|join(',') }}"
+         data-label-part="{{ _('Part') }}" data-label-tick="{{ _('Solve the test in parts') }}" data-label-reset="{{ _('Back to the whole test') }}">
+        <button type="button" class="dash-action-btn slate dash-parts-custom" data-on-click='[["partsCustom","$this"]]'>{{ _('Custom') }}</button>
+        <div class="dash-parts-row" hidden></div>
     </div>
     {% endif %}
     <div class="dash-testrow-actions">
