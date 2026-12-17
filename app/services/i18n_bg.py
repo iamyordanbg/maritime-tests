@@ -439,4 +439,5 @@ BG = {
     'Solve the test in parts': 'Решавай теста на части',
     'Custom': 'По избор',
     'Back to the whole test': 'Обратно към целия тест',
+    'Parts apply to Test and Mix only.': 'Частите важат само за Test и Mix.',
 }

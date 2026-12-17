@@ -5,8 +5,8 @@
  *   custom - one "Custom" button;
  *   split  - into how many parts: 1/2 ... 1/6 (data-splits), with a small x that goes back to "Custom";
  *   parts  - the parts of that split (1/3, 2/3, 3/3 ...). A small tick at the far right of the row switches them on (they are faint and
- *            inactive until it is ticked); a small x goes back to "Custom". The part chosen is added as ?part=N&of=K to the Test, Mix and
- *            Sim links of the same card (Mistakes always covers the whole test). No part chosen = the whole test.
+ *            inactive until it is ticked); a small x goes back to "Custom". The part chosen is added as ?part=N&of=K to the Test and Mix
+ *            link of the same card (Sim and Mistakes always cover the whole test). No part chosen = the whole test.
  * Handlers are wired by data-on-click (ui-actions.js); the buttons of the row are built here.
  */
 (function () {
@@ -102,11 +102,28 @@
         render(root);
     }
 
+    // The tooltip "Parts apply to Test and Mix only." shows on hover (CSS, mouse devices); on a touch screen one tap on "Custom" shows it
+    // for a few seconds (it also goes away with the next tap anywhere else).
+    var tipTimer = null;
+    function showTip(root) {
+        if (!window.matchMedia('(hover: none)').matches) return;
+        root.classList.add('show-tip');
+        clearTimeout(tipTimer);
+        tipTimer = setTimeout(function () { root.classList.remove('show-tip'); }, 6000);
+    }
+
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('.dash-parts.show-tip').forEach(function (root) {
+            if (!root.contains(e.target)) root.classList.remove('show-tip');
+        });
+    });
+
     window.partsCustom = function (btn) {
         var root = btn.closest('.dash-parts');
         if (root.dataset.stage === 'custom') {
             root.dataset.stage = 'split';
             render(root);
+            showTip(root);
         } else {
             reset(root);        // the x: back to "Custom" and the whole test
         }

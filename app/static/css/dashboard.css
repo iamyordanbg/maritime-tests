@@ -207,7 +207,12 @@
 /* A very large test in parts (templates/user/_dash_testcard.html, static/js/test-parts.js): "Custom" -> the split (1/2 ... 1/6) -> the parts (1/3, 2/3, 3/3 ...).
    Same look as the slate action buttons but fainter; the small tick / x at the far right of the row sit outside it, in the card's gutter. */
 .dash-testrow-ctl { display: grid; gap: 4px; min-width: 0; }
+.dash-parts { position: relative; }
 .dash-parts [hidden] { display: none; }
+/* "Parts apply to Test and Mix only." - the locked-button tooltip look, above the control; on hover for a mouse, after one tap on a touch screen (test-parts.js) */
+.dash-parts-tip { top: auto; bottom: calc(100% + 6px); right: 0; left: auto; }
+@media (hover: hover) { .dash-parts:hover .dash-parts-tip { display: block; } }
+.dash-parts.show-tip .dash-parts-tip { display: block; }
 .dash-parts-custom.dash-action-btn { width: 100%; padding: 0; min-height: 22px; letter-spacing: 0.03em; cursor: pointer; background: rgba(148,163,184,0.12); color: #cbd5e1; border-color: rgba(148,163,184,0.09); }
 .dash-parts-custom.dash-action-btn:hover { background: rgba(148,163,184,0.2); color: #fff; }
 .dash-parts-row { position: relative; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 4px; }

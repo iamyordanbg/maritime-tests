@@ -14,8 +14,8 @@ import math
 SPLITS = (2, 3, 4, 5, 6)   # into how many parts a very large test can be split
 MIN_QUESTIONS = 300        # fewest questions a test needs to be offered in parts
 
-# Result types a part can be chosen for (Mistakes and All Mistakes always cover the whole test).
-PART_TYPES = ('test', 'mix', 'simulator')
+# Result types a part can be chosen for (Simulator, Mistakes and All Mistakes always cover the whole test).
+PART_TYPES = ('test', 'mix')
 
 
 def splits_for(question_count):

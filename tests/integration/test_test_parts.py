@@ -85,12 +85,13 @@ def test_a_bad_part_or_a_small_test_loads_the_whole_test(client, user, big):
     assert admin_like.status_code in (200, 302)
 
 
-def test_the_simulator_draws_only_from_the_part(client, user, big):
+def test_the_simulator_ignores_a_part(client, user, big):
     _login(client, user)
     html = client.get(f'/test/{big[0].id}/simulator?part=4&of=5').get_data(as_text=True)
     marker = 'questions: '
     qs = json.JSONDecoder().raw_decode(html[html.index(marker) + len(marker):])[0]
-    assert qs and all(241 <= q['id'] <= 320 for q in qs)
+    assert qs and any(q['id'] <= 240 or q['id'] > 320 for q in qs)        # drawn from the whole test, not from part 4
+    assert 'partOf' not in html
 
 
 def _submit(client, test, part, of=5, test_type='test'):
@@ -113,7 +114,8 @@ def test_no_part_when_not_chosen_or_not_allowed(client, user, big):
     _submit(client, big[0], None, None)
     _submit(client, big[0], 9, 5, test_type='mix')              # out of range
     _submit(client, big[0], 3, 5, test_type='mistakes')         # Mistakes always cover the whole test
-    assert [(r.part, r.part_of) for r in TestResult.query.filter_by(user_id=user.id).order_by(TestResult.id)] == [(None, None)] * 3
+    _submit(client, big[0], 3, 5, test_type='simulator')        # so does the Simulator
+    assert [(r.part, r.part_of) for r in TestResult.query.filter_by(user_id=user.id).order_by(TestResult.id)] == [(None, None)] * 4
 
 
 def test_dashboard_shows_custom_only_for_a_large_test(client, user, big, db):
@@ -132,7 +134,9 @@ def test_js_and_css_exist_and_mistakes_link_has_no_part():
         assert f'window.{fn}' in js
     assert "'&of='" in js
     tpl = (ROOT / 'templates/user/_dash_testcard.html').read_text()
-    assert tpl.count('data-part-link') == 3          # Test, Mix, Sim - not Mistakes
+    assert tpl.count('data-part-link') == 2          # Test and Mix only - not Sim, not Mistakes
+    assert 'dash-parts-tip' in tpl and 'Parts apply to Test and Mix only.' in tpl
     css = (ROOT / 'static/css/dashboard.css').read_text() + (ROOT / 'static/css/dashboard-mobile.css').read_text()
     assert '.dash-parts-ctl' in css and '.dash-part-btn' in css and '.dash-parts-custom' in css
+    assert 'showTip' in js and '.dash-parts-tip' in css and 'hover: hover' in css
     assert 'has-pick' in js and '.dash-parts-row.has-pick' in css       # a chosen part stays clear, the others stay faint

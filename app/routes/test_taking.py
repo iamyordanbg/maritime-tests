@@ -187,13 +187,12 @@ def simulator(test_id):
             return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
 
     questions = test.get_playable_questions()
-    part, part_of = parse_part(request.args.get('part'), request.args.get('of'), len(questions))
-    questions = inject_images(test_id, part_slice(questions, part, part_of))
+    questions = inject_images(test_id, questions)
     sim = simulator_for(test.level)  # брой въпроси и минути според нивото на теста (plans.py)
     # покриване на целия тест: най-рядко виждани въпроси първи (виж services/simulator_pick.py), разбъркани
     questions = pick_questions(questions, sim['questions'], seen_counts(user.id, test_id))
     is_free_plan = not user.is_admin and not user.has_active_plan()
-    return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_free_plan=is_free_plan, part=part, part_of=part_of)
+    return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_free_plan=is_free_plan)
 
 
 # Реклами в публичното демо (Try free demo): изключени за сега. За да се върнат — True.

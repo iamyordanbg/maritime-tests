@@ -176,23 +176,14 @@ function renderCard(t){
   } else {
     // Избран тест (free) → бутон с dropdown
     var label = window.t('Open');
-    // Заредения (sel) тест, чийто дневен лимит на симулатора вече е
-    // изчерпан - кликването на "Open" вече НЕ отваря dropdown-а изобщо,
-    // а директно показва известие за дневния лимит + препратка към избор
-    // на план, вместо потребителят да трябва да влиза в Choose Mode и чак
-    // после да научи от Simulator опцията.
-    var simLimitReachedForCard = sel && LIB.simulator_available_today === false;
-    if (simLimitReachedForCard) {
-      btn = '<button onclick="showLibInlineToast(event,\'' + libArg(window.t('Daily Limit Reached')) + '\',\'' + libArg(window.t('Your Free plan allows 1 simulator test per day. If you want full access, please choose a suitable plan for your needs.')) + '\')" class="lib-btn lib-btn--load">'
-        + label + '</button>';
-    } else {
-      btn = '<div class="lib-dd-wrap">'
-        + '<button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">'
-        + label
-        + '</button>'
-        + buildLibDD(t.id, t.simulator_label)
-        + '</div>';
-    }
+    // "Open" always opens the Choose Mode menu. When today's Free simulator is already used, only the Simulator row of the menu says so
+    // (buildLibDD shows the "Daily Limit Reached" note when it is tapped).
+    btn = '<div class="lib-dd-wrap">'
+      + '<button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">'
+      + label
+      + '</button>'
+      + buildLibDD(t.id, t.simulator_label)
+      + '</div>';
   }
 
   return '<div class="tcard '+cardClass+'" id="tc'+t.id+'"><div class="lib-card-info">'

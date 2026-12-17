@@ -113,7 +113,7 @@ def _submit_test_impl(test_id):
     answers = request.json.get('answers', {})
     test_type = request.json.get('test_type', 'test')
     question_ids = request.json.get('question_ids', [])
-    # Solved part (2 of 3) of a very large test - saved on the result; only for Test / Mix / Simulator
+    # Solved part (2 of 3) of a very large test - saved on the result; only for Test / Mix
     part, part_of = parse_part(request.json.get('part'), request.json.get('part_of'), len(all_questions)) if test_type in PART_TYPES else (None, None)
 
     answers_normalized = {str(k): int(v) for k, v in answers.items()}

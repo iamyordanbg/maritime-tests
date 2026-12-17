@@ -352,3 +352,8 @@
 
 ## Библиотека за влязъл потребител: „t is not a function“ (ПР 20)
 - В ПР 20 липсваше поправката от ПР 21/продукция (`renderCard(t)` викаше `t('Open')`, а `t` е тестът) → при влязъл потребител с избран тест `showDept()` се чупеше и списъкът оставаше празен (само „Deck Department · 500 GT or more“). Сега `window.t('Open')` (cherry-pick на 049e49e + `tests/unit/test_library_card_translate.py`).
+
+## Части само за Test и Mix + „Open“ винаги отваря менюто (ПР 20)
+- Частите (Custom → 1/N…N/N) важат САМО за Test и Mix (`PART_TYPES=('test','mix')`). Sim, Грешки и Всички грешки са винаги върху целия тест; симулаторът вече не чете `?part`.
+- Съобщение „Parts apply to Test and Mix only.“ (`.dash-parts-tip`, стилът на `.dash-lock-tooltip`): на мишка — при задържане (`@media (hover:hover)`); на тъч — след едно натискане на „Custom“ (6 сек. или натискане другаде; `test-parts.js` → `showTip`).
+- Библиотека (`library.js`, `renderCard`): „Open“ винаги отваря „Choose Mode“. „Daily Limit Reached“ излиза само при натискане на „Simulator“ в менюто (`buildLibDD`). В ПР 21/продакшън още е старото поведение.

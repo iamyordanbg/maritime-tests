@@ -354,8 +354,6 @@ async function finishExam() {
             body: JSON.stringify({ 
                 answers: answersPayload, 
                 test_type: 'simulator',
-                part: window.SIMULATOR_DATA.part,
-                part_of: window.SIMULATOR_DATA.partOf,
                 question_ids: questionIds,
                 duration: duration
             })
