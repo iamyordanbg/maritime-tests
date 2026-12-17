@@ -109,7 +109,7 @@
         if (!window.matchMedia('(hover: none)').matches) return;
         root.classList.add('show-tip');
         clearTimeout(tipTimer);
-        tipTimer = setTimeout(function () { root.classList.remove('show-tip'); }, 6000);
+        tipTimer = setTimeout(function () { root.classList.remove('show-tip'); }, 3500);
     }
 
     document.addEventListener('click', function (e) {
@@ -131,6 +131,7 @@
 
     window.pickSplit = function (btn) {
         var root = btn.closest('.dash-parts');
+        root.classList.remove('show-tip');          // the message belongs to "Custom" only
         root.dataset.stage = 'parts';
         root.dataset.of = btn.dataset.of;
         root.dataset.on = '0';

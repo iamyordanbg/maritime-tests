@@ -138,5 +138,5 @@ def test_js_and_css_exist_and_mistakes_link_has_no_part():
     assert 'dash-parts-tip' in tpl and 'Parts apply to Test and Mix only.' in tpl
     css = (ROOT / 'static/css/dashboard.css').read_text() + (ROOT / 'static/css/dashboard-mobile.css').read_text()
     assert '.dash-parts-ctl' in css and '.dash-part-btn' in css and '.dash-parts-custom' in css
-    assert 'showTip' in js and '.dash-parts-tip' in css and 'hover: hover' in css
+    assert 'showTip' in js and '.dash-parts-tip' in css and 'hover: hover' in css and 'data-stage="custom"]:hover' in css
     assert 'has-pick' in js and '.dash-parts-row.has-pick' in css       # a chosen part stays clear, the others stay faint

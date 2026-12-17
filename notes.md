@@ -355,5 +355,5 @@
 
 ## Части само за Test и Mix + „Open“ винаги отваря менюто (ПР 20)
 - Частите (Custom → 1/N…N/N) важат САМО за Test и Mix (`PART_TYPES=('test','mix')`). Sim, Грешки и Всички грешки са винаги върху целия тест; симулаторът вече не чете `?part`.
-- Съобщение „Parts apply to Test and Mix only.“ (`.dash-parts-tip`, стилът на `.dash-lock-tooltip`): на мишка — при задържане (`@media (hover:hover)`); на тъч — след едно натискане на „Custom“ (6 сек. или натискане другаде; `test-parts.js` → `showTip`).
+- Съобщение „Parts apply to Test and Mix only.“ (`.dash-parts-tip`, стилът на `.dash-lock-tooltip`) е само за бутона „Custom“: на мишка — при задържане, докато се вижда „Custom“ (`.dash-parts[data-stage="custom"]:hover`); на тъч — след едно натискане на „Custom“ (3,5 сек., или натискане другаде, или избор на разбивка; `test-parts.js` → `showTip`). В стъпките 1/N и части не се показва.
 - Библиотека (`library.js`, `renderCard`): „Open“ винаги отваря „Choose Mode“. „Daily Limit Reached“ излиза само при натискане на „Simulator“ в менюто (`buildLibDD`). В ПР 21/продакшън още е старото поведение.
