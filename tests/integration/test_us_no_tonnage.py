@@ -77,3 +77,20 @@ def test_us_flag_uses_the_us_positions_in_library_and_demo(db, client):
     assert 'Cadet' not in js and 'Fourth' not in js                       # Bulgarian-only grades are not shown for the US flag
     for page in ('library.js', 'demo.js'):
         assert 'libRanks(' in (ROOT / 'static/js' / page).read_text()
+
+
+def test_admin_tests_page_has_a_flag_per_administration_and_filters_the_cards(db, admin_user, app):
+    Test.query.delete()
+    db.session.commit()
+    _mk(db, 'American test', 'US')
+    _mk(db, 'Bulgarian test', 'BG')
+    c = _login_admin(app, admin_user)
+    bg = c.get('/admin/tests').get_data(as_text=True)                       # default: the first administration (BG)
+    assert 'id="libFlags"' in bg and 'data-cookie="admin_tests_admin"' in bg and 'data-codes="BG,US"' in bg
+    assert 'Bulgarian test' in bg and 'American test' not in bg
+    c.set_cookie('admin_tests_admin', 'US')
+    us = c.get('/admin/tests').get_data(as_text=True)
+    assert 'American test' in us and 'Bulgarian test' not in us
+    assert '<option value="US" selected' in us                              # the upload popup starts with the chosen flag
+    c.set_cookie('admin_tests_admin', 'XX')                                 # an unknown value falls back to the first one
+    assert 'Bulgarian test' in c.get('/admin/tests').get_data(as_text=True)

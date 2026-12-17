@@ -335,3 +335,7 @@
 ## САЩ: позиции (степени) на US Coast Guard (ПР 20)
 - `static/js/library-ranks.js` (`LIB_COUNTRY_RANKS.US`, `libRanks(kind, fallback)`, `libAdmin()` чете `data-admin` на `#libFlow`): с US флага библиотеката и демото показват Master, Chief Mate, Second Mate, Third Mate; Chief Engineer, First/Second/Third Assistant Engineer; рейтинги Able Seafarer · Ordinary Seaman и QMED · Wiper. Без Cadet, Fourth Engineer и ETO. Нивата по STCW: management = Master, Chief Mate, Chief Engineer, First Assistant; operational = Second/Third Mate, Second/Third Assistant. България не се променя (списъците си остават в library.js / demo.js).
 - Не са пипани: публичните SEO страници на позициите (само БГ, изискват тонаж).
+
+
+## Админ → Тестове: флаг-каросел по държави (ПР 20)
+- `routes/admin.py: admin_tests`: същият каросел като в библиотеката (макрос `library_flags(codes, cur, cookie)`), с флаг за всяка администрация (и празните - за да се качва); бисквитка `admin_tests_admin` (по подразбиране първата, непознатата стойност пада на първата). Картите Deck/Engine показват само тестовете на избрания флаг (тест без администрация - под всеки флаг). Попъпът „ADD“ започва с избраната администрация.
