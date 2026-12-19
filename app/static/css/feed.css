@@ -3,7 +3,7 @@
 body{background:#0B132B;min-height:100vh;font-family:'Inter',sans-serif}
 .feed-wrap{display:flex;min-height:100vh}
 .feed-sides{flex:1;background:#0B132B}
-.feed-col{width:33.333%;min-width:380px;max-width:480px;background:#f0efe9;min-height:100vh;display:flex;flex-direction:column}
+.feed-col{width:33.333%;min-width:min(380px,100%);max-width:480px;background:#f0efe9;min-height:100vh;display:flex;flex-direction:column}
 
 .feed-header{background:#0f1c3a;border-bottom:1px solid rgba(232,160,32,0.2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
 .feed-logo{font-size:13px;font-weight:700;color:#e8a020;letter-spacing:.05em;text-decoration:none}

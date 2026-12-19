@@ -21,6 +21,10 @@
     border-radius: 20px;
     padding: 40px;
     box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+    max-height: calc(100vh - 16px);       /* never taller than the screen: a short phone (landscape) scrolls inside the popup */
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 .auth-panel.narrow { width: 400px; }
 .auth-panel.relative { position: relative; }
@@ -274,3 +278,9 @@
     #deviceNoticeModal .auth-panel, #maintenanceModal .auth-panel, #landingNoticeModal .auth-panel, #demoLimitModal .auth-panel, #reviewLockedModal .auth-panel { padding: 28px 20px 22px; max-height: 92vh; overflow-y: auto; }
 }
 #deviceNoticeModal .auth-close-btn, #maintenanceModal .auth-close-btn, #landingNoticeModal .auth-close-btn, #contactModal .auth-close-btn, #demoLimitModal .auth-close-btn, #reviewLockedModal .auth-close-btn { min-width: 36px; min-height: 36px; }
+
+/* Phones / short screens: the small text links and the close buttons of the popups get a finger-sized (36px+) tap area; layout unchanged */
+@media (max-width: 767px), (max-height: 500px) {
+    .auth-forgot-link, .auth-footer-link, .auth-back-link { display: inline-block; padding: 10px 8px; margin: -10px -8px; }
+    .legal-close-btn { min-width: 40px; min-height: 40px; }
+}

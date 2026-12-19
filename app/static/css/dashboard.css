@@ -203,3 +203,13 @@
 @media (min-width: 768px) {
     .dash-testrow-info > p { font-size: 18px; line-height: 1.25; }
 }
+
+/* Review prompt stars: finger-sized tap area on phones (the star itself keeps its size) */
+@media (max-width: 767px), (max-height: 500px) {
+    .review-star-btn { min-width: 40px; min-height: 40px; }
+}
+
+/* Report Issue popup: finger-sized fields and buttons on phones */
+@media (max-width: 767px), (max-height: 500px) {
+    #signalModal select, #signalModal input, #signalModal textarea, #signalModal button { min-height: 36px; }
+}

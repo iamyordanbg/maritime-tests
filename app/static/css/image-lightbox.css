@@ -21,3 +21,7 @@
 /* Laptops and desktop monitors: a larger (still identical) box for every question image */
 @media (min-width: 1024px) { .q-image { width: calc(300px * var(--q-img-scale, 0.7)); height: calc(220px * var(--q-img-scale, 0.7)); } }
 @media (min-width: 1440px) and (min-height: 850px) { .q-image { width: calc(360px * var(--q-img-scale, 0.7)); height: calc(260px * var(--q-img-scale, 0.7)); } }
+
+@media (max-width: 767px), (max-height: 500px) {
+    .img-lightbox-close { min-width: 40px; }
+}

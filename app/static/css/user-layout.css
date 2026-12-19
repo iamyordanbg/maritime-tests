@@ -129,11 +129,14 @@
 }
 .sidebar-user-menu-icon { font-size: 10px; flex-shrink: 0; }
 
-.user-menu-popup {
+div.user-menu-popup {
     position: fixed;
     bottom: 70px;
     left: 12px;
     width: 240px;
+    max-height: calc(100vh - 82px);       /* short screens: the menu scrolls instead of being cut at the top */
+    max-height: calc(100dvh - 82px);
+    overflow-y: auto;
     z-index: 9999;
 }
 

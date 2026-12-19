@@ -175,7 +175,7 @@ def google_callback():
 def index():
     # a visitor who picked English in the language menu gets the English landing (cookie set by js/lang-switch.js)
     if request.cookies.get('landing_lang') == 'en' and 'user_id' not in session:
-        return redirect(url_for('auth.index_en'))
+        return redirect(url_for('auth.index_en', **request.args.to_dict(flat=True)))      # keep ?demo-limit= / ?login= / ?register= / ?replaced= so their popups still open
     return _landing('bg')
 
 

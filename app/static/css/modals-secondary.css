@@ -146,8 +146,8 @@
 .sup-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10001; }
 .sup-panel {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-    background: #fff; border-radius: 16px; width: 33vw; min-width: 360px;
-    height: 50vh; min-height: 400px; display: flex; flex-direction: column;
+    background: #fff; border-radius: 16px; width: 33vw; min-width: min(360px, calc(100vw - 16px)); max-width: calc(100vw - 16px);
+    height: 50vh; min-height: min(400px, calc(100dvh - 16px)); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); display: flex; flex-direction: column;
     box-shadow: 0 20px 60px rgba(0,0,0,0.3); font-family: 'Inter', sans-serif;
 }
 .sup-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid #f3f4f6; flex-shrink: 0; }
@@ -195,3 +195,12 @@
 .sup-reply-send { background: #0B132B; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; font-size: 13px; cursor: pointer; flex-shrink: 0; }
 .sup-footer { padding: 12px 20px; border-top: 1px solid #f3f4f6; display: flex; justify-content: flex-end; flex-shrink: 0; }
 .sup-newticket-btn { background: #0B132B; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+/* Review prompt: never taller than the screen (short phone), scrolls inside; support close button finger-sized on phones */
+#reviewPromptModal > div { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; }
+@media (max-width: 767px), (max-height: 500px) {
+    .sup-close-btn { min-width: 40px; min-height: 40px; }
+}
+@media (max-width: 767px), (max-height: 500px) {
+    .nc-close-btn { min-width: 40px; min-height: 40px; }
+}
