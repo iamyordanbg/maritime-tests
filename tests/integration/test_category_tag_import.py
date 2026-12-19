@@ -65,7 +65,7 @@ def test_other_category_header_is_not_read_and_the_test_page_shows_the_tag(db, a
     t.is_demo = True
     db.session.commit()
     html = client.get(f'/demo/test/{t.id}?mode=test').get_data(as_text=True)
-    assert '<span class="q-tag">INT/INL</span>Both modes question' in html
+    assert '<span class="q-tag" title="International and Inland" aria-label="International and Inland">INT/INL</span>Both modes question' in html
 
 
 def test_editing_a_question_keeps_its_tag(db, admin_user, app):

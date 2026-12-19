@@ -76,6 +76,8 @@ def parse_xls_colors(filepath, sheet=None):
         from app.services.test_import_images import correct_answer_column
         from app.services.pdf_correct_column import reconcile
         _ccol = correct_answer_column(_head[_first - 2]) if _by_header and _first >= 2 else None
+        from app.services.pdf_correct_column import category_column
+        _catcol = category_column([_head[_first - 2]], 0, _qcol) if _by_header and _first >= 2 else None     # „Category“ -> етикет (apply_category_tags)
         from app.services.number_column import numbered_layout
         _num = None if _by_header else numbered_layout(list(ws.iter_rows(values_only=True)), ws.max_column, _first - 1)
         if _num:                                    # колона A = номера, въпросът е в B (без заглавен ред)
@@ -124,6 +126,9 @@ def parse_xls_colors(filepath, sheet=None):
             q_id = len(questions) + 1  # 1, 2, 3... последователно
             _conflict = reconcile(options, row[_ccol].value, q_id, r_idx) if _ccol is not None and _ccol < len(row) else None
             q = {'id': q_id, 'question': q_text, 'options': options}
+            _cat = str(row[_catcol].value or '').strip() if _catcol is not None and _catcol < len(row) else ''
+            if _cat:
+                q['category'] = _cat
             questions.append(q)
             if _conflict:
                 questions.add_conflict(q, _conflict)            # отбелязаното остава; въпросът се показва за проверка
@@ -158,6 +163,8 @@ def parse_xls_colors(filepath, sheet=None):
         from app.services.test_import_images import correct_answer_column
         from app.services.pdf_correct_column import reconcile
         _ccol = correct_answer_column(_head[_first - 1]) if _by_header and 1 <= _first <= len(_head) else None
+        from app.services.pdf_correct_column import category_column
+        _catcol = category_column([_head[_first - 1]], 0, _qcol) if _by_header and 1 <= _first <= len(_head) else None
         from app.services.number_column import numbered_layout
         _num = None if _by_header else numbered_layout([ws.row_values(i) for i in range(ws.nrows)], ws.ncols, _first)
         if _num:                                    # колона A = номера, въпросът е в B (без заглавен ред)
@@ -204,6 +211,9 @@ def parse_xls_colors(filepath, sheet=None):
 
             mark_correct_by_bold(options)
             q = {'id': len(questions) + 1, 'question': q_text, 'options': options}
+            _cat = str(ws.cell(r, _catcol).value or '').strip() if _catcol is not None else ''
+            if _cat:
+                q['category'] = _cat
             _conflict = reconcile(options, ws.cell(r, _ccol).value, q['id'], r + 1) if _ccol is not None else None
             questions.append(q)
             if _conflict:

@@ -1,4 +1,4 @@
-"""Етикет на режима пред въпроса (INL / INT / INT/INL) за администрациите, които го ползват (services/administration.py).
+"""Етикет на режима пред въпроса (INL / INT / INT/INL или раздел: ATON, METEO ...) за администрациите, които го ползват (services/administration.py).
 
 Откъде идва: при качване на тест за такава администрация импортерът взема колоната „Category“ на файла (BOTH INTERNATIONAL & INLAND /
 INLAND ONLY / INTERNATIONAL ONLY) и я записва като поле `tag` на въпроса (`apply_category_tags`). Етикет в началото на текста
@@ -7,7 +7,32 @@ INLAND ONLY / INTERNATIONAL ONLY) и я записва като поле `tag` �
 """
 import re
 
-TAG_RE = re.compile(r'^\s*\[(INT/INL|INL|INT)\]\s*')
+# Единствен източник на етикетите и на името, което се показва при посочване с мишката. Режим на плаване (Rules of the Road) и раздел на
+# Navigation General. Нов етикет = нов ред тук (импортерът, показването и подсказката го вземат оттук).
+TAG_TITLES = {
+    'INT/INL': 'International and Inland',
+    'INL': 'Inland',
+    'INT': 'International',
+    'ATON': 'Aids to Navigation',
+    'METEO': 'Meteorology',
+    'INSTR': 'Instruments',
+    'ASTRO': 'Astronomy',
+    'CHARTS': 'Charts',
+    'PROC': 'Procedures',
+    'TIDES': 'Tides and Currents',
+    'RULES': 'Rules',
+}
+# Дългите имена на раздел (както идват от HTML източниците) също се разпознават в колоната „Category“.
+_SECTION_NAMES = {'AIDS': 'ATON', 'AIDS TO NAVIGATION': 'ATON', 'METEOROLOGY': 'METEO', 'INSTRUMENTS': 'INSTR', 'ASTRONOMY': 'ASTRO',
+                  'PROCEDURES': 'PROC', 'TIDES AND CURRENTS': 'TIDES'}
+_SECTION_TAGS = ('ATON', 'METEO', 'INSTR', 'ASTRO', 'CHARTS', 'PROC', 'TIDES', 'RULES')
+
+TAG_RE = re.compile(r'^\s*\[(' + '|'.join(sorted((re.escape(t) for t in TAG_TITLES), key=len, reverse=True)) + r')\]\s*')
+
+
+def tag_title(tag):
+    """Пълното име на етикета (за подсказката при посочване) или None."""
+    return TAG_TITLES.get(tag)
 
 
 def split_tag(text):
@@ -19,8 +44,12 @@ def split_tag(text):
 
 
 def tag_from_category(text):
-    """INT/INL, INL или INT по текста на категорията от файла; None, ако категорията е празна или непозната."""
-    words = (text or '').upper()
+    """Етикет по текста на категорията от файла: INT/INL, INL, INT или абревиатура на раздел (ATON, METEO ...); None, ако е празна или непозната."""
+    words = (text or '').upper().strip()
+    if words in _SECTION_TAGS:
+        return words
+    if words in _SECTION_NAMES:
+        return _SECTION_NAMES[words]
     inland, international = 'INLAND' in words, 'INTERNATIONAL' in words
     if inland and international:
         return 'INT/INL'
@@ -50,9 +79,6 @@ def with_tags(questions):
     """Копие на въпросите, в което водещият етикет е преместен от `question` в `tag`. Въпрос без етикет остава без `tag`."""
     out = []
     for q in questions:
-        if q.get('tag'):
-            out.append(q)
-            continue
-        tag, rest = split_tag(q.get('question'))
-        out.append({**q, 'question': rest, 'tag': tag} if tag else q)
+        tag, rest = (q.get('tag'), q.get('question')) if q.get('tag') else split_tag(q.get('question'))
+        out.append({**q, 'question': rest, 'tag': tag, 'tag_title': tag_title(tag)} if tag else q)
     return out

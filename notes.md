@@ -364,3 +364,10 @@
 - Телефони (<768px): остава чекмеджето (бутон горе вляво + затъмнение), `css/admin-mobile.css`; там фарът само затваря чекмеджето и не пипа запомненото състояние.
 - Падащият списък на менюто (`nav.sidebar-nav`) скролира на ниски екрани (пейзаж на телефон) — важи и за потребителското меню.
 - Тест: `tests/integration/test_admin_sidebar_like_user.py` (замества `test_sidebar_hover.py`).
+
+## Етикет на раздел (ATON, METEO ...) като при Rules of the Road (2026-12-19, ПР 20)
+- Колоната „Category“ на файла (xlsx/xls/PDF) става етикет пред въпроса (`services/question_tag.py`): INT/INL, INL, INT и раздели ATON (Aids to Navigation), METEO, INSTR, ASTRO, CHARTS, PROC, TIDES (Tides and Currents), RULES. Дълги имена (Aids, Meteorology ...) също се разпознават. Единствен източник на етикетите и пълните имена: `TAG_TITLES`.
+- Преди колоната се четеше само от PDF; сега и от Excel (старият формат със заглавие Category преди колоната на въпроса, `admin_tests_mgmt.py`).
+- Показва се само за администрации с етикети (САЩ), както INT/INL. Пълното име излиза при посочване с мишката (`title` + `aria-label`, `tag_title` във въпроса; макрос `_q_tag.html`, `common.js: qTextHtml`, демо, преглед на резултат).
+- Вече качени тестове нямат записан етикет - Navigation General трябва да се качи наново.
+- Тестове: `tests/unit/test_section_tags.py`.

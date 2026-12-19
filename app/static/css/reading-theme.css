@@ -311,4 +311,4 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 /* ==== Значка на режима пред въпроса (INL / INT / INT/INL; services/question_tag.py): неутрална сива кутийка като
    отговорите. Цветът е прозрачен сив върху текущата тема, затова става еднакво на Dark / Light / Sepia / Ink. */
 .q-tag { display: inline-block; margin-right: 8px; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3);
-  background: rgba(128,128,128,0.14); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; line-height: 1; vertical-align: 3px; opacity: 0.75; }
+  background: rgba(128,128,128,0.14); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; line-height: 1; vertical-align: 3px; opacity: 0.75; cursor: help; white-space: nowrap; }

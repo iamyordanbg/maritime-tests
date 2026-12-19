@@ -12,10 +12,11 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
-// Текстът на въпроса за показване: водещата значка на режима (INL / INT / INT/INL, само ако въпросът има `tag`)
+// Текстът на въпроса за показване: водещата значка (INL / INT / INT/INL или раздел ATON ..., само ако въпросът има `tag`; пълното име е в title)
 // и самият текст, екраниран. Стилът на значката е .q-tag в css/reading-theme.css.
 function qTextHtml(q) {
-    const tag = q.tag ? '<span class="q-tag">' + escapeHtml(q.tag) + '</span>' : '';
+    const title = q.tag_title ? ' title="' + escapeHtml(q.tag_title) + '" aria-label="' + escapeHtml(q.tag_title) + '"' : '';
+    const tag = q.tag ? '<span class="q-tag"' + title + '>' + escapeHtml(q.tag) + '</span>' : '';
     return tag + escapeHtml(q.question);
 }
 
