@@ -357,3 +357,10 @@
 - Частите (Custom → 1/N…N/N) важат САМО за Test и Mix (`PART_TYPES=('test','mix')`). Sim, Грешки и Всички грешки са винаги върху целия тест; симулаторът вече не чете `?part`.
 - Съобщение „Parts apply to Test and Mix only.“ (`.dash-parts-tip`, стилът на `.dash-lock-tooltip`) е само за бутона „Custom“: на мишка — при задържане, докато се вижда „Custom“ (`.dash-parts[data-stage="custom"]:hover`); на тъч — след едно натискане на „Custom“ (3,5 сек., или натискане другаде, или избор на разбивка; `test-parts.js` → `showTip`). В стъпките 1/N и части не се показва.
 - Библиотека (`library.js`, `renderCard`): „Open“ винаги отваря „Choose Mode“. „Daily Limit Reached“ излиза само при натискане на „Simulator“ в менюто (`buildLibDD`). В ПР 21/продакшън още е старото поведение.
+
+## Админ странично меню = потребителското (2026-12-19, ПР 20)
+- Админ менюто ползва същата разметка/класове и същия CSS като потребителското (`css/user-layout.css`, селектори `:is(#userSidebar, #adminSidebar)`): 132px отворено / 34px свито, на мишка 170px отворено; фарът в хедъра го отваря/затваря, менюто бута страницата, състоянието се пази в бисквитката `adminSidebarCollapsed` (сървърът го рендира като `data-collapsed`). Tablet/touch: бутонът със стрелката (`#sidebarToggleBtn`). Първо посещение с мишка — свито.
+- `js/sidebar-hover.js` (hover отваряне над страницата) е изтрит. `js/admin_sidebar.js: toggleAdminSidebar` вече не презарежда страницата.
+- Телефони (<768px): остава чекмеджето (бутон горе вляво + затъмнение), `css/admin-mobile.css`; там фарът само затваря чекмеджето и не пипа запомненото състояние.
+- Падащият списък на менюто (`nav.sidebar-nav`) скролира на ниски екрани (пейзаж на телефон) — важи и за потребителското меню.
+- Тест: `tests/integration/test_admin_sidebar_like_user.py` (замества `test_sidebar_hover.py`).

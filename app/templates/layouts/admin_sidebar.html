@@ -7,96 +7,88 @@
     <i class="fa-solid fa-bars"></i>
 </button>
 <div id="adminNavOverlay" class="adm-nav-overlay" data-on-click='[["closeAdminNav"]]'></div>
-<div id="adminSidebar" 
-     class="bg-[#1C2541] border-r border-slate-700/50 flex flex-col justify-between h-full shrink-0 overflow-visible relative{{ ' collapsed' if collapsed else '' }}">
-    <div>
-        <div id="adminSidebarHeader" class="h-[56px] flex items-center justify-between border-b border-slate-700/30">
-            <div id="adminSidebarLogo" class="flex items-center justify-center">
-                <div class="w-8 h-8 bg-white/10 rounded-xl flex items-center justify-center border border-white/20 shrink-0">
-                    <i class="fa-solid fa-shield-halved text-[13px] text-white"></i>
-                </div>
-            </div>
-            <button id="adminSidebarToggleBtn" class="w-6 h-6 flex items-center justify-center rounded-md text-slate-500 hover:text-white hover:bg-slate-700/50 transition shrink-0 ml-auto">
-                <i class="fa-solid fa-chevron-{{ 'right' if collapsed else 'left' }} text-[10px]" id="adminSidebarIcon"></i>
-            </button>
+<button type="button" data-on-click='[["toggleAdminSidebar"]]'
+        id="sidebarToggleBtn"
+        class="sidebar-toggle-btn"
+        data-collapsed="{{ 'true' if collapsed else 'false' }}"
+        aria-label="Menu" aria-controls="adminSidebar">
+    <i class="fa-solid fa-chevron-{{ 'right' if collapsed else 'left' }}" id="sidebarToggleIcon"></i>
+</button>
+
+{# Same markup, classes and CSS as the user menu (layouts/user_sidebar.html, css/user-layout.css); only the entries differ #}
+<div id="adminSidebar"
+     class="bg-[#1C2541] border-r border-slate-700/50 flex flex-col h-full shrink-0 overflow-hidden"
+     data-collapsed="{{ 'true' if collapsed else 'false' }}">
+    <div style="flex:1;min-height:0;display:flex;flex-direction:column;">
+        <div class="h-[56px] flex items-center border-b border-slate-700/30 shrink-0" id="sidebarHeader">
+            <canvas id="sidebarLogo" data-lighthouse-logo width="28" height="28"
+                 data-on-click='[["toggleAdminSidebar"]]'></canvas>
+            <span id="sidebarTitle" style="font-size:12px;font-weight:700;color:#fff;letter-spacing:0.06em;white-space:nowrap;">ADMIN</span>
         </div>
-        <nav id="adminSidebarNav" class="pt-4 space-y-1">
+        <nav id="adminSidebarNav" class="sidebar-nav">
             <a href="{{ url_for('admin.admin_dashboard') }}"
-               class="admin-sl group flex items-center gap-3 rounded-xl text-[12px] font-medium transition-all
-                      {% if active == 'dashboard' %}text-white font-semibold{% else %}text-slate-400 hover:bg-slate-700/40 hover:text-white{% endif %}"
-              
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'dashboard' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="Dashboard">
-                <i class="fa-solid fa-gauge text-[14px] shrink-0 {% if active == 'dashboard' %}text-white{% endif %}"></i>
-                <span class="admin-st flex-1 truncate">Dashboard</span>
+                <i class="fa-solid fa-gauge"></i>
+                <span class="sidebar-label">Dashboard</span>
             </a>
             <a href="{{ url_for('admin.admin_tests') }}"
-               class="admin-sl group flex items-center gap-3 rounded-xl text-[12px] font-medium transition-all
-                      {% if active == 'tests' %}text-white font-semibold{% else %}text-slate-400 hover:bg-slate-700/40 hover:text-white{% endif %}"
-              
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'tests' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="Tests">
-                <i class="fa-solid fa-file-pen text-[14px] shrink-0 {% if active == 'tests' %}text-white{% endif %}"></i>
-                <span class="admin-st flex-1 truncate">Tests</span>
+                <i class="fa-solid fa-file-pen"></i>
+                <span class="sidebar-label">Tests</span>
             </a>
             <a href="{{ url_for('admin_users_mgmt.admin_users') }}"
-               class="admin-sl group flex items-center gap-3 rounded-xl text-[12px] font-medium transition-all
-                      {% if active == 'users' %}text-white font-semibold{% else %}text-slate-400 hover:bg-slate-700/40 hover:text-white{% endif %}"
-              
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'users' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="Sailors">
-                <i class="fa-solid fa-users text-[14px] shrink-0 {% if active == 'users' %}text-white{% endif %}"></i>
-                <span class="admin-st flex-1 truncate">Sailors</span>
+                <i class="fa-solid fa-users"></i>
+                <span class="sidebar-label">Sailors</span>
             </a>
             <a href="{{ url_for('admin.admin_demo') }}"
-               class="admin-sl group flex items-center gap-3 rounded-xl text-[12px] font-medium transition-all
-                      {% if active == 'demo' %}text-white font-semibold{% else %}text-slate-400 hover:bg-slate-700/40 hover:text-white{% endif %}"
-              
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'demo' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="Demo">
-                <i class="fa-solid fa-star text-[14px] shrink-0 {% if active == 'demo' %}text-white{% endif %}"></i>
-                <span class="admin-st flex-1 truncate">Demo</span>
+                <i class="fa-solid fa-star"></i>
+                <span class="sidebar-label">Demo</span>
             </a>
             <a href="{{ url_for('admin_promos_mgmt.admin_promos') }}"
-               class="admin-sl group flex items-center gap-3 rounded-xl text-[12px] font-medium transition-all
-                      {% if active == 'promos' %}text-white font-semibold{% else %}text-slate-400 hover:bg-slate-700/40 hover:text-white{% endif %}"
-              
-               title="Plans & Promo">
-                <i class="fa-solid fa-ticket text-[14px] shrink-0 {% if active == 'promos' %}text-white{% endif %}"></i>
-                <span class="admin-st flex-1 truncate">Plans & Promo</span>
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'promos' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
+               title="Plans &amp; Promo">
+                <i class="fa-solid fa-ticket"></i>
+                <span class="sidebar-label">Plans &amp; Promo</span>
             </a>
             <a href="{{ url_for('admin_reviews_mgmt.admin_reviews') }}" id="adminReviewsLink"
-               class="admin-sl group flex items-center gap-3 rounded-xl text-[12px] font-medium transition-all
-                      {% if active == 'reviews' %}text-white font-semibold{% else %}text-slate-400 hover:bg-slate-700/40 hover:text-white{% endif %}{% if pending_reviews_count %} admin-sl--attention{% endif %}"
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'reviews' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}{% if pending_reviews_count %} admin-sl--attention{% endif %}"
                title="Reviews{% if pending_reviews_count %} - {{ pending_reviews_count }} pending{% endif %}">
-                <i class="fa-solid fa-star-half-stroke text-[14px] shrink-0 {% if active == 'reviews' %}text-white{% endif %}"></i>
-                <span class="admin-st flex-1 truncate">Reviews</span>
-                <span class="admin-st admin-pending-pill" id="adminReviewsPill">{{ pending_reviews_count or '' }}</span>
+                <i class="fa-solid fa-star-half-stroke"></i>
+                <span class="sidebar-label">Reviews</span>
+                <span class="sidebar-label admin-pending-pill" id="adminReviewsPill">{{ pending_reviews_count or '' }}</span>
             </a>
             <a href="{{ url_for('admin.admin_ads') }}"
-               class="admin-sl group flex items-center gap-3 rounded-xl text-[12px] font-medium transition-all
-                      {% if active == 'ads' %}text-white font-semibold{% else %}text-slate-400 hover:bg-slate-700/40 hover:text-white{% endif %}"
-              
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'ads' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="Ads">
-                <i class="fa-solid fa-rectangle-ad text-[14px] shrink-0 {% if active == 'ads' %}text-white{% endif %}"></i>
-                <span class="admin-st flex-1 truncate">Ads</span>
+                <i class="fa-solid fa-rectangle-ad"></i>
+                <span class="sidebar-label">Ads</span>
             </a>
             <a href="#" id="admin-support-link"
-               class="admin-sl group flex items-center gap-3 rounded-xl text-[12px] font-medium transition-all
-                      {% if active == 'support' %}text-white font-semibold{% else %}text-slate-400 hover:bg-slate-700/40 hover:text-white{% endif %}"
-              
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'support' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="Support">
-                <i class="fa-solid fa-headset text-[14px] shrink-0 {% if active == 'support' %}text-white{% endif %}"></i>
-                <span class="admin-st flex-1 truncate">Support</span>
+                <i class="fa-solid fa-headset"></i>
+                <span class="sidebar-label">Support</span>
             </a>
-            <button id="admin-news-btn" class="admin-sl admin-sl-button group flex items-center gap-3 rounded-xl text-[12px] font-medium transition-all {% if active == 'news' %}text-white font-semibold{% else %}text-slate-400 hover:bg-slate-700/40 hover:text-white{% endif %}"
+            <button type="button" id="admin-news-btn"
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'news' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="News">
-                <i class="fa-solid fa-newspaper text-[14px] shrink-0 {% if active == 'news' %}text-white{% endif %}"></i>
-                <span class="admin-st flex-1 truncate">News</span>
+                <i class="fa-solid fa-newspaper"></i>
+                <span class="sidebar-label">News</span>
             </button>
         </nav>
     </div>
-    <div id="adminSidebarAccountWrap" class="border-t border-slate-700/30">
+    <div id="adminSidebarAccountWrap" class="border-t border-slate-700/30 shrink-0 sidebar-bottom">
         <button id="adminMenuBtn"
-                class="sidebar-link admin-avatar-btn group flex items-center gap-3 rounded-xl text-[12px] font-medium transition-all text-slate-400 hover:bg-slate-700/40 hover:text-white">
-            <div class="admin-avatar" data-avatar-slot data-initials="AD">{% include 'layouts/_admin_avatar.html' %}</div>
-            <i class="fa-solid fa-ellipsis-vertical admin-st admin-ellipsis-icon"></i>
+                class="sidebar-link sidebar-user-btn admin-avatar-btn group flex items-center text-[12px] font-medium transition-all text-slate-400 hover:text-slate-200">
+            <div class="sidebar-avatar-circle admin-avatar" data-avatar-slot data-initials="AD">{% include 'layouts/_admin_avatar.html' %}</div>
+            <div class="sidebar-label sidebar-user-info"><p class="sidebar-user-name">Administrator</p></div>
+            <i class="fa-solid fa-ellipsis-vertical sidebar-label sidebar-user-menu-icon"></i>
         </button>
     </div>
 </div>
@@ -379,5 +371,5 @@
 <script src="{{ static_url('js/news_admin.js') }}"></script>
 <script src="{{ static_url('js/avatar.js') }}"></script>
 <script src="{{ static_url('js/admin_sidebar.js') }}"></script>
-<script src="{{ static_url('js/sidebar-hover.js') }}"></script>
+<script src="{{ static_url('js/lighthouse-logo.js') }}"></script>
 <script src="{{ static_url('js/admin-mobile-nav.js') }}"></script>

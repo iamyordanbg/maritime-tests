@@ -4,23 +4,23 @@
 .adm-nav-btn, .adm-nav-overlay { display: none; }
 
 @media (max-width: 767px) {
-    /* ---- drawer ---- */
-    #adminSidebar, #adminSidebar.collapsed {
-        position: fixed; top: 0; left: 0; bottom: 0; height: 100dvh; width: 270px !important; max-width: 82vw !important;
+    /* ---- drawer (the menu always shows labels here; the collapsed/open state of wide screens is ignored) ---- */
+    #adminSidebar, #adminSidebar[data-collapsed="true"] {
+        position: fixed; top: 0; left: 0; bottom: 0; height: 100dvh; width: 270px; max-width: 82vw;
         z-index: 200; overflow-y: auto; transform: translateX(-102%); transition: transform .22s ease; box-shadow: none;
     }
     html.admin-nav-open #adminSidebar { transform: none; box-shadow: 10px 0 30px rgba(0,0,0,.5); }
-    #adminSidebar #adminSidebarToggleBtn { display: none; }              /* the collapse button is for wide screens */
-    #adminSidebar.collapsed .admin-st { display: inline; }
-    #adminSidebar.collapsed #adminSidebarLogo { display: flex; }
-    #adminSidebar.collapsed #adminSidebarHeader, #adminSidebarHeader { padding-left: 14px; padding-right: 14px; }
-    #adminSidebar #adminSidebarNav, #adminSidebar.collapsed #adminSidebarNav { padding-left: 8px; padding-right: 8px; }
-    #adminSidebar .admin-sl, #adminSidebar.collapsed .admin-sl { justify-content: flex-start; min-height: 46px; padding: 0 12px; font-size: 15px; }
-    #adminSidebar .admin-sl > i { width: 22px; text-align: center; font-size: 16px; }
-    #adminSidebar.collapsed .admin-avatar-btn { justify-content: flex-start; }
-    #adminSidebar.collapsed #adminSidebarAccountWrap { padding: 8px; }
-    #adminSidebar.collapsed .admin-pending-pill { display: none; }
-    #adminSidebar.collapsed .admin-sl--attention .admin-pending-pill { display: inline-block; }
+    #sidebarToggleBtn { display: none !important; }                       /* the collapse button is for wide screens */
+    #adminSidebar #sidebarLogo { display: block; cursor: default; }
+    #adminSidebar #sidebarHeader, #adminSidebar[data-collapsed="true"] #sidebarHeader { justify-content: flex-start; padding: 0 14px; gap: 8px; }
+    #adminSidebar[data-collapsed="true"] #sidebarTitle { display: inline; }
+    #adminSidebar[data-collapsed="true"] .sidebar-label { display: block; }
+    #adminSidebar nav.sidebar-nav, #adminSidebar[data-collapsed="true"] nav.sidebar-nav { padding: 8px; }
+    #adminSidebar .sidebar-nav-link, #adminSidebar[data-collapsed="true"] .sidebar-nav-link { justify-content: flex-start; gap: 12px; min-height: 46px; padding: 0 12px; font-size: 15px; }
+    #adminSidebar .admin-sl > i { width: 22px; font-size: 16px; }
+    #adminSidebar .sidebar-user-btn, #adminSidebar[data-collapsed="true"] .sidebar-user-btn { justify-content: flex-start; gap: 12px; min-height: 46px; padding: 8px 12px; }
+    #adminSidebar .sidebar-bottom, #adminSidebar[data-collapsed="true"] .sidebar-bottom { padding: 8px; }
+    #adminSidebar[data-collapsed="true"] .admin-sl--attention .admin-pending-pill { display: inline-block; }
     #adminMenuPopup { left: 12px; right: 12px; width: auto; max-width: 270px; z-index: 300; }
 
     .adm-nav-overlay { position: fixed; inset: 0; z-index: 190; background: rgba(0, 0, 0, .55); }
