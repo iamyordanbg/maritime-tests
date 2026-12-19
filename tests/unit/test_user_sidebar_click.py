@@ -1,12 +1,7 @@
-"""Потребителското меню (мишка): отваря се само с клик на фара и избутва страницата; hover остава само за админ менюто."""
+"""Потребителското меню (мишка): отваря се само с клик на фара и избутва страницата; и админ менюто работи по същия начин (виж test_admin_sidebar_like_user)."""
 from pathlib import Path
 
 JS = Path('app/static/js')
-
-
-def test_hover_script_is_admin_only():
-    src = (JS / 'sidebar-hover.js').read_text(encoding='utf-8')
-    assert 'userSidebar' not in src and 'adminSidebar' in src
 
 
 def test_user_menu_toggles_by_click_with_mouse():
