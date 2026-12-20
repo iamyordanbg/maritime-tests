@@ -108,11 +108,12 @@ def test_demo_dept_titles_have_phone_short_form(client):
     assert '<span class="dept-title-short">Engine</span>' in html
 
 
-def test_demo_test_titles_are_one_line_on_desktop_via_css_and_shared_js():
+def test_demo_test_titles_are_one_line_on_every_screen_via_css_and_shared_js():
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[2] / 'app' / 'static'
     css = (root / 'css' / 'demo.css').read_text(encoding='utf-8')
     assert '@media (min-width:900px)' in css and 'text-overflow:ellipsis' in css
+    assert 'text-overflow:ellipsis' in css.split('@media (min-width:900px)')[0]      # the ellipsis is NOT limited to wide screens
     demo_js = (root / 'js' / 'demo.js').read_text(encoding='utf-8')
     assert 'font-size:14px' not in demo_js.split('function renderTestCard')[1].split('function ')[0]
     shared = (root / 'js' / 'library-tonnage.js').read_text(encoding='utf-8')
