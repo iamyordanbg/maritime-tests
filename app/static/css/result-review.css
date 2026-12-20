@@ -27,3 +27,6 @@
 @media (max-width: 360px) {
   .rr-type { display: none; }
 }
+
+/* A question picture opens in the shared zoomable viewer (js/image-lightbox.js) */
+.rr-q-image { cursor: zoom-in; }

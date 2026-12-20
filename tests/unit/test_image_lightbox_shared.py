@@ -4,7 +4,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2] / 'app'
 
 
 def test_pages_use_shared_lightbox():
-    for t in ('user/test.html', 'user/simulator.html', 'admin/result_detail.html'):
+    for t in ('user/test.html', 'user/simulator.html', 'user/result_review.html', 'admin/result_detail.html'):
         html = (ROOT / 'templates' / t).read_text()
         assert "layouts/_image_lightbox.html" in html and 'js/image-lightbox.js' in html, t
         assert 'id="imgModal"' not in html, t

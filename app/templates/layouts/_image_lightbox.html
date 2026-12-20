@@ -1,8 +1,15 @@
-{# Shared question-image viewer markup. JS: js/image-lightbox.js, CSS: css/image-lightbox.css #}
-<div id="imgModal" class="img-lightbox">
+{# Shared question-image viewer markup (zoom with wheel / pinch / buttons, drag to move). JS: js/image-lightbox.js, CSS: css/image-lightbox.css #}
+<div id="imgModal" class="img-lightbox" role="dialog" aria-modal="true">
     <div class="img-lightbox-header">
-        <span class="img-lightbox-label"><span class="img-lightbox-label-drag">{{ _('IMAGE (drag to move, click image to close)') }}</span><span class="img-lightbox-label-touch">{{ _('IMAGE (tap the image to close)') }}</span></span>
-        <button type="button" class="img-lightbox-close" aria-label="{{ _('Close image') }}">✕</button>
+        <span class="img-lightbox-label"><span class="img-lightbox-label-drag">{{ _('IMAGE (scroll to zoom, drag to move)') }}</span><span class="img-lightbox-label-touch">{{ _('IMAGE (pinch to zoom, drag to move)') }}</span></span>
+        <span class="img-lightbox-tools">
+            <button type="button" class="img-lightbox-btn" data-zoom="out" aria-label="{{ _('Zoom out') }}">−</button>
+            <button type="button" class="img-lightbox-btn" data-zoom="fit" aria-label="{{ _('Fit to window') }}">⤢</button>
+            <button type="button" class="img-lightbox-btn" data-zoom="in" aria-label="{{ _('Zoom in') }}">+</button>
+            <button type="button" class="img-lightbox-close" aria-label="{{ _('Close image') }}">✕</button>
+        </span>
     </div>
-    <img id="modalImg" class="img-lightbox-img" src="" alt="{{ _('Enlarged question image') }}">
+    <div id="imgView" class="img-lightbox-view">
+        <img id="modalImg" class="img-lightbox-img" src="" alt="{{ _('Enlarged question image') }}" draggable="false">
+    </div>
 </div>
