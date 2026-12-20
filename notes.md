@@ -371,3 +371,8 @@
 - Показва се само за администрации с етикети (САЩ), както INT/INL. Пълното име излиза при посочване с мишката (`title` + `aria-label`, `tag_title` във въпроса; макрос `_q_tag.html`, `common.js: qTextHtml`, демо, преглед на резултат).
 - Вече качени тестове нямат записан етикет - Navigation General трябва да се качи наново.
 - Тестове: `tests/unit/test_section_tags.py`.
+
+## Теми на Navigation Problems като етикети (2026-12-20)
+- `services/question_tag.py: TAG_TITLES` получи 7 нови етикета: `SPEED` Speed by RPM, `TICK` Time Tick, `FUEL` Fuel Consumption, `CELEST` Celestial Observations, `COMP` Compass Course, `TRACK` Ocean Track Plotting, `BRG` Bearing and Distance Off. Показват се като значка пред въпроса, пълното име излиза при посочване с мишката (същият механизъм като ATON, METEO…).
+- Колоната „Category“ на xlsx приема и вида `[АБРЕВИАТУРА]` на първия ред и пълното име на втория (напр. `[CELEST]` / `Celestial Observations`); `tag_from_category` чете първия ред. Старите форми (само абревиатура или само пълно име) работят както преди. `PROC` остава за „Procedures“ на Navigation General.
+- Тест: `tests/unit/test_section_tags.py`.
