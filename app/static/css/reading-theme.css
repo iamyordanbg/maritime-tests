@@ -310,5 +310,14 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 
 /* ==== Значка на режима пред въпроса (INL / INT / INT/INL; services/question_tag.py): неутрална сива кутийка като
    отговорите. Цветът е прозрачен сив върху текущата тема, затова става еднакво на Dark / Light / Sepia / Ink. */
-.q-tag { display: inline-block; margin-right: 8px; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3);
-  background: rgba(128,128,128,0.14); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; line-height: 1; vertical-align: 3px; opacity: 0.75; cursor: help; white-space: nowrap; }
+.q-tag { position: relative; display: inline-block; margin-right: 8px; padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3);
+  background: rgba(128,128,128,0.14); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; line-height: 1; vertical-align: 3px; cursor: default; white-space: nowrap;
+  color: color-mix(in srgb, currentColor 75%, transparent); }
+/* Пълното име на значката (data-tip): подсказка в стила на сайта (тъмен панел с тънка златиста рамка, като .cmp-tooltip на лендинга), която се
+   появява 0,5 сек СЛЕД посочване (мишка) или докосване (телефон - значката е фокусируема) и изчезва веднага. Без курсор-въпросче, без браузърно title. */
+.q-tag[data-tip]::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 8px); width: max-content; max-width: min(240px, 70vw);
+  box-sizing: border-box; padding: 8px 11px; background: #0f2840; color: #e8edf2; font-size: 12px; font-weight: 400; line-height: 1.5; letter-spacing: normal;
+  text-align: left; text-transform: none; white-space: normal; border-radius: 8px; border: 1px solid rgba(232,160,32,0.3); box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  z-index: 60; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.15s ease 0s, visibility 0s linear 0.15s; }
+.q-tag[data-tip]:hover::after, .q-tag[data-tip]:focus::after { opacity: 1; visibility: visible; transition: opacity 0.15s ease 0.5s, visibility 0s linear 0.5s; }
+.q-tag[data-tip]:focus { outline: none; }

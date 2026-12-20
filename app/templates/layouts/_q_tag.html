@@ -1,2 +1,2 @@
-{# Значката пред въпроса (INL / INT / INT/INL или раздел ATON, METEO ...) - само за въпроси с q.tag (services/question_tag.py). Пълното име излиза при посочване (title). Стил: .q-tag в css/reading-theme.css. #}
-{% macro q_tag(q) %}{% if q.tag %}<span class="q-tag"{% if q.tag_title %} title="{{ q.tag_title }}" aria-label="{{ q.tag_title }}"{% endif %}>{{ q.tag }}</span>{% endif %}{% endmacro %}
+{# Значката пред въпроса (INL / INT / INT/INL или раздел ATON, METEO ...) - само за въпроси с q.tag (services/question_tag.py). Пълното име излиза при посочване със забавяне 0,5 сек (data-tip, CSS .q-tag[data-tip]::after - не е браузърно title, без курсор-въпросче). Стил: .q-tag в css/reading-theme.css. #}
+{% macro q_tag(q) %}{% if q.tag %}<span class="q-tag"{% if q.tag_title %} data-tip="{{ q.tag_title }}" aria-label="{{ q.tag_title }}" tabindex="0"{% endif %}>{{ q.tag }}</span>{% endif %}{% endmacro %}

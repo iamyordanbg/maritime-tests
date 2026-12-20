@@ -16,7 +16,7 @@ def _us_test(db, administration='US'):
 def test_demo_page_shows_the_tag_for_ma_usa(db, client):
     t = _us_test(db)
     html = client.get(f'/demo/test/{t.id}?mode=test').get_data(as_text=True)
-    assert '>INT/INL</span>A vessel must proceed' in html and 'title="International and Inland"' in html
+    assert '>INT/INL</span>A vessel must proceed' in html and 'data-tip="International and Inland"' in html
     assert '[INT/INL]' not in html.split('window.TEST_DATA')[1].split('</script>')[0]      # the text in the data is clean
     assert '"tag": "INT/INL"' in html or '"tag":"INT/INL"' in html
 

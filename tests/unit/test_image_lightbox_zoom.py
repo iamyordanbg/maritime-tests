@@ -33,3 +33,4 @@ def test_view_stops_the_browser_from_scrolling_or_zooming_the_page():
 def test_viewer_script_is_valid_javascript():
     r = subprocess.run(['node', '--check', str(JS_PATH)], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
