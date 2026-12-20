@@ -6,7 +6,7 @@
 **Проект:** maritime-tests — Flask/SQLAlchemy/PostgreSQL/Tailwind SaaS за морски изпити (maradtest.com)
 **Repo:** https://github.com/iamyordanbg/maritime-tests
 **Production (main, merge-нат код):** https://web-production-ca6b6.up.railway.app
-**Текущ работен PR (не е merge-нат):** #16 → preview: https://web-maritime-tests-pr-16.up.railway.app
+**Текущи работни PR (не са merge-нати):** #20 → preview: https://web-maritime-tests-pr-20.up.railway.app ; #21 → preview: https://web-maritime-tests-pr-21.up.railway.app
 
 ---
 
@@ -159,7 +159,7 @@ maritime-tests/
 
 ## ТЕКУЩ СТАТУС
 
- **PR #16** 
+ **PR #20 и PR #21** 
 
 **Известни архитектурни нарушения (все още непоправени):**
 
