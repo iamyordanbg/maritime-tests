@@ -67,24 +67,13 @@ function showTonnages() {
   libReveal('tonnageStep');
 }
 
-// Deck / Engine card states while the navigation areas are open under them (the chosen card stays, the other one fades).
-function libMarkDept(dept) {
-  ['deck', 'engine'].forEach(function (d) {
-    var c = document.getElementById('deptCard-' + d);
-    if (!c) return;
-    c.classList.toggle('is-chosen', d === dept);
-    c.classList.toggle('is-faded', !!dept && d !== dept);
-  });
-}
-
 // Deck / Engine card: the Deck of a country with areas first opens the areas; everything else opens the department directly.
 function libChooseDept(action, dept) {
   libDeptAction = action;
   libArea = null;
   libStepOpen('areaStep', false);
-  libMarkDept(null);
   if (dept === 'deck' && libHasAreas()) {
-    libMarkDept('deck');
+    libStepOpen('deptSelect', false);                 // the Deck / Engine cards give way to the areas
     libStepOpen('areaStep', true);
     libReveal('areaStep');
     return;
@@ -107,7 +96,7 @@ function libBack() {
   if (open) { libBackFromDept(); return; }
   if (document.getElementById('areaStep').classList.contains('lib-step-open')) {
     libStepOpen('areaStep', false);
-    libMarkDept(null);
+    libStepOpen('deptSelect', true);                  // back to the Deck / Engine cards
     libArea = null;
     return;
   }

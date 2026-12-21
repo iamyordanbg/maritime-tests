@@ -5,7 +5,8 @@
   transition: grid-template-rows .5s ease, opacity .45s ease, transform .5s ease, margin-top .5s ease; }
 .lib-step-inner { overflow: hidden; min-height: 0; padding: 4px; margin: -4px; }
 .lib-step.lib-step-open { grid-template-rows: 1fr; opacity: 1; transform: none; pointer-events: auto; }
-#tonnageStep.lib-step-open, #deptSelect.lib-step-open { margin-top: 16px; }
+#tonnageStep.lib-step-open, #deptSelect.lib-step-open, #areaStep.lib-step-open { margin-top: 16px; }
+.lib-area-heading { margin: 0 0 14px; text-align: center; font-size: 25px; font-weight: 700; color: #E8EDF2; }
 .lib-dept-grid-single { grid-template-columns: minmax(0, 1fr); max-width: 296px; margin: 0 auto; }
 #maritimeStep.lib-step-closed { grid-template-rows: 0fr; opacity: 0; transform: scale(.96); }
 .lib-ton-card { transition: all .3s, opacity .45s ease, filter .45s ease; }
@@ -17,7 +18,7 @@
 @media (max-width: 480px) {
   .lib-dept-grid { gap: 10px; }
   .lib-dept-btn.dept-btn { padding: 24px 10px; }
-  .lib-dept-title { font-size: 20px; }
+  .lib-dept-title, .lib-area-heading { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .lib-step, .lib-ton-card { transition: none; } }
 

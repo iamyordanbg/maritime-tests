@@ -46,9 +46,10 @@
             </div>
         </div>
     </div>
-    {# Deck of a country with navigation areas (US): the areas open under the Deck / Engine cards; the chosen area then opens the positions. #}
+    {# Deck of a country with navigation areas (US): the Deck / Engine cards give way to the areas under a "Deck" heading; the chosen area then opens the positions. #}
     <div id="areaStep" class="lib-step">
         <div class="lib-step-inner">
+            <div class="lib-area-heading">{{ _('Deck') }}</div>
             <div class="lib-dept-grid lib-dept-grid-gap">
                 <div class="dept-btn lib-dept-btn" data-on-click='[["libPickArea","oceans_near_coastal"]]'>
                     <div class="lib-dept-icon-wrap">{{ icons.area_oceans_icon(77) }}</div>
