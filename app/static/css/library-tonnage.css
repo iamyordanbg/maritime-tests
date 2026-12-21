@@ -6,13 +6,22 @@
 .lib-step-inner { overflow: hidden; min-height: 0; padding: 4px; margin: -4px; }
 .lib-step.lib-step-open { grid-template-rows: 1fr; opacity: 1; transform: none; pointer-events: auto; }
 #tonnageStep.lib-step-open, #deptSelect.lib-step-open { margin-top: 16px; }
-/* Areas of a US Deck: the "Deck" heading sits the same distance (20px of visible space) from the back arrow above (7px of the 40px
-   button below its arrow + 4px of its own padding + 9px) as from the area buttons below. Area icons are shown at twice the size of the other department icons. */
-#areaStep.lib-step-open { margin-top: 9px; }
-.lib-area-heading { margin: 0 0 20px; text-align: center; font-size: 38px; line-height: 1.2; font-weight: 700; color: #E8EDF2; }
-#areaStep .lib-dept-icon-wrap svg { width: 154px; height: 154px; max-width: 100%; }
-@media (max-width: 480px) { #areaStep .lib-dept-btn.dept-btn { padding-left: 4px; padding-right: 4px; } }
-@media (max-width: 360px) { #areaStep .lib-dept-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Areas of a US Deck: the area icons are drawn at twice the size of the other department icons (154px wide) while the buttons keep
+   the size they had; the "Deck" heading sits in the band between the search row and the area buttons, the same distance from both. */
+/* band = 92px (search row bottom -> first button row, as for the Deck / Engine cards); heading 46px -> 23px above and below it.
+   The heading is pulled up beside the back arrow (-53px); the arrow stays clickable. */
+#areaStep.lib-step-open { margin-top: -53px; }
+#areaStep.lib-step-open { pointer-events: none; }                 /* the heading band overlaps the back arrow row: only the buttons are clickable */
+#areaStep .lib-dept-grid { pointer-events: auto; }
+.lib-area-heading { pointer-events: none; margin: 0 0 23px; text-align: center; font-size: 38px; line-height: 1.2; font-weight: 700; color: #E8EDF2; }
+#areaStep .lib-dept-icon-wrap { margin-bottom: 4px; }
+#areaStep .lib-dept-icon-wrap svg { width: 154px; height: 128px; max-width: 100%; }
+#areaStep .lib-dept-btn.dept-btn { padding-top: 14px; padding-bottom: 14px; }
+@media (max-width: 480px) { #areaStep .lib-dept-btn.dept-btn { padding: 10px 4px; } }
+@media (max-width: 360px) {
+  #areaStep .lib-dept-grid { grid-template-columns: minmax(0, 1fr); }
+  #areaStep.lib-step-open { margin-top: 23px; pointer-events: auto; }          /* too narrow to share the arrow's row: the heading goes under it */
+}
 .lib-dept-grid-single { grid-template-columns: minmax(0, 1fr); max-width: 296px; margin: 0 auto; }
 #maritimeStep.lib-step-closed { grid-template-rows: 0fr; opacity: 0; transform: scale(.96); }
 .lib-ton-card { transition: all .3s, opacity .45s ease, filter .45s ease; }
