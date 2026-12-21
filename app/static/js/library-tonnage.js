@@ -72,6 +72,22 @@ function libReveal(id) {
   }, 560);                                    // after the step's open animation (.5s) has made room, else the page is still too short to scroll
 }
 
+// The flag carousel above the search row follows the steps: all flags (before Maritime) -> only the chosen flag (Maritime pressed) ->
+// gone (a department is open, so only the search row is left at the top). The animation is CSS (css/dept-country.css, .is-solo / .is-gone).
+function libFlagsMode(mode) {
+  var nav = document.getElementById('libFlags');
+  if (!nav) return;
+  nav.classList.toggle('is-solo', mode === 'solo' || mode === 'gone');
+  nav.classList.toggle('is-gone', mode === 'gone');
+}
+
+// A department opens (library showDept and demo showDemoDept): the Maritime flow and the flags make room for its positions.
+function libEnterDept() {
+  document.getElementById('libFlow').style.display = 'none';
+  libFlagsMode('gone');
+  libScrollTop();
+}
+
 function libStepOpen(id, open) {
   var el = document.getElementById(id);
   if (el) el.classList.toggle('lib-step-open', open);
@@ -82,6 +98,7 @@ function showTonnages() {
   m.classList.remove('lib-step-open');
   m.classList.add('lib-step-closed');
   libStepOpen('libBackStep', true);
+  libFlagsMode('solo');
   if (libNoTonnage()) { libStepOpen('deptSelect', true); libReveal('deptSelect'); return; }     // straight to Deck / Engine
   libStepOpen('tonnageStep', true);
   libReveal('tonnageStep');
@@ -135,6 +152,7 @@ function libBack() {
 
 function libShowMaritime() {
   libStepOpen('libBackStep', false);
+  libFlagsMode('all');
   var m = document.getElementById('maritimeStep');
   m.classList.remove('lib-step-closed');
   m.classList.add('lib-step-open');
@@ -145,6 +163,7 @@ function libBackFromDept() {
   var sr = document.getElementById('searchResults');
   if (sr) { sr.style.display = 'none'; sr.innerHTML = ''; }
   hideDept();
+  libFlagsMode('solo');
   libScrollTop();
 }
 

@@ -169,3 +169,15 @@ def test_edit_save_sends_the_exams_only_when_ticked_or_already_placed():
     assert 'function examsToSave' in js and 'codes.length || window.TEST_DATA.hasExams' in js
     html = (ROOT / 'templates/admin/edit_test.html').read_text()
     assert 'hasExams:' in html and 'ex-wide' not in html and 'exam_picker(\'testExams\'' in html
+
+
+def test_flags_fold_with_the_steps():
+    """Maritime leaves only the chosen flag, an open department folds the whole flag row away (JS + CSS wiring)."""
+    import os
+    root = os.path.join(os.path.dirname(__file__), '..', '..', 'app', 'static')
+    read = lambda p: open(os.path.join(root, p), encoding='utf-8').read()
+    tonnage, css = read('js/library-tonnage.js'), read('css/dept-country.css')
+    assert "libFlagsMode('solo')" in tonnage and "libFlagsMode('all')" in tonnage and "libFlagsMode('gone')" in tonnage
+    assert 'libEnterDept()' in read('js/library.js') and 'libEnterDept()' in read('js/demo.js')
+    assert '.lib-flags.is-solo' in css and '.lib-flags.is-gone' in css
+    assert "is-solo" in read('js/library-flags.js')

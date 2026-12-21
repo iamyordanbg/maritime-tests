@@ -15,6 +15,7 @@ function libPickAdmin(code) { libSetAdmin(code); }
 function libStepAdmin(dir) {
   var nav = document.getElementById('libFlags');
   if (!nav) return;
+  if (nav.classList.contains('is-solo')) return;       // only the chosen flag is left: no way to another country from here
   var codes = nav.dataset.codes.split(',');
   var i = codes.indexOf(nav.dataset.current);
   libSetAdmin(codes[(i + dir + codes.length) % codes.length]);
