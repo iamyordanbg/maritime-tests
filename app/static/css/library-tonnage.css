@@ -6,18 +6,18 @@
 .lib-step-inner { overflow: hidden; min-height: 0; padding: 4px; margin: -4px; }
 .lib-step.lib-step-open { grid-template-rows: 1fr; opacity: 1; transform: none; pointer-events: auto; }
 #tonnageStep.lib-step-open, #deptSelect.lib-step-open { margin-top: 16px; }
-/* Areas of a US Deck: the area icons are drawn at twice the size of the other department icons (154px wide) while the buttons keep
-   the size they had; the "Deck" heading sits in the band between the search row and the area buttons, the same distance from both. */
+/* Areas of a US Deck: six buttons the size of the Deck / Engine cards, icons 108px wide (thin lines like the Deck / Engine icons), 20px titles; the "Deck" heading sits in the band between the search row and the area buttons, the same distance from both. */
 /* band = 92px (search row bottom -> first button row, as for the Deck / Engine cards); heading 46px -> 23px above and below it.
    The heading is pulled up beside the back arrow (-53px); the arrow stays clickable. */
 #areaStep.lib-step-open { margin-top: -53px; }
 #areaStep.lib-step-open { pointer-events: none; }                 /* the heading band overlaps the back arrow row: only the buttons are clickable */
 #areaStep .lib-dept-grid { pointer-events: auto; }
 .lib-area-heading { pointer-events: none; margin: 0 0 23px; text-align: center; font-size: 38px; line-height: 1.2; font-weight: 700; color: #E8EDF2; }
-#areaStep .lib-dept-icon-wrap { margin-bottom: 4px; }
-#areaStep .lib-dept-icon-wrap svg { width: 154px; height: 128px; max-width: 100%; }
-#areaStep .lib-dept-btn.dept-btn { padding-top: 14px; padding-bottom: 14px; }
-@media (max-width: 480px) { #areaStep .lib-dept-btn.dept-btn { padding: 10px 4px; } }
+#areaStep .lib-dept-icon-wrap svg { width: 108px; height: 90px; max-width: 100%; }
+#areaStep .lib-dept-title { font-size: 20px; }
+#areaStep .lib-dept-btn.dept-btn { min-height: 225px; padding-top: 24px; padding-bottom: 24px; }   /* the size of the Deck / Engine cards (their height follows the subtitle wrapping) */
+@media (min-width: 481px) and (max-width: 590px) { #areaStep .lib-dept-btn.dept-btn { min-height: 243px; } }
+@media (max-width: 480px) { #areaStep .lib-dept-btn.dept-btn { min-height: 211px; padding: 16px 8px; } }
 @media (max-width: 360px) {
   #areaStep .lib-dept-grid { grid-template-columns: minmax(0, 1fr); }
   #areaStep.lib-step-open { margin-top: 23px; pointer-events: auto; }          /* too narrow to share the arrow's row: the heading goes under it */
