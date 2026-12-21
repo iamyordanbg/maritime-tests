@@ -84,6 +84,14 @@ function libFlagsMode(mode) {
   if (hero) hero.classList.toggle('is-gone', mode === 'gone');
 }
 
+// The mode the flags should have while the Maritime flow is on screen: folded (only the search row on top) once the areas (US) or a
+// tonnage (BG) were chosen, so the Deck / Engine cards (or the areas) come up under the search row; else only the chosen flag.
+function libFlowFlagsMode() {
+  var areaOpen = document.getElementById('areaStep').classList.contains('lib-step-open');
+  var tonnageChosen = !libNoTonnage() && !!libTonnage;
+  return areaOpen || tonnageChosen ? 'gone' : 'solo';
+}
+
 // A department opens (library showDept and demo showDemoDept): the Maritime flow and the flags make room for its positions.
 function libEnterDept() {
   document.getElementById('libFlow').style.display = 'none';
@@ -146,6 +154,7 @@ function libBack() {
     libStepOpen('deptSelect', false);
     if (libNoTonnage()) { libShowMaritime(); return; }
     libTonnage = null;
+    libFlagsMode('solo');                             // the flag and the title come back (only the chosen flag, as after Maritime)
     Object.keys(LIB_TONNAGE_LABELS).forEach(function (k) {
       document.getElementById('tonCard-' + k).classList.remove('is-chosen', 'is-faded');
     });
@@ -168,7 +177,7 @@ function libBackFromDept() {
   var sr = document.getElementById('searchResults');
   if (sr) { sr.style.display = 'none'; sr.innerHTML = ''; }
   hideDept();
-  libFlagsMode(document.getElementById('areaStep').classList.contains('lib-step-open') ? 'gone' : 'solo');
+  libFlagsMode(libFlowFlagsMode());
   libScrollTop();
 }
 
@@ -180,7 +189,8 @@ function selectTonnage(key) {
     c.classList.toggle('is-faded', k !== key);
   });
   libStepOpen('deptSelect', true);
-  libReveal('tonnageStep');
+  libFlagsMode('gone');                               // the flag and the demo title fold away, as in the US flow
+  libScrollTop();                                     // the search row stays in view above the cards
 }
 
 // Search jumps straight to a test: show the flow state of that test's tonnage.

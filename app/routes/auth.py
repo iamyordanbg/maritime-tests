@@ -179,7 +179,7 @@ def index():
     chosen = request.cookies.get('landing_lang')
     wants_en = chosen == 'en' or (chosen not in ('bg', 'en') and lang_for_request() == 'en')
     if wants_en and 'user_id' not in session:
-        return redirect(url_for('auth.index_en'))
+        return redirect(url_for('auth.index_en', **request.args.to_dict(flat=True)))      # keep ?demo-limit= / ?login= / ?register= / ?replaced= so their popups still open
     return _landing('bg')
 
 

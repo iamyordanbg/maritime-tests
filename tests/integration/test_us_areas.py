@@ -196,3 +196,11 @@ def test_area_cards_fit_the_screen_on_pc():
     import os
     css = open(os.path.join(os.path.dirname(__file__), '..', '..', 'app', 'static', 'css', 'library-tonnage.css'), encoding='utf-8').read()
     assert '@media (min-width: 1024px)' in css and '--area-h: clamp(' in css and '225px)' in css
+
+
+def test_tonnage_choice_folds_flags_too():
+    import os
+    js = open(os.path.join(os.path.dirname(__file__), '..', '..', 'app', 'static', 'js', 'library-tonnage.js'), encoding='utf-8').read()
+    sel = js[js.index('function selectTonnage'):]
+    assert "libFlagsMode('gone')" in sel.split('// Search jumps')[0]
+    assert 'function libFlowFlagsMode' in js
