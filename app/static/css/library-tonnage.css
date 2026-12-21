@@ -5,8 +5,14 @@
   transition: grid-template-rows .5s ease, opacity .45s ease, transform .5s ease, margin-top .5s ease; }
 .lib-step-inner { overflow: hidden; min-height: 0; padding: 4px; margin: -4px; }
 .lib-step.lib-step-open { grid-template-rows: 1fr; opacity: 1; transform: none; pointer-events: auto; }
-#tonnageStep.lib-step-open, #deptSelect.lib-step-open, #areaStep.lib-step-open { margin-top: 16px; }
-.lib-area-heading { margin: 0 0 14px; text-align: center; font-size: 25px; font-weight: 700; color: #E8EDF2; }
+#tonnageStep.lib-step-open, #deptSelect.lib-step-open { margin-top: 16px; }
+/* Areas of a US Deck: the "Deck" heading sits the same distance (20px of visible space) from the back arrow above (7px of the 40px
+   button below its arrow + 4px of its own padding + 9px) as from the area buttons below. Area icons are shown at twice the size of the other department icons. */
+#areaStep.lib-step-open { margin-top: 9px; }
+.lib-area-heading { margin: 0 0 20px; text-align: center; font-size: 38px; line-height: 1.2; font-weight: 700; color: #E8EDF2; }
+#areaStep .lib-dept-icon-wrap svg { width: 154px; height: 154px; max-width: 100%; }
+@media (max-width: 480px) { #areaStep .lib-dept-btn.dept-btn { padding-left: 4px; padding-right: 4px; } }
+@media (max-width: 360px) { #areaStep .lib-dept-grid { grid-template-columns: minmax(0, 1fr); } }
 .lib-dept-grid-single { grid-template-columns: minmax(0, 1fr); max-width: 296px; margin: 0 auto; }
 #maritimeStep.lib-step-closed { grid-template-rows: 0fr; opacity: 0; transform: scale(.96); }
 .lib-ton-card { transition: all .3s, opacity .45s ease, filter .45s ease; }
@@ -18,7 +24,7 @@
 @media (max-width: 480px) {
   .lib-dept-grid { gap: 10px; }
   .lib-dept-btn.dept-btn { padding: 24px 10px; }
-  .lib-dept-title, .lib-area-heading { font-size: 20px; }
+  .lib-dept-title { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .lib-step, .lib-ton-card { transition: none; } }
 
