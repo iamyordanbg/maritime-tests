@@ -20,7 +20,8 @@ def test_viewer_supports_every_way_of_zooming():
 def test_viewer_markup_has_only_the_close_button():
     assert 'data-zoom' not in HTML and 'img-lightbox-btn' not in HTML          # no + / - / fit buttons anywhere
     assert 'img-lightbox-close' in HTML and "_('Close image')" in HTML
-    assert 'window.closeImgModal();' in JS.split('function onUp')[1].split('function onWheel')[0]     # a plain tap / click closes
+    assert 'tapped = true' in JS.split('function onUp')[1].split('function onWheel')[0]                  # a plain tap / click closes ...
+    assert "v.addEventListener('click'" in JS and 'window.closeImgModal(); } });' in JS                  # ... on the click (no ghost click on the picture below)
 
 
 def test_view_stops_the_browser_from_scrolling_or_zooming_the_page():

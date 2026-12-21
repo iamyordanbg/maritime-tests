@@ -9,20 +9,20 @@
 /* The picture is moved/zoomed inside this view (js/image-lightbox.js): the browser must not scroll or zoom the page there. */
 .img-lightbox-view { position: relative; overflow: hidden; touch-action: none; overscroll-behavior: contain; cursor: zoom-out; border-radius: 8px; max-width: 100%; }
 .img-lightbox-view.grabbing { cursor: grabbing; }
-/* Phones: the viewer is the whole window (js/image-lightbox.js fit() sizes the view to it); pinch / drag inside it, tap to close. */
-@media (max-width: 767px) {
-    .img-lightbox { top: 0; left: 0; transform: none; width: 100vw; height: 100vh; height: 100dvh; max-width: none; border-radius: 0; border: 0; box-sizing: border-box;
-        padding: 10px 12px 14px; }
-    .img-lightbox.open { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .img-lightbox-header { align-self: stretch; margin-bottom: 8px; flex: 0 0 auto; }
-    .img-lightbox-view { flex: 0 0 auto; }
-}
 .img-lightbox-header { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 8px; }
 .img-lightbox-close {
     width: 40px; height: 40px; border-radius: 8px; cursor: pointer; font-size: 20px; line-height: 1; padding: 0;
     display: inline-flex; align-items: center; justify-content: center;
 }
 .img-lightbox-close { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #f87171; font-size: 16px; }
+/* Phones: a frame exactly as large as the picture (js/image-lightbox.js fit() sizes the view to it), fixed at the top so the test stays visible
+   below it; pinch / drag inside the frame, tap to close. The X sits over the picture's corner. */
+@media (max-width: 767px) {
+    .img-lightbox { top: 0; left: 50%; transform: translateX(-50%); width: auto; max-width: calc(100vw - 8px); box-sizing: border-box;
+        padding: 8px; border-radius: 0 0 16px 16px; border-top: 0; }
+    .img-lightbox-header { position: absolute; top: 14px; right: 14px; z-index: 2; margin: 0; }
+    .img-lightbox-close { width: 36px; height: 36px; background: rgba(15,23,42,0.55); color: #fecaca; }
+}
 /* The picture sits at the top-left of the view; js sets its fitted size and moves/zooms it with transform. */
 .img-lightbox-img { display: block; position: absolute; top: 0; left: 0; transform-origin: 0 0; max-width: none; height: auto; will-change: transform; -webkit-user-drag: none; user-select: none; }
 

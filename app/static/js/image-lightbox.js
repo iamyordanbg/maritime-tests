@@ -1,8 +1,8 @@
 // app/static/js/image-lightbox.js
 // Shared question-image viewer (test.html, simulator.html, user result_review.html, admin result_detail.html).
 // Markup: app/templates/layouts/_image_lightbox.html; styles: css/image-lightbox.css.
-// The picture opens fitted into a large window (laptops/desktops: up to ~90% of the screen width and ~86% of its height, phones: the
-// whole window), framed in the page's current background colour (Dark/Light/Sepia/Ink). It can then be enlarged far beyond that:
+// The picture opens fitted into a large window (laptops/desktops: up to ~90% of the screen width and ~86% of its height; phones: a frame
+// exactly as large as the picture, fixed at the top, with the test visible below it), framed in the page's current background colour (Dark/Light/Sepia/Ink). It can then be enlarged far beyond that:
 //   mouse    - wheel zooms towards the pointer, drag moves the picture;
 //   touch    - pinch zooms, one finger moves the picture;
 //   closing  - a tap / click on the picture (not a drag), the X button, or Esc. No zoom buttons.
@@ -13,9 +13,11 @@
     var STEP = 1.5;           // one press of the + / - keys
     var DRAG_THRESHOLD = 5;   // px of movement before a press counts as a drag, not a tap
     var PHONE_MAX = 767;      // same breakpoint as css/image-lightbox.css
+    var PHONE_MAX_H = 0.45;   // phones: the frame is at most this share of the window height, so the test is visible below it
 
     var st = { s: 1, tx: 0, ty: 0, bw: 0, bh: 0, vw: 0, vh: 0 };   // scale, offset of the picture inside the view, fitted size, view size
     var ptrs = {};            // active pointers: id -> {x, y}
+    var tapped = false;       // the last press on the picture was a plain tap (no drag, no pinch)
     var gesture = null;       // {mode:'pan'|'pinch', ...}
 
     function isPhone() { return window.innerWidth <= PHONE_MAX; }
@@ -57,14 +59,14 @@
         var header = m.querySelector('.img-lightbox-header');
         var headerH = header ? header.offsetHeight + 8 : 44;
         var maxW, maxH;
-        if (isPhone()) { maxW = vw - 24; maxH = vh - headerH - 24; }
+        if (isPhone()) { maxW = vw - 24; maxH = vh * PHONE_MAX_H; }       // phone: a frame as large as the picture, the test stays visible below it
         else { maxW = vw * 0.9 - 32; maxH = vh * 0.86 - headerH - 24; }
         var scale = Math.min(maxW / im.naturalWidth, maxH / im.naturalHeight, MAX_UPSCALE);
         st.bw = Math.round(im.naturalWidth * scale);
         st.bh = Math.round(im.naturalHeight * scale);
         // The view is as large as the picture but never below 60% of the free space, so there is room to move a zoomed picture.
-        st.vw = isPhone() ? Math.round(maxW) : Math.round(Math.min(maxW, Math.max(st.bw, maxW * 0.6)));
-        st.vh = isPhone() ? Math.round(maxH) : Math.round(Math.min(maxH, Math.max(st.bh, maxH * 0.6)));
+        st.vw = isPhone() ? st.bw : Math.round(Math.min(maxW, Math.max(st.bw, maxW * 0.6)));
+        st.vh = isPhone() ? st.bh : Math.round(Math.min(maxH, Math.max(st.bh, maxH * 0.6)));
         v.style.width = st.vw + 'px';
         v.style.height = st.vh + 'px';
         im.style.width = st.bw + 'px';
@@ -135,6 +137,7 @@
 
     function onDown(e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
+        tapped = false;
         ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
         try { view().setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
         startGesture();
@@ -175,7 +178,7 @@
         gesture = null;
         view().classList.remove('grabbing');
         if (e.type === 'pointercancel' || !was || was.mode !== 'pan' || was.moved) return;     // a drag or a pinch never closes
-        window.closeImgModal();                                          // a plain tap / click on the picture closes the viewer
+        tapped = true;                                                   // a plain tap / click: the viewer closes on the click that follows (see below)
     }
 
     function onWheel(e) {
@@ -210,6 +213,8 @@
         v.addEventListener('pointercancel', onUp);
         v.addEventListener('wheel', onWheel, { passive: false });
         v.addEventListener('dblclick', function (e) { e.preventDefault(); });
+        // Closing happens on the click, not on pointerup: the click that follows a tap then goes to the viewer, not to the page picture under it.
+        v.addEventListener('click', function () { if (tapped) { tapped = false; window.closeImgModal(); } });
         var close = m.querySelector('.img-lightbox-close');
         if (close) close.addEventListener('click', window.closeImgModal);
         window.addEventListener('resize', function () { if (isOpen()) fit(); });
