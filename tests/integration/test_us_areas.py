@@ -181,3 +181,12 @@ def test_flags_fold_with_the_steps():
     assert 'libEnterDept()' in read('js/library.js') and 'libEnterDept()' in read('js/demo.js')
     assert '.lib-flags.is-solo' in css and '.lib-flags.is-gone' in css
     assert "is-solo" in read('js/library-flags.js')
+
+
+def test_areas_fold_flags_and_demo_title():
+    import os
+    root = os.path.join(os.path.dirname(__file__), '..', '..', 'app', 'static')
+    tonnage = open(os.path.join(root, 'js', 'library-tonnage.js'), encoding='utf-8').read()
+    css = open(os.path.join(root, 'css', 'dept-country.css'), encoding='utf-8').read()
+    assert ".demo-hero" in tonnage and ".demo-hero.is-gone" in css
+    assert "libFlagsMode('gone');                             // and the flags" in tonnage

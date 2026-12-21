@@ -24,7 +24,9 @@
   width: 0; min-width: 0; margin: 0; opacity: 0; overflow: hidden; pointer-events: none; visibility: hidden; transition: width .5s ease, margin .5s ease, opacity .35s ease, visibility 0s .5s; }
 .lib-flags.is-gone { max-height: 0; margin-top: 0; margin-bottom: 0; opacity: 0; overflow: hidden; pointer-events: none; visibility: hidden;
   transition: max-height .5s ease, margin .5s ease, opacity .35s ease, visibility 0s .5s; }
-@media (prefers-reduced-motion: reduce) { .lib-flags, .lib-flag, .lib-flag-arrow { transition: none !important; } }
+.demo-hero { max-height: 220px; transition: max-height .5s ease, margin .5s ease, opacity .35s ease; }
+.demo-hero.is-gone { max-height: 0; margin-top: 0; margin-bottom: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .demo-hero, .lib-flags, .lib-flag, .lib-flag-arrow { transition: none !important; } }
 @media (max-width: 480px) {
   .lib-flags { gap: 12px; }
   .lib-flag { width: 72px; height: 72px; margin: 0 -6px; }

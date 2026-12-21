@@ -76,9 +76,12 @@ function libReveal(id) {
 // gone (a department is open, so only the search row is left at the top). The animation is CSS (css/dept-country.css, .is-solo / .is-gone).
 function libFlagsMode(mode) {
   var nav = document.getElementById('libFlags');
-  if (!nav) return;
-  nav.classList.toggle('is-solo', mode === 'solo' || mode === 'gone');
-  nav.classList.toggle('is-gone', mode === 'gone');
+  if (nav) {
+    nav.classList.toggle('is-solo', mode === 'solo' || mode === 'gone');
+    nav.classList.toggle('is-gone', mode === 'gone');
+  }
+  var hero = document.querySelector('.demo-hero');           // the demo's "Try free demo" title folds away together with the flags
+  if (hero) hero.classList.toggle('is-gone', mode === 'gone');
 }
 
 // A department opens (library showDept and demo showDemoDept): the Maritime flow and the flags make room for its positions.
@@ -111,8 +114,9 @@ function libChooseDept(action, dept) {
   libStepOpen('areaStep', false);
   if (dept === 'deck' && libHasAreas()) {
     libStepOpen('deptSelect', false);                 // the Deck / Engine cards give way to the areas
+    libFlagsMode('gone');                             // and the flags (and the demo title) fold away: only the search row stays on top
     libStepOpen('areaStep', true);
-    libReveal('areaStep');
+    libScrollTop();                                   // the search row stays in view above the areas (no scroll-under-header here)
     return;
   }
   window[action](dept);
@@ -134,6 +138,7 @@ function libBack() {
   if (document.getElementById('areaStep').classList.contains('lib-step-open')) {
     libStepOpen('areaStep', false);
     libStepOpen('deptSelect', true);                  // back to the Deck / Engine cards
+    libFlagsMode('solo');
     libArea = null;
     return;
   }
@@ -163,7 +168,7 @@ function libBackFromDept() {
   var sr = document.getElementById('searchResults');
   if (sr) { sr.style.display = 'none'; sr.innerHTML = ''; }
   hideDept();
-  libFlagsMode('solo');
+  libFlagsMode(document.getElementById('areaStep').classList.contains('lib-step-open') ? 'gone' : 'solo');
   libScrollTop();
 }
 
