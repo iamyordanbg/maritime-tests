@@ -1,4 +1,4 @@
-"""Question-image viewer: zoom far beyond the fitted size (wheel, pinch, double tap, buttons), move by dragging, never lose the picture."""
+"""Question-image viewer: zoom with wheel / pinch (no zoom buttons), move by dragging, never lose the picture, close by tap / click on the picture or the X."""
 import subprocess
 from pathlib import Path
 
@@ -10,19 +10,17 @@ CSS = (ROOT / 'static' / 'css' / 'image-lightbox.css').read_text()
 
 
 def test_viewer_supports_every_way_of_zooming():
-    for token in ("'wheel'", 'pointerdown', 'setPointerCapture', "mode: 'pinch'", 'DOUBLE_MS', "'ArrowLeft'", "k === '+'", 'ctrlKey'):
+    for token in ("'wheel'", 'pointerdown', 'setPointerCapture', "mode: 'pinch'", "'ArrowLeft'", "k === '+'", 'ctrlKey'):
         assert token in JS, token
-    assert 'MAX_SCALE = 10' in JS            # far beyond the fitted size
+    assert 'MAX_SCALE = 4' in JS             # enlargement is capped (no endless zoom)
+    assert 'DOUBLE_MS' not in JS and 'TAP_SCALE' not in JS      # a tap closes the viewer: no double-tap zoom
     assert 'function clamp' in JS            # the picture can never be dragged out of sight
 
 
-def test_viewer_markup_has_zoom_buttons_with_translated_labels():
-    for z in ('in', 'out', 'fit'):
-        assert f'data-zoom="{z}"' in HTML
-    from app.services.i18n_bg import BG
-    for text in ('Zoom in', 'Zoom out', 'Fit to window', 'IMAGE (scroll to zoom, drag to move)', 'IMAGE (pinch to zoom, drag to move)'):
-        assert text in BG, text
-        assert "_('" + text + "')" in HTML, text
+def test_viewer_markup_has_only_the_close_button():
+    assert 'data-zoom' not in HTML and 'img-lightbox-btn' not in HTML          # no + / - / fit buttons anywhere
+    assert 'img-lightbox-close' in HTML and "_('Close image')" in HTML
+    assert 'window.closeImgModal();' in JS.split('function onUp')[1].split('function onWheel')[0]     # a plain tap / click closes
 
 
 def test_view_stops_the_browser_from_scrolling_or_zooming_the_page():

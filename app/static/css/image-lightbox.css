@@ -6,29 +6,22 @@
     max-width: calc(100vw - 16px); user-select: none; -webkit-user-select: none;
 }
 .img-lightbox.open { display: block; }
-.img-lightbox-label-touch { display: none; }
 /* The picture is moved/zoomed inside this view (js/image-lightbox.js): the browser must not scroll or zoom the page there. */
-.img-lightbox-view { position: relative; overflow: hidden; touch-action: none; overscroll-behavior: contain; cursor: grab; border-radius: 8px; max-width: 100%; }
+.img-lightbox-view { position: relative; overflow: hidden; touch-action: none; overscroll-behavior: contain; cursor: zoom-out; border-radius: 8px; max-width: 100%; }
 .img-lightbox-view.grabbing { cursor: grabbing; }
-/* Phones: the viewer is the whole window (js/image-lightbox.js fit() sizes the view to it); pinch / drag / double-tap inside it. */
+/* Phones: the viewer is the whole window (js/image-lightbox.js fit() sizes the view to it); pinch / drag inside it, tap to close. */
 @media (max-width: 767px) {
     .img-lightbox { top: 0; left: 0; transform: none; width: 100vw; height: 100vh; height: 100dvh; max-width: none; border-radius: 0; border: 0; box-sizing: border-box;
         padding: 10px 12px 14px; }
     .img-lightbox.open { display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .img-lightbox-header { align-self: stretch; margin-bottom: 8px; flex: 0 0 auto; }
-    .img-lightbox-label-drag { display: none; }
-    .img-lightbox-label-touch { display: inline; }
     .img-lightbox-view { flex: 0 0 auto; }
 }
-.img-lightbox-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-.img-lightbox-label { color: var(--lb-label, #94a3b8); font-size: 11px; font-weight: bold; min-width: 0; }
-.img-lightbox-tools { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-.img-lightbox-btn, .img-lightbox-close {
+.img-lightbox-header { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 8px; }
+.img-lightbox-close {
     width: 40px; height: 40px; border-radius: 8px; cursor: pointer; font-size: 20px; line-height: 1; padding: 0;
     display: inline-flex; align-items: center; justify-content: center;
 }
-.img-lightbox-btn { background: var(--lb-btn, rgba(148,163,184,0.14)); border: 1px solid var(--lb-border, rgba(100,116,139,0.4)); color: var(--lb-btn-fg, #e2e8f0); }
-.img-lightbox-btn:disabled { opacity: 0.35; cursor: default; }
 .img-lightbox-close { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #f87171; font-size: 16px; }
 /* The picture sits at the top-left of the view; js sets its fitted size and moves/zooms it with transform. */
 .img-lightbox-img { display: block; position: absolute; top: 0; left: 0; transform-origin: 0 0; max-width: none; height: auto; will-change: transform; -webkit-user-drag: none; user-select: none; }

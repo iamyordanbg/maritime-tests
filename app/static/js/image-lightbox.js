@@ -3,23 +3,20 @@
 // Markup: app/templates/layouts/_image_lightbox.html; styles: css/image-lightbox.css.
 // The picture opens fitted into a large window (laptops/desktops: up to ~90% of the screen width and ~86% of its height, phones: the
 // whole window), framed in the page's current background colour (Dark/Light/Sepia/Ink). It can then be enlarged far beyond that:
-//   mouse    - wheel zooms towards the pointer, drag moves the picture, double-click zooms in / back to fit;
-//   touch    - pinch zooms, one finger moves the picture, double-tap zooms in / back to fit;
-//   keyboard - + / - zoom, 0 fits, arrows move, Esc closes;  buttons: + , - , fit, close.
+//   mouse    - wheel zooms towards the pointer, drag moves the picture;
+//   touch    - pinch zooms, one finger moves the picture;
+//   closing  - a tap / click on the picture (not a drag), the X button, or Esc. No zoom buttons.
 // The picture can never be dragged out of sight (clamp), and the zoom is relative to the fitted size (1 = whole picture visible).
 (function () {
     var MAX_UPSCALE = 3;      // the fitted picture is never enlarged more than 3x of the file's own size
-    var MAX_SCALE = 10;       // further enlargement by zooming: up to 10x the fitted picture
-    var TAP_SCALE = 3;         // double-click / double-tap zooms to this scale
-    var STEP = 1.5;           // one press of + / -
+    var MAX_SCALE = 4;        // further enlargement by zooming: up to 4x the fitted picture
+    var STEP = 1.5;           // one press of the + / - keys
     var DRAG_THRESHOLD = 5;   // px of movement before a press counts as a drag, not a tap
-    var DOUBLE_MS = 320;      // two taps closer than this (and close to each other) are a double tap
     var PHONE_MAX = 767;      // same breakpoint as css/image-lightbox.css
 
     var st = { s: 1, tx: 0, ty: 0, bw: 0, bh: 0, vw: 0, vh: 0 };   // scale, offset of the picture inside the view, fitted size, view size
     var ptrs = {};            // active pointers: id -> {x, y}
     var gesture = null;       // {mode:'pan'|'pinch', ...}
-    var lastTap = null;       // {t, x, y}
 
     function isPhone() { return window.innerWidth <= PHONE_MAX; }
     function modal() { return document.getElementById('imgModal'); }
@@ -30,11 +27,6 @@
     function apply() {
         var im = img();
         im.style.transform = 'translate(' + st.tx + 'px,' + st.ty + 'px) scale(' + st.s + ')';
-        var m = modal();
-        var out = m.querySelector('[data-zoom="out"]'), inn = m.querySelector('[data-zoom="in"]'), fitBtn = m.querySelector('[data-zoom="fit"]');
-        if (out) out.disabled = st.s <= 1.001;
-        if (inn) inn.disabled = st.s >= MAX_SCALE - 0.001;
-        if (fitBtn) fitBtn.disabled = st.s <= 1.001;
     }
 
     // Keeps the picture inside the view: smaller than the view -> centred, larger -> its edges never leave the view.
@@ -99,17 +91,14 @@
         var lum = (0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]) / 255;
         var light = lum > 0.6;
         m.style.setProperty('--lb-bg', bg);
-        m.style.setProperty('--lb-label', light ? '#6b6558' : '#94a3b8');
         m.style.setProperty('--lb-border', light ? 'rgba(0,0,0,0.18)' : 'rgba(100,116,139,0.4)');
         m.style.setProperty('--lb-shadow', light ? '0 25px 60px rgba(0,0,0,0.25)' : '0 25px 60px rgba(0,0,0,0.6)');
-        m.style.setProperty('--lb-btn', light ? 'rgba(0,0,0,0.06)' : 'rgba(148,163,184,0.14)');
-        m.style.setProperty('--lb-btn-fg', light ? '#3f3a30' : '#e2e8f0');
     }
 
     window.closeImgModal = function () {
         var m = modal();
         if (m) m.classList.remove('open');
-        ptrs = {}; gesture = null; lastTap = null;
+        ptrs = {}; gesture = null;
     };
 
     // toggleLightbox(src): opens the picture (or closes the viewer when it is already open).
@@ -178,15 +167,15 @@
         var wasTracked = !!ptrs[e.pointerId];
         delete ptrs[e.pointerId];
         if (!wasTracked) return;
-        if (pointerList().length) { startGesture(); return; }            // a finger lifted during a pinch: carry on with the other one
+        if (pointerList().length) {                                       // a finger lifted during a pinch: carry on with the other one
+            startGesture();
+            if (was && was.mode === 'pinch' && gesture) gesture.moved = true;     // ... and lifting it too must not count as a tap that closes
+            return;
+        }
         gesture = null;
         view().classList.remove('grabbing');
-        if (e.type === 'pointercancel' || !was || was.mode !== 'pan' || was.moved) { lastTap = null; return; }
-        var now = Date.now(), p = localPoint(e);
-        if (lastTap && now - lastTap.t < DOUBLE_MS && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) {
-            lastTap = null;
-            if (st.s > 1.001) resetZoom(); else zoomAt(TAP_SCALE, p.x, p.y);
-        } else { lastTap = { t: now, x: p.x, y: p.y }; }
+        if (e.type === 'pointercancel' || !was || was.mode !== 'pan' || was.moved) return;     // a drag or a pinch never closes
+        window.closeImgModal();                                          // a plain tap / click on the picture closes the viewer
     }
 
     function onWheel(e) {
@@ -221,12 +210,6 @@
         v.addEventListener('pointercancel', onUp);
         v.addEventListener('wheel', onWheel, { passive: false });
         v.addEventListener('dblclick', function (e) { e.preventDefault(); });
-        m.querySelectorAll('[data-zoom]').forEach(function (b) {
-            b.addEventListener('click', function () {
-                var z = b.getAttribute('data-zoom');
-                if (z === 'in') zoomCentre(STEP); else if (z === 'out') zoomCentre(1 / STEP); else resetZoom();
-            });
-        });
         var close = m.querySelector('.img-lightbox-close');
         if (close) close.addEventListener('click', window.closeImgModal);
         window.addEventListener('resize', function () { if (isOpen()) fit(); });
