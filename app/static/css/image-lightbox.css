@@ -15,11 +15,10 @@
     display: inline-flex; align-items: center; justify-content: center;
 }
 .img-lightbox-close { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #f87171; font-size: 16px; }
-/* Phones: a frame exactly as large as the picture (js/image-lightbox.js fit() sizes the view to it), fixed at the top so the test stays visible
-   below it; pinch / drag inside the frame, tap to close. The X sits over the picture's corner. */
+/* Phones: a frame exactly as large as the picture, centred on the screen (js/image-lightbox.js fit() / zoomAt() size the view to it, it grows
+   with the picture); pinch / drag inside, tap to close. The X sits over the picture's corner. */
 @media (max-width: 767px) {
-    .img-lightbox { top: 0; left: 50%; transform: translateX(-50%); width: auto; max-width: calc(100vw - 8px); box-sizing: border-box;
-        padding: 8px; border-radius: 0 0 16px 16px; border-top: 0; }
+    .img-lightbox { width: auto; max-width: calc(100vw - 8px); box-sizing: border-box; padding: 8px; }
     .img-lightbox-header { position: absolute; top: 14px; right: 14px; z-index: 2; margin: 0; }
     .img-lightbox-close { width: 36px; height: 36px; background: rgba(15,23,42,0.55); color: #fecaca; }
 }

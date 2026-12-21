@@ -16,6 +16,7 @@ def test_lightbox_is_a_large_window_on_desktop_and_a_picture_sized_frame_on_phon
     assert 'vw * 0.9' in JS and 'vh * 0.86' in JS and 'MAX_UPSCALE = 3' in JS      # desktop: up to ~90% x ~86% of the screen
     assert 'isPhone()' in JS and 'PHONE_MAX = 767' in JS and 'PHONE_MAX_H = 0.45' in JS
     assert 'st.vw = isPhone() ? st.bw' in JS and 'st.vh = isPhone() ? st.bh' in JS       # phone: the frame is exactly the picture
-    assert '@media (max-width: 767px)' in CSS and 'top: 0; left: 50%' in CSS and 'touch-action: none' in CSS
+    assert '@media (max-width: 767px)' in CSS and 'touch-action: none' in CSS
+    assert 'function phoneViewSize' in JS and 'top: 0; left: 50%' not in CSS            # the phone frame is centred and grows with the picture
     assert '100dvh' not in CSS and 'width: 100vw' not in CSS                          # no longer the whole window
     assert 'ZOOM' not in JS and 'thumb' not in JS                          # the old "2x the thumbnail" limit is gone

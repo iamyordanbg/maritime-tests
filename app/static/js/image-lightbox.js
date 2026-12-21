@@ -2,7 +2,7 @@
 // Shared question-image viewer (test.html, simulator.html, user result_review.html, admin result_detail.html).
 // Markup: app/templates/layouts/_image_lightbox.html; styles: css/image-lightbox.css.
 // The picture opens fitted into a large window (laptops/desktops: up to ~90% of the screen width and ~86% of its height; phones: a frame
-// exactly as large as the picture, fixed at the top, with the test visible below it), framed in the page's current background colour (Dark/Light/Sepia/Ink). It can then be enlarged far beyond that:
+// exactly as large as the picture, centred on the screen with the test visible around it, which grows with the picture when zoomed), framed in the page's current background colour (Dark/Light/Sepia/Ink). It can then be enlarged far beyond that:
 //   mouse    - wheel zooms towards the pointer, drag moves the picture;
 //   touch    - pinch zooms, one finger moves the picture;
 //   closing  - a tap / click on the picture (not a drag), the X button, or Esc. No zoom buttons.
@@ -38,9 +38,29 @@
         st.ty = ih <= st.vh ? (st.vh - ih) / 2 : Math.min(0, Math.max(st.vh - ih, st.ty));
     }
 
+    // Phones: the frame is exactly as large as the picture and grows with it (centred on the screen) until it fills the window; only then the
+    // picture moves inside it. Laptops/desktops: the frame keeps its size and the picture zooms inside it.
+    function phoneViewSize(s) {
+        st.vw = Math.min(Math.round(st.bw * s), window.innerWidth - 24);
+        st.vh = Math.min(Math.round(st.bh * s), window.innerHeight - 24);
+        view().style.width = st.vw + 'px';
+        view().style.height = st.vh + 'px';
+    }
+
     function zoomAt(factor, cx, cy) {
         var ns = Math.min(MAX_SCALE, Math.max(1, st.s * factor));
         var ratio = ns / st.s;
+        if (isPhone()) {
+            // keep the point under the fingers where it is on the screen while the centred frame grows / shrinks around the screen centre
+            var oldW = st.vw, oldH = st.vh, ux = (cx - st.tx) / st.s, uy = (cy - st.ty) / st.s;
+            var fx = (window.innerWidth - oldW) / 2 + cx, fy = (window.innerHeight - oldH) / 2 + cy;
+            st.s = ns;
+            phoneViewSize(ns);
+            st.tx = fx - (window.innerWidth - st.vw) / 2 - ux * ns;
+            st.ty = fy - (window.innerHeight - st.vh) / 2 - uy * ns;
+            clamp(); apply();
+            return;
+        }
         st.tx = cx - (cx - st.tx) * ratio;
         st.ty = cy - (cy - st.ty) * ratio;
         st.s = ns;
@@ -49,7 +69,7 @@
 
     function zoomCentre(factor) { zoomAt(factor, st.vw / 2, st.vh / 2); }
 
-    function resetZoom() { st.s = 1; clamp(); apply(); }
+    function resetZoom() { st.s = 1; if (isPhone()) phoneViewSize(1); clamp(); apply(); }
 
     // Sizes the window and fits the whole picture into it (zoom 1).
     function fit() {
@@ -59,7 +79,7 @@
         var header = m.querySelector('.img-lightbox-header');
         var headerH = header ? header.offsetHeight + 8 : 44;
         var maxW, maxH;
-        if (isPhone()) { maxW = vw - 24; maxH = vh * PHONE_MAX_H; }       // phone: a frame as large as the picture, the test stays visible below it
+        if (isPhone()) { maxW = vw - 24; maxH = vh * PHONE_MAX_H; }       // phone: a frame as large as the picture, the test stays visible around it
         else { maxW = vw * 0.9 - 32; maxH = vh * 0.86 - headerH - 24; }
         var scale = Math.min(maxW / im.naturalWidth, maxH / im.naturalHeight, MAX_UPSCALE);
         st.bw = Math.round(im.naturalWidth * scale);
