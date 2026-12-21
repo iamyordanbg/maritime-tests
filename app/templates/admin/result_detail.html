@@ -72,7 +72,7 @@
         {% include 'layouts/admin_sidebar.html' %}
 
         <div class="flex-1 px-6 adm-page h-full overflow-y-auto flex flex-col pb-4" id="reviewScrollArea">
-            <main class="flex-1 mt-4 space-y-4 rd-main-content">
+            <main class="flex-1 mt-4 space-y-4 rd-main-content" data-admin="{{ test.administration or '' }}">
 
                 {% if result.test_type == 'simulator' %}
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-4 flex items-center justify-between">

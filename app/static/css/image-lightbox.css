@@ -40,3 +40,9 @@
 /* Laptops and desktop monitors: a larger (still identical) box for every question image */
 @media (min-width: 1024px) { .q-image { width: calc(690px * var(--q-img-scale, 0.7)); height: calc(552px * var(--q-img-scale, 0.7)); } }
 @media (min-width: 1440px) and (min-height: 850px) { .q-image { width: calc(800px * var(--q-img-scale, 0.7)); height: calc(640px * var(--q-img-scale, 0.7)); } }
+
+/* Bulgarian (BG) tests keep the original, smaller question-image box (the same sizes as before the larger one); other administrations use the larger box above.
+   data-admin is set on the page container from test.administration (user/test.html, user/simulator.html, admin/result_detail.html). */
+[data-admin="BG"] .q-image { width: calc(180px * var(--q-img-scale, 0.7)); height: calc(180px * var(--q-img-scale, 0.7)); }
+@media (min-width: 1024px) { [data-admin="BG"] .q-image { width: calc(300px * var(--q-img-scale, 0.7)); height: calc(220px * var(--q-img-scale, 0.7)); } }
+@media (min-width: 1440px) and (min-height: 850px) { [data-admin="BG"] .q-image { width: calc(360px * var(--q-img-scale, 0.7)); height: calc(260px * var(--q-img-scale, 0.7)); } }
