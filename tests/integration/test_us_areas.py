@@ -190,3 +190,9 @@ def test_areas_fold_flags_and_demo_title():
     css = open(os.path.join(root, 'css', 'dept-country.css'), encoding='utf-8').read()
     assert ".demo-hero" in tonnage and ".demo-hero.is-gone" in css
     assert "libFlagsMode('gone');                             // and the flags" in tonnage
+
+
+def test_area_cards_fit_the_screen_on_pc():
+    import os
+    css = open(os.path.join(os.path.dirname(__file__), '..', '..', 'app', 'static', 'css', 'library-tonnage.css'), encoding='utf-8').read()
+    assert '@media (min-width: 1024px)' in css and '--area-h: clamp(' in css and '225px)' in css

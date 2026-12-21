@@ -18,6 +18,16 @@
 #areaStep .lib-dept-btn.dept-btn { min-height: 225px; padding-top: 24px; padding-bottom: 24px; }   /* the size of the Deck / Engine cards (their height follows the subtitle wrapping) */
 @media (min-width: 481px) and (max-width: 590px) { #areaStep .lib-dept-btn.dept-btn { min-height: 243px; } }
 @media (max-width: 480px) { #areaStep .lib-dept-btn.dept-btn { min-height: 211px; padding: 16px 8px; } }
+/* PCs and laptops: the six area cards always fit the screen. The card height is what is left of the viewport under the search row
+   (--area-off: the space above the cards + below them, per page), divided by the three rows, never above the normal size (225px); the
+   icon and padding follow the card height. A bigger monitor does not enlarge the cards. */
+@media (min-width: 1024px) {
+  #areaStep { --area-h: clamp(92px, calc((100vh - var(--area-off, 360px)) / 3), 225px); }
+  .demo-main #areaStep { --area-off: 360px; }
+  .lib-scroll #areaStep { --area-off: 285px; }
+  #areaStep .lib-dept-btn.dept-btn { min-height: var(--area-h); padding-top: calc(var(--area-h) * .107); padding-bottom: calc(var(--area-h) * .107); }
+  #areaStep .lib-dept-icon-wrap svg { width: calc(var(--area-h) * .48); height: calc(var(--area-h) * .4); }
+}
 @media (max-width: 360px) {
   #areaStep .lib-dept-grid { grid-template-columns: minmax(0, 1fr); }
   #areaStep.lib-step-open { margin-top: 23px; pointer-events: auto; }          /* too narrow to share the arrow's row: the heading goes under it */
