@@ -4,7 +4,22 @@
 var libTonnage = null;
 var LIB_TONNAGE_LABELS = { over_500: '500 GT or more', up_to_500: 'Up to 500 GT' };
 
-function libTonnageLabel() { return libTonnage ? LIB_TONNAGE_LABELS[libTonnage] : ''; }
+// Navigation areas of the Deck department of a country that has them (US, services/administration.py AREA_ADMINISTRATIONS).
+var libArea = null;
+var LIB_AREA_LABELS = { oceans_near_coastal: 'Oceans or Near Coastal', great_lakes_inland: 'Great Lakes and Inland', river: 'River',
+                        additional: 'Additional', towing_vessel: 'Towing Vessel', modu: 'MODU' };
+var libDeptAction = null;       // the page's function that opens a department (showDept in the library, showDemoDept in the demo)
+
+function libHasAreas() {
+  var f = document.getElementById('libFlow');
+  return !!(f && f.dataset.areas);
+}
+
+// The line under the department title: the tonnage, or (countries without tonnage) the chosen navigation area.
+function libTonnageLabel() { return libTonnage ? LIB_TONNAGE_LABELS[libTonnage] : (libArea ? LIB_AREA_LABELS[libArea] : ''); }
+
+// A test carries its area in t.nav_area; a test without one (not assigned yet) is shown under every area, never hidden silently.
+function libAreaMatches(t) { return !libArea || !t.nav_area || t.nav_area === libArea; }
 
 // Tests of the chosen tonnage for one department and level.
 function libTonnageMatches(t) { return libNoTonnage() || t.tonnage === libTonnage; }
@@ -16,7 +31,7 @@ function libNoTonnage() {
 }
 
 function libTestsFor(cat, levelKey) {
-  return TESTS.filter(function (t) { return t.category === cat && t.level_key === levelKey && libTonnageMatches(t); });
+  return TESTS.filter(function (t) { return t.category === cat && t.level_key === levelKey && libTonnageMatches(t) && (cat !== 'deck' || libAreaMatches(t)); });
 }
 
 // Back at the top of the page: the back arrow then sits at the same screen height in every step and department view.
@@ -52,7 +67,37 @@ function showTonnages() {
   libReveal('tonnageStep');
 }
 
-// One step back: department view -> Maritime flow; department choice -> tonnage choice -> Maritime.
+// Deck / Engine card states while the navigation areas are open under them (the chosen card stays, the other one fades).
+function libMarkDept(dept) {
+  ['deck', 'engine'].forEach(function (d) {
+    var c = document.getElementById('deptCard-' + d);
+    if (!c) return;
+    c.classList.toggle('is-chosen', d === dept);
+    c.classList.toggle('is-faded', !!dept && d !== dept);
+  });
+}
+
+// Deck / Engine card: the Deck of a country with areas first opens the areas; everything else opens the department directly.
+function libChooseDept(action, dept) {
+  libDeptAction = action;
+  libArea = null;
+  libStepOpen('areaStep', false);
+  libMarkDept(null);
+  if (dept === 'deck' && libHasAreas()) {
+    libMarkDept('deck');
+    libStepOpen('areaStep', true);
+    libReveal('areaStep');
+    return;
+  }
+  window[action](dept);
+}
+
+function libPickArea(key) {
+  libArea = key;
+  window[libDeptAction]('deck');
+}
+
+// One step back: department view -> Maritime flow; areas -> Deck / Engine choice; department choice -> tonnage choice -> Maritime.
 function libBack() {
   // inside Deck / Engine: back to the Maritime flow exactly as it was left (the arrow itself never moves)
   var open = ['deckDept', 'engineDept'].some(function (id) {
@@ -60,6 +105,12 @@ function libBack() {
     return d && d.style.display === 'block';
   });
   if (open) { libBackFromDept(); return; }
+  if (document.getElementById('areaStep').classList.contains('lib-step-open')) {
+    libStepOpen('areaStep', false);
+    libMarkDept(null);
+    libArea = null;
+    return;
+  }
   if (document.getElementById('deptSelect').classList.contains('lib-step-open')) {
     libStepOpen('deptSelect', false);
     if (libNoTonnage()) { libShowMaritime(); return; }

@@ -5,7 +5,7 @@
    re-created inside a department, so it cannot shift). static/js/library-tonnage.js libBack() decides what "back" means. #}
 {% macro back_arrow() %}<div id="libBackStep" class="lib-step"><div class="lib-step-inner"><div class="lib-back-row"><button type="button" class="lib-back-btn" title="{{ _('Back') }}" aria-label="{{ _('Back') }}" data-on-click='[["libBack"]]'><svg width="61" height="26" viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M46 12H10M16 6l-6 6 6 6"/></svg></button></div></div></div>{% endmacro %}
 {% macro tonnage_flow(dept_action, fade_class='fi') %}
-<div id="libFlow" class="{{ fade_class }} lib-dept-select" data-admin="{{ library_admin() or '' }}"{% if not administration_has_tonnage(library_admin()) %} data-no-tonnage="1"{% endif %}>
+<div id="libFlow" class="{{ fade_class }} lib-dept-select" data-admin="{{ library_admin() or '' }}"{% if not administration_has_tonnage(library_admin()) %} data-no-tonnage="1"{% endif %}{% if administration_has_areas(library_admin()) %} data-areas="1"{% endif %}>
     <div id="maritimeStep" class="lib-step lib-step-open">
         <div class="lib-step-inner">
             <div class="lib-dept-grid lib-dept-grid-single">
@@ -33,15 +33,46 @@
     <div id="deptSelect" class="lib-step">
         <div class="lib-step-inner">
             <div class="lib-dept-grid lib-dept-grid-gap">
-                <div class="dept-btn lib-dept-btn" data-on-click='[["{{ dept_action }}","deck"]]'>
+                <div id="deptCard-deck" class="dept-btn lib-dept-btn lib-ton-card" data-on-click='[["libChooseDept","{{ dept_action }}","deck"]]'>
                     <div class="lib-dept-icon-wrap">{{ icons.deck_icon(77) }}</div>
                     <div class="lib-dept-title">{{ _('Deck') }}</div>
                     <div class="lib-dept-subtitle">{{ _('Navigation · Cargo · Safety') }}</div>
                 </div>
-                <div class="dept-btn lib-dept-btn" data-on-click='[["{{ dept_action }}","engine"]]'>
+                <div id="deptCard-engine" class="dept-btn lib-dept-btn lib-ton-card" data-on-click='[["libChooseDept","{{ dept_action }}","engine"]]'>
                     <div class="lib-dept-icon-wrap">{{ icons.engine_icon(77) }}</div>
                     <div class="lib-dept-title">{{ _('Engine') }}</div>
                     <div class="lib-dept-subtitle">{{ _('Machinery · Electro · Systems') }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {# Deck of a country with navigation areas (US): the areas open under the Deck / Engine cards; the chosen area then opens the positions. #}
+    <div id="areaStep" class="lib-step">
+        <div class="lib-step-inner">
+            <div class="lib-dept-grid lib-dept-grid-gap">
+                <div class="dept-btn lib-dept-btn" data-on-click='[["libPickArea","oceans_near_coastal"]]'>
+                    <div class="lib-dept-icon-wrap">{{ icons.area_oceans_icon(77) }}</div>
+                    <div class="lib-dept-title">{{ _('Oceans or Near Coastal') }}</div>
+                </div>
+                <div class="dept-btn lib-dept-btn" data-on-click='[["libPickArea","great_lakes_inland"]]'>
+                    <div class="lib-dept-icon-wrap">{{ icons.area_lakes_icon(77) }}</div>
+                    <div class="lib-dept-title">{{ _('Great Lakes and Inland') }}</div>
+                </div>
+                <div class="dept-btn lib-dept-btn" data-on-click='[["libPickArea","river"]]'>
+                    <div class="lib-dept-icon-wrap">{{ icons.area_river_icon(77) }}</div>
+                    <div class="lib-dept-title">{{ _('River') }}</div>
+                </div>
+                <div class="dept-btn lib-dept-btn" data-on-click='[["libPickArea","additional"]]'>
+                    <div class="lib-dept-icon-wrap">{{ icons.area_additional_icon(77) }}</div>
+                    <div class="lib-dept-title">{{ _('Additional') }}</div>
+                </div>
+                <div class="dept-btn lib-dept-btn" data-on-click='[["libPickArea","towing_vessel"]]'>
+                    <div class="lib-dept-icon-wrap">{{ icons.area_towing_icon(77) }}</div>
+                    <div class="lib-dept-title">{{ _('Towing Vessel') }}</div>
+                </div>
+                <div class="dept-btn lib-dept-btn" data-on-click='[["libPickArea","modu"]]'>
+                    <div class="lib-dept-icon-wrap">{{ icons.area_modu_icon(77) }}</div>
+                    <div class="lib-dept-title">{{ _('MODU') }}</div>
                 </div>
             </div>
         </div>

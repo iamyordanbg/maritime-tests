@@ -64,6 +64,8 @@ def create_app(config_name=None):
     from app.services.administration import ADMINISTRATIONS as _ADMINISTRATIONS, has_tonnage as _has_tonnage
     app.jinja_env.globals['administrations'] = _ADMINISTRATIONS
     app.jinja_env.globals['administration_has_tonnage'] = _has_tonnage   # False for US: no tonnage step / field
+    from app.services.administration import has_areas as _has_areas
+    app.jinja_env.globals['administration_has_areas'] = _has_areas       # True for US: Deck is split by navigation area
     from app.services.test_parts import splits_for as _splits_for
     app.jinja_env.globals['splits_for'] = _splits_for      # splits_for(test.question_count): (2, 3, 4, 5, 6), or () for a test too small to split into parts
     from app.services import library_admin as _library_admin

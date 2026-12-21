@@ -22,6 +22,15 @@ def has_tonnage(code):
     return code not in NO_TONNAGE_ADMINISTRATIONS
 
 
+# Administrations whose Deck department is split by navigation area (USCG: Oceans or Near Coastal, Great Lakes and Inland, River, Additional,
+# Towing Vessel, MODU): an extra step between the Deck card and the positions, in the library and the demo.
+AREA_ADMINISTRATIONS = ('US',)
+
+
+def has_areas(code):
+    return code in AREA_ADMINISTRATIONS
+
+
 def is_valid(value):
     return value in ADMINISTRATIONS
 
