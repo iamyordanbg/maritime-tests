@@ -26,6 +26,8 @@ function demoRanks(kind, bgList) {
   if (!list) return bgList;
   return list.map(function (r) {
     rankLevelMap[r.id] = r.level;
+    rankCodeMap[r.id] = r.code || null;
+    if (r.code) return {id: r.id, bg: r.label, en: r.code, level: '', stripes: r.stripes, tests: []};     // US position: the exam code under the title
     return {id: r.id, bg: r.label, en: r.label, level: r.level === 'management' ? 'Management Level' : 'Operational Level', stripes: r.stripes, tests: []};
   });
 }
@@ -33,8 +35,11 @@ function demoRanks(kind, bgList) {
 const openRanks = {};
 const rankLevelMap = {master:'management',chief:'management',second:'operational',third:'operational',cadet:'operational',chiefeng:'management',secondeng:'management',electrical:'eto',thirdeng:'operational',fourtheng:'operational',enginecadet:'operational'};
 
+const rankCodeMap = {};      // US positions: rank id -> exam code
+
 function getRealTests(rankId, category) {
   category = category || 'deck';
+  if (rankCodeMap[rankId]) return libTestsForRank(category, {code: rankCodeMap[rankId]}, demoTests);
   const levelKey = rankLevelMap[rankId] || 'operational';
   return demoTests.filter(t => t.category === category && t.level_key === levelKey && libTonnageMatches(t));
 }

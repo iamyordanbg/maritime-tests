@@ -196,7 +196,7 @@ function renderCard(t){
 function renderRanks(ranks, cat, el){
   var html='';
   ranks.forEach(function(r,i){
-    var tests = libTestsFor(cat, r.level);
+    var tests = libTestsForRank(cat, r);
     var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">Coming soon</div>';
     // animation-delay е динамично изчислена стойност по индекс (стъпаловиден
     // fade-in ефект) - не може да е статичен CSS клас, затова остава inline.
@@ -204,7 +204,7 @@ function renderRanks(ranks, cat, el){
       +'<div class="rank-header" onclick="tog(\''+r.id+'\')">'
       +'<div class="lib-rank-header-row"><div class="epaulette">'+stripes(r.stripes)+'</div>'
       +'<div><div class="lib-rank-title">'+r.label+'</div>'
-      +'<div class="lib-rank-subtitle">'+tests.length+' tests</div></div></div>'
+      +'<div class="lib-rank-subtitle">'+(r.code ? r.code+' · ' : '')+tests.length+' tests</div></div></div>'
       +'<div class="chevron">▾</div></div>'
       +'<div class="rank-body"><div class="rank-inner">'+inner+'</div></div></div>';
   });
@@ -484,11 +484,12 @@ function searchSelectTest(id, category) {
   if (!test) return;
 
   libSetTonnage(test.tonnage);
+  if (dept === 'deck' && libHasAreas()) libArea = libAreaOfTest(test) || libArea;    // US: open the area the test belongs to
   showDept(dept);
 
   setTimeout(function(){
     var ranks = dept === 'deck' ? libRanks('deck', RANKS) : libRanks('engine', ENGINE);
-    var rank = ranks.find(function(r){ return r.level === test.level_key; });
+    var rank = ranks.find(function(r){ return r.code ? (test.exam_codes || []).indexOf(r.code) >= 0 : r.level === test.level_key; });
     if (rank) {
       var rankCard = document.getElementById('rc' + rank.id);
       if (rankCard && !rankCard.classList.contains('open')) tog(rank.id);

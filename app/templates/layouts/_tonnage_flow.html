@@ -5,7 +5,7 @@
    re-created inside a department, so it cannot shift). static/js/library-tonnage.js libBack() decides what "back" means. #}
 {% macro back_arrow() %}<div id="libBackStep" class="lib-step"><div class="lib-step-inner"><div class="lib-back-row"><button type="button" class="lib-back-btn" title="{{ _('Back') }}" aria-label="{{ _('Back') }}" data-on-click='[["libBack"]]'><svg width="61" height="26" viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M46 12H10M16 6l-6 6 6 6"/></svg></button></div></div></div>{% endmacro %}
 {% macro tonnage_flow(dept_action, fade_class='fi') %}
-<div id="libFlow" class="{{ fade_class }} lib-dept-select" data-admin="{{ library_admin() or '' }}"{% if not administration_has_tonnage(library_admin()) %} data-no-tonnage="1"{% endif %}{% if administration_has_areas(library_admin()) %} data-areas="1"{% endif %}>
+<div id="libFlow" class="{{ fade_class }} lib-dept-select" data-admin="{{ library_admin() or '' }}"{% if not administration_has_tonnage(library_admin()) %} data-no-tonnage="1"{% endif %}{% if administration_has_areas(library_admin()) %} data-areas="1" data-us-deck="{{ us_deck_positions() }}"{% endif %}>
     <div id="maritimeStep" class="lib-step lib-step-open">
         <div class="lib-step-inner">
             <div class="lib-dept-grid lib-dept-grid-single">

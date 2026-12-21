@@ -395,6 +395,24 @@ def migrate_db(app):
                     except Exception:
                         pass
 
+            # USCG exams a module belongs to (services/us_deck.py): the column, then the exams of the US tests already uploaded (from the Q code of the title)
+            if 'exam_codes' not in test_cols:
+                with db.engine.connect() as conn:
+                    try:
+                        conn.execute(text('ALTER TABLE test ADD COLUMN exam_codes TEXT'))
+                        conn.commit()
+                    except Exception:
+                        pass
+            try:
+                from app.models.test import Test
+                from app.services.us_deck import exam_codes_for_title, dump_codes
+                for t in Test.query.filter(Test.administration == 'US', Test.exam_codes.is_(None)).all():
+                    t.exam_codes = dump_codes(exam_codes_for_title(t.title))
+                db.session.commit()
+            except Exception as e:
+                db.session.rollback()
+                print(f"exam_codes backfill warning: {e}")
+
             # account deletion = anonymisation (services/account_deletion.py)
             if 'deleted_at' not in user_cols_sessions:
                 with db.engine.connect() as conn:

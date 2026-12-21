@@ -16,6 +16,8 @@ class Test(db.Model):
     # Тонаж на плавателния съд: 'over_500' / 'up_to_500' (services/tonnage.py). NULL = още не е зададен.
     tonnage = db.Column(db.String(20), nullable=True)
     administration = db.Column(db.String(10), nullable=True)   # BG ... (services/administration.py): по чии правила е тестът
+    # US: JSON list of the USCG exams (ONC03, GLI05 ...) the module belongs to (services/us_deck.py); NULL = not assigned (shown under every position)
+    exam_codes = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_demo = db.Column(db.Boolean, default=False)
     results = db.relationship('TestResult', backref='test', lazy=True)

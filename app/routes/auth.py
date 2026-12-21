@@ -631,6 +631,7 @@ def demo_limit_reached():
 def demo():
     from app.services.demo import level_key, category_key
     from app.services.library_admin import only_current
+    from app.services.us_deck import load_codes
     demo_tests_raw = only_current(Test.query).order_by(Test.category, Test.level).all()
     tests_data = []
     for t in demo_tests_raw:
@@ -638,7 +639,7 @@ def demo():
             'id': t.id, 'title': t.title, 'category': category_key(t.category),
             'level_key': level_key(t.level), 'question_count': t.question_count,
             'simulator_label': simulator_label(t.level),
-            'tonnage': t.tonnage
+            'tonnage': t.tonnage, 'exam_codes': load_codes(t.exam_codes)
         })
     return render_template('demo.html', demo_tests=tests_data, recaptcha_site_key=RECAPTCHA_SITE_KEY)
 

@@ -18,9 +18,6 @@ function libHasAreas() {
 // The line under the department title: the tonnage, or (countries without tonnage) the chosen navigation area.
 function libTonnageLabel() { return libTonnage ? LIB_TONNAGE_LABELS[libTonnage] : (libArea ? LIB_AREA_LABELS[libArea] : ''); }
 
-// A test carries its area in t.nav_area; a test without one (not assigned yet) is shown under every area, never hidden silently.
-function libAreaMatches(t) { return !libArea || !t.nav_area || t.nav_area === libArea; }
-
 // Tests of the chosen tonnage for one department and level.
 function libTonnageMatches(t) { return libNoTonnage() || t.tonnage === libTonnage; }
 
@@ -31,7 +28,30 @@ function libNoTonnage() {
 }
 
 function libTestsFor(cat, levelKey) {
-  return TESTS.filter(function (t) { return t.category === cat && t.level_key === levelKey && libTonnageMatches(t) && (cat !== 'deck' || libAreaMatches(t)); });
+  return TESTS.filter(function (t) { return t.category === cat && t.level_key === levelKey && libTonnageMatches(t); });
+}
+
+// Tests of a position. A US position (an exam, r.code) shows every module that is part of it, whatever its level; a module is part of
+// many exams (t.exam_codes), so it appears under all of them. A test with no exams assigned yet is shown under every position, never
+// hidden silently. The same module uploaded for two levels is one card.
+function libTestsForRank(cat, r, list) {          // list: the page's tests (the demo passes its own), default TESTS of the library
+  if (!r.code) return libTestsFor(cat, r.level);
+  var seen = {};
+  return (list || TESTS).filter(function (t) {
+    if (t.category !== cat || !libTonnageMatches(t)) return false;
+    var codes = t.exam_codes || [];
+    if (codes.length && codes.indexOf(r.code) < 0) return false;
+    if (seen[t.title]) return false;
+    seen[t.title] = true;
+    return true;
+  });
+}
+
+// The area whose positions contain one of the test's exams (opening a test found by the search), else null.
+function libAreaOfTest(t) {
+  var areas = libUsDeck();
+  var codes = t.exam_codes || [];
+  return Object.keys(areas).find(function (a) { return areas[a].some(function (p) { return codes.indexOf(p.code) >= 0; }); }) || null;
 }
 
 // Back at the top of the page: the back arrow then sits at the same screen height in every step and department view.

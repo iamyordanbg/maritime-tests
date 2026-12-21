@@ -243,6 +243,7 @@ from app.utils.images import inject_images, save_test_images, copy_test_images
 from app.services.test_levels import expand_levels, apply_level_choice, invalid_levels
 from app.services.administration import is_valid as is_valid_administration, has_tonnage
 from app.services.question_tag import apply_category_tags
+from app.services.us_deck import exam_codes_for_title, dump_codes
 from app.services.tonnage import is_valid_choice as is_valid_tonnage, expand_tonnages, TONNAGES, TONNAGE_CHOICES
 
 
@@ -254,6 +255,7 @@ def create_tests_for_levels(title, category, level, questions, images, tonnage, 
     tests = []
     for lv, tn in combos:
         test = Test(title=title, category=category, level=lv, tonnage=tn, administration=administration,
+                    exam_codes=dump_codes(exam_codes_for_title(title)) if administration == 'US' and category == 'deck' else None,
                     questions_json=json.dumps(questions, ensure_ascii=False),
                     question_count=len(questions), is_demo=False,
                     questions_at_upload=len(questions),

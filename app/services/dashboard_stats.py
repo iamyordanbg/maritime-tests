@@ -355,6 +355,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
     is_premium_plan = user.has_active_plan() and bool(active_grants or active_gold_grants or active_promo_grants)
 
     from app.routes.dashboard import LEVEL_MAP
+    from app.services.us_deck import load_codes
     tests_data = []
     for t in all_tests_raw:
         cat = (t.category or '').lower().strip()
@@ -369,7 +370,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
             'id': t.id, 'title': t.title, 'category': cat,
             'level_key': level_key, 'question_count': t.question_count,
             'simulator_label': simulator_label(t.level),
-            'tonnage': t.tonnage
+            'tonnage': t.tonnage, 'exam_codes': load_codes(t.exam_codes)
         })
 
     if is_premium_plan:

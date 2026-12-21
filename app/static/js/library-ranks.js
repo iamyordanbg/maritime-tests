@@ -27,8 +27,24 @@ function libAdmin() {
   return f ? f.dataset.admin || '' : '';
 }
 
+// US Deck: the USCG positions of every navigation area (services/us_deck.py, passed as JSON in #libFlow data-us-deck):
+// {area: [{code: 'ONC03', label, stripes}]}. A position is an exam; its tests are the modules that belong to it (libTestsForRank).
+var libUsDeckCache = null;
+function libUsDeck() {
+  if (!libUsDeckCache) {
+    var f = document.getElementById('libFlow');
+    libUsDeckCache = f && f.dataset.usDeck ? JSON.parse(f.dataset.usDeck) : {};
+  }
+  return libUsDeckCache;
+}
+
 // The positions of the flag's country for `kind` (deck / engine / deckRatings / engineRatings), else the page's own (Bulgarian) list.
+// With a navigation area chosen (US Deck) they are the positions of that area.
 function libRanks(kind, fallback) {
+  if (kind === 'deck' && libArea) {
+    var positions = libUsDeck()[libArea];
+    if (positions) return positions.map(function (p) { return {id: 'p' + p.code, label: p.label, stripes: p.stripes, level: '', code: p.code}; });
+  }
   var c = LIB_COUNTRY_RANKS[libAdmin()];
   return c && c[kind] ? c[kind] : fallback;
 }
