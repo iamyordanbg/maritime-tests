@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2] / 'app'
 
 def test_us_upload_needs_no_tonnage_and_creates_one_test_per_level(db, admin_user, app):
     c = _login_admin(app, admin_user)
-    r = _upload(c, 'UsNoTon', administration='US', level='Operational + Management Level')
+    r = _upload(c, 'UsNoTon', administration='US', level='Operational + Management Level', exam_codes='["ONC01"]')
     assert r.status_code == 200
     rows = Test.query.filter_by(title='UsNoTon').all()
     assert len(rows) == 2 and {t.tonnage for t in rows} == {None} and {t.administration for t in rows} == {'US'}
@@ -26,7 +26,7 @@ def test_bulgarian_upload_still_requires_the_tonnage(db, admin_user, app):
 
 def test_us_test_edit_ignores_a_tonnage(db, admin_user, app):
     c = _login_admin(app, admin_user)
-    _upload(c, 'UsEdit', administration='US')
+    _upload(c, 'UsEdit', administration='US', exam_codes='["ONC01"]')
     t = Test.query.filter_by(title='UsEdit').one()
     r = c.post(f'/admin/tests/{t.id}/update-info', json={'title': 'UsEdit', 'level': t.level, 'tonnage': 'both'})
     assert r.status_code == 200 and Test.query.filter_by(title='UsEdit').count() == 1

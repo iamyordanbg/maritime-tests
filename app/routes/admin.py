@@ -346,6 +346,7 @@ def admin_tests():
     from app.services.test_counters import card_counters
     from sqlalchemy import or_
     from app.services.administration import ADMINISTRATIONS
+    from app.services.us_deck import AREAS as US_AREAS, AREA_LABELS as US_AREA_LABELS
     # Like the library: a flag per administration (country); the cards show only the tests of the chosen one (a test without an
     # administration is shown under every flag, never hidden silently).
     codes = list(ADMINISTRATIONS)
@@ -364,7 +365,8 @@ def admin_tests():
         deck_q=deck_q, engine_q=engine_q,
         mistakes_ready=mistakes_ready, admin_user=admin_user,
         card_counters=card_counters(deck_tests + engine_tests), tonnages=TONNAGE_CHOICES,
-        admin_flag_codes=codes, admin_flag_current=cur, admin_flag_cookie=ADMIN_TESTS_COOKIE)
+        admin_flag_codes=codes, admin_flag_current=cur, admin_flag_cookie=ADMIN_TESTS_COOKIE,
+        us_areas=US_AREAS, us_area_labels=US_AREA_LABELS)
 
 @admin.route('/demo')
 @admin_required

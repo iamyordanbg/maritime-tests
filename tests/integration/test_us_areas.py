@@ -79,19 +79,14 @@ def test_demo_gives_the_exams_of_a_test_to_the_page(db, client):
         db.session.commit()
 
 
-def test_admin_upload_assigns_the_exams_from_the_q_code_of_the_title(db):
-    import json
+def test_demo_gives_the_exams_of_a_test_to_the_page_only_when_set(db, client):
     from app.models.test import Test
-    from app.routes.admin_tests_mgmt import create_tests_for_levels
-    qs = [{'id': 1, 'question': 'Q?', 'options': [{'letter': c, 'text': c, 'isCorrect': c == 'a'} for c in 'abcd']}]
-    created = create_tests_for_levels('Q460 Auxiliary Sail', 'deck', 'Operational Level', qs, [], None, 'US')
-    bg = create_tests_for_levels('Q460 Bulgarian copy', 'deck', 'Operational Level', qs, [], 'over_500', 'BG')
-    ids = [c['id'] for c in created + bg]
+    t = _mk(db, 'Q100 Rules of the Road', 'US')
+    db.session.commit()
     try:
-        assert json.loads(Test.query.get(created[0]['id']).exam_codes) == ['AXS01']
-        assert Test.query.get(bg[0]['id']).exam_codes is None            # only the US deck tests carry exams
+        assert '"exam_codes": []' in _demo(client, US_IP)
     finally:
-        Test.query.filter(Test.id.in_(ids)).delete(synchronize_session=False)
+        Test.query.filter_by(id=t.id).delete()
         db.session.commit()
 
 
@@ -103,3 +98,74 @@ def test_js_shows_a_test_under_every_position_it_belongs_to():
     lib = (ROOT / 'static/js/library.js').read_text()
     assert 'libTestsForRank(cat, r)' in lib and "(r.code ? r.code+' · ' : '')" in lib
     assert 'libTestsForRank(category, {code: rankCodeMap[rankId]}, demoTests)' in (ROOT / 'static/js/demo.js').read_text()
+
+
+# ---- the admin places a US Deck test under USCG exams (upload popup + edit page) ----
+from tests.integration.test_option_images import _login_admin       # noqa: E402
+from tests.integration.test_tonnage import _upload, _cleanup        # noqa: E402
+
+
+def test_us_deck_upload_needs_at_least_one_exam(db, admin_user, app):
+    c = _login_admin(app, admin_user)
+    assert _upload(c, 'UsNoExam', administration='US').status_code == 400
+    assert _upload(c, 'UsNoExam', administration='US', exam_codes='[]').status_code == 400
+    assert _upload(c, 'UsNoExam', administration='US', exam_codes='["ONC99"]').status_code == 400
+    assert _upload(c, 'UsNoExam', administration='US', exam_codes='nonsense').status_code == 400
+    assert Test.query.filter_by(title='UsNoExam').count() == 0
+
+
+def test_us_deck_upload_stores_the_chosen_exams_once_for_every_level(db, admin_user, app):
+    import json
+    c = _login_admin(app, admin_user)
+    r = _upload(c, 'UsExams', administration='US', level='Operational + Management Level', exam_codes='["GLI01", "ONC03", "ONC01"]')
+    assert r.status_code == 200
+    rows = Test.query.filter_by(title='UsExams').all()
+    assert len(rows) == 2 and {json.loads(t.exam_codes)[0] for t in rows} == {'ONC01'}
+    assert all(json.loads(t.exam_codes) == ['ONC01', 'ONC03', 'GLI01'] for t in rows)
+    _cleanup(db, 'UsExams')
+
+
+def test_only_a_us_deck_test_has_exams(db, admin_user, app):
+    c = _login_admin(app, admin_user)
+    assert _upload(c, 'BgNoExam', administration='BG', tonnage='over_500', exam_codes='["ONC01"]').status_code == 200
+    assert Test.query.filter_by(title='BgNoExam').one().exam_codes is None
+    _cleanup(db, 'BgNoExam')
+
+
+def test_edit_page_shows_and_saves_the_exams_of_a_us_deck_test(db, admin_user, app):
+    import json
+    c = _login_admin(app, admin_user)
+    _upload(c, 'UsEditExam', administration='US', level='Operational + Management Level', exam_codes='["ONC01"]')
+    t = Test.query.filter_by(title='UsEditExam').first()
+    page = c.get(f'/admin/tests/{t.id}/edit').get_data(as_text=True)
+    assert 'id="testExams"' in page and page.count('class="ex-code"') == 33
+    assert 'value="ONC01" data-area="oceans_near_coastal" checked' in page and 'value="GLI01" data-area="great_lakes_inland" checked' not in page
+    r = c.post(f'/admin/tests/{t.id}/update-info', json={'title': 'UsEditExam', 'level': t.level, 'exam_codes': ['TV02', 'GLI05']})
+    assert r.status_code == 200
+    assert all(json.loads(x.exam_codes) == ['GLI05', 'TV02'] for x in Test.query.filter_by(title='UsEditExam').all())      # both level copies
+    assert c.post(f'/admin/tests/{t.id}/update-info', json={'title': 'UsEditExam', 'level': t.level, 'exam_codes': []}).status_code == 400
+    assert c.post(f'/admin/tests/{t.id}/update-info', json={'title': 'UsEditExam', 'level': t.level, 'exam_codes': ['XX']}).status_code == 400
+    _cleanup(db, 'UsEditExam')
+
+
+def test_bulgarian_and_engine_edit_pages_have_no_exam_picker(db, admin_user, app):
+    c = _login_admin(app, admin_user)
+    _upload(c, 'BgEdit', administration='BG', tonnage='over_500')
+    t = Test.query.filter_by(title='BgEdit').one()
+    assert 'id="testExams"' not in c.get(f'/admin/tests/{t.id}/edit').get_data(as_text=True)
+    _cleanup(db, 'BgEdit')
+
+
+def test_upload_popup_has_the_exam_picker_only_js_for_us_deck():
+    html = (ROOT / 'templates/admin/tests.html').read_text()
+    js = (ROOT / 'static/js/admin_tests.js').read_text()
+    assert 'id="uploadExamsWrap"' in html and "exam_picker('uploadExams'" in html
+    assert "=== 'US' && uploadCategory === 'deck'" in js and "fd.append('exam_codes'" in js
+    assert 'onclick=' not in (ROOT / 'templates/layouts/_exam_codes.html').read_text()
+
+
+def test_edit_save_sends_the_exams_only_when_ticked_or_already_placed():
+    js = (ROOT / 'static/js/admin_edit_test.js').read_text()
+    assert 'function examsToSave' in js and 'codes.length || window.TEST_DATA.hasExams' in js
+    html = (ROOT / 'templates/admin/edit_test.html').read_text()
+    assert 'hasExams:' in html and 'ex-wide' not in html and 'exam_picker(\'testExams\'' in html

@@ -1,0 +1,16 @@
+{# USCG exams a US Deck test appears under (services/us_deck.py): one checkbox per exam, grouped by navigation area with a select-all box.
+   Shared by the upload popup and the test edit page; static/js/exam-codes.js reads the ticked codes, css/exam-codes.css styles it. #}
+{% macro exam_picker(root_id, areas, labels, selected=(), wide=False) %}
+<div id="{{ root_id }}" class="ex-picker{% if wide %} ex-wide{% endif %}">
+    {% for area, rows in areas.items() %}
+    <div class="ex-group">
+        <label class="ex-area"><input type="checkbox" class="ex-area-box" data-area="{{ area }}" data-on-change='[["examAreaToggle","$this"]]'><span>{{ labels[area] }}</span></label>
+        <div class="ex-list">
+            {% for code, label, _stripes in rows %}
+            <label class="ex-item"><input type="checkbox" class="ex-code" value="{{ code }}" data-area="{{ area }}"{% if code in selected %} checked{% endif %} data-on-change='[["examSyncArea","$this"]]'><b>{{ code }}</b><span>{{ label }}</span></label>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endmacro %}

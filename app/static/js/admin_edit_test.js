@@ -79,10 +79,12 @@ async function saveAll() {
         // Заглавие/ниво след въпросите: при комбинирано ниво копието се прави от вече запазените въпроси
         const infoRes = await fetch(`/admin/tests/${testId}/update-info`, {
             method: 'POST', headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ title: document.getElementById('testTitle').value, level: document.getElementById('testLevel').value, tonnage: (document.getElementById('testTonnage') || {}).value })
+            body: JSON.stringify(Object.assign({ title: document.getElementById('testTitle').value, level: document.getElementById('testLevel').value, tonnage: (document.getElementById('testTonnage') || {}).value },
+                examsToSave()))
         });
         const info = await infoRes.json();
         if (info.level) document.getElementById('testLevel').value = info.level;
+        if (info.error) { alert(info.error); return; }
         if (data.success && info.success) {
             const t = document.createElement('div');
             t.className = 'fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-xl text-[14px] font-bold shadow-2xl border bg-emerald-500/20 border-emerald-500/40 text-emerald-300';
@@ -91,6 +93,14 @@ async function saveAll() {
             setTimeout(() => t.remove(), 3000);
         }
     } catch(e) { alert('Error saving!'); }
+}
+
+// The exams ticked in the picker of a US Deck test. A test not placed yet keeps saving its title / questions without them; once it is placed,
+// unticking every exam is refused by the server (it must appear somewhere).
+function examsToSave() {
+    if (!document.getElementById('testExams')) return {};
+    const codes = examCodesChecked('testExams');
+    return codes.length || window.TEST_DATA.hasExams ? { exam_codes: codes } : {};
 }
 
 async function confirmDeleteTest() {

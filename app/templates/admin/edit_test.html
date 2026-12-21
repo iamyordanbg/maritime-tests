@@ -1,6 +1,8 @@
 {% extends 'layouts/base.html' %}
 {% block title %}Edit | {{ test.title }}{% endblock %}
+{% from 'layouts/_exam_codes.html' import exam_picker %}
 {% block head %}
+<link rel="stylesheet" href="{{ static_url('css/exam-codes.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/admin-pages.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/option-image.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/admin.css') }}">
@@ -73,6 +75,13 @@
                 </div>{% endif %}
             </div>
 
+            {% if test.administration == 'US' and test.category == 'deck' %}<!-- USCG exams the test appears under -->
+            <div class="mt-2 bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-4 shrink-0">
+                <label class="text-[14px] text-slate-400 block mb-1 uppercase tracking-wider">Appears under (USCG exams):</label>
+                {{ exam_picker('testExams', us_areas, us_area_labels, exam_codes, True) }}
+                <p class="ex-hint">The test is shown under every exam ticked here. Saved with Save changes.</p>
+            </div>{% endif %}
+
             <!-- Questions -->
             <main class="flex-1 mt-3 space-y-3" id="questionsContainer">
                 {% for q in questions %}
@@ -144,8 +153,9 @@
 </div>
 
 <script>
-window.TEST_DATA = { id: {{ test.id }}, isDemo: {{ 'true' if test.is_demo else 'false' }} };
+window.TEST_DATA = { id: {{ test.id }}, isDemo: {{ 'true' if test.is_demo else 'false' }}, hasExams: {{ 'true' if exam_codes else 'false' }} };
 </script>
+<script src="{{ static_url('js/exam-codes.js') }}"></script>
 <script src="{{ static_url('js/admin_edit_test.js') }}"></script>
 <script src="{{ static_url('js/admin_edit_item.js') }}"></script>
 {% endblock %}

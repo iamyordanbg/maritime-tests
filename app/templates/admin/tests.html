@@ -2,6 +2,7 @@
 {% from 'admin/_test_counters.html' import counters %}
 {% from 'admin/_test_level.html' import level_tonnage %}
 {% from 'layouts/_library_flags.html' import library_flags %}
+{% from 'layouts/_exam_codes.html' import exam_picker %}
 {% block title %}Admin Tests | MARADTEST.COM
 
 {% endblock %}
@@ -9,6 +10,7 @@
 <link rel="stylesheet" href="{{ static_url('css/admin-pages.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/admin.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/dept-country.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/exam-codes.css') }}">
 {% endblock %}
 
 
@@ -232,6 +234,12 @@
             </select>
         </div>
 
+        <div class="text-[14px] hidden" id="uploadExamsWrap">
+            <label class="text-slate-400 block mb-1">Appears under (USCG exams):</label>
+            {{ exam_picker('uploadExams', us_areas, us_area_labels) }}
+            <p class="ex-hint">The test is uploaded once and shown under every exam ticked here.</p>
+        </div>
+
         <input type="hidden" id="uploadCategory">
 
         <div id="dropZone"
@@ -322,6 +330,7 @@ window.ALL_TESTS = [
 {% endfor %}
 ];
 </script>
+<script src="{{ static_url('js/exam-codes.js') }}"></script>
 <script src="{{ static_url('js/admin_tests_notes.js') }}"></script>
 <script src="{{ static_url('js/library-flags.js') }}"></script>
 <script src="{{ static_url('js/admin_tests.js') }}"></script>

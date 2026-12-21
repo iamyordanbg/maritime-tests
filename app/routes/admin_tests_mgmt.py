@@ -243,11 +243,11 @@ from app.utils.images import inject_images, save_test_images, copy_test_images
 from app.services.test_levels import expand_levels, apply_level_choice, invalid_levels
 from app.services.administration import is_valid as is_valid_administration, has_tonnage
 from app.services.question_tag import apply_category_tags
-from app.services.us_deck import exam_codes_for_title, dump_codes
+from app.services.us_deck import clean_codes, dump_codes, load_codes, AREAS as US_AREAS, AREA_LABELS as US_AREA_LABELS
 from app.services.tonnage import is_valid_choice as is_valid_tonnage, expand_tonnages, TONNAGES, TONNAGE_CHOICES
 
 
-def create_tests_for_levels(title, category, level, questions, images, tonnage, administration):
+def create_tests_for_levels(title, category, level, questions, images, tonnage, administration, exam_codes=None):
     """Създава по един Test за всяка реална комбинация ниво × тонаж (комбинирана опция -> няколко) и записва снимките им."""
     questions = apply_category_tags(questions, administration)       # колоната „Category“ -> етикет (само MA USA)
     combos = [(lv, tn) for lv in expand_levels(level) for tn in expand_tonnages(tonnage)]
@@ -255,7 +255,7 @@ def create_tests_for_levels(title, category, level, questions, images, tonnage, 
     tests = []
     for lv, tn in combos:
         test = Test(title=title, category=category, level=lv, tonnage=tn, administration=administration,
-                    exam_codes=dump_codes(exam_codes_for_title(title)) if administration == 'US' and category == 'deck' else None,
+                    exam_codes=dump_codes(exam_codes) if administration == 'US' and category == 'deck' else None,
                     questions_json=json.dumps(questions, ensure_ascii=False),
                     question_count=len(questions), is_demo=False,
                     questions_at_upload=len(questions),
@@ -276,6 +276,23 @@ def create_tests_for_levels(title, category, level, questions, images, tonnage, 
             saved = copy_test_images(ids[0], tid)               # останалите нива — копие на вече качените
         created.append({'id': tid, 'level': lv, 'tonnage': combos[i][1], 'images_saved': saved, 'images_failed': sorted(set(failed))})
     return created
+
+
+def uses_exam_codes(administration, category):
+    """Only a US Deck test is placed under USCG exams (services/us_deck.py); every other test has none."""
+    return administration == 'US' and category == 'deck'
+
+
+def chosen_exam_codes(administration, category, raw):
+    """(codes, error) from the exams chosen in the upload popup / edit page: a US Deck test needs at least one exam, nothing else has any."""
+    if not uses_exam_codes(administration, category):
+        return None, None
+    codes = clean_codes(raw)
+    if codes is None:
+        return None, 'Unknown exam code'
+    if not codes:
+        return None, 'Choose where the test appears (at least one USCG exam)'
+    return codes, None
 
 
 @admin_tests_mgmt.route('/tests/force-upload', methods=['POST'])
@@ -299,7 +316,7 @@ def force_upload():
     ]
     questions = json.loads(pending['questions_json'])
     created = create_tests_for_levels(new_title, pending['category'], pending['level'],
-                                      questions, images_to_save, pending['tonnage'], pending['administration'])
+                                      questions, images_to_save, pending['tonnage'], pending['administration'], pending.get('exam_codes'))
     session.pop('pending_upload', None)
     return jsonify({'success': True, 'title': new_title, 'total': pending['question_count'],
                     'tests_created': len(created), 'levels': [c['level'] for c in created],
@@ -336,7 +353,7 @@ def preview_upload():
         except OSError: pass
 
 
-def upload_sheets(filepath, sheets, title, category, level, tonnage, administration):
+def upload_sheets(filepath, sheets, title, category, level, tonnage, administration, exam_codes=None):
     """Няколко листа от един файл -> по един тест на лист ('<заглавие> - <лист>'; заето заглавие получава (n))."""
     from app.services.test_import_images import collect_images, unreadable_pictures
     from app.services.sheet_import import sheet_names, sheet_title, free_title
@@ -352,7 +369,7 @@ def upload_sheets(filepath, sheets, title, category, level, tonnage, administrat
                 continue
             images = collect_images(questions)
             final = free_title(sheet_title(title, names[i], True), lambda t: Test.query.filter_by(title=t).first() is not None)
-            created = create_tests_for_levels(final, category, level, questions, images, tonnage, administration)
+            created = create_tests_for_levels(final, category, level, questions, images, tonnage, administration, exam_codes)
             tests.append({'title': final, 'sheet': names[i], 'total': len(questions),
                           'images_expected': len(images) * len(created),
                           'images_saved': sum(c['images_saved'] for c in created),
@@ -388,6 +405,9 @@ def upload_test():
         return jsonify({'error': 'Choose the vessel tonnage (500 GT or more / Up to 500 GT / both)'}), 400
     if invalid_levels(level):
         return jsonify({'error': f'Unknown level: {level}'}), 400
+    exam_codes, exam_error = chosen_exam_codes(administration, category, request.form.get('exam_codes'))
+    if exam_error:
+        return jsonify({'error': exam_error}), 400
 
     suffix = upload_suffix(file)
     if suffix not in UPLOAD_SUFFIXES:
@@ -406,7 +426,7 @@ def upload_test():
             from app.services.sheet_import import sheet_names
             if len(sheet_names(filepath)) > 1:
                 return upload_sheets(filepath, sheets, title or os.path.splitext(filename)[0],
-                                     category, level, tonnage, administration)
+                                     category, level, tonnage, administration, exam_codes)
         print(f"UPLOAD: Starting parse of {filename}, size={os.path.getsize(filepath)} bytes")
         questions = parse_xls_colors(filepath, sheets[0] if sheets else None)
         print(f"UPLOAD: Parsed {len(questions)} questions")
@@ -438,6 +458,7 @@ def upload_test():
                     'level': level,
                     'tonnage': tonnage,
                     'administration': administration,
+                    'exam_codes': exam_codes,
                     'title': final_title,
                     'images': images_to_save,
                     'images_unreadable': unreadable,
@@ -464,6 +485,7 @@ def upload_test():
                     'level': level,
                     'tonnage': tonnage,
                     'administration': administration,
+                    'exam_codes': exam_codes,
                     'question_count': len(questions)
                 }
                 os.remove(filepath)
@@ -475,7 +497,7 @@ def upload_test():
                     idx += 1
                 final_title = f"{final_title} ({idx})" 
 
-        created = create_tests_for_levels(final_title, category, level, questions, images_to_save, tonnage, administration)
+        created = create_tests_for_levels(final_title, category, level, questions, images_to_save, tonnage, administration, exam_codes)
         os.remove(filepath)
         images_saved = sum(c['images_saved'] for c in created)
 
@@ -495,7 +517,8 @@ def edit_test(test_id):
     test = Test.query.get_or_404(test_id)
     questions = test.get_questions()
     questions = inject_images(test_id, questions)
-    return render_template('admin/edit_test.html', test=test, questions=questions, tonnages=TONNAGE_CHOICES)
+    return render_template('admin/edit_test.html', test=test, questions=questions, tonnages=TONNAGE_CHOICES,
+                           us_areas=US_AREAS, us_area_labels=US_AREA_LABELS, exam_codes=load_codes(test.exam_codes))
 
 @admin_tests_mgmt.route('/tests/<int:test_id>/update-info', methods=['POST'])
 @admin_required
@@ -507,6 +530,14 @@ def update_test_info(test_id):
     uses_tonnage = has_tonnage(test.administration)
     if uses_tonnage and 'tonnage' in data and not is_valid_tonnage(data['tonnage']):
         return jsonify({'error': 'Invalid tonnage'}), 400
+    codes = None
+    if 'exam_codes' in data:
+        codes, exam_error = chosen_exam_codes(test.administration, test.category, json.dumps(data['exam_codes']))
+        if exam_error:
+            return jsonify({'error': exam_error}), 400
+    if codes is not None:                      # the level copies of one test (same title) are placed together
+        for sibling in Test.query.filter_by(title=test.title, administration=test.administration, category=test.category).all():
+            sibling.exam_codes = dump_codes(codes)
     test.title = data.get('title', test.title)
     db.session.commit()
     created = apply_level_choice(test, data.get('level', test.level), data.get('tonnage', test.tonnage) if uses_tonnage else test.tonnage)

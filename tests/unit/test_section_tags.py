@@ -62,7 +62,7 @@ def test_xlsx_import_with_section_column_shows_badge_with_title(db, admin_user, 
     buf.seek(0)
     c = _login_admin(app, admin_user)
     r = c.post('/admin/tests/upload', data={'file': (buf, 'nav.xlsx'), 'tonnage': 'over_500', 'administration': 'US', 'title': 'NAVSEC',
-                                            'category': 'deck', 'level': 'Operational Level'}, content_type='multipart/form-data')
+                                            'category': 'deck', 'level': 'Operational Level', 'exam_codes': '["ONC01"]'}, content_type='multipart/form-data')
     assert r.get_json()['success'], r.get_data(as_text=True)
     t = Test.query.filter_by(title='NAVSEC').first()
     assert [q.get('tag') for q in json.loads(t.questions_json)] == ['ATON', 'METEO', 'CELEST']

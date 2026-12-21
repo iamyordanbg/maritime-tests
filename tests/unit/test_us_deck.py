@@ -1,4 +1,4 @@
-"""USCG deck positions and the exams a module belongs to (services/us_deck.py)."""
+"""USCG deck positions and the exams the admin places a test under (services/us_deck.py)."""
 import json
 
 from app.services import us_deck
@@ -6,29 +6,21 @@ from app.services import us_deck
 
 def test_every_position_of_every_area_is_listed_once_with_a_code():
     codes = [c for rows in us_deck.AREAS.values() for c, _label, _stripes in rows]
-    assert len(codes) == len(set(codes))
+    assert len(codes) == len(set(codes)) and tuple(codes) == us_deck.ALL_CODES
     assert set(us_deck.AREAS) == {'oceans_near_coastal', 'great_lakes_inland', 'river', 'additional', 'towing_vessel', 'modu'}
+    assert set(us_deck.AREA_LABELS) == set(us_deck.AREAS)
     assert all(1 <= s <= 4 for rows in us_deck.AREAS.values() for _c, _l, s in rows)
 
 
-def test_every_position_has_modules_except_the_pages_not_imported_yet():
-    missing = [c for rows in us_deck.AREAS.values() for c, _l, _s in rows if c not in us_deck.EXAM_MODULES]
-    assert missing == ['RVR03']          # its page is not imported yet
+def test_chosen_codes_are_checked_and_put_in_position_order():
+    assert us_deck.clean_codes('["GLI01", "ONC03", "ONC01"]') == ['ONC01', 'ONC03', 'GLI01']
+    assert us_deck.clean_codes('["ONC01", "ONC01"]') == ['ONC01']
+    assert us_deck.clean_codes('[]') == [] and us_deck.clean_codes(None) == [] and us_deck.clean_codes('') == []
 
 
-def test_a_module_belongs_to_every_exam_that_contains_it():
-    rules = us_deck.exam_codes_for_title('Q100 Rules of the Road: International and Inland')
-    assert {'ONC01', 'ONC03', 'GLI01', 'FCP01', 'TV01', 'MODU01', 'OSV01', 'UFV02'} <= set(rules)
-    assert 'RVR01' not in rules            # rivers use Q300 (Inland rules)
-    assert us_deck.exam_codes_for_title('Q460-Auxiliary Sail') == ['AXS01']
-    assert us_deck.exam_codes_for_title('Q461') == ['AT01']
-
-
-def test_a_title_without_a_known_q_code_has_no_exams():
-    assert us_deck.exam_codes_for_title('Rules of the Road') == []
-    assert us_deck.exam_codes_for_title('Q1000 x') == []
-    assert us_deck.exam_codes_for_title('Q999 unknown') == []
-    assert us_deck.exam_codes_for_title(None) == []
+def test_unknown_or_malformed_codes_are_refused():
+    for bad in ('["XYZ99"]', '["onc01"]', '"ONC01"', '{"a": 1}', 'not json', '[1]'):
+        assert us_deck.clean_codes(bad) is None
 
 
 def test_codes_round_trip_and_bad_values_are_ignored():

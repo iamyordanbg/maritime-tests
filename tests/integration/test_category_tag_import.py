@@ -27,7 +27,8 @@ def _pdf(tmp_path, header='Category'):
 def _upload(c, path, administration, title):
     with open(path, 'rb') as f:
         return c.post('/admin/tests/upload', data={'file': (f, 'us.pdf'), 'tonnage': 'over_500', 'administration': administration,
-                                                   'title': title, 'category': 'deck', 'level': 'Operational Level'},
+                                                   'title': title, 'category': 'deck', 'level': 'Operational Level',
+                                                   'exam_codes': '["ONC01"]' if administration == 'US' else ''},
                       content_type='multipart/form-data')
 
 
