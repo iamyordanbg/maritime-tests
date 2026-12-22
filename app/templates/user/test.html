@@ -105,8 +105,8 @@
                         data-oidx="{{ loop.index0 }}"
                         data-on-change='[["onAnswer","$this"]]'
                         style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">
-                    <span class="flex items-center justify-center text-[17px] font-black shrink-0" style="width:28px">{{ ['A','B','C','D','E','F'][loop.index0] }}</span>
-                    {{ option_body(opt) }}
+                    <span class="flex items-center justify-center opt-letter font-black shrink-0" style="width:32px">{{ ['A','B','C','D','E','F'][loop.index0] }}</span>
+                    {{ option_body(opt, zoom=true) }}
                 </label>
                 {% endfor %}
             </div>

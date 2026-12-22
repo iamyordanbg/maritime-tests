@@ -8,8 +8,25 @@
     // textHtml: already-escaped option text; opt: option object; textClass: optional class for the text span.
     window.optionBodyHtml = function (textHtml, opt, textClass) {
         var cls = textClass ? ' class="' + textClass + '"' : '';
+        // The picture opens in the image viewer through the small magnifier; a tap anywhere else on the answer picks it.
+        var label = (typeof t === 'function') ? t('Enlarge image') : 'Enlarge image';
         var img = (opt && typeof opt === 'object' && opt.image)
-            ? '<img src="' + esc(opt.image) + '" alt="Answer image" class="opt-image" loading="lazy">' : '';
+            ? '<span class="opt-image-box"><img src="' + esc(opt.image) + '" alt="Answer image" class="opt-image" loading="lazy">'
+              + '<span class="opt-zoom" role="button" tabindex="0" aria-label="' + esc(label) + '" title="' + esc(label) + '"><i class="fa-solid fa-magnifying-glass-plus"></i></span></span>' : '';
         return img ? '<span class="opt-body"><span' + cls + '>' + textHtml + '</span>' + img + '</span>' : '<span' + cls + '>' + textHtml + '</span>';
     };
+    // Capture phase: runs before the answer's own click handler, so opening the picture never picks the answer.
+    function openZoom(e) {
+        var z = e.target.closest && e.target.closest('.opt-zoom');
+        if (!z) return false;
+        e.preventDefault();
+        e.stopPropagation();
+        var im = z.parentNode.querySelector('.opt-image');
+        if (im && typeof window.toggleLightbox === 'function') window.toggleLightbox(im.src, im);
+        return true;
+    }
+    document.addEventListener('click', openZoom, true);
+    document.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('opt-zoom')) openZoom(e);
+    }, true);
 })();

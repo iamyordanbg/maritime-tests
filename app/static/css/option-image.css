@@ -3,3 +3,23 @@
 .opt-image { display: block; width: 200px; height: 150px; max-width: 100%; object-fit: contain; object-position: left center; border-radius: 8px; }
 @media (min-width: 1024px) { .opt-image { width: 260px; height: 190px; } }
 @media (min-width: 1440px) and (min-height: 850px) { .opt-image { width: 300px; height: 220px; } }
+
+/* Magnifier on an answer picture: opens the viewer without picking the answer (js/option-image.js) */
+.opt-image-box { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+.opt-zoom { position: absolute; right: 6px; bottom: 6px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(15, 23, 42, 0.62); color: #fff; font-size: 15px; line-height: 1; cursor: zoom-in; }
+.opt-zoom:hover, .opt-zoom:focus-visible { background: rgba(15, 23, 42, 0.85); }
+/* Answer letters A-D: bigger (same size as the question text) */
+.opt-letter { font-size: 22px; }
+/* Simulator, tablet / laptop / desktop: answers that have pictures sit two by two and the card is tightened,
+   so the whole question fits one screen (the picture height follows the screen height). */
+@media (min-width: 768px) {
+  #answersContainer.has-opt-images { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #answersContainer.has-opt-images > * { margin-top: 0 !important; min-width: 0; padding: 8px 14px; gap: 12px; }
+  #answersContainer.has-opt-images .opt-body { width: 100%; gap: 4px; text-align: left; }
+  #answersContainer.has-opt-images .opt-image { width: 100%; max-width: 100%; height: clamp(80px, 15vh, 200px); }
+  #answersContainer.has-opt-images .opt-image-box { width: 100%; max-width: 320px; }
+  #qBox:has(#answersContainer.has-opt-images) { padding-top: 16px; padding-bottom: 16px; }
+  #qBox:has(#answersContainer.has-opt-images) > div:first-child { min-height: 0 !important; }
+  #qBox:has(#answersContainer.has-opt-images) #qAnswerDivider { margin: 12px 0 !important; }
+  #simMain:has(#answersContainer.has-opt-images) { padding-top: 12px; padding-bottom: 8px; }
+}

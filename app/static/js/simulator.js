@@ -178,6 +178,7 @@ function renderQuestion(idx, keepScroll) {
     const container = document.getElementById('answersContainer');
     container.innerHTML = '';
     const selectedOIdx = answers[q.id];
+    container.classList.toggle('has-opt-images', q.options.some(o => o && o.image));   // css/option-image.css: two by two on wide screens
 
     q.options.forEach((opt, oIdx) => {
         const isSelected = selectedOIdx === oIdx;
@@ -209,8 +210,8 @@ function renderQuestion(idx, keepScroll) {
         }
         btn.onclick = () => selectAnswer(q.id, oIdx);
         btn.innerHTML = `
-            <span class="flex items-center justify-center text-[17px] font-black shrink-0"
-                style="width:28px;${isSelected ? `color:${selectedLetterColor}` : ''}">
+            <span class="flex items-center justify-center opt-letter font-black shrink-0"
+                style="width:32px;${isSelected ? `color:${selectedLetterColor}` : ''}">
                 ${opt.letter.toUpperCase()}
             </span>
             ${optionBodyHtml(opt.text, opt)}

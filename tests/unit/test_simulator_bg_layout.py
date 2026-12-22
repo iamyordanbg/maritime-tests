@@ -62,3 +62,24 @@ def test_bg_font_scale_only_on_phones_and_sliders_still_work():
 def test_no_inline_handlers_or_style_blocks_added():
     assert 'onclick=' not in HTML.split('<script>')[0]
     assert '<style' not in HTML and 'w-[40px]' not in HTML
+
+
+def test_answer_pictures_magnifier_two_by_two_and_bigger_letters():
+    oi_js = (ROOT / 'app/static/js/option-image.js').read_text()
+    oi_css = (ROOT / 'app/static/css/option-image.css').read_text()
+    assert 'class="opt-zoom"' in oi_js and "closest('.opt-zoom')" in oi_js
+    assert "addEventListener('click', openZoom, true)" in oi_js            # capture phase: opening the picture never picks the answer
+    assert 'toggleLightbox(im.src, im)' in oi_js
+    assert "t('Enlarge image')" in oi_js
+    assert "container.classList.toggle('has-opt-images'" in JS
+    wide = oi_css.split('@media (min-width: 768px)')[1]
+    assert 'grid-template-columns: 1fr 1fr' in wide and '#answersContainer.has-opt-images' in wide
+    assert '.opt-letter { font-size: 22px; }' in oi_css
+    for f in ('simulator.js', 'test.js'):
+        src = (ROOT / 'app/static/js' / f).read_text()
+        assert 'opt-letter' in src and 'text-[17px] font-black shrink-0' not in src
+
+
+def test_enlarge_image_text_is_translated():
+    from app.services.i18n_bg_js import BG_JS
+    assert BG_JS['Enlarge image']
