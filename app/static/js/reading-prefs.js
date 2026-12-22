@@ -164,8 +164,8 @@ function applyPrefs(prefs) {
     styleEl.textContent = `
         :root { --hi-opacity: ${rowOpacity}; --q-img-scale: ${imgScale}; }
         /* Simulator pattern */
-        #simContent #qBox p, #simContent #qText { font-size: ${qPx}px !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
-        #simContent #answersContainer button span:last-child { font-size: ${aPx}px !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
+        #simContent #qBox p, #simContent #qText { font-size: calc(${qPx}px * var(--q-font-scale, 1)) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
+        #simContent #answersContainer button span:last-child { font-size: calc(${aPx}px * var(--a-font-scale, 1)) !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
         #simContent #answersContainer button span:first-child { font-family: ${aFont} !important; }
         #fullReview .qbox_review p { font-size: ${qPx}px !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
         #fullReview .opt-label .opt-text { font-size: ${aPx}px !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }

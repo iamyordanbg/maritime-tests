@@ -98,6 +98,8 @@ BG = {
     'Email': 'Имейл',
     'Email address': 'Имейл адрес',
     'End Exam': 'Край на изпита',
+    'Finish': 'Край',
+    'Menu': 'Меню',
     'Engine': 'Машина',
     'Engine Department': 'Машинен отдел',
     'Enlarged question image': 'Уголемена снимка към въпроса',

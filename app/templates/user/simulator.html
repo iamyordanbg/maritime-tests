@@ -11,10 +11,31 @@
 <link rel="stylesheet" href="{{ static_url('css/ad-theme.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/upgrade-ad.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/simulator-page.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/simulator-bg.css') }}">
 {% endblock %}
 {% block body %}
-<div class="h-screen bg-[#0B132B] flex flex-col overflow-hidden no-copy" id="simContent" data-theme="{{ user_pref_theme }}" style="opacity:0;transition:opacity 0.3s ease">
+{% set is_bg = (test.administration == 'BG') %}
+<div class="h-screen bg-[#0B132B] flex flex-col overflow-hidden no-copy" id="simContent" data-theme="{{ user_pref_theme }}" data-admin="{{ test.administration or '' }}" style="opacity:0;transition:opacity 0.3s ease">
 
+    {% if is_bg %}
+    <!-- HEADER (BG tests): one slim row - question counter, timer, menu (test name, Settings, Exit) -->
+    <header class="bg-[#1C2541] border-b border-slate-700/40 shrink-0 sticky top-0 z-20 sim-hdr-bg">
+        <span id="questionCounter" class="sim-hdr-bg-count">1 / {{ questions|length }}</span>
+        <div class="sim-hdr-bg-right">
+            {% include "user/_sim_timer.html" %}
+            <button data-on-click='[["toggleSimMenu"]]' id="simMenuBtn" title="{{ _('Menu') }}" aria-haspopup="true"
+                class="sim-menu-btn bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg text-slate-400 hover:text-white transition">
+                <i class="fa-solid fa-bars text-base"></i>
+            </button>
+            <div id="simMenu" class="prefs-panel sim-menu" style="display:none" role="menu">
+                <p class="sim-menu-name">{{ test.title }}</p>
+                <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
+                <a href="{{ url_for('dashboard.user_dashboard') }}" class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
+            </div>
+            {% include "layouts/_reading_prefs_panel.html" %}
+        </div>
+    </header>
+    {% else %}
     <!-- HEADER -->
     <header class="bg-[#1C2541] border-b border-slate-700/40 px-4 py-3 flex items-center justify-between shrink-0 sticky top-0 z-20 gap-2 overflow-hidden sim-hdr">
         <div class="flex items-center gap-2 min-w-0 shrink sim-hdr-left">
@@ -29,11 +50,7 @@
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0 sim-hdr-right">
-            <!-- Таймер -->
-            <div class="flex items-center gap-2 bg-[#0B132B] border border-slate-700/60 rounded-lg px-3 py-1.5 sim-hdr-timer">
-                <i class="fa-solid fa-clock text-amber-400 text-sm"></i>
-                <span id="timerDisplay" class="text-[14px] font-black text-amber-400 font-mono">{{ '%02d'|format(time_limit) }}:00</span>
-            </div>
+            {% include "user/_sim_timer.html" %}
             <!-- Progress -->
             <div class="text-center sim-hdr-counter">
                 <span class="text-[10px] text-slate-500 block">{{ _('Answered') }}</span>
@@ -54,6 +71,7 @@
             </a>
         </div>
     </header>
+    {% endif %}
 
     <!-- PROGRESS BAR -->
     <div class="w-full bg-[#1C2541] h-1">
@@ -126,6 +144,18 @@
     <!-- Back/Continue/End Exam - ВИНАГИ видими (shrink-0, не скролват
          заедно с въпроса), но БЕЗ отделен визуален "бар" (фон/рамка) -
          бутоните просто стоят фиксирани на мястото си, както преди. -->
+    {% if is_bg %}
+    <!-- Back / Finish / Next: one row, always visible. Back and Next are big, Finish is small and sits between them. -->
+    <div class="shrink-0 sim-bg-foot">
+        <div id="footerNavWrap" class="sim-bg-foot-wrap">
+            <div id="navRow" class="sim-bg-nav">
+                <button data-on-click='[["prevQuestion"]]' id="btnBack" class="sim-nav-btn"><i class="fa-solid fa-arrow-left"></i> {{ _('Back') }}</button>
+                <button id="finishExamBtn" data-on-click='[["finishExam"]]' class="sim-finish">{{ _('Finish') }}</button>
+                <button data-on-click='[["nextQuestion"]]' id="btnNext" class="sim-nav-btn">{{ _('Continue') }} <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+        </div>
+    </div>
+    {% else %}
     <div class="shrink-0 px-4 py-4">
         <div class="w-full mx-auto" id="footerNavWrap" style="max-width:807px">
             <!-- Навигация -->
@@ -159,6 +189,7 @@
         </div>
     </div>
 
+    {% endif %}
 </div>
 
 <!-- FULL REVIEW SECTION -->
@@ -234,6 +265,7 @@ window.SIMULATOR_DATA = {
 <script src="{{ static_url('js/option-image.js') }}"></script>
 <script src="{{ static_url('js/upgrade-ad.js') }}"></script>
 <script src="{{ static_url('js/simulator.js') }}"></script>
+{% if is_bg %}<script src="{{ static_url('js/simulator-menu.js') }}"></script>{% endif %}
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 {% endblock %}

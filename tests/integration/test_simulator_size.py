@@ -83,15 +83,14 @@ def test_public_text_comes_from_config(client):
     assert simulator_summary_bg() in client.get('/').get_data(as_text=True).replace('&amp;', '&')
 
 
-def test_simulator_header_counter_shows_answered_of_total_not_the_position():
-    """The header counter counts ANSWERED questions (like the Test/Mix/Mistakes page), END EXAM is unchanged."""
+def test_simulator_header_counter_answered_classic_position_bg():
+    """Classic layout: the header counter counts ANSWERED questions. BG tests (slim layout): it shows the question on the screen."""
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
     js = (root / 'app/static/js/simulator.js').read_text()
     html = (root / 'app/templates/user/simulator.html').read_text()
-    assert "textContent = `${Object.keys(answers).length} / ${totalQuestions}`" in js
-    assert 'idx + 1} / ${totalQuestions}' not in js
+    assert "isBgSim ? `${idx + 1} / ${totalQuestions}` : `${Object.keys(answers).length} / ${totalQuestions}`" in js
     assert "getElementById('qText').textContent = q.question" in js and "getElementById('qNumber').textContent" in js   # the question itself is still drawn
     assert "{{ _('Answered') }}" in html and "{{ _('Question') }}" not in html.split('id="questionCounter"')[0][-200:]
-    assert 'id="questionCounter"' in html and '>0 / {{ questions|length }}<' in html
+    assert html.count('id="questionCounter"') == 2 and '>0 / {{ questions|length }}<' in html       # classic header + BG header
     assert "allAnswered = Object.keys(answers).length >= answerableTotal" in js          # END EXAM rule untouched

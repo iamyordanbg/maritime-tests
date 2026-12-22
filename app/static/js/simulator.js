@@ -43,6 +43,8 @@ applyResponsiveCardWidth();
 window.addEventListener('resize', applyResponsiveCardWidth);
 
 const testId = window.SIMULATOR_DATA.testId;
+// BG tests use the slim layout (templates/user/simulator.html, css/simulator-bg.css)
+const isBgSim = document.getElementById('simContent').dataset.admin === 'BG';
 const isDemo = window.SIMULATOR_DATA.isDemo;
 const totalQuestions = window.SIMULATOR_DATA.totalQuestions;
 const questions = window.SIMULATOR_DATA.questions;
@@ -145,11 +147,12 @@ function renderQuestion(idx, keepScroll) {
     // Главното число показва РЕАЛНИЯ номер на въпроса от банката с
     // въпроси на теста (q.id), не поредната позиция в текущата сесия -
     // важно за Mix/Simulator, където въпросите се подават разбъркано.
-    document.getElementById('qNumber').textContent = `#${q.id}.`;
+    document.getElementById('qNumber').textContent = isBgSim ? `${q.id}.` : `#${q.id}.`;
     document.getElementById('qText').textContent = q.question;
     // Брояч в хедъра (questionCounter): колко въпроса са ОТГОВОРЕНИ от колко (както "Answered" в Test/Mix/Mistakes),
     // не на кой по ред въпрос си в момента. END EXAM не се променя.
-    document.getElementById('questionCounter').textContent = `${Object.keys(answers).length} / ${totalQuestions}`;
+    // BG tests: which question is on the screen (27 / 60); the classic layout counts the answered ones.
+    document.getElementById('questionCounter').textContent = isBgSim ? `${idx + 1} / ${totalQuestions}` : `${Object.keys(answers).length} / ${totalQuestions}`;
 
     // Progress бар
     const pct = ((idx) / totalQuestions) * 100;
@@ -231,7 +234,9 @@ function renderQuestion(idx, keepScroll) {
     const finishBtn = document.getElementById('finishExamBtn');
     const answerableTotal = totalQuestions;
     const allAnswered = Object.keys(answers).length >= answerableTotal;
-    if (allAnswered) {
+    if (isBgSim) {
+        finishBtn.className = allAnswered ? 'sim-finish is-ready' : 'sim-finish';
+    } else if (allAnswered) {
         // Пастелен/мек зелен, не плътен bg-emerald-500 (беше твърде ярко,
         // "вадеше очите" по думите на потребителя) - същия принцип като
         // деликатните border/background стойности навсякъде другаде в
@@ -277,6 +282,7 @@ function prevQuestion() {
 // ============================================================
 function buildDots() {
     const container = document.getElementById('dotIndicators');
+    if (!container) return;                       // BG layout has no dots
     container.innerHTML = '';
     questions.forEach((q, idx) => {
         const dot = document.createElement('button');
