@@ -54,6 +54,7 @@
 @media (min-width: 768px) {
   #mainContent.nd { --nd-ring: 8px; }
   #mainContent.nd > main.solve-main { padding: 2px 2px 24px; }
+  #mainContent.nd > main.solve-main > * + * { margin-top: 16px !important; }   /* laptops / desktops: 8px more between the question cards */
   #mainContent.nd [id^="qbox_"] { padding: 14px; }
   #mainContent.nd [id^="qbox_"] > p { padding: 0 8px; font-size: 17px; }
   #mainContent.nd .opt-label { padding: 10px 12px; gap: 12px; }

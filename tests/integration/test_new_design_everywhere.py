@@ -81,8 +81,9 @@ def test_finish_buttons_show_only_when_every_question_is_answered_and_menu_butto
     sim = (ROOT / 'app/static/js/simulator.js').read_text(encoding='utf-8')
     assert "(reviewMode || !allAnswered) ? 'none' : 'block'" in sim
     tj = (ROOT / 'app/static/js/test.js').read_text(encoding='utf-8')
-    assert "bottomCheck.style.display = allAnswered ? 'flex' : 'none'" in tj
-    assert 'class="test-bottom-check" style="display:none"' in (ROOT / 'app/templates/user/test.html').read_text(encoding='utf-8')
+    assert 'bottomCheck' not in tj                                              # the Check button under the last question is always there (pale until all are answered, like before)
+    assert 'class="test-bottom-check">' in (ROOT / 'app/templates/user/test.html').read_text(encoding='utf-8')
+    assert 'margin-top: 16px !important' in (ROOT / 'app/static/css/list-new-design.css').read_text(encoding='utf-8').split('@media (min-width: 768px)')[1]
     theme = (ROOT / 'app/static/css/reading-theme.css').read_text(encoding='utf-8')
     for t in ('dark', 'light', 'white', 'ink'):
         assert f'#mainContent[data-theme="{t}"] #simMenuBtn' in theme, t
