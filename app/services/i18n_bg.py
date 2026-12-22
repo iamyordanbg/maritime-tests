@@ -401,6 +401,8 @@ BG = {
     '🗑 Delete Account': '🗑 Изтрий акаунта',
     'Try free demo': 'Опитай безплатното демо',
     'Finish test': 'Завърши',
+    'Correct': 'Вярно',
+    'Wrong': 'Грешно',
     'Go back': 'Върни се',
     'Browse sample questions without registering': 'Разгледай примерни въпроси без регистрация',
     'Questions from the Bulgarian Maritime Administration for deck command staff': 'Въпроси от Морска администрация за палубна команда',

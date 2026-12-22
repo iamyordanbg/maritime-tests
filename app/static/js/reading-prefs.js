@@ -184,8 +184,8 @@ function applyPrefs(prefs) {
         #fullReview .opt-label.is-correct { background: rgba(16,185,129,${rowOpacity}) !important; }
         #fullReview .opt-label.is-wrong { background: rgba(244,63,94,${rowOpacity}) !important; }
         /* List pattern (test.html, result_review.html) */
-        #mainContent [id^="qbox_"] > p { font-size: ${qPx}px !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
-        #mainContent .opt-label span:last-child { font-size: ${aPx}px !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
+        #mainContent [id^="qbox_"] > p { font-size: calc(${qPx}px * var(--q-font-scale, 1)) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
+        #mainContent .opt-label span:last-child { font-size: calc(${aPx}px * var(--a-font-scale, 1)) !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
         #mainContent .opt-label.is-correct { background: rgba(16,185,129,${rowOpacity}) !important; }
         #mainContent .opt-label.is-wrong { background: rgba(244,63,94,${rowOpacity}) !important; }
         ${fwOverride ? `
