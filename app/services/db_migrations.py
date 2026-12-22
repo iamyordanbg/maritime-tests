@@ -228,6 +228,14 @@ def migrate_db(app):
                 except Exception:
                     pass
 
+            # the dark and ink reading themes were removed from the Reading settings: users who had chosen them get the default (light) one
+            with db.engine.connect() as conn:
+                try:
+                    conn.execute(text("UPDATE \"user\" SET pref_theme = :t WHERE pref_theme IN ('dark', 'ink')"), {'t': DEFAULT_THEME})
+                    conn.commit()
+                except Exception:
+                    pass
+
             # tests_used колона в user
             user_cols_ext = [c['name'] for c in inspector.get_columns('user')]
             if 'tests_used' not in user_cols_ext:

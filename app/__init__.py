@@ -194,7 +194,7 @@ def create_app(config_name=None):
         # СЛЕД като страницата вече е показала default (dark) стила -
         # видим "флаш" на грешна тема при всяко зареждане, докато fetch-ът
         # не отговори. Сега темата е налична в самия HTML отговор.
-        from app.services.reading_defaults import DEFAULT_THEME
+        from app.services.reading_defaults import DEFAULT_THEME, selectable_theme
         user_pref_theme = DEFAULT_THEME
         try:
             if session.get("user_id"):
@@ -203,7 +203,7 @@ def create_app(config_name=None):
                     secs = (u.plan_expires_at - now).total_seconds()
                     usage_days_left = max(0, math.ceil(secs / 86400))
                 if u and u.pref_theme:
-                    user_pref_theme = u.pref_theme
+                    user_pref_theme = selectable_theme(u.pref_theme)
         except Exception:
             pass
         return dict(now=now, usage_days_left=usage_days_left, user_pref_theme=user_pref_theme)

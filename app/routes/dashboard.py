@@ -3,7 +3,7 @@ import json
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash, jsonify
 from app.extensions import db
 from app.models.user import User
-from app.services.reading_defaults import DEFAULT_THEME
+from app.services.reading_defaults import DEFAULT_THEME, SELECTABLE_THEMES, selectable_theme
 from app.models.test import Test
 from app.models.result import TestResult
 from app.models.snapshot import MonthlySnapshot
@@ -355,7 +355,7 @@ def api_test_preferences():
             'q_font_size': user.pref_q_font_size if user.pref_q_font_size is not None else 5,
             'a_font_size': user.pref_a_font_size if user.pref_a_font_size is not None else 5,
             'highlight_intensity': user.pref_highlight_intensity if user.pref_highlight_intensity is not None else 5,
-            'theme': user.pref_theme or DEFAULT_THEME,
+            'theme': selectable_theme(user.pref_theme),
             'bg_brightness': user.pref_bg_brightness if user.pref_bg_brightness is not None else 5,
             'font_weight': user.pref_font_weight if user.pref_font_weight is not None else 5,
             'image_size': user.pref_image_size if user.pref_image_size is not None else 5,
@@ -413,7 +413,7 @@ def api_test_preferences():
                 pass
     if data.get('theme') == 'sepia':
         data['theme'] = 'white'                     # the sepia theme was replaced by the white one (a page opened before the update)
-    if 'theme' in data and data['theme'] in ('dark', 'light', 'white', 'ink'):
+    if 'theme' in data and data['theme'] in SELECTABLE_THEMES:     # dark and ink are no longer offered
         user.pref_theme = data['theme']
     if 'q_font_family' in data and data['q_font_family'] in ('default', 'georgia', 'times', 'verdana', 'arial', 'roboto', 'opensans', 'montserrat', 'poppins', 'lato', 'nunito', 'worksans', 'raleway', 'sourcesans', 'notosans', 'merriweather', 'playfair', 'ptserif', 'oswald', 'rubik', 'ubuntu'):
         user.pref_q_font_family = data['q_font_family']

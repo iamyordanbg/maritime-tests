@@ -125,12 +125,12 @@ def test_users_own_choice_stays_until_they_change_it(app, db, free_user):
         c.post('/login', data={'email': 'free@test.bg', 'password': 'Test123'}, headers=AJAX)
         return c
     a = login()
-    _set(a, theme='dark', q_font_size=8, bg_brightness=2)
+    _set(a, theme='white', q_font_size=8, bg_brightness=2)
     b = login()
     data = b.get('/api/test-preferences').get_json()
-    assert (data['theme'], data['q_font_size'], data['bg_brightness']) == ('dark', 8, 2)
-    _set(b, theme='white')
-    assert login().get('/api/test-preferences').get_json()['theme'] == 'white'
+    assert (data['theme'], data['q_font_size'], data['bg_brightness']) == ('white', 8, 2)
+    _set(b, theme='light')
+    assert login().get('/api/test-preferences').get_json()['theme'] == 'light'
     u = User.query.get(free_user.id)
     u.pref_theme, u.pref_q_font_size, u.pref_bg_brightness = 'light', 5, 5
     db.session.commit()

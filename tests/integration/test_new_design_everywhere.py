@@ -86,3 +86,24 @@ def test_finish_buttons_show_only_when_every_question_is_answered_and_menu_butto
     theme = (ROOT / 'app/static/css/reading-theme.css').read_text(encoding='utf-8')
     for t in ('dark', 'light', 'white', 'ink'):
         assert f'#mainContent[data-theme="{t}"] #simMenuBtn' in theme, t
+
+
+def test_reading_settings_offer_only_light_and_white():
+    from app.services.reading_defaults import DEFAULT_THEME, SELECTABLE_THEMES, selectable_theme
+    panel = (ROOT / 'app/templates/layouts/_reading_prefs_panel.html').read_text(encoding='utf-8')
+    assert 'data-pref-val="light"' in panel and 'data-pref-val="white"' in panel
+    assert 'data-pref-val="dark"' not in panel and 'data-pref-val="ink"' not in panel and "_('Dark')" not in panel and "_('Ink')" not in panel
+    assert SELECTABLE_THEMES == ('light', 'white')
+    assert [selectable_theme(t) for t in ('light', 'white', 'dark', 'ink', 'sepia', None)] == ['light', 'white'] + [DEFAULT_THEME] * 4
+
+
+def test_saved_dark_or_ink_theme_falls_back_and_cannot_be_saved_again(client, db, admin_user):
+    from app.models.user import User
+    with client.session_transaction() as s:
+        s['user_id'] = admin_user.id
+    admin_user.pref_theme = 'dark'; db.session.commit()
+    assert client.get('/api/test-preferences').get_json()['theme'] == 'light'
+    client.post('/api/test-preferences', json={'theme': 'ink'})
+    assert User.query.get(admin_user.id).pref_theme == 'dark'            # 'ink' was refused, nothing changed
+    client.post('/api/test-preferences', json={'theme': 'white'})
+    assert User.query.get(admin_user.id).pref_theme == 'white'
