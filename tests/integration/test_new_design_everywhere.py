@@ -93,7 +93,7 @@ def test_reading_settings_offer_only_light_and_white():
     from app.services.reading_defaults import DEFAULT_THEME, SELECTABLE_THEMES, selectable_theme
     panel = (ROOT / 'app/templates/layouts/_reading_prefs_panel.html').read_text(encoding='utf-8')
     assert 'data-pref-val="light"' in panel and 'data-pref-val="white"' in panel
-    assert 'data-pref-val="dark"' not in panel and 'data-pref-val="ink"' not in panel and "_('Dark')" not in panel and "_('Ink')" not in panel
+    assert 'data-pref-val="dark"' not in panel and 'data-pref-val="ink"' not in panel and "_('Dark')" not in panel
     assert SELECTABLE_THEMES == ('light', 'white')
     assert [selectable_theme(t) for t in ('light', 'white', 'dark', 'ink', 'sepia', None)] == ['light', 'white'] + [DEFAULT_THEME] * 4
 
@@ -108,3 +108,11 @@ def test_saved_dark_or_ink_theme_falls_back_and_cannot_be_saved_again(client, db
     assert User.query.get(admin_user.id).pref_theme == 'dark'            # 'ink' was refused, nothing changed
     client.post('/api/test-preferences', json={'theme': 'white'})
     assert User.query.get(admin_user.id).pref_theme == 'white'
+
+
+def test_theme_buttons_are_named_ink_for_the_warm_one_and_light_for_the_white_one():
+    panel = (ROOT / 'app/templates/layouts/_reading_prefs_panel.html').read_text(encoding='utf-8')
+    assert 'data-pref-val="light" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _(\'Ink\') }}' in panel
+    assert 'data-pref-val="white" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _(\'Light\') }}' in panel
+    from app.services.i18n_bg import BG
+    assert BG['Ink'] == 'Мастило' and BG['Light'] == 'Светла'
