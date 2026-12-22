@@ -37,14 +37,14 @@ function renderTestCard(tst) {
       </div>
       <div style="position:relative;flex-shrink:0;overflow:visible">
         <button type="button" data-on-click='[["!stop"],["toggleDD","$this"]]' style="background:#e8a020;color:#071a2e;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;width:96px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px">
-          Load <span style="font-size:9px;display:inline-block;transition:transform 0.2s">▾</span>
+          ${t('Load')} <span style="font-size:9px;display:inline-block;transition:transform 0.2s">▾</span>
         </button>
-        <div class="ddm" style="display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:9999;background:rgba(10,24,47,0.98);border:1px solid rgba(232,160,32,0.3);border-radius:12px;min-width:225px;box-shadow:0 20px 60px rgba(0,0,0,0.85)">
-          <div style="padding:8px 14px 6px;border-bottom:1px solid rgba(255,255,255,0.06)"><p style="font-size:9px;color:rgba(232,160,32,0.75);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin:0">Choose Mode</p></div>
-          <a href="/demo/test/${tst.id}?mode=test" class="dml"><span class="dmi">📝</span><div><p class="dmt">Test</p><p class="dms">All questions in order</p></div></a>
-          <a href="/demo/test/${tst.id}?mode=mix" class="dml"><span class="dmi">🔀</span><div><p class="dmt">Mix</p><p class="dms">Questions shuffled</p></div></a>
-          <div class="dml" style="opacity:0.35;cursor:pointer" data-on-click='[["showDemoMistakesNotice"]]'><span class="dmi">❌</span><div><p class="dmt">Mistakes</p><p class="dms">Not available in the demo</p></div></div>
-          <a href="/demo/test/${tst.id}?mode=simulator" class="dml" style="border-bottom:none"><span class="dmi">🎯</span><div><p class="dmt">Simulator</p><p class="dms">${tst.simulator_label}</p></div></a>
+        <div class="ddm" style="display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:9999;overscroll-behavior:contain;background:rgba(10,24,47,0.98);border:1px solid rgba(232,160,32,0.3);border-radius:12px;min-width:225px;box-shadow:0 20px 60px rgba(0,0,0,0.85)">
+          <div style="padding:8px 14px 6px;border-bottom:1px solid rgba(255,255,255,0.06)"><p style="font-size:9px;color:rgba(232,160,32,0.75);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin:0">${t('Choose Mode')}</p></div>
+          <a href="/demo/test/${tst.id}?mode=test" class="dml"><span class="dmi">📝</span><div><p class="dmt">${t('Test')}</p><p class="dms">${t('All questions in order')}</p></div></a>
+          <a href="/demo/test/${tst.id}?mode=mix" class="dml"><span class="dmi">🔀</span><div><p class="dmt">${t('Mix')}</p><p class="dms">${t('Questions shuffled')}</p></div></a>
+          <div class="dml" style="opacity:0.35;cursor:pointer" data-on-click='[["showDemoMistakesNotice"]]'><span class="dmi">❌</span><div><p class="dmt">${t('Mistakes')}</p><p class="dms">${t('Not available in the demo')}</p></div></div>
+          <a href="/demo/test/${tst.id}?mode=simulator" class="dml" style="border-bottom:none"><span class="dmi">🎯</span><div><p class="dmt">${t('Simulator')}</p><p class="dms">${tSimLabel(tst.simulator_label)}</p></div></a>
         </div>
       </div>
     </div>`;
@@ -168,28 +168,30 @@ function filterDemoTests(q){
     : '<p style="color:rgba(232,237,242,0.4);font-size:14px">' + t('No tests found') + '</p>';
 }
 
+var _demoDD = null, _demoDDOrigin = null, _demoDDArrow = null;
+
+function closeDemoDD() {
+  if (_demoDDArrow) _demoDDArrow.style.transform = '';
+  _demoDDArrow = null;
+  if (_demoDD) { if (_demoDDOrigin) _demoDDOrigin.appendChild(_demoDD); resetDropdown(_demoDD); }
+  _demoDD = null; _demoDDOrigin = null;
+}
+
 function toggleDD(btn) {
   var dd = btn.nextElementSibling;
   var arrow = btn.querySelector('span');
-  var isOpen = dd.style.display === 'block';
-  document.querySelectorAll('.ddm').forEach(function(d){ d.style.display='none'; });
-  document.querySelectorAll('.ddm-arrow').forEach(function(a){ a.style.transform=''; });
-  if (!isOpen) {
-    dd.style.display = 'block';
-    if (arrow) arrow.style.transform = 'rotate(180deg)';
-    var el = btn.parentElement;
-    for (var i=0; i<8; i++) {
-      if (!el || el.tagName === 'BODY') break;
-      el.style.overflow = 'visible';
-      if (el.classList.contains('rank-card')) { el.style.zIndex='100'; el.style.position='relative'; }
-      el = el.parentElement;
-    }
-  }
+  var wasOpen = (dd === _demoDD);
+  closeDemoDD();
+  if (wasOpen || !dd) return;
+  if (arrow) { arrow.style.transform = 'rotate(180deg)'; _demoDDArrow = arrow; }
+  _demoDDOrigin = btn.parentElement;
+  placeDropdown(dd, btn);                 // always inside the visible screen (dropdown-place.js)
+  _demoDD = dd;
 }
 
-document.addEventListener('click', function() {
-  document.querySelectorAll('.ddm').forEach(function(d){ d.style.display='none'; });
-});
+document.addEventListener('click', closeDemoDD);
+window.addEventListener('resize', closeDemoDD);
+window.addEventListener('scroll', function(e){ if (!(_demoDD && e.target instanceof Node && _demoDD.contains(e.target))) closeDemoDD(); }, true);   // scrolling inside the menu itself keeps it open
 
 // Deep link from the public pages (/tests/..., /positions/...): /demo?test=<id> or /demo?category=deck&position=master&tonnage=over_500
 // opens the tonnage, the department and the card of that position (the first one of the level for a test) and marks the test.

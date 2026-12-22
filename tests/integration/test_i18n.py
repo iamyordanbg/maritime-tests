@@ -172,7 +172,7 @@ def test_demo_javascript_texts_have_bulgarian_entries_and_buttons_do_not():
     keys = re.findall(r"(?<![\w$.])t\(\s*'((?:[^'\\]|\\.)*)'\s*\)", js)
     assert {'questions', 'Available tests', 'Tests coming soon', 'No tests found'} <= set(keys)
     assert all(k in BG_JS for k in keys), [k for k in keys if k not in BG_JS]
-    assert 'Load <span' in js and '>Choose Mode<' in js        # the Load button and its menu stay English like in the library
+    assert "${t('Load')} <span" in js and "${t('Choose Mode')}" in js      # the Load button and its menu follow the chosen language
     assert 'renderTestCard(tst)' in js                         # the parameter must not shadow the translation function t()
 
 
