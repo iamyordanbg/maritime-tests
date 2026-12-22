@@ -71,7 +71,7 @@ def test_solving_pages_have_the_phone_header_with_the_shared_menu():
     assert 'id="simMenuBtn"' in t and '[["toggleSimMenu"]]' in t and '[["openSimSettings"]]' in t and 'js/phone-menu.js' in t and 'css/phone-menu.css' in t
     assert 'test-hdr-exit' in t and "test_type == 'all_mistakes'" in t.split('id="simMenu"')[1].split('</div>')[0]      # Shuffle moves into the menu
     css = (ROOT / 'app/static/css/test-page.css').read_text(encoding='utf-8')
-    phone = css.split('@media (max-width: 767px)')[-1]
+    phone = css.split("@media (max-width: 640px)")[1]
     for hidden in ('#backArrowIcon', '.test-hdr-text h1', '.test-hdr-exit', '#prefsBtn', '#submitBtn'):
         assert hidden in phone.split('display: none !important')[0], hidden
     assert 'left: 50%' in phone and 'sim-menu-btn.phone-menu-only' in phone
@@ -116,3 +116,13 @@ def test_theme_buttons_are_named_ink_for_the_warm_one_and_light_for_the_white_on
     assert 'data-pref-val="white" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _(\'Light\') }}' in panel
     from app.services.i18n_bg import BG
     assert BG['Ink'] == 'Мастило' and BG['Light'] == 'Светла'
+
+
+def test_phone_gap_between_question_cards_is_16px_on_solving_pages_only():
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[2] / "app" / "static" / "css"
+    solving = (root / "test-page.css").read_text(encoding="utf-8")
+    shared = (root / "list-new-design.css").read_text(encoding="utf-8")
+    assert "main#questionsContainer.solve-main > * + * { margin-top: 16px !important; }" in solving
+    # reviews keep 8px on phones (shared file untouched), simulator has its own css
+    assert "> main.solve-main > * + * { margin-top: 8px !important; }" in shared
