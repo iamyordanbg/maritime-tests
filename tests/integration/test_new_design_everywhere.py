@@ -56,7 +56,7 @@ def test_css_is_scoped_and_header_and_cards_share_the_rounding():
         if sel and not sel.startswith(('/*', '@media')) and '/*' not in sel[:2]:
             assert '#mainContent.nd' in sel or sel.startswith('}'), sel                  # nothing leaks to other pages
     assert 'border-radius: 16px' in css.split('[id^="qbox_"] {')[1].split('}')[0]
-    assert 'border-radius: 16px' in css.split('> header {')[1].split('}')[0]
+    assert 'border-radius: 16px' in css.split('.nd-bar > header {')[1].split('}')[0]
     assert '--q-font-scale: 0.78' in css and '--a-font-scale: 0.72' in css
 
 

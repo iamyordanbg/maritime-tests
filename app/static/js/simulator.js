@@ -43,11 +43,12 @@ applyResponsiveCardWidth();
 window.addEventListener('resize', applyResponsiveCardWidth);
 
 const testId = window.SIMULATOR_DATA.testId;
-// BG tests use the slim one-screen layout on PHONES only (templates/user/simulator.html, css/simulator-bg.css);
-// tablets, laptops and desktops keep the classic layout.
+// BG tests use the slim card layout on every screen size (templates/user/simulator.html, css/simulator-bg.css).
 const isBgTest = document.getElementById('simContent').dataset.admin === 'BG';
+function isBgSim() { return isBgTest; }
+// the soft hyphens (word breaks) are only for phones: on a wide card the words are not broken
 const phoneQuery = window.matchMedia('(max-width: 767px)');
-function isBgSim() { return isBgTest && phoneQuery.matches; }
+function isPhoneBg() { return isBgTest && phoneQuery.matches; }
 phoneQuery.addEventListener('change', function () { if (isBgTest) renderQuestion(currentIdx, true); });
 const isDemo = window.SIMULATOR_DATA.isDemo;
 const totalQuestions = window.SIMULATOR_DATA.totalQuestions;
@@ -276,7 +277,7 @@ function renderQuestion(idx, keepScroll) {
 // BG texts come from the server with soft hyphens (services/hyphenation.py) so long words break at the end of a line. They are kept only in the
 // phone layout; the classic layouts and the review show the plain text.
 function shownText(text) {
-    return isBgSim() || typeof text !== 'string' ? text : text.replace(/\u00ad/g, '');
+    return isPhoneBg() || typeof text !== 'string' ? text : text.replace(/\u00ad/g, '');
 }
 function plainText(text) {
     return typeof text === 'string' ? text.replace(/\u00ad/g, '') : text;

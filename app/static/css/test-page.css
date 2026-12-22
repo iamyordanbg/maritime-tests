@@ -15,17 +15,15 @@
   .am-solve-header { padding-left: 16px; padding-right: 16px; }   /* място за Shuffle до Check на телефон */
 }
 
-/* Phone header (templates/user/test.html, classes test-hdr-*): the same slim card as the simulator header (css/simulator-bg.css).
+/* Header of the solving pages (templates/user/test.html, classes test-hdr-*), ALL screen sizes: the same slim card as the simulator header (css/simulator-bg.css).
    Left: the test type (TEST / MIX ...), middle: the answered counter (number only), right: the menu (Settings, [Shuffle], Exit) - js/phone-menu.js.
-   Not shown on phones: the back arrow, the test name, id, level, the header Check, Shuffle, reading settings and exit buttons
-   (the Check button lives under the last question: #submitBtnBottom keeps every behaviour: js-submit-btn). Desktop/tablet unchanged. */
-@media (max-width: 767px) {
-  #mainContent > header.test-hdr { display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 2px 12px; min-height: 44px; }
-  .test-hdr-left, .test-hdr-right, .test-hdr-text, .test-hdr-text p, .test-hdr-prefs { display: contents; }
-  #submitBtn, #backArrowIcon, .test-hdr-text h1, .test-hdr-id, .test-hdr-meta, .test-hdr-answered > span:first-child, .am-shuffle-btn,
-  #prefsBtn, .test-hdr-exit { display: none !important; }
-  .test-hdr-type { order: 1; white-space: nowrap; font-size: 12px; line-height: 1.2; }
-  .test-hdr-answered { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; white-space: nowrap; }
-  #answeredCount { font-size: 15px; }
-  #mainContent > header.test-hdr .sim-menu-btn.phone-menu-only { order: 3; display: flex; width: 36px; height: 36px; margin-left: auto; border-radius: 12px; }
-}
+   Not shown: the back arrow, the test name, id, level, the header Check, Shuffle, reading settings and exit buttons
+   (the Check button lives under the last question: #submitBtnBottom keeps every behaviour: js-submit-btn). */
+#mainContent .nd-bar > header.test-hdr { display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 2px 12px; min-height: 44px; }
+.test-hdr-left, .test-hdr-right, .test-hdr-text, .test-hdr-text p, .test-hdr-prefs { display: contents; }
+#submitBtn, #backArrowIcon, .test-hdr-text h1, .test-hdr-id, .test-hdr-meta, .test-hdr-answered > span:first-child, .am-shuffle-btn,
+#prefsBtn, .test-hdr-exit { display: none !important; }
+.test-hdr-type { order: 1; white-space: nowrap; font-size: 12px; line-height: 1.2; }
+.test-hdr-answered { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; white-space: nowrap; }
+#answeredCount { font-size: 15px; }
+#mainContent .nd-bar > header.test-hdr .sim-menu-btn.phone-menu-only { order: 3; display: flex; width: 36px; height: 36px; margin-left: auto; border-radius: 12px; }
