@@ -238,6 +238,8 @@ BG_JS = {
     'Questions shuffled': 'Въпросите са разбъркани',
     'Only questions you got wrong': 'Само въпросите, на които си сгрешил',
     'Choose Mode': 'Избери режим',
+    'Load': 'Зареди',
+    'Not available in the demo': 'Не е налично в демото',
     'Daily Limit Reached': 'Достигнат дневен лимит',
     'Your Free plan allows 1 simulator test per day. Please try again tomorrow.': 'Безплатният ти план позволява 1 тест в Симулатор на ден. Опитай отново утре.',
     'Your Free plan allows 1 simulator test per day. If you want full access, please choose a suitable plan for your needs.': 'Безплатният ти план позволява 1 тест в Симулатор на ден. Ако искаш пълен достъп, избери подходящ план.',

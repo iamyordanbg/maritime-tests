@@ -4,3 +4,8 @@ function t(text) {
   var d = window.I18N;
   return (d && Object.prototype.hasOwnProperty.call(d, text)) ? d[text] : text;
 }
+
+// "60 questions · 60 minutes" (built on the server from the plan config) -> the same label in the interface language.
+function tSimLabel(label) {
+  return String(label).replace(/(\d+) questions · (\d+) minutes/, function (m, q, min) { return q + ' ' + t('questions') + ' · ' + min + ' ' + t('minutes'); });
+}

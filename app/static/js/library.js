@@ -71,8 +71,8 @@ function buildLibDD(tid, simLabel) {
   rows += '<div class="lib-dml dim"><span class="lib-dmi">❌</span><div><p class="lib-dmt">' + t('Mistakes') + '</p><p class="lib-dms">' + t('Only questions you got wrong') + '</p></div></div>';
   var simLimitReached = LIB.simulator_available_today === false;
   rows += simLimitReached
-    ? '<div class="lib-dml lib-ddm-simulator" onclick="showLibInlineToast(event,\'' + libArg(t('Daily Limit Reached')) + '\',\'' + libArg(t('Your Free plan allows 1 simulator test per day. Please try again tomorrow.')) + '\')"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">' + t('Simulator') + '</p><p class="lib-dms">'+simLabel+'</p></div></div>'
-    : '<a href="/test/'+tid+'/simulator" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">' + t('Simulator') + '</p><p class="lib-dms">'+simLabel+'</p></div></a>';
+    ? '<div class="lib-dml lib-ddm-simulator" onclick="showLibInlineToast(event,\'' + libArg(t('Daily Limit Reached')) + '\',\'' + libArg(t('Your Free plan allows 1 simulator test per day. Please try again tomorrow.')) + '\')"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">' + t('Simulator') + '</p><p class="lib-dms">'+tSimLabel(simLabel)+'</p></div></div>'
+    : '<a href="/test/'+tid+'/simulator" class="lib-dml lib-ddm-simulator"><span class="lib-dmi">🎯</span><div><p class="lib-dmt">' + t('Simulator') + '</p><p class="lib-dms">'+tSimLabel(simLabel)+'</p></div></a>';
 
   return '<div class="ddm lib-ddm">'
     + '<div class="lib-ddm-header"><p class="lib-ddm-header-title">' + t('Choose Mode') + '</p></div>'
@@ -397,7 +397,7 @@ function closeUpgradePopup(){
 }
 
 document.addEventListener('click', function() {
-  document.querySelectorAll('.lib-ddm').forEach(function(d){ d.style.display='none'; });
+  closeActiveLibDD();
   hideLibInlineToast();
 });
 
@@ -513,15 +513,14 @@ var _activeDDOrigin = null;
 function closeActiveLibDD() {
   if (_activeDD) {
     _activeDDOrigin.appendChild(_activeDD);
-    _activeDD.style.display = 'none';
-    _activeDD.style.position = 'absolute';
-    _activeDD.style.top = 'calc(100% + 6px)';
-    _activeDD.style.bottom = '';
-    _activeDD.style.left = '';
+    resetDropdown(_activeDD);
     _activeDD = null;
     _activeDDOrigin = null;
   }
 }
+
+window.addEventListener('resize', function(){ closeActiveLibDD(); });
+window.addEventListener('scroll', function(e){ if (!(_activeDD && e.target instanceof Node && _activeDD.contains(e.target))) closeActiveLibDD(); }, true);
 
 function libToggleDD(btn) {
   var dd = btn.nextElementSibling;
@@ -530,39 +529,9 @@ function libToggleDD(btn) {
   closeActiveLibDD();
   if (wasOpen) return;
 
-  // Позиционираме спрямо btn в body
-  var rect = btn.getBoundingClientRect();
+  // Позиционираме спрямо btn в body (общата логика е в dropdown-place.js: винаги вътре в екрана)
   _activeDDOrigin = btn.parentElement;
-  document.body.appendChild(dd);
-  dd.style.position = 'fixed';
-  dd.style.left = '';
-  dd.style.right = (window.innerWidth - rect.right) + 'px';
-  dd.style.zIndex = '99999';
-
-  // Измерваме реалната височина невидимо, за да решим посоката на отваряне —
-  // без това, dropdown-и близо до долния край на екрана (последните карти в
-  // списъка) излизаха извън видимата зона ("залепваха" в дъното), вместо да
-  // се отворят нагоре, където има достатъчно място.
-  dd.style.visibility = 'hidden';
-  dd.style.top = '0px';
-  dd.style.bottom = '';
-  dd.style.display = 'block';
-  var ddHeight = dd.offsetHeight;
-  dd.style.display = 'none';
-
-  var spaceBelow = window.innerHeight - rect.bottom - 6;
-  var spaceAbove = rect.top - 6;
-
-  if (spaceBelow < ddHeight && spaceAbove > spaceBelow) {
-    dd.style.top = '';
-    dd.style.bottom = (window.innerHeight - rect.top + 6) + 'px';
-  } else {
-    dd.style.bottom = '';
-    dd.style.top = (rect.bottom + 6) + 'px';
-  }
-
-  dd.style.display = 'block';
-  dd.style.visibility = 'visible';
+  placeDropdown(dd, btn);
   _activeDD = dd;
 }
 

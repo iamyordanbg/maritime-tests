@@ -12,7 +12,7 @@ pytestmark = pytest.mark.skipif(shutil.which('node') is None, reason='node не 
 
 def _card(test):
     script = f"""
-global.window = {{ DEMO_DATA: {{ tests: [] }} }};
+global.window = {{ DEMO_DATA: {{ tests: [] }}, addEventListener() {{}} }};
 global.document = {{ getElementById: () => null, addEventListener() {{}}, querySelectorAll: () => [] }};
 {(JS / 'i18n.js').read_text(encoding='utf-8')}
 {(JS / 'library-tonnage.js').read_text(encoding='utf-8')}
