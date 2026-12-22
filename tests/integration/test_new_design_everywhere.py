@@ -75,3 +75,14 @@ def test_solving_pages_have_the_phone_header_with_the_shared_menu():
     for hidden in ('#backArrowIcon', '.test-hdr-text h1', '.test-hdr-exit', '#prefsBtn', '#submitBtn'):
         assert hidden in phone.split('display: none !important')[0], hidden
     assert 'left: 50%' in phone and 'sim-menu-btn.phone-menu-only' in phone
+
+
+def test_finish_buttons_show_only_when_every_question_is_answered_and_menu_button_follows_the_themes():
+    sim = (ROOT / 'app/static/js/simulator.js').read_text(encoding='utf-8')
+    assert "(reviewMode || !allAnswered) ? 'none' : 'block'" in sim
+    tj = (ROOT / 'app/static/js/test.js').read_text(encoding='utf-8')
+    assert "bottomCheck.style.display = allAnswered ? 'flex' : 'none'" in tj
+    assert 'class="test-bottom-check" style="display:none"' in (ROOT / 'app/templates/user/test.html').read_text(encoding='utf-8')
+    theme = (ROOT / 'app/static/css/reading-theme.css').read_text(encoding='utf-8')
+    for t in ('dark', 'light', 'white', 'ink'):
+        assert f'#mainContent[data-theme="{t}"] #simMenuBtn' in theme, t

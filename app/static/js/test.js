@@ -260,6 +260,9 @@ function updateProgress() {
     // логиката в simulator.js (СЪЩИЯ принцип, не дублирана произволно -
     // и двете места пастелно зелено вместо плътен bg-emerald-500).
     const allAnswered = count >= totalQuestions;
+    // the Check button under the last question shows only when every question is answered
+    const bottomCheck = document.querySelector('.test-bottom-check');
+    if (bottomCheck) bottomCheck.style.display = allAnswered ? 'flex' : 'none';
     // Бутонът в хедъра и този под последния въпрос са синхронизирани (клас js-submit-btn).
     document.querySelectorAll('.js-submit-btn').forEach(submitBtn => {
         if (allAnswered) {

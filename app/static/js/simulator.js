@@ -264,7 +264,8 @@ function renderQuestion(idx, keepScroll) {
     const reviewFinish = document.getElementById('btnFinishReview');
     if (reviewFinish) reviewFinish.style.display = reviewMode ? 'flex' : 'none';
     const finishWrapEl = document.getElementById('finishWrap');
-    if (finishWrapEl) finishWrapEl.style.display = reviewMode ? 'none' : 'block';
+    // the End Exam button shows only when every question is answered (until then the test just goes on)
+    if (finishWrapEl) finishWrapEl.style.display = (reviewMode || !allAnswered) ? 'none' : 'block';
 
     updateDots();
     if (keepScroll && mainEl) mainEl.scrollTop = prevScroll;
