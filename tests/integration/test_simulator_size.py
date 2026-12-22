@@ -84,12 +84,12 @@ def test_public_text_comes_from_config(client):
 
 
 def test_simulator_header_counter_answered_classic_position_bg():
-    """Classic layout: the header counter counts ANSWERED questions. BG tests on phones (slim layout): it shows the question on the screen."""
+    """Classic layout: the header counter counts ANSWERED questions. BG phones too: the counter always counts the answered ones."""
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
     js = (root / 'app/static/js/simulator.js').read_text()
     html = (root / 'app/templates/user/simulator.html').read_text()
-    assert "isBgSim() ? `${idx + 1} / ${totalQuestions}` : `${Object.keys(answers).length} / ${totalQuestions}`" in js
+    assert "`${Object.keys(answers).length} / ${totalQuestions}`" in js
     assert "getElementById('qText').textContent = q.question" in js and "getElementById('qNumber').textContent" in js   # the question itself is still drawn
     assert "{{ _('Answered') }}" in html and "{{ _('Question') }}" not in html.split('id="questionCounter"')[0][-200:]
     assert html.count('id="questionCounter"') == 1 and '>0 / {{ questions|length }}<' in html

@@ -155,8 +155,7 @@ function renderQuestion(idx, keepScroll) {
     document.getElementById('qText').textContent = q.question;
     // Брояч в хедъра (questionCounter): колко въпроса са ОТГОВОРЕНИ от колко (както "Answered" в Test/Mix/Mistakes),
     // не на кой по ред въпрос си в момента. END EXAM не се променя.
-    // BG tests: which question is on the screen (27 / 60); the classic layout counts the answered ones.
-    document.getElementById('questionCounter').textContent = isBgSim() ? `${idx + 1} / ${totalQuestions}` : `${Object.keys(answers).length} / ${totalQuestions}`;
+    document.getElementById('questionCounter').textContent = `${Object.keys(answers).length} / ${totalQuestions}`;
 
     // Progress бар
     const pct = ((idx) / totalQuestions) * 100;

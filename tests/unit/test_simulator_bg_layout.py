@@ -30,7 +30,7 @@ def test_classic_layout_is_kept_for_wider_screens():
     assert 'id="dotIndicators"' in HTML and 'id="footerNavWrap"' in HTML and 'id="prefsBtn"' in HTML
     assert "{{ _('End Exam') }}" in HTML and 'class="fin-long"' in HTML
     assert "isBgSim() ? `#${q.id}` : `#${q.id}.`" in JS
-    assert "isBgSim() ? `${idx + 1} / ${totalQuestions}` : `${Object.keys(answers).length} / ${totalQuestions}`" in JS
+    assert "`${Object.keys(answers).length} / ${totalQuestions}`" in JS
 
 
 def test_bg_menu_has_test_name_settings_exit_and_uses_shared_panel():
