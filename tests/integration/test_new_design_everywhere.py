@@ -64,3 +64,14 @@ def test_reading_settings_font_sizes_are_scalable_on_the_review_page():
     js = (ROOT / 'app/static/js/reading-prefs.js').read_text(encoding='utf-8')
     assert 'calc(${qPx}px * var(--q-font-scale, 1)) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }\n        #mainContent .opt-label' in js
     assert '#mainContent .opt-label span:last-child { font-size: calc(${aPx}px * var(--a-font-scale, 1))' in js
+
+
+def test_solving_pages_have_the_phone_header_with_the_shared_menu():
+    t = (ROOT / 'app/templates/user/test.html').read_text(encoding='utf-8')
+    assert 'id="simMenuBtn"' in t and '[["toggleSimMenu"]]' in t and '[["openSimSettings"]]' in t and 'js/phone-menu.js' in t and 'css/phone-menu.css' in t
+    assert 'test-hdr-exit' in t and "test_type == 'all_mistakes'" in t.split('id="simMenu"')[1].split('</div>')[0]      # Shuffle moves into the menu
+    css = (ROOT / 'app/static/css/test-page.css').read_text(encoding='utf-8')
+    phone = css.split('@media (max-width: 767px)')[-1]
+    for hidden in ('#backArrowIcon', '.test-hdr-text h1', '.test-hdr-exit', '#prefsBtn', '#submitBtn'):
+        assert hidden in phone.split('display: none !important')[0], hidden
+    assert 'left: 50%' in phone and 'sim-menu-btn.phone-menu-only' in phone

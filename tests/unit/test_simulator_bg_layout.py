@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HTML = (ROOT / 'app/templates/user/simulator.html').read_text()
 JS = (ROOT / 'app/static/js/simulator.js').read_text()
-MENU_JS = (ROOT / 'app/static/js/simulator-menu.js').read_text()
+MENU_JS = (ROOT / 'app/static/js/simulator-menu.js').read_text() + (ROOT / 'app/static/js/phone-menu.js').read_text()
 CSS = (ROOT / 'app/static/css/simulator-bg.css').read_text()
 THEME = (ROOT / 'app/static/css/reading-theme.css').read_text()
 PREFS = (ROOT / 'app/static/js/reading-prefs.js').read_text()

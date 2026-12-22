@@ -1,0 +1,11 @@
+/* Phone header menu (Settings, Exit) shared by the simulator (simulator.html) and the solving pages (test.html); js/phone-menu.js.
+   The button is shown by each page's own phone rules; colours come from the .prefs-panel theme variables. */
+.sim-menu-btn { width: 40px; height: 40px; align-items: center; justify-content: center; flex: none; cursor: pointer; } /* no w-[40px] in output.css */
+.phone-menu-only { display: none; }
+
+/* ---- header menu (Settings, Exit); colours from the .prefs-panel theme variables ---- */
+.sim-menu { width: 260px; padding: 6px; color: var(--pp-text); }
+.sim-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--pp-text); font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; text-decoration: none; }
+.sim-menu-item:hover { background: rgba(128, 128, 128, 0.14); }
+.sim-menu-item i { width: 18px; text-align: center; }
+.sim-menu-exit { color: #ef4444; }

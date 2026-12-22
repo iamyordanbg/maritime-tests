@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ static_url('css/ad-theme.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/upgrade-ad.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/solve-mobile.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/phone-menu.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/test-page.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/list-new-design.css') }}">
 {% endblock %}
@@ -64,9 +65,21 @@
                 {% include "layouts/_reading_prefs_panel.html" %}
             </div>
             <a href="{{ url_for('dashboard.user_dashboard') }}" title="{{ _('Exit') }}"
-                class="w-[36px] h-[36px] bg-red-500/10 hover:bg-red-500 border border-red-500/30 rounded-lg flex items-center justify-center text-red-400 hover:text-white transition">
+                class="test-hdr-exit w-[36px] h-[36px] bg-red-500/10 hover:bg-red-500 border border-red-500/30 rounded-lg flex items-center justify-center text-red-400 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-base"></i>
             </a>
+            <!-- Phone menu (phones only - css/test-page.css): Settings, [Shuffle], Exit. The name, back arrow and exit button are not shown in the phone header. -->
+            <button data-on-click='[["toggleSimMenu"]]' id="simMenuBtn" title="{{ _('Menu') }}" aria-haspopup="true"
+                class="sim-menu-btn phone-menu-only bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg text-slate-400 hover:text-white transition">
+                <i class="fa-solid fa-bars text-base"></i>
+            </button>
+            <div id="simMenu" class="prefs-panel sim-menu phone-menu-only" style="display:none" role="menu">
+                <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
+                {% if test_type == 'all_mistakes' %}
+                <a href="{{ url_for('all_mistakes.start_all_mistakes', test_id=test.id) }}" class="sim-menu-item" role="menuitem"><i class="fa-solid fa-shuffle"></i> {{ _('Shuffle') }}</a>
+                {% endif %}
+                <a href="{{ '/demo' if is_demo else url_for('dashboard.user_dashboard') }}" class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
+            </div>
         </div>
     </header>
 
@@ -172,6 +185,7 @@ window.TEST_DATA = {
 {% if test_type == 'all_mistakes' %}<script src="{{ static_url('js/all-mistakes-solve.js') }}"></script>{% endif %}
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/upgrade-ad.js') }}"></script>
+<script src="{{ static_url('js/phone-menu.js') }}"></script>
 <script src="{{ static_url('js/test.js') }}"></script>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 {% endblock %}

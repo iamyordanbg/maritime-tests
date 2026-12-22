@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="{{ static_url('css/ad-theme.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/upgrade-ad.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/simulator-page.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/phone-menu.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/simulator-bg.css') }}">
 {% endblock %}
 {% block body %}
@@ -264,7 +265,7 @@ window.SIMULATOR_DATA = {
 <script src="{{ static_url('js/option-image.js') }}"></script>
 <script src="{{ static_url('js/upgrade-ad.js') }}"></script>
 <script src="{{ static_url('js/simulator.js') }}"></script>
-{% if test.administration == 'BG' %}<script src="{{ static_url('js/simulator-menu.js') }}"></script>{% endif %}
+{% if test.administration == 'BG' %}<script src="{{ static_url('js/phone-menu.js') }}"></script><script src="{{ static_url('js/simulator-menu.js') }}"></script>{% endif %}
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 {% endblock %}
