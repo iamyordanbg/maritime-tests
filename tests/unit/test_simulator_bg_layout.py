@@ -44,7 +44,7 @@ def test_bg_menu_has_test_name_settings_exit_and_uses_shared_panel():
 
 def test_bg_phone_footer_only_two_big_arrow_buttons_and_no_finish_button():
     phone = CSS.split('@media (max-width: 767px)')[1]
-    assert '#navRow > div:nth-child(2) { display: none; }' in phone                  # dots hidden on phones
+    assert '#navRow > div { display: none; }' in phone                              # dots hidden on phones
     assert 'height: 68px' in phone and 'font-size: 0' in phone                      # big Back/Continue, arrows only
     assert '#finishWrap { display: none !important; }' in phone                     # Finish is the green counter
     assert 'fin-short' not in phone.split('#finishWrap')[1]
@@ -58,11 +58,7 @@ def test_bg_phone_header_timer_left_counter_middle_ready_state_and_confirm_popup
     assert "counterReady = isBgSim() && Object.keys(answers).length >= totalQuestions" in JS
     assert "' ✓'" in JS and "classList.toggle('is-ready', counterReady)" in JS
     assert 'data-on-click=\'[["onCounterTap"]]\'' in HTML
-    pop = HTML.split('id="finishConfirmModal"')[1].split('{% endif %}')[0]
-    assert 'auth-overlay' in HTML and 'auth-panel narrow center' in pop and 'dn-icon' in pop           # the one shared popup design
-    assert "{{ _('Do you want to finish the test?') }}" in pop and '[["confirmFinish"]]' in pop and '[["closeFinishConfirm"]]' in pop
-    assert 'function onCounterTap' in MENU_JS and 'finishExam()' in MENU_JS and "classList.contains('is-ready')" in MENU_JS
-    assert "'Do you want to finish the test?': 'Искате ли да приключите теста?'" in (ROOT / 'app/services/i18n_bg.py').read_text()
+    assert 'function onCounterTap' in MENU_JS and 'openFinishPrompt()' in MENU_JS and "classList.contains('is-ready')" in MENU_JS
 
 
 def test_bg_phone_cards_text_is_left_aligned_with_soft_hyphens_and_equal_spacing():

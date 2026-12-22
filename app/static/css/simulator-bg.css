@@ -71,10 +71,12 @@
   #simContent[data-admin="BG"] .sim-foot { padding: 5px 4px; border-top: 1px solid rgba(128, 128, 128, 0.25); }
   #simContent[data-admin="BG"] #footerNavWrap { display: flex; align-items: center; gap: 8px; max-width: none !important; }
   #simContent[data-admin="BG"] #navRow { display: contents; }
-  #simContent[data-admin="BG"] #navRow > div:nth-child(2) { display: none; }
+  #simContent[data-admin="BG"] #navRow > div { display: none; }
   #simContent[data-admin="BG"] #btnBack, #simContent[data-admin="BG"] #btnNext { order: 1; flex: 1 1 0; width: auto !important; min-width: 0; height: 68px; padding: 0 8px; border-radius: 18px; font-size: 0; }   /* big arrows only: the words are hidden, the icon stays */
   #simContent[data-admin="BG"] #btnBack i, #simContent[data-admin="BG"] #btnNext i { font-size: 26px; }
   #simContent[data-admin="BG"] #finishWrap { display: none !important; }   /* no Finish button: the green counter does it */
   #simContent[data-admin="BG"] #btnNext { order: 3; }
+  /* after "Go back to the test": a Finish button between the two arrows */
+  #simContent[data-admin="BG"] #btnFinishReview { order: 2; flex: 0 0 auto; width: 92px; height: 68px; padding: 0 6px; border-radius: 18px; font-size: 13px; }
   #simContent[data-admin="BG"] #footerNavWrap { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }

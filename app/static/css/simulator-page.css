@@ -34,8 +34,10 @@
   #simContent #answersContainer > button > span:last-child { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; text-align: left; }
   /* Back / Continue on one row; the question dots (up to 60) get their own full-width row below them */
   #simContent #navRow { flex-wrap: wrap; align-items: center; gap: 10px 8px; }
-  #simContent #navRow > div:nth-child(2) { order: 3; flex: 0 0 100%; display: flex; justify-content: center; }
+  #simContent #navRow > div { order: 3; flex: 0 0 100%; display: flex; justify-content: center; }
   #simContent #navRow #dotIndicators { max-width: 100%; }
+  /* with the Finish button between the arrows, Back / Finish / Continue share one row (not BG: its own bigger buttons are in simulator-bg.css) */
+  #simContent:not([data-admin="BG"]) #navRow.has-finish #btnBack, #simContent:not([data-admin="BG"]) #navRow.has-finish #btnNext { width: auto !important; flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
 }
 
 /* Question picture: always in the normal flow, centred directly under the question text (all screen sizes) */
@@ -43,3 +45,9 @@
 
 /* End Exam keeps clear space below the Back / dots / Continue row on every screen size */
 #simContent #finishWrap { padding-top: 24px !important; }
+
+/* Finish button between the arrows (after "Go back to the test" in the all-answered popup): same height as Back / Continue, soft green like End Exam */
+#simContent #btnFinishReview { min-height: 44px; min-width: 96px; background: rgba(52, 211, 153, 0.22); color: #34d399; border-color: rgba(52, 211, 153, 0.4); }
+
+/* the two buttons of the all-answered popup: a gap between them */
+#finishConfirmModal .auth-submit-btn + .auth-submit-btn { margin-top: 10px; }

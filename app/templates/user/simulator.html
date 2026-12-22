@@ -147,6 +147,12 @@
                     <i class="fa-solid fa-arrow-left"></i> {{ _('Back') }}
                 </button>
 
+                <!-- Third button between the arrows: only after "Go back to the test" in the all-answered popup (js/simulator.js); it ends the test. -->
+                <button data-on-click='[["finishExam"]]' id="btnFinishReview" style="display:none"
+                    class="items-center justify-center font-black py-2.5 px-5 rounded-xl text-[12px] uppercase tracking-wider transition border cursor-pointer">
+                    {{ _('Finish test') }}
+                </button>
+
                 <div class="flex gap-2">
                     <!-- Индикатори за отговорени -->
                     <div id="dotIndicators" class="flex items-center gap-1 flex-wrap max-w-xs justify-center"></div>
@@ -173,18 +179,18 @@
 
 </div>
 
-{% if test.administration == 'BG' %}
-<!-- Finish confirmation (phones, BG tests): opens from the green counter when every question is answered; js/simulator-menu.js. Shared popup design. -->
-<div id="finishConfirmModal" class="auth-overlay" data-on-click='[["!ifSelf","closeFinishConfirm"]]'>
-  <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="finishConfirmTitle">
-    <button data-on-click='[["closeFinishConfirm"]]' class="auth-close-btn" aria-label="{{ _('Close') }}">✕</button>
+<!-- All questions answered (every layout): Finish, or go back to the test to check the answers (then a Finish button appears between the arrows).
+     Opens by itself after the last answer and again from the green counter on phones; js/simulator.js. Shared popup design, text in the interface language. -->
+<div id="finishConfirmModal" class="auth-overlay" data-on-click='[["!ifSelf","backToReview"]]'>
+  <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="finishConfirmTitle" aria-describedby="finishConfirmText">
+    <button data-on-click='[["backToReview"]]' class="auth-close-btn" aria-label="{{ _('Close') }}">✕</button>
     <div class="dn-icon" aria-hidden="true">!</div>
-    <h2 id="finishConfirmTitle" class="auth-title">{{ _('Do you want to finish the test?') }}</h2>
-    <button type="button" class="auth-submit-btn" data-on-click='[["confirmFinish"]]'>{{ _('Finish') }}</button>
-    <button type="button" class="auth-submit-btn" data-on-click='[["closeFinishConfirm"]]'>{{ _('Back') }}</button>
+    <h2 id="finishConfirmTitle" class="auth-title">{{ _('You have answered all the questions.') }}</h2>
+    <p id="finishConfirmText" class="auth-subtitle dn-text">{{ _('Finish the test to see your result, or go back and check your answers.') }}</p>
+    <button type="button" class="auth-submit-btn" data-on-click='[["confirmFinish"]]'>{{ _('Finish test') }}</button>
+    <button type="button" class="auth-submit-btn" data-on-click='[["backToReview"]]'>{{ _('Go back to the test') }}</button>
   </div>
 </div>
-{% endif %}
 
 <!-- FULL REVIEW SECTION -->
 <div id="fullReview" data-theme="{{ user_pref_theme }}" style="display:none" class="min-h-screen bg-[#0B132B]">

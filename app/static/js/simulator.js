@@ -259,6 +259,14 @@ function renderQuestion(idx, keepScroll) {
         finishBtn.style.cssText = 'background:rgba(16,185,129,0.05);color:rgba(52,211,153,0.3);border:1px solid rgba(16,185,129,0.1)';
     }
 
+    // after "Go back to the test": the Finish button sits between the arrows and replaces the bottom End Exam button
+    const navRowEl = document.getElementById('navRow');
+    if (navRowEl) navRowEl.classList.toggle('has-finish', reviewMode);
+    const reviewFinish = document.getElementById('btnFinishReview');
+    if (reviewFinish) reviewFinish.style.display = reviewMode ? 'flex' : 'none';
+    const finishWrapEl = document.getElementById('finishWrap');
+    if (finishWrapEl) finishWrapEl.style.display = reviewMode ? 'none' : 'block';
+
     updateDots();
     if (keepScroll && mainEl) mainEl.scrollTop = prevScroll;
 }
@@ -285,9 +293,40 @@ function selectAnswer(qId, oIdx) {
     answers[qId] = oIdx;
     renderQuestion(currentIdx, true);
     updateDots();
+    const lastOne = answeredBefore < totalQuestions && everyQuestionAnswered();       // this answer completed the test
     if (isDemo) demoAfterAnswer();
-    else if (adDueAfterAnswer(answeredBefore, Object.keys(answers).length)) showAdInterstitial(currentIdx);
+    else if (!lastOne && adDueAfterAnswer(answeredBefore, Object.keys(answers).length)) showAdInterstitial(currentIdx);
+    if (lastOne && !examFinished) openFinishPrompt();                                  // the popup comes before any ad
 }
+
+// ============================================================
+// ВСИЧКИ ВЪПРОСИ СА ОТГОВОРЕНИ: попъп Finish / Go back to the test
+// ============================================================
+// Finish -> finishExam() (result is calculated and the result popup is shown). Go back -> the test stays open for checking the answers and a
+// Finish button shows between the arrows (#btnFinishReview); it ends the test directly.
+let reviewMode = false;
+
+function openFinishPrompt() {
+    const modal = document.getElementById('finishConfirmModal');
+    if (modal) modal.style.display = 'block';
+}
+function closeFinishConfirm() {
+    const modal = document.getElementById('finishConfirmModal');
+    if (modal) modal.style.display = 'none';
+}
+function confirmFinish() {
+    closeFinishConfirm();
+    finishExam();
+}
+function backToReview() {
+    closeFinishConfirm();
+    reviewMode = true;
+    renderQuestion(currentIdx, true);
+}
+document.addEventListener('keydown', function (e) {
+    const modal = document.getElementById('finishConfirmModal');
+    if (e.key === 'Escape' && modal && modal.style.display === 'block') backToReview();
+});
 
 // ============================================================
 // НАВИГАЦИЯ
