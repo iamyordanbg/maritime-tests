@@ -9,8 +9,8 @@ import re
 import pyphen
 
 SOFT_HYPHEN = '\u00ad'
-MIN_WORD = 6                                     # shorter words are not split
-_DICT = pyphen.Pyphen(lang='bg_BG', left=2, right=3)
+MIN_WORD = 5                                     # shorter words are not split (5: more break places = smaller gaps at the line ends)
+_DICT = pyphen.Pyphen(lang='bg_BG', left=2, right=2)   # at least 2 letters stay on each side of a break
 _WORD = re.compile(r'[\u0400-\u04ff]{%d,}' % MIN_WORD)       # only words made of Cyrillic letters only (numbers, units and Latin stay as they are)
 
 
