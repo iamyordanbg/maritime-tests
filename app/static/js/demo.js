@@ -149,8 +149,7 @@ function toggleEngineRatings(){
 }
 
 function showDemoDept(dept){
-  document.getElementById('libFlow').style.display = 'none';   // Maritime / tonnage / department steps
-  libScrollTop();
+  libEnterDept();      // hides the Maritime / tonnage / department steps and folds the title
   if(dept==='deck'){
     document.getElementById('deckDept').style.display = 'block';
     renderDeckRanks();

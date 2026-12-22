@@ -62,6 +62,8 @@
             <div id="simMenu" class="prefs-panel sim-menu sim-bg-only" style="display:none" role="menu">
                 <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
                 <a href="{{ url_for('dashboard.user_dashboard') }}" class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
+                {# language: the shared app picker, the last item of the menu (initials, the other language opens inside the menu) #}
+                {% set lang_variant = 'inline' %}{% include '_app_lang.html' %}
             </div>
             {% endif %}
         </div>

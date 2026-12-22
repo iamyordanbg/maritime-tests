@@ -35,6 +35,16 @@
 .lang-pick--inline .lang-menu{position:static;transform:none;align-items:flex-start}
 .lang-pick--inline .lang-menu::before{display:none}
 .lang-pick--inline .lang-opt{justify-content:flex-start;height:44px}
+/* settings modal (last row of General): label on the left, the picker on the right, the list opens under the current language */
+.lang-pick--row{flex-direction:column;align-items:flex-end;margin-left:auto}
+.sm-row.sm-lang-row{flex-wrap:nowrap;align-items:flex-start}  /* label left, picker right on phones too */
+.sm-row.sm-lang-row .sm-row-label{padding-top:12px;flex:1 1 auto}
+.lang-pick--row .lang-btn{min-height:44px;min-width:56px;justify-content:flex-end}
+.lang-pick--row .lang-menu{position:static;transform:none;align-items:flex-end;left:auto}
+.lang-pick--row .lang-menu::before{display:none}
+.lang-pick--row .lang-opt{justify-content:flex-end;height:44px;min-width:56px}
+.app-lang.lang-pick--row .lang-code{color:#374151}
+.app-lang.lang-pick--row .lang-opt:hover .lang-code,.app-lang.lang-pick--row .lang-opt:focus-visible .lang-code{color:#e8a020}
 /* where the picker lives: only in the dashboard header (laptops/tablets, >=768px) and in the phone "More" sheet; the header is hidden below 768px with the rest of the desktop header */
 .lang-pick--header{display:flex}
 @media (max-width:767px){.lang-pick--header{display:none}}

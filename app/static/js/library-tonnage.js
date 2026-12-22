@@ -20,6 +20,36 @@ function libScrollTop() {
   if (sc) sc.scrollTop = 0;
 }
 
+// Phones: a step that just opened (the tonnage choice) is scrolled up under the header, so the choice below the one just made is not left
+// half hidden at the bottom of the screen. Not used while a search jumps straight to a test.
+var libRevealOff = false;
+function libReveal(id) {
+  if (libRevealOff || !window.matchMedia('(max-width: 767px)').matches) return;
+  setTimeout(function () {
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 560);                                    // after the step's open animation (.5s) has made room, else the page is still too short to scroll
+}
+
+// The demo's "Try free demo" title folds away (css/demo.css .demo-hero.is-gone) once the tonnage is chosen or a department is open, so only the
+// search row is left at the top. Same name and shape as the PR 20 function, which also folds the flag carousel (absent here).
+function libFlagsMode(mode) {
+  var nav = document.getElementById('libFlags');
+  if (nav) {
+    nav.classList.toggle('is-solo', mode === 'solo' || mode === 'gone');
+    nav.classList.toggle('is-gone', mode === 'gone');
+  }
+  var hero = document.querySelector('.demo-hero');
+  if (hero) hero.classList.toggle('is-gone', mode === 'gone');
+}
+
+// A department opens (library showDept and demo showDemoDept): the Maritime flow and the title make room for its positions.
+function libEnterDept() {
+  document.getElementById('libFlow').style.display = 'none';
+  libFlagsMode('gone');
+  libScrollTop();
+}
+
 function libStepOpen(id, open) {
   var el = document.getElementById(id);
   if (el) el.classList.toggle('lib-step-open', open);
@@ -31,6 +61,8 @@ function showTonnages() {
   m.classList.add('lib-step-closed');
   libStepOpen('tonnageStep', true);
   libStepOpen('libBackStep', true);
+  libFlagsMode('solo');
+  libReveal('tonnageStep');
 }
 
 // One step back: department view -> Maritime flow; department choice -> tonnage choice -> Maritime.
@@ -44,6 +76,7 @@ function libBack() {
   if (document.getElementById('deptSelect').classList.contains('lib-step-open')) {
     libStepOpen('deptSelect', false);
     libTonnage = null;
+    libFlagsMode('solo');                             // the title comes back, as after Maritime
     Object.keys(LIB_TONNAGE_LABELS).forEach(function (k) {
       document.getElementById('tonCard-' + k).classList.remove('is-chosen', 'is-faded');
     });
@@ -51,6 +84,7 @@ function libBack() {
   }
   libStepOpen('tonnageStep', false);
   libStepOpen('libBackStep', false);
+  libFlagsMode('all');
   var m = document.getElementById('maritimeStep');
   m.classList.remove('lib-step-closed');
   m.classList.add('lib-step-open');
@@ -61,6 +95,7 @@ function libBackFromDept() {
   var sr = document.getElementById('searchResults');
   if (sr) { sr.style.display = 'none'; sr.innerHTML = ''; }
   hideDept();
+  libFlagsMode(libTonnage ? 'gone' : 'solo');         // back from a department: the Deck / Engine cards under the search row
   libScrollTop();
 }
 
@@ -72,10 +107,12 @@ function selectTonnage(key) {
     c.classList.toggle('is-faded', k !== key);
   });
   libStepOpen('deptSelect', true);
+  libFlagsMode('gone');                               // the title folds away
+  libScrollTop();                                     // the search row stays in view above the cards
 }
 
 // Search jumps straight to a test: show the flow state of that test's tonnage.
-function libSetTonnage(key) { showTonnages(); selectTonnage(key); }
+function libSetTonnage(key) { libRevealOff = true; showTonnages(); selectTonnage(key); libRevealOff = false; }
 
 // Shared by the library cards and the demo cards: HTML-escape a title, and expand/collapse a one-line (ellipsis) title on click.
 function libEsc(v){ return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }

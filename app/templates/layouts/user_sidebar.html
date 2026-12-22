@@ -265,6 +265,11 @@
                         <span class="sm-toggle-thumb" id="tips-thumb"></span>
                     </label>
                 </div>
+                {# language: the last row of the settings (the shared app picker; the other language opens under the current one) #}
+                <div class="sm-row sm-lang-row">
+                    <span class="sm-row-label">{{ _('Language') }}</span>
+                    {% set lang_variant = 'row' %}{% include '_app_lang.html' %}
+                </div>
             </div>
 
             <!-- ACCOUNT -->
