@@ -43,8 +43,12 @@ applyResponsiveCardWidth();
 window.addEventListener('resize', applyResponsiveCardWidth);
 
 const testId = window.SIMULATOR_DATA.testId;
-// BG tests use the slim layout (templates/user/simulator.html, css/simulator-bg.css)
-const isBgSim = document.getElementById('simContent').dataset.admin === 'BG';
+// BG tests use the slim one-screen layout on PHONES only (templates/user/simulator.html, css/simulator-bg.css);
+// tablets, laptops and desktops keep the classic layout.
+const isBgTest = document.getElementById('simContent').dataset.admin === 'BG';
+const phoneQuery = window.matchMedia('(max-width: 767px)');
+function isBgSim() { return isBgTest && phoneQuery.matches; }
+phoneQuery.addEventListener('change', function () { if (isBgTest) renderQuestion(currentIdx, true); });
 const isDemo = window.SIMULATOR_DATA.isDemo;
 const totalQuestions = window.SIMULATOR_DATA.totalQuestions;
 const questions = window.SIMULATOR_DATA.questions;
@@ -147,12 +151,12 @@ function renderQuestion(idx, keepScroll) {
     // Главното число показва РЕАЛНИЯ номер на въпроса от банката с
     // въпроси на теста (q.id), не поредната позиция в текущата сесия -
     // важно за Mix/Simulator, където въпросите се подават разбъркано.
-    document.getElementById('qNumber').textContent = isBgSim ? `${q.id}.` : `#${q.id}.`;
+    document.getElementById('qNumber').textContent = isBgSim() ? `${q.id}.` : `#${q.id}.`;
     document.getElementById('qText').textContent = q.question;
     // Брояч в хедъра (questionCounter): колко въпроса са ОТГОВОРЕНИ от колко (както "Answered" в Test/Mix/Mistakes),
     // не на кой по ред въпрос си в момента. END EXAM не се променя.
     // BG tests: which question is on the screen (27 / 60); the classic layout counts the answered ones.
-    document.getElementById('questionCounter').textContent = isBgSim ? `${idx + 1} / ${totalQuestions}` : `${Object.keys(answers).length} / ${totalQuestions}`;
+    document.getElementById('questionCounter').textContent = isBgSim() ? `${idx + 1} / ${totalQuestions}` : `${Object.keys(answers).length} / ${totalQuestions}`;
 
     // Progress бар
     const pct = ((idx) / totalQuestions) * 100;
@@ -234,14 +238,12 @@ function renderQuestion(idx, keepScroll) {
     const finishBtn = document.getElementById('finishExamBtn');
     const answerableTotal = totalQuestions;
     const allAnswered = Object.keys(answers).length >= answerableTotal;
-    if (isBgSim) {
-        finishBtn.className = allAnswered ? 'sim-finish is-ready' : 'sim-finish';
-    } else if (allAnswered) {
+    if (allAnswered) {
         // Пастелен/мек зелен, не плътен bg-emerald-500 (беше твърде ярко,
         // "вадеше очите" по думите на потребителя) - същия принцип като
         // деликатните border/background стойности навсякъде другаде в
         // приложението (0.15-0.25 opacity range).
-        finishBtn.className = 'font-black py-3 px-10 rounded-xl text-[13px] uppercase tracking-wider transition shadow-md cursor-pointer';
+        finishBtn.className = 'font-black py-3 px-10 rounded-xl text-[13px] uppercase tracking-wider transition shadow-md cursor-pointer is-ready';
         finishBtn.style.cssText = 'background:rgba(52,211,153,0.22);color:#34d399;border:1px solid rgba(52,211,153,0.4)';
     } else {
         finishBtn.className = 'font-black py-3 px-10 rounded-xl text-[13px] uppercase tracking-wider transition cursor-not-allowed';
@@ -282,7 +284,6 @@ function prevQuestion() {
 // ============================================================
 function buildDots() {
     const container = document.getElementById('dotIndicators');
-    if (!container) return;                       // BG layout has no dots
     container.innerHTML = '';
     questions.forEach((q, idx) => {
         const dot = document.createElement('button');

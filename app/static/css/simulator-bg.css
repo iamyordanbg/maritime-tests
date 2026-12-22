@@ -1,49 +1,60 @@
-/* Exam simulator, BG tests (templates/user/simulator.html: #simContent[data-admin="BG"]).
+/* Exam simulator, BG tests, PHONES only (< 768px) - templates/user/simulator.html (data-admin="BG" on the page root).
    Everything of the test fits on one screen: slim header (question counter, timer, menu), the question with its own number,
-   compact answers and one bottom row Back / Finish / Continue. Colours come from the four reading themes (reading-theme.css).
-   Font sizes: 17 question (set by the reading settings), 15 text and buttons, 13 small. */
+   compact answers and one bottom row Back / Finish / Continue. Tablets, laptops and desktops keep the classic layout
+   (the rules below are all inside the phone media query; the extra elements are hidden everywhere else).
+   Colours come from the four reading themes (reading-theme.css). Font sizes: 17 question (set by the reading settings),
+   15 text and buttons, 13 small. */
 
-/* ---- header ---- */
-#simContent[data-admin="BG"] > header.sim-hdr-bg { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 12px; min-height: 48px; }
-.sim-hdr-bg-count { font-size: 15px; font-weight: 900; color: #fff; white-space: nowrap; }
-.sim-hdr-bg-right { display: flex; align-items: center; gap: 8px; position: relative; }
-#simContent[data-admin="BG"] .sim-hdr-timer { padding: 6px 10px; white-space: nowrap; }
+/* extra BG elements (menu, short Finish label): not shown on wider screens */
+.sim-bg-only, .fin-short { display: none; }
+.sim-menu-btn { width: 40px; height: 40px; align-items: center; justify-content: center; flex: none; cursor: pointer; } /* no w-[40px] in output.css */
 
-/* menu button: the same size as the other header buttons (Tailwind has no w-[40px] in output.css, so plain CSS) */
-.sim-menu-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; flex: none; cursor: pointer; }
-
-/* ---- header menu (test name, Settings, Exit); colours from the .prefs-panel theme variables ---- */
-.sim-menu { width: 260px; padding: 6px; color: var(--pp-text); }
-.sim-menu-name { margin: 0; padding: 10px 12px 8px; font-size: 13px; font-weight: 700; color: var(--pp-label); border-bottom: 1px solid var(--pp-border); overflow-wrap: anywhere; }
-.sim-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--pp-text); font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; text-decoration: none; }
-.sim-menu-item:hover { background: rgba(128, 128, 128, 0.14); }
-.sim-menu-item i { width: 18px; text-align: center; }
-.sim-menu-exit { color: #ef4444; }
-
-/* ---- question area: tight, so the answers fit on the same screen ---- */
-/* The reading settings give 22px for question and answers at the middle step; on phones the same steps are scaled down
-   (reading-prefs.js multiplies by these variables), so the whole question fits the screen and the sliders still work. */
 @media (max-width: 767px) {
-  #simContent[data-admin="BG"] { --q-font-scale: 0.78; --a-font-scale: 0.72; }
-}
-#simContent[data-admin="BG"] #qText { line-height: 1.45; }
-#simContent[data-admin="BG"] #simMain { padding: 10px 10px 6px; }
-#simContent[data-admin="BG"] #questionCardWrap { max-width: 888px !important; }
-#simContent[data-admin="BG"] #qBox { padding: 14px 12px; min-height: 0 !important; margin-bottom: 0; }
-#simContent[data-admin="BG"] #qBox > div:first-child { min-height: 0 !important; }
-#simContent[data-admin="BG"] #qAnswerDivider { margin: 10px 0 !important; }
-#simContent[data-admin="BG"] #answersContainer > * + * { margin-top: 6px; }
-#simContent[data-admin="BG"] #answersContainer > button { padding: 10px 12px; gap: 12px; box-sizing: border-box; font-size: 15px; }
-#simContent[data-admin="BG"] #answersContainer > button > span:last-child { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; text-align: left; }
-#simContent[data-admin="BG"] #qImageWrap:not(.hidden) { margin-top: 12px; }
+  /* ---- header: one slim row ---- */
+  #simContent[data-admin="BG"] > header.sim-hdr { display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 4px 12px; min-height: 48px; }
+  #simContent[data-admin="BG"] .sim-hdr-left, #simContent[data-admin="BG"] .sim-hdr-id,
+  #simContent[data-admin="BG"] .sim-hdr-counter > span:first-child,
+  #simContent[data-admin="BG"] #prefsBtn, #simContent[data-admin="BG"] .sim-hdr-exit { display: none !important; }
+  #simContent[data-admin="BG"] .sim-hdr-right, #simContent[data-admin="BG"] .sim-hdr-prefs { display: contents; }
+  #simContent[data-admin="BG"] .sim-hdr-counter { order: 1; margin-right: auto; }
+  #simContent[data-admin="BG"] #questionCounter { font-size: 15px; }
+  #simContent[data-admin="BG"] .sim-hdr-timer { order: 2; padding: 6px 10px; white-space: nowrap; }
+  #simContent[data-admin="BG"] .sim-hdr-timer > i { display: none; }
+  #simContent[data-admin="BG"] .sim-bg-only.sim-menu-btn { order: 3; display: flex; }
 
-/* ---- bottom row: Back and Continue big, Finish small between them ---- */
-.sim-bg-foot { padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(128, 128, 128, 0.25); }
-.sim-bg-foot-wrap { max-width: 888px; margin: 0 auto; }
-.sim-bg-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sim-nav-btn { flex: 1 1 0; min-width: 0; height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; border: 1px solid rgba(51, 65, 85, 0.6); font-size: 15px; font-weight: 700; color: #fff; background: transparent; cursor: pointer; }
-.sim-finish { flex: none; min-width: 72px; height: 38px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #ef4444; background: transparent; color: #ef4444; font-size: 13px; font-weight: 700; cursor: pointer; }
-.sim-finish.is-ready { border-color: #16a34a; color: #16a34a; background: rgba(22, 163, 74, 0.1); }
-@media (min-width: 768px) {
-  .sim-nav-btn { flex: 0 0 200px; }
+  /* ---- header menu (test name, Settings, Exit); colours from the .prefs-panel theme variables ---- */
+  .sim-menu { width: 260px; padding: 6px; color: var(--pp-text); }
+  .sim-menu-name { margin: 0; padding: 10px 12px 8px; font-size: 13px; font-weight: 700; color: var(--pp-label); border-bottom: 1px solid var(--pp-border); overflow-wrap: anywhere; }
+  .sim-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--pp-text); font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; text-decoration: none; }
+  .sim-menu-item:hover { background: rgba(128, 128, 128, 0.14); }
+  .sim-menu-item i { width: 18px; text-align: center; }
+  .sim-menu-exit { color: #ef4444; }
+
+  /* ---- question area: tight, so the answers fit on the same screen ----
+     The reading settings give 22px for question and answers at the middle step; here the same steps are scaled down
+     (reading-prefs.js multiplies by these variables), so the question fits the screen and the sliders still work. */
+  #simContent[data-admin="BG"] { --q-font-scale: 0.78; --a-font-scale: 0.72; }
+  #simContent[data-admin="BG"] #qText { line-height: 1.45; }
+  #simContent[data-admin="BG"] #simMain { padding: 10px 10px 6px; }
+  #simContent[data-admin="BG"] #qBox { padding: 14px 12px; min-height: 0 !important; margin-bottom: 0; }
+  #simContent[data-admin="BG"] #qBox > div:first-child { min-height: 0 !important; }
+  #simContent[data-admin="BG"] #qAnswerDivider { margin: 10px 0 !important; }
+  #simContent[data-admin="BG"] #answersContainer > * + * { margin-top: 6px; }
+  #simContent[data-admin="BG"] #answersContainer > button { padding: 10px 12px; }
+  #simContent[data-admin="BG"] #qImageWrap:not(.hidden) { margin-top: 12px; }
+
+  /* ---- bottom row: Back and Continue big, Finish small between them; the question dots are not shown ---- */
+  #simContent[data-admin="BG"] .sim-foot { padding: 6px 10px; border-top: 1px solid rgba(128, 128, 128, 0.25); }
+  #simContent[data-admin="BG"] #footerNavWrap { display: flex; align-items: center; gap: 8px; max-width: none !important; }
+  #simContent[data-admin="BG"] #navRow { display: contents; }
+  #simContent[data-admin="BG"] #navRow > div:nth-child(2) { display: none; }
+  #simContent[data-admin="BG"] #btnBack, #simContent[data-admin="BG"] #btnNext { order: 1; flex: 1 1 0; width: auto !important; min-width: 0; height: 52px; padding: 0 8px; border-radius: 14px; font-size: 15px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+  #simContent[data-admin="BG"] #finishWrap { order: 2; padding: 0 !important; flex: none; }
+  #simContent[data-admin="BG"] #btnNext { order: 3; }
+  #simContent[data-admin="BG"] #finishExamBtn { min-width: 72px; height: 38px; padding: 0 10px; border-radius: 10px; font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; box-shadow: none;
+    background: transparent !important; color: #ef4444 !important; border: 1.5px solid #ef4444 !important; }
+  #simContent[data-admin="BG"] #finishExamBtn.is-ready { background: rgba(22, 163, 74, 0.1) !important; color: #16a34a !important; border-color: #16a34a !important; }
+  #simContent[data-admin="BG"] .fin-long { display: none; }
+  #simContent[data-admin="BG"] .fin-short { display: inline; }
+  #simContent[data-admin="BG"] #footerNavWrap { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
