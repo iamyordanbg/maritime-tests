@@ -50,9 +50,9 @@ def test_defaults(client, logged):
 
 
 def test_brightness_weight_and_theme_persist(client, logged):
-    _set(client, theme='sepia', bg_brightness=8, font_weight=2)
+    _set(client, theme='white', bg_brightness=8, font_weight=2)
     data = client.get('/api/test-preferences').get_json()
-    assert (data['theme'], data['bg_brightness'], data['font_weight']) == ('sepia', 8, 2)
+    assert (data['theme'], data['bg_brightness'], data['font_weight']) == ('white', 8, 2)
 
 
 def test_invalid_values_ignored(client, logged):
@@ -129,8 +129,8 @@ def test_users_own_choice_stays_until_they_change_it(app, db, free_user):
     b = login()
     data = b.get('/api/test-preferences').get_json()
     assert (data['theme'], data['q_font_size'], data['bg_brightness']) == ('dark', 8, 2)
-    _set(b, theme='sepia')
-    assert login().get('/api/test-preferences').get_json()['theme'] == 'sepia'
+    _set(b, theme='white')
+    assert login().get('/api/test-preferences').get_json()['theme'] == 'white'
     u = User.query.get(free_user.id)
     u.pref_theme, u.pref_q_font_size, u.pref_bg_brightness = 'light', 5, 5
     db.session.commit()
@@ -155,21 +155,21 @@ def test_prefs_panel_follows_theme_via_css_not_inline_colors():
     tpl = (root / 'templates/layouts/_reading_prefs_panel.html').read_text()
     assert '#1C2541' not in tpl and 'color:#94a3b8' not in tpl
     css = (root / 'static/css/reading-theme.css').read_text()
-    for th in ('light', 'sepia', 'ink'):
+    for th in ('light', 'white', 'ink'):
         assert f'[data-theme="{th}"] .prefs-panel' in css
 
 
-def test_prefs_sliders_share_one_colour_in_light_sepia_ink():
+def test_prefs_sliders_share_one_colour_in_light_white_ink():
     import pathlib
     css = (pathlib.Path(__file__).resolve().parents[2] / 'app/static/css/reading-theme.css').read_text()
     rule = [l for l in css.splitlines() if l.startswith('[data-theme="light"] .prefs-range')][0]
-    assert '[data-theme="sepia"] .prefs-range' in rule and '[data-theme="ink"] .prefs-range' in rule
+    assert '[data-theme="white"] .prefs-range' in rule and '[data-theme="ink"] .prefs-range' in rule
     assert 'accent-color:#6B7D54' in rule
 
 
-def test_prefs_accent_colour_is_the_same_in_light_sepia_ink():
+def test_prefs_accent_colour_is_the_same_in_light_white_ink():
     import pathlib, re
     css = (pathlib.Path(__file__).resolve().parents[2] / 'app/static/css/reading-theme.css').read_text()
-    for th in ('light', 'sepia', 'ink'):
+    for th in ('light', 'white', 'ink'):
         line = [l for l in css.splitlines() if l.startswith(f'[data-theme="{th}"] .prefs-panel')][0]
         assert '--pp-accent:#6B7D54' in line or '--pp-accent:#6b7d54' in line, th

@@ -53,7 +53,8 @@ def test_bg_phone_footer_only_two_big_arrow_buttons_and_no_finish_button():
 def test_bg_phone_header_timer_left_counter_middle_ready_state_and_confirm_popup():
     phone = CSS.split('@media (max-width: 767px)')[1]
     assert '.sim-hdr-timer { order: 1;' in phone and 'left: 50%' in phone and 'translate(-50%, -50%)' in phone
-    assert '.sim-hdr-counter.is-ready' in phone and 'border-radius: 999px' in phone
+    ready = phone.split('.sim-hdr-counter.is-ready {')[1].split('}')[0]
+    assert 'cursor: pointer' in ready and 'background' not in ready and 'border' not in ready          # the ready counter is not coloured
     assert "counterReady = isBgSim() && Object.keys(answers).length >= totalQuestions" in JS
     assert "' ✓'" in JS and "classList.toggle('is-ready', counterReady)" in JS
     assert 'data-on-click=\'[["onCounterTap"]]\'' in HTML
@@ -79,7 +80,7 @@ def test_bg_phone_cards_text_is_left_aligned_with_soft_hyphens_and_equal_spacing
 
 
 def test_bg_menu_button_follows_the_four_themes():
-    for t in ('dark', 'light', 'sepia', 'ink'):
+    for t in ('dark', 'light', 'white', 'ink'):
         assert f'#simContent[data-theme="{t}"] #simMenuBtn' in THEME
 
 
@@ -135,7 +136,14 @@ def test_phone_question_number_is_inside_the_text_faded_and_spacing_is_tight():
 def test_phone_timer_is_plain_text_in_the_theme_colour_and_red_warning_is_kept():
     phone = CSS.split('@media (max-width: 767px)')[1]
     assert 'background: transparent !important; border: 0 !important;' in phone
-    for theme, color in (('light', '#2d2b26'), ('sepia', '#3b2f1e'), ('ink', '#2b2620')):
+    for theme, color in (('light', '#2d2b26'), ('white', '#0a0a0a'), ('ink', '#2b2620')):
         assert f'[data-theme="{theme}"] #timerDisplay.text-amber-400 {{ color: {color} !important; }}' in phone
     assert '#timerDisplay.text-amber-400 { color: #ffffff !important; }' in phone
     assert "text-red-400 font-mono animate-pulse" in JS                    # under 5 minutes it still turns red (class replaced, rule above no longer matches)
+
+
+def test_phone_header_is_a_card_with_the_same_rounding_as_the_question_card():
+    phone = CSS.split('@media (max-width: 767px)')[1]
+    hdr = phone.split('> header.sim-hdr {')[1].split('}')[0]
+    assert 'margin: 4px 2px 0' in hdr and 'border: 1px solid' in hdr and 'border-radius: 16px' in hdr
+    assert 'border-radius: 12px' in phone.split('.sim-bg-only.sim-menu-btn {')[1].split('}')[0]

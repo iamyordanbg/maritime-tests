@@ -199,15 +199,15 @@ function renderQuestion(idx, keepScroll) {
         // регулира яркостта, вместо фиксирана стойност.
         const hi = window._highlightIntensity !== undefined ? window._highlightIntensity : 5;
         const rowOpacity = (0.02 + (hi / 10) * 0.28).toFixed(3);
-        // На Light/Sepia бледият виолет почти не се вижда на светъл фон,
+        // На Light/White бледият виолет почти не се вижда на светъл фон,
         // а бял текст върху него е нечетим - за тези 2 теми ползваме
         // топъл кехлибарен акцент (съвпада с топлата им палитра) и
         // ТЪМЕН текст вместо бял.
         const theme = (document.getElementById('simContent') || {}).dataset ? document.getElementById('simContent').dataset.theme : DEFAULT_PREFS.theme;
-        const isLightish = theme === 'light' || theme === 'sepia' || theme === 'ink';
-        const selectedBg = isLightish ? `rgba(180,83,9,${rowOpacity})` : `rgba(167,139,250,${rowOpacity})`;
-        const selectedTextColor = isLightish ? (theme === 'sepia' || theme === 'ink' ? '#4a3c28' : '#3d2c1a') : '#ffffff';
-        const selectedLetterColor = isLightish ? '#b45309' : '#8b5cf6';
+        const isLightish = theme === 'light' || theme === 'white' || theme === 'ink';
+        const selectedBg = theme === 'white' ? `rgba(37,99,235,${rowOpacity})` : isLightish ? `rgba(180,83,9,${rowOpacity})` : `rgba(167,139,250,${rowOpacity})`;
+        const selectedTextColor = isLightish ? (theme === 'white' ? '#0a0a0a' : theme === 'ink' ? '#4a3c28' : '#3d2c1a') : '#ffffff';
+        const selectedLetterColor = theme === 'white' ? '#1d4ed8' : isLightish ? '#b45309' : '#8b5cf6';
         btn.className = `w-full flex items-center gap-4 rounded-xl p-4 text-[15px] font-medium transition text-left
             ${isSelected ? 'font-bold' : 'bg-[#1C2541]/40 text-slate-300'}`;
         if (isSelected) {

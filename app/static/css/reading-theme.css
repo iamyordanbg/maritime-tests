@@ -1,4 +1,4 @@
-/* ==== СПОДЕЛЕН МОДУЛ: Reading Settings theme CSS (Dark/Light/Sepia/Ink) ====
+/* ==== СПОДЕЛЕН МОДУЛ: Reading Settings theme CSS (Dark/Light/White/Ink) ====
    Ползва се от simulator.html, test.html (Test/Mix/Mistakes) и
    result_review.html (/result/<id>) - преди тази промяна всеки от трите
    имаше СОБСТВЕН, почти дублиран <style> блок inline в темплейта (виж git
@@ -14,7 +14,7 @@
        result_review.html)
 
    ВАЖНО за anti-copy защитата: НЕ Е theme логика (не зависи от
-   dark/light/sepia/ink), но е ПОЛОВИНЧАТО споделена - simulator.html и
+   dark/light/white/ink), но е ПОЛОВИНЧАТО споделена - simulator.html и
    test.html я искат, result_review.html НЕ (read-only справка,
    потребителят трябва да може да копира собствения си резултат). За да
    не изгубим тази разлика при обединяването, защитата е клас (.no-copy),
@@ -48,14 +48,14 @@ html::-webkit-scrollbar-thumb:hover { background: #4A6285; }
 /* body background по тема - когато DevTools/браузър sidebar е отворен,
    body-то се вижда зад simContent/mainContent; трябва да съвпада с темата. */
 html:has(#simContent[data-theme="light"]), html:has(#mainContent[data-theme="light"]) { background: #fdfcf9; }
-html:has(#simContent[data-theme="sepia"]), html:has(#mainContent[data-theme="sepia"]) { background: #faf3e0; }
+html:has(#simContent[data-theme="white"]), html:has(#mainContent[data-theme="white"]) { background: #f4f4f5; }
 html:has(#simContent[data-theme="ink"]), html:has(#mainContent[data-theme="ink"]) { background: #f7f3ea; }
 html:has(#mainContent[data-theme="light"]) { scrollbar-color: #c3cdb3 #f5f4f0; }
 html:has(#mainContent[data-theme="light"])::-webkit-scrollbar-track { background: #f5f4f0; }
 html:has(#mainContent[data-theme="light"])::-webkit-scrollbar-thumb { background: #c3cdb3; }
-html:has(#mainContent[data-theme="sepia"]) { scrollbar-color: #d8c9a3 #f4ecd8; }
-html:has(#mainContent[data-theme="sepia"])::-webkit-scrollbar-track { background: #f4ecd8; }
-html:has(#mainContent[data-theme="sepia"])::-webkit-scrollbar-thumb { background: #d8c9a3; }
+html:has(#mainContent[data-theme="white"]) { scrollbar-color: #e4e4e7 #f4f4f5; }
+html:has(#mainContent[data-theme="white"])::-webkit-scrollbar-track { background: #f4f4f5; }
+html:has(#mainContent[data-theme="white"])::-webkit-scrollbar-thumb { background: #e4e4e7; }
 html:has(#mainContent[data-theme="ink"]) { scrollbar-color: #d8c9a3 #f7f3ea; }
 html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-track { background: #f7f3ea; }
 html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: #d8c9a3; }
@@ -77,9 +77,9 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 #mainContent[data-theme="dark"] [id^="qbox_"],
 #mainContent:not([data-theme]) [id^="qbox_"] { background-color: #111A33; }
 /* Hover ефект на отговорите - унифициран 3% opacity за ВСИЧКИТЕ 4 теми
-   (беше: Dark 60% Tailwind клас - твърде силно; Light/Sepia изобщо
+   (беше: Dark 60% Tailwind клас - твърде силно; Light/White изобщо
    нямаха hover; Ink 2%). Тъмни теми (Dark) взимат СВЕТЪ�л overlay
-   (rgba бяло), светли теми (Light/Sepia/Ink) взимат ТЪМЕН overlay в
+   (rgba бяло), светли теми (Light/White/Ink) взимат ТЪМЕН overlay в
    тон с палитрата им - и в двата DOM pattern-а (simulator + list). */
 #simContent[data-theme="dark"] #answersContainer button:hover,
 #mainContent:not([data-theme]) .opt-label:hover,
@@ -140,56 +140,56 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 #mainContent[data-theme="light"] .history-action-btn { background: rgba(163,177,138,0.12) !important; border-color: #c3cdb3 !important; color: #6b7d54 !important; }
 #mainContent[data-theme="light"] .history-action-btn:hover { background: rgba(163,177,138,0.25) !important; }
 
-/* ==== SEPIA тема ==== */
-#simContent[data-theme="sepia"], #mainContent[data-theme="sepia"] { background: #f4ecd8 !important; }
-#simContent[data-theme="sepia"] header, #mainContent[data-theme="sepia"] header,
-#fullReview[data-theme="sepia"] header { background: #ede0c8 !important; border-color: #d8c9a3 !important; }
-#simContent[data-theme="sepia"] header h1, #mainContent[data-theme="sepia"] header h1,
-#fullReview[data-theme="sepia"] header h1,
-#simContent[data-theme="sepia"] header #questionCounter,
-#simContent[data-theme="sepia"] header span.text-white, #mainContent[data-theme="sepia"] header span.text-white { color: #3b2f1e !important; }
-#simContent[data-theme="sepia"] header .text-slate-400, #mainContent[data-theme="sepia"] header .text-slate-400 { color: #8a7a5c !important; }
-#simContent[data-theme="sepia"] header i.fa-graduation-cap { color: #3b2f1e !important; font-size: 18px !important; }
-#simContent[data-theme="sepia"] #backArrowIcon, #mainContent[data-theme="sepia"] #backArrowIcon,
-#fullReview[data-theme="sepia"] #backArrowIcon { color: #8a6a3a !important; }
-#simContent[data-theme="sepia"] #prefsBtn, #simContent[data-theme="sepia"] #simMenuBtn, #mainContent[data-theme="sepia"] #prefsBtn,
-#fullReview[data-theme="sepia"] #frPrefsBtn { color: #c9a876 !important; background: rgba(201,168,118,0.15) !important; border-color: #d8c9a3 !important; }
-#simContent[data-theme="sepia"] #prefsBtn:hover, #simContent[data-theme="sepia"] #simMenuBtn:hover { background: rgba(201,168,118,0.3) !important; }
-#fullReview[data-theme="sepia"] #frMistakeBtn, #mainContent[data-theme="sepia"] #mistakeBtn { color: #8a6a3a !important; background: rgba(201,168,118,0.15) !important; border-color: #d8c9a3 !important; }
-#simContent[data-theme="sepia"] #qBox { background: #faf3e0 !important; border-color: #d8c9a3 !important; }
-#simContent[data-theme="sepia"] #qBox p, #simContent[data-theme="sepia"] #qText { color: #3b2f1e !important; }
-#simContent[data-theme="sepia"] #qNumber { color: #3b2f1e !important; font-size: 17px !important; }
-#simContent[data-theme="sepia"] #answersContainer button { background: #f0e6cc !important; border-color: #d8c9a3 !important; color: #4a3c28 !important; }
-#simContent[data-theme="sepia"] #answersContainer button:hover,
-#mainContent[data-theme="sepia"] .opt-label:hover { background: rgba(74,60,40,0.03) !important; }
-#mainContent[data-theme="sepia"] [id^="qbox_"] { background: #faf3e0 !important; border-color: #d8c9a3 !important; }
-#mainContent[data-theme="sepia"] [id^="qbox_"] p { color: #3b2f1e !important; }
-#mainContent[data-theme="sepia"] .opt-label, #mainContent[data-theme="sepia"] .opt-label.is-neutral,
-#fullReview[data-theme="sepia"] .opt-label.is-neutral { background: #f0e6cc !important; color: #4a3c28 !important; }
-#mainContent[data-theme="sepia"] .opt-label.is-correct,
-#fullReview[data-theme="sepia"] .opt-label.is-correct { color: #2d5a45 !important; }
-#mainContent[data-theme="sepia"] .opt-label.is-wrong,
-#fullReview[data-theme="sepia"] .opt-label.is-wrong { color: #7a2635 !important; }
-#fullReview[data-theme="sepia"] .qbox_review { background: #faf3e0 !important; }
-#fullReview[data-theme="sepia"] .qbox_review p { color: #3b2f1e !important; }
-#simContent[data-theme="sepia"] #btnNext, #simContent[data-theme="sepia"] #btnBack { background: rgba(201,168,118,0.15) !important; color: #c9a876 !important; border: 1px solid #d8c9a3 !important; }
-#simContent[data-theme="sepia"] #btnNext:hover, #simContent[data-theme="sepia"] #btnBack:hover { background: rgba(201,168,118,0.3) !important; }
-#simContent[data-theme="sepia"] #progressBar { background-color: #c9a876 !important; }
-#simContent[data-theme="sepia"] .dot-current { background-color: #c9a876 !important; }
-#simContent[data-theme="sepia"] .bg-emerald-400 { background-color: #b39760 !important; }
+/* ==== WHITE тема ==== */
+#simContent[data-theme="white"], #mainContent[data-theme="white"] { background: #f4f4f5 !important; }
+#simContent[data-theme="white"] header, #mainContent[data-theme="white"] header,
+#fullReview[data-theme="white"] header { background: #ffffff !important; border-color: #e4e4e7 !important; }
+#simContent[data-theme="white"] header h1, #mainContent[data-theme="white"] header h1,
+#fullReview[data-theme="white"] header h1,
+#simContent[data-theme="white"] header #questionCounter,
+#simContent[data-theme="white"] header span.text-white, #mainContent[data-theme="white"] header span.text-white { color: #0a0a0a !important; }
+#simContent[data-theme="white"] header .text-slate-400, #mainContent[data-theme="white"] header .text-slate-400 { color: #8a8a8a !important; }
+#simContent[data-theme="white"] header i.fa-graduation-cap { color: #0a0a0a !important; font-size: 18px !important; }
+#simContent[data-theme="white"] #backArrowIcon, #mainContent[data-theme="white"] #backArrowIcon,
+#fullReview[data-theme="white"] #backArrowIcon { color: #0a0a0a !important; }
+#simContent[data-theme="white"] #prefsBtn, #simContent[data-theme="white"] #simMenuBtn, #mainContent[data-theme="white"] #prefsBtn,
+#fullReview[data-theme="white"] #frPrefsBtn { color: #0a0a0a !important; background: rgba(10,10,10,0.06) !important; border-color: #e4e4e7 !important; }
+#simContent[data-theme="white"] #prefsBtn:hover, #simContent[data-theme="white"] #simMenuBtn:hover { background: rgba(10,10,10,0.12) !important; }
+#fullReview[data-theme="white"] #frMistakeBtn, #mainContent[data-theme="white"] #mistakeBtn { color: #0a0a0a !important; background: rgba(10,10,10,0.06) !important; border-color: #e4e4e7 !important; }
+#simContent[data-theme="white"] #qBox { background: #ffffff !important; border-color: #e4e4e7 !important; }
+#simContent[data-theme="white"] #qBox p, #simContent[data-theme="white"] #qText { color: #0a0a0a !important; }
+#simContent[data-theme="white"] #qNumber { color: #0a0a0a !important; font-size: 17px !important; }
+#simContent[data-theme="white"] #answersContainer button { background: #f4f4f5 !important; border-color: #e4e4e7 !important; color: #0a0a0a !important; }
+#simContent[data-theme="white"] #answersContainer button:hover,
+#mainContent[data-theme="white"] .opt-label:hover { background: rgba(10,10,10,0.03) !important; }
+#mainContent[data-theme="white"] [id^="qbox_"] { background: #ffffff !important; border-color: #e4e4e7 !important; }
+#mainContent[data-theme="white"] [id^="qbox_"] p { color: #0a0a0a !important; }
+#mainContent[data-theme="white"] .opt-label, #mainContent[data-theme="white"] .opt-label.is-neutral,
+#fullReview[data-theme="white"] .opt-label.is-neutral { background: #f4f4f5 !important; color: #0a0a0a !important; }
+#mainContent[data-theme="white"] .opt-label.is-correct,
+#fullReview[data-theme="white"] .opt-label.is-correct { color: #2d5a45 !important; }
+#mainContent[data-theme="white"] .opt-label.is-wrong,
+#fullReview[data-theme="white"] .opt-label.is-wrong { color: #7a2635 !important; }
+#fullReview[data-theme="white"] .qbox_review { background: #ffffff !important; }
+#fullReview[data-theme="white"] .qbox_review p { color: #0a0a0a !important; }
+#simContent[data-theme="white"] #btnNext, #simContent[data-theme="white"] #btnBack { background: rgba(10,10,10,0.06) !important; color: #0a0a0a !important; border: 1px solid #e4e4e7 !important; }
+#simContent[data-theme="white"] #btnNext:hover, #simContent[data-theme="white"] #btnBack:hover { background: rgba(10,10,10,0.12) !important; }
+#simContent[data-theme="white"] #progressBar { background-color: #0a0a0a !important; }
+#simContent[data-theme="white"] .dot-current { background-color: #0a0a0a !important; }
+#simContent[data-theme="white"] .bg-emerald-400 { background-color: #8a8a8a !important; }
 
-/* History страница - SEPIA */
-#mainContent[data-theme="sepia"] .history-card,
-#mainContent[data-theme="sepia"] .history-table-wrap { background: #faf3e0 !important; border-color: #d8c9a3 !important; }
-#mainContent[data-theme="sepia"] .history-card-label { color: #8a7a5c !important; }
-#mainContent[data-theme="sepia"] .history-card .text-white,
-#mainContent[data-theme="sepia"] .history-row-title { color: #3b2f1e !important; }
-#mainContent[data-theme="sepia"] .history-row-muted { color: #8a7a5c !important; }
-#mainContent[data-theme="sepia"] .history-thead { background: #ede0c8 !important; color: #8a7a5c !important; border-color: #d8c9a3 !important; }
-#mainContent[data-theme="sepia"] .history-table-wrap tbody tr { border-color: #d8c9a3 !important; }
-#mainContent[data-theme="sepia"] .history-table-wrap tbody tr:hover { background: rgba(74,60,40,0.03) !important; }
-#mainContent[data-theme="sepia"] .history-action-btn { background: rgba(201,168,118,0.15) !important; border-color: #d8c9a3 !important; color: #8a6a3a !important; }
-#mainContent[data-theme="sepia"] .history-action-btn:hover { background: rgba(201,168,118,0.3) !important; }
+/* History страница - WHITE */
+#mainContent[data-theme="white"] .history-card,
+#mainContent[data-theme="white"] .history-table-wrap { background: #ffffff !important; border-color: #e4e4e7 !important; }
+#mainContent[data-theme="white"] .history-card-label { color: #8a8a8a !important; }
+#mainContent[data-theme="white"] .history-card .text-white,
+#mainContent[data-theme="white"] .history-row-title { color: #0a0a0a !important; }
+#mainContent[data-theme="white"] .history-row-muted { color: #8a8a8a !important; }
+#mainContent[data-theme="white"] .history-thead { background: #ffffff !important; color: #8a8a8a !important; border-color: #e4e4e7 !important; }
+#mainContent[data-theme="white"] .history-table-wrap tbody tr { border-color: #e4e4e7 !important; }
+#mainContent[data-theme="white"] .history-table-wrap tbody tr:hover { background: rgba(10,10,10,0.03) !important; }
+#mainContent[data-theme="white"] .history-action-btn { background: rgba(10,10,10,0.06) !important; border-color: #e4e4e7 !important; color: #0a0a0a !important; }
+#mainContent[data-theme="white"] .history-action-btn:hover { background: rgba(10,10,10,0.12) !important; }
 
 /* ==== INK тема - "книжен" режим за максимално четене без умора на очите:
    без кутийки/рамки около въпроса и отговорите (само чист текст, като
@@ -293,7 +293,7 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 .prefs-panel { --pp-bg:#1C2541; --pp-border:rgba(255,255,255,0.12); --pp-label:#94a3b8; --pp-text:#e2e8f0; --pp-field:#0B132B; --pp-field-border:rgba(255,255,255,0.15); --pp-accent:#4CC9F0; --pp-btn-text:#94a3b8; --pp-btn-border:rgba(255,255,255,0.15); --pp-btn-active-text:#0B132B; --pp-shadow:rgba(0,0,0,0.5);
   position:absolute; top:calc(100% + 8px); right:0; background:var(--pp-bg); border:1px solid var(--pp-border); border-radius:12px; padding:16px; width:260px; max-width:calc(100vw - 16px); max-height:calc(100vh - 90px); overflow-y:auto; z-index:9999; box-shadow:0 8px 30px var(--pp-shadow); }
 [data-theme="light"] .prefs-panel { --pp-bg:#fdfcf9; --pp-border:#e8e5dd; --pp-label:#8b8578; --pp-text:#2d2b26; --pp-field:#f5f4f0; --pp-field-border:#c3cdb3; --pp-accent:#6b7d54; --pp-btn-text:#6b7d54; --pp-btn-border:#c3cdb3; --pp-btn-active-text:#ffffff; --pp-shadow:rgba(45,43,38,0.18); }
-[data-theme="sepia"] .prefs-panel { --pp-bg:#ede0c8; --pp-border:#d8c9a3; --pp-label:#8a7a5c; --pp-text:#3b2f1e; --pp-field:#faf3e0; --pp-field-border:#d8c9a3; --pp-accent:#6B7D54; --pp-btn-text:#6b5532; --pp-btn-border:#c9a876; --pp-btn-active-text:#ffffff; --pp-shadow:rgba(59,47,30,0.2); }
+[data-theme="white"] .prefs-panel { --pp-bg:#ffffff; --pp-border:#e4e4e7; --pp-label:#8a8a8a; --pp-text:#0a0a0a; --pp-field:#ffffff; --pp-field-border:#e4e4e7; --pp-accent:#6B7D54; --pp-btn-text:#3f3f46; --pp-btn-border:#d4d4d8; --pp-btn-active-text:#ffffff; --pp-shadow:rgba(10,10,10,0.2); }
 [data-theme="ink"] .prefs-panel { --pp-bg:#f7f3ea; --pp-border:rgba(60,50,35,0.15); --pp-label:#8a8171; --pp-text:#2b2620; --pp-field:#ffffff; --pp-field-border:rgba(60,50,35,0.2); --pp-accent:#6B7D54; --pp-btn-text:#5c5448; --pp-btn-border:rgba(60,50,35,0.2); --pp-btn-active-text:#ffffff; --pp-shadow:rgba(43,38,32,0.18); }
 /* The panel scrolls inside itself (its own max-height is set by js/reading-prefs.js); the page behind it never scrolls while it is open */
 .prefs-panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
@@ -302,8 +302,8 @@ html.prefs-open #simMain { overflow: hidden !important; overscroll-behavior: non
 .prefs-label.m8 { margin-bottom:8px; }
 .prefs-label span { color:var(--pp-accent); }
 .prefs-range { width:100%; margin-bottom:14px; accent-color:var(--pp-accent); }
-/* Light, Sepia and Ink share one slider colour */
-[data-theme="light"] .prefs-range, [data-theme="sepia"] .prefs-range, [data-theme="ink"] .prefs-range { accent-color:#6B7D54; }
+/* Light, White and Ink share one slider colour */
+[data-theme="light"] .prefs-range, [data-theme="white"] .prefs-range, [data-theme="ink"] .prefs-range { accent-color:#6B7D54; }
 .prefs-theme-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:14px; }
 .prefs-panel .pref-opt-btn { background:transparent; color:var(--pp-btn-text); border-color:var(--pp-btn-border); cursor:pointer; }
 .prefs-panel .pref-opt-btn.is-active { background:var(--pp-accent); color:var(--pp-btn-active-text); border-color:var(--pp-accent); }

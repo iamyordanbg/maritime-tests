@@ -220,17 +220,17 @@ function highlightSelected(qId, oIdx) {
     const normalClass = 'opt-label flex items-center gap-4 bg-[#1C2541]/40 rounded-xl p-4 text-[15px] font-medium text-slate-300 cursor-pointer transition';
     // Същият деликатен пастелен подход като в Simulator - редa леко
     // тонира с интензитета от слайдера (0-10), без ярка рамка около него.
-    // На Light/Sepia бледият виолет почти не се вижда на светъл фон + бял
+    // На Light/White бледият виолет почти не се вижда на светъл фон + бял
     // текст е нечетим там - топъл кехлибарен акцент + тъмен текст вместо.
     const hi = window._highlightIntensity !== undefined ? window._highlightIntensity : 5;
     const rowOpacity = (0.02 + (hi / 10) * 0.28).toFixed(3);
     const mainEl = document.getElementById('mainContent');
     const theme = mainEl ? mainEl.dataset.theme : DEFAULT_PREFS.theme;
-    const isLightish = theme === 'light' || theme === 'sepia' || theme === 'ink';
-    const selectedBg = isLightish ? `rgba(180,83,9,${rowOpacity})` : `rgba(167,139,250,${rowOpacity})`;
-    const selectedTextColor = isLightish ? (theme === 'sepia' || theme === 'ink' ? '#4a3c28' : '#3d2c1a') : '#ffffff';
+    const isLightish = theme === 'light' || theme === 'white' || theme === 'ink';
+    const selectedBg = theme === 'white' ? `rgba(37,99,235,${rowOpacity})` : isLightish ? `rgba(180,83,9,${rowOpacity})` : `rgba(167,139,250,${rowOpacity})`;
+    const selectedTextColor = isLightish ? (theme === 'white' ? '#0a0a0a' : theme === 'ink' ? '#4a3c28' : '#3d2c1a') : '#ffffff';
     // !important - иначе theme CSS правилото за .opt-label фон/цвят
-    // (важи за ВСИЧКИ бутони на Light/Sepia) засенчва обикновен inline style
+    // (важи за ВСИЧКИ бутони на Light/White) засенчва обикновен inline style
     const selectedStyle = `background:${selectedBg} !important;color:${selectedTextColor} !important`;
     // Директен достъп по ID (мигновен), не сканиране на целия документ —
     // при голям тест (768+ въпроса) querySelectorAll на всеки клик натрупваше

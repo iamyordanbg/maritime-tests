@@ -1,4 +1,4 @@
-/* Рекламни карти (Free план): взимат цвета на картата на въпроса за избраната тема на четене (Dark / Light / Sepia / Ink),
+/* Рекламни карти (Free план): взимат цвета на картата на въпроса за избраната тема на четене (Dark / Light / White / Ink),
    а не собствен тъмен цвят. Симулатор: #adInterstitial (като #qBox). Списък с въпроси (Test/Mix/Mistakes): .ad-slot (като [id^="qbox_"]).
    Цветовете са същите като на картата на въпроса в reading-theme.css. */
 
@@ -15,13 +15,13 @@
 #simContent[data-theme="light"] #adInterstitialBody p + p,
 #mainContent[data-theme="light"] .ad-slot-body p + p { color: #3d3a34 !important; }
 
-/* Sepia */
-#simContent[data-theme="sepia"] #adInterstitial,
-#mainContent[data-theme="sepia"] .ad-slot { background: #faf3e0 !important; border-color: #d8c9a3 !important; }
-#simContent[data-theme="sepia"] #adInterstitial > p,
-#mainContent[data-theme="sepia"] .ad-slot > p { color: #8a7650 !important; }
-#simContent[data-theme="sepia"] #adInterstitialBody p + p,
-#mainContent[data-theme="sepia"] .ad-slot-body p + p { color: #3b2f1e !important; }
+/* White */
+#simContent[data-theme="white"] #adInterstitial,
+#mainContent[data-theme="white"] .ad-slot { background: #ffffff !important; border-color: #e4e4e7 !important; }
+#simContent[data-theme="white"] #adInterstitial > p,
+#mainContent[data-theme="white"] .ad-slot > p { color: #8a8a8a !important; }
+#simContent[data-theme="white"] #adInterstitialBody p + p,
+#mainContent[data-theme="white"] .ad-slot-body p + p { color: #0a0a0a !important; }
 
 /* Ink: като картата на въпроса — без рамка и без фон, слива се със страницата */
 #simContent[data-theme="ink"] #adInterstitial,
@@ -33,5 +33,5 @@
 
 /* Вътрешната плочка на рекламата не е по-тъмна/светла от картата — само лек отенък */
 #simContent[data-theme="light"] #adInterstitialBody, #mainContent[data-theme="light"] .ad-slot-body,
-#simContent[data-theme="sepia"] #adInterstitialBody, #mainContent[data-theme="sepia"] .ad-slot-body,
+#simContent[data-theme="white"] #adInterstitialBody, #mainContent[data-theme="white"] .ad-slot-body,
 #simContent[data-theme="ink"] #adInterstitialBody, #mainContent[data-theme="ink"] .ad-slot-body { background: rgba(60,50,35,0.04) !important; }

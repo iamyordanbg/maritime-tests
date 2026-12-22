@@ -11,7 +11,9 @@
 
 @media (max-width: 767px) {
   /* ---- header: one slim row ---- */
-  #simContent[data-admin="BG"] > header.sim-hdr { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 2px 12px; min-height: 44px; }
+  /* the header is a card like the question card: same width (2px from the edges) and the same 16px rounding; the colours come from the theme */
+  #simContent[data-admin="BG"] > header.sim-hdr { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 2px 12px; min-height: 44px;
+    margin: 4px 2px 0; border: 1px solid; border-radius: 16px; }
   #simContent[data-admin="BG"] .sim-hdr-left, #simContent[data-admin="BG"] .sim-hdr-id,
   #simContent[data-admin="BG"] .sim-hdr-counter > span:first-child,
   #simContent[data-admin="BG"] #prefsBtn, #simContent[data-admin="BG"] .sim-hdr-exit { display: none !important; }
@@ -21,16 +23,19 @@
   #simContent[data-admin="BG"] .sim-hdr-timer { order: 1; padding: 0 4px; white-space: nowrap; background: transparent !important; border: 0 !important; }
   #simContent[data-admin="BG"] #timerDisplay.text-amber-400 { color: #ffffff !important; }
   #simContent[data-admin="BG"][data-theme="light"] #timerDisplay.text-amber-400 { color: #2d2b26 !important; }
-  #simContent[data-admin="BG"][data-theme="sepia"] #timerDisplay.text-amber-400 { color: #3b2f1e !important; }
+  #simContent[data-admin="BG"][data-theme="white"] #timerDisplay.text-amber-400 { color: #0a0a0a !important; }
   #simContent[data-admin="BG"][data-theme="ink"] #timerDisplay.text-amber-400 { color: #2b2620 !important; }
+  /* header border: quiet, in the tone of each theme (the dark one must not be bright) */
+  #simContent[data-admin="BG"][data-theme="dark"] > header.sim-hdr { border-color: rgba(255, 255, 255, 0.08) !important; }
+  #simContent[data-admin="BG"][data-theme="light"] > header.sim-hdr { border-color: #e8e5dd !important; }
+  #simContent[data-admin="BG"][data-theme="white"] > header.sim-hdr { border-color: #e4e4e7 !important; }
+  #simContent[data-admin="BG"][data-theme="ink"] > header.sim-hdr { border-color: rgba(60, 50, 35, 0.12) !important; }
   #simContent[data-admin="BG"] .sim-hdr-counter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
   #simContent[data-admin="BG"] #questionCounter { font-size: 15px; }
-  /* all questions answered: the counter turns into a green button that opens the "finish the test?" popup */
-  #simContent[data-admin="BG"] .sim-hdr-counter.is-ready { min-height: 36px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; cursor: pointer;
-    background: rgba(22, 163, 74, 0.14); border: 1px solid #16a34a; }
-  #simContent[data-admin="BG"] .sim-hdr-counter.is-ready #questionCounter { color: #16a34a; }
+  /* all questions answered: the counter (with the check mark) opens the "finish the test?" popup; it is not coloured */
+  #simContent[data-admin="BG"] .sim-hdr-counter.is-ready { min-height: 36px; display: flex; align-items: center; padding: 0 14px; cursor: pointer; }
   #simContent[data-admin="BG"] .sim-hdr-timer > i { display: none; }
-  #simContent[data-admin="BG"] .sim-bg-only.sim-menu-btn { order: 3; display: flex; width: 36px; height: 36px; margin-left: auto; }
+  #simContent[data-admin="BG"] .sim-bg-only.sim-menu-btn { order: 3; display: flex; width: 36px; height: 36px; margin-left: auto; border-radius: 12px; }
 
   /* ---- header menu (Settings, Exit); colours from the .prefs-panel theme variables ---- */
   .sim-menu { width: 260px; padding: 6px; color: var(--pp-text); }

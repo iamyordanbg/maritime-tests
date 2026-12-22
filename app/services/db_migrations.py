@@ -220,6 +220,14 @@ def migrate_db(app):
                         except Exception:
                             pass
 
+            # the sepia reading theme was replaced by the white one: users who had chosen it get the white one
+            with db.engine.connect() as conn:
+                try:
+                    conn.execute(text("UPDATE \"user\" SET pref_theme = 'white' WHERE pref_theme = 'sepia'"))
+                    conn.commit()
+                except Exception:
+                    pass
+
             # tests_used колона в user
             user_cols_ext = [c['name'] for c in inspector.get_columns('user')]
             if 'tests_used' not in user_cols_ext:

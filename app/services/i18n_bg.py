@@ -252,7 +252,7 @@ BG = {
     'Send': 'Изпрати',
     'Send code': 'Изпрати код',
     'Sent to': 'Изпратен на',
-    'Sepia': 'Сепия',
+    'White': 'Бяла',
     'Settings': 'Настройки',
     'Share': 'Сподели',
     'Short description of the problem or question': 'Кратко описание на проблема или въпроса',

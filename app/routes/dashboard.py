@@ -411,7 +411,9 @@ def api_test_preferences():
                     setattr(user, attr, v)
             except (TypeError, ValueError):
                 pass
-    if 'theme' in data and data['theme'] in ('dark', 'light', 'sepia', 'ink'):
+    if data.get('theme') == 'sepia':
+        data['theme'] = 'white'                     # the sepia theme was replaced by the white one (a page opened before the update)
+    if 'theme' in data and data['theme'] in ('dark', 'light', 'white', 'ink'):
         user.pref_theme = data['theme']
     if 'q_font_family' in data and data['q_font_family'] in ('default', 'georgia', 'times', 'verdana', 'arial', 'roboto', 'opensans', 'montserrat', 'poppins', 'lato', 'nunito', 'worksans', 'raleway', 'sourcesans', 'notosans', 'merriweather', 'playfair', 'ptserif', 'oswald', 'rubik', 'ubuntu'):
         user.pref_q_font_family = data['q_font_family']
