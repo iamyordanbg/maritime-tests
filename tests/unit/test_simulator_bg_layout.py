@@ -35,7 +35,8 @@ def test_classic_layout_is_kept_for_wider_screens():
 
 def test_bg_menu_has_test_name_settings_exit_and_uses_shared_panel():
     menu = HTML.split('id="simMenu"')[1].split('{% endif %}')[0]
-    assert '{{ test.title }}' in menu and "{{ _('Settings') }}" in menu and "{{ _('Exit') }}" in menu
+    assert "{{ _('Settings') }}" in menu and "{{ _('Exit') }}" in menu
+    assert '{{ test.title }}' not in menu and 'sim-menu-name' not in HTML and 'sim-menu-name' not in CSS        # the test name is not in the menu
     assert '[["openSimSettings"]]' in HTML and '[["toggleSimMenu"]]' in HTML
     assert "togglePrefsPanel('simMenuBtn')" in MENU_JS and 'setTimeout' in MENU_JS    # the existing Reading settings panel
     assert HTML.count("layouts/_reading_prefs_panel.html") == 1                      # one panel, not a second copy
@@ -68,7 +69,9 @@ def test_bg_phone_cards_text_fills_to_the_edge_with_hyphens_and_equal_spacing():
     assert '#answersContainer > button { padding: 6px; gap: 6px; }' in phone
     assert '.opt-letter { width: 18px !important;' in phone
     assert 'text-align: justify; hyphens: auto; hyphenate-limit-chars: 5 2 2;' in phone
-    assert '#simMain { padding: 2px; }' in phone and '#qBox { padding: 4px;' in phone
+    assert '#simMain { padding: 6px 2px 2px; }' in phone and '#qBox { padding: 8px;' in phone                    # card +4px, +4px under the header
+    assert '#qAnswerDivider { margin: 18px 0 !important; }' in phone and '#answersContainer > * + * { margin-top: 8px; }' in phone
+    assert '#qBox > div:first-child { min-height: 0 !important; padding: 0 6px; text-align: justify;' in phone  # justified on the block, not on the inline text
     assert "function textLang" in JS and "u0400-\\u04FF" in JS and "lang = textLang(q.question)" in JS   # hyphenation dictionary follows the text language
     # nothing of this reaches tablets, laptops and desktops
     assert 'hyphens' not in _outside_phone_block(CSS)
@@ -126,3 +129,12 @@ def test_phone_question_number_is_inside_the_text_faded_and_spacing_is_tight():
     assert '.sim-progress { display: none; }' in phone and 'min-height: 44px' in phone
     assert 'var(--q-img-scale, 0.7)' in phone                      # the Image Size slider still works on phones
     assert 'h-1 sim-progress' in HTML
+
+
+def test_phone_timer_is_plain_text_in_the_theme_colour_and_red_warning_is_kept():
+    phone = CSS.split('@media (max-width: 767px)')[1]
+    assert 'background: transparent !important; border: 0 !important;' in phone
+    for theme, color in (('light', '#2d2b26'), ('sepia', '#3b2f1e'), ('ink', '#2b2620')):
+        assert f'[data-theme="{theme}"] #timerDisplay.text-amber-400 {{ color: {color} !important; }}' in phone
+    assert '#timerDisplay.text-amber-400 { color: #ffffff !important; }' in phone
+    assert "text-red-400 font-mono animate-pulse" in JS                    # under 5 minutes it still turns red (class replaced, rule above no longer matches)

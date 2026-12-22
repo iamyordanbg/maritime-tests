@@ -1,4 +1,4 @@
-// Simulator header menu (BG tests, templates/user/simulator.html): test name, Settings, Exit.
+// Simulator header menu (BG tests, templates/user/simulator.html): Settings, Exit (the test name is not shown here).
 // Also the "finish the test?" popup that the green counter opens when every question is answered (phones).
 // "Settings" opens the shared Reading settings panel (#prefsPanel, reading-prefs.js) right under the menu button.
 

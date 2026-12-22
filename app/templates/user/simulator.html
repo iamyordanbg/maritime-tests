@@ -60,7 +60,6 @@
                 <i class="fa-solid fa-bars text-base"></i>
             </button>
             <div id="simMenu" class="prefs-panel sim-menu sim-bg-only" style="display:none" role="menu">
-                <p class="sim-menu-name">{{ test.title }}</p>
                 <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
                 <a href="{{ url_for('dashboard.user_dashboard') }}" class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
             </div>

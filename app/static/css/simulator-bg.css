@@ -17,7 +17,12 @@
   #simContent[data-admin="BG"] #prefsBtn, #simContent[data-admin="BG"] .sim-hdr-exit { display: none !important; }
   #simContent[data-admin="BG"] .sim-hdr-right, #simContent[data-admin="BG"] .sim-hdr-prefs { display: contents; }
   /* timer on the left, counter in the middle, menu on the right */
-  #simContent[data-admin="BG"] .sim-hdr-timer { order: 1; padding: 6px 10px; white-space: nowrap; }
+  /* timer: only the digits, no dark box, in the colour of the theme (the red warning under 5 minutes is not touched) */
+  #simContent[data-admin="BG"] .sim-hdr-timer { order: 1; padding: 0 4px; white-space: nowrap; background: transparent !important; border: 0 !important; }
+  #simContent[data-admin="BG"] #timerDisplay.text-amber-400 { color: #ffffff !important; }
+  #simContent[data-admin="BG"][data-theme="light"] #timerDisplay.text-amber-400 { color: #2d2b26 !important; }
+  #simContent[data-admin="BG"][data-theme="sepia"] #timerDisplay.text-amber-400 { color: #3b2f1e !important; }
+  #simContent[data-admin="BG"][data-theme="ink"] #timerDisplay.text-amber-400 { color: #2b2620 !important; }
   #simContent[data-admin="BG"] .sim-hdr-counter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
   #simContent[data-admin="BG"] #questionCounter { font-size: 15px; }
   /* all questions answered: the counter turns into a green button that opens the "finish the test?" popup */
@@ -27,9 +32,8 @@
   #simContent[data-admin="BG"] .sim-hdr-timer > i { display: none; }
   #simContent[data-admin="BG"] .sim-bg-only.sim-menu-btn { order: 3; display: flex; width: 36px; height: 36px; margin-left: auto; }
 
-  /* ---- header menu (test name, Settings, Exit); colours from the .prefs-panel theme variables ---- */
+  /* ---- header menu (Settings, Exit); colours from the .prefs-panel theme variables ---- */
   .sim-menu { width: 260px; padding: 6px; color: var(--pp-text); }
-  .sim-menu-name { margin: 0; padding: 10px 12px 8px; font-size: 13px; font-weight: 700; color: var(--pp-label); border-bottom: 1px solid var(--pp-border); overflow-wrap: anywhere; }
   .sim-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--pp-text); font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; text-decoration: none; }
   .sim-menu-item:hover { background: rgba(128, 128, 128, 0.14); }
   .sim-menu-item i { width: 18px; text-align: center; }
@@ -39,17 +43,18 @@
      The reading settings give 22px for question and answers at the middle step; here the same steps are scaled down
      (reading-prefs.js multiplies by these variables), so the question fits the screen and the sliders still work. */
   #simContent[data-admin="BG"] { --q-font-scale: 0.78; --a-font-scale: 0.72; }
-  #simContent[data-admin="BG"] #qText { line-height: 1.35; text-align: justify; hyphens: auto; hyphenate-limit-chars: 5 2 2; }
+  #simContent[data-admin="BG"] #qText { line-height: 1.35; }
   /* question number sits inside the question text: small and faded, so the lines start at the left edge of the card */
   #simContent[data-admin="BG"] #qBox > div:first-child { display: block; }
   #simContent[data-admin="BG"] #qBox > div:first-child > div, #simContent[data-admin="BG"] #qNumber, #simContent[data-admin="BG"] #qText { display: inline; }
   #simContent[data-admin="BG"] #qNumber { font-size: 13px !important; font-weight: 800; opacity: 0.55; margin-right: 6px; }
   #simContent[data-admin="BG"] .sim-progress { display: none; }
-  #simContent[data-admin="BG"] #simMain { padding: 2px; }
-  #simContent[data-admin="BG"] #qBox { padding: 4px; min-height: 0 !important; margin: 0 !important; }
-  #simContent[data-admin="BG"] #qBox > div:first-child { min-height: 0 !important; padding: 0 6px; }
-  #simContent[data-admin="BG"] #qAnswerDivider { margin: 8px 0 !important; }
-  #simContent[data-admin="BG"] #answersContainer > * + * { margin-top: 4px; }
+  #simContent[data-admin="BG"] #simMain { padding: 6px 2px 2px; }   /* 4px more space under the header */
+  #simContent[data-admin="BG"] #qBox { padding: 8px; min-height: 0 !important; margin: 0 !important; }
+  /* the justified text must be set on the block (the number and the text are inline inside it) so the lines reach both edges */
+  #simContent[data-admin="BG"] #qBox > div:first-child { min-height: 0 !important; padding: 0 6px; text-align: justify; hyphens: auto; hyphenate-limit-chars: 5 2 2; }
+  #simContent[data-admin="BG"] #qAnswerDivider { margin: 18px 0 !important; }
+  #simContent[data-admin="BG"] #answersContainer > * + * { margin-top: 8px; }
   /* answer card: 6px from the left edge to the letter, 6px from the letter to the text, the text runs to 6px from the right edge */
   #simContent[data-admin="BG"] #answersContainer > button { padding: 6px; gap: 6px; }
   #simContent[data-admin="BG"] #answersContainer > button .opt-letter { width: 18px !important; justify-content: flex-start; }
