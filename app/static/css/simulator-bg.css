@@ -11,7 +11,7 @@
 
 @media (max-width: 767px) {
   /* ---- header: one slim row ---- */
-  #simContent[data-admin="BG"] > header.sim-hdr { display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 4px 12px; min-height: 48px; }
+  #simContent[data-admin="BG"] > header.sim-hdr { display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 2px 12px; min-height: 44px; }
   #simContent[data-admin="BG"] .sim-hdr-left, #simContent[data-admin="BG"] .sim-hdr-id,
   #simContent[data-admin="BG"] .sim-hdr-counter > span:first-child,
   #simContent[data-admin="BG"] #prefsBtn, #simContent[data-admin="BG"] .sim-hdr-exit { display: none !important; }
@@ -20,7 +20,7 @@
   #simContent[data-admin="BG"] #questionCounter { font-size: 15px; }
   #simContent[data-admin="BG"] .sim-hdr-timer { order: 2; padding: 6px 10px; white-space: nowrap; }
   #simContent[data-admin="BG"] .sim-hdr-timer > i { display: none; }
-  #simContent[data-admin="BG"] .sim-bg-only.sim-menu-btn { order: 3; display: flex; }
+  #simContent[data-admin="BG"] .sim-bg-only.sim-menu-btn { order: 3; display: flex; width: 36px; height: 36px; }
 
   /* ---- header menu (test name, Settings, Exit); colours from the .prefs-panel theme variables ---- */
   .sim-menu { width: 260px; padding: 6px; color: var(--pp-text); }
@@ -34,24 +34,30 @@
      The reading settings give 22px for question and answers at the middle step; here the same steps are scaled down
      (reading-prefs.js multiplies by these variables), so the question fits the screen and the sliders still work. */
   #simContent[data-admin="BG"] { --q-font-scale: 0.78; --a-font-scale: 0.72; }
-  #simContent[data-admin="BG"] #qText { line-height: 1.45; }
-  #simContent[data-admin="BG"] #simMain { padding: 10px 10px 6px; }
-  #simContent[data-admin="BG"] #qBox { padding: 14px 12px; min-height: 0 !important; margin-bottom: 0; }
+  #simContent[data-admin="BG"] #qText { line-height: 1.35; }
+  /* question number sits inside the question text: small and faded, so the lines start at the left edge of the card */
+  #simContent[data-admin="BG"] #qBox > div:first-child { display: block; }
+  #simContent[data-admin="BG"] #qBox > div:first-child > div, #simContent[data-admin="BG"] #qNumber, #simContent[data-admin="BG"] #qText { display: inline; }
+  #simContent[data-admin="BG"] #qNumber { font-size: 13px !important; font-weight: 800; opacity: 0.55; margin-right: 6px; }
+  #simContent[data-admin="BG"] .sim-progress { display: none; }
+  #simContent[data-admin="BG"] #simMain { padding: 4px; }
+  #simContent[data-admin="BG"] #qBox { padding: 8px; min-height: 0 !important; margin: 0 !important; }
   #simContent[data-admin="BG"] #qBox > div:first-child { min-height: 0 !important; }
-  #simContent[data-admin="BG"] #qAnswerDivider { margin: 10px 0 !important; }
-  #simContent[data-admin="BG"] #answersContainer > * + * { margin-top: 6px; }
-  #simContent[data-admin="BG"] #answersContainer > button { padding: 10px 12px; }
-  #simContent[data-admin="BG"] #qImageWrap:not(.hidden) { margin-top: 12px; }
+  #simContent[data-admin="BG"] #qAnswerDivider { margin: 8px 0 !important; }
+  #simContent[data-admin="BG"] #answersContainer > * + * { margin-top: 4px; }
+  #simContent[data-admin="BG"] #answersContainer > button { padding: 8px 10px; gap: 10px; }
+  #simContent[data-admin="BG"] #qImageWrap:not(.hidden) { margin-top: 8px; }
+  #simContent[data-admin="BG"] .q-image { width: calc(157px * var(--q-img-scale, 0.7)); height: calc(157px * var(--q-img-scale, 0.7)); }   /* 110px at the default; the Image Size slider still works */
 
   /* ---- bottom row: Back and Continue big, Finish small between them; the question dots are not shown ---- */
-  #simContent[data-admin="BG"] .sim-foot { padding: 6px 10px; border-top: 1px solid rgba(128, 128, 128, 0.25); }
+  #simContent[data-admin="BG"] .sim-foot { padding: 5px 8px; border-top: 1px solid rgba(128, 128, 128, 0.25); }
   #simContent[data-admin="BG"] #footerNavWrap { display: flex; align-items: center; gap: 8px; max-width: none !important; }
   #simContent[data-admin="BG"] #navRow { display: contents; }
   #simContent[data-admin="BG"] #navRow > div:nth-child(2) { display: none; }
-  #simContent[data-admin="BG"] #btnBack, #simContent[data-admin="BG"] #btnNext { order: 1; flex: 1 1 0; width: auto !important; min-width: 0; height: 52px; padding: 0 8px; border-radius: 14px; font-size: 15px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+  #simContent[data-admin="BG"] #btnBack, #simContent[data-admin="BG"] #btnNext { order: 1; flex: 1 1 0; width: auto !important; min-width: 0; height: 46px; padding: 0 8px; border-radius: 14px; font-size: 15px; font-weight: 700; text-transform: none; letter-spacing: 0; }
   #simContent[data-admin="BG"] #finishWrap { order: 2; padding: 0 !important; flex: none; }
   #simContent[data-admin="BG"] #btnNext { order: 3; }
-  #simContent[data-admin="BG"] #finishExamBtn { min-width: 72px; height: 38px; padding: 0 10px; border-radius: 10px; font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; box-shadow: none;
+  #simContent[data-admin="BG"] #finishExamBtn { min-width: 68px; height: 36px; padding: 0 10px; border-radius: 10px; font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; box-shadow: none;
     background: transparent !important; color: #ef4444 !important; border: 1.5px solid #ef4444 !important; }
   #simContent[data-admin="BG"] #finishExamBtn.is-ready { background: rgba(22, 163, 74, 0.1) !important; color: #16a34a !important; border-color: #16a34a !important; }
   #simContent[data-admin="BG"] .fin-long { display: none; }

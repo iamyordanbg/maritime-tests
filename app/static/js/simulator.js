@@ -151,7 +151,7 @@ function renderQuestion(idx, keepScroll) {
     // Главното число показва РЕАЛНИЯ номер на въпроса от банката с
     // въпроси на теста (q.id), не поредната позиция в текущата сесия -
     // важно за Mix/Simulator, където въпросите се подават разбъркано.
-    document.getElementById('qNumber').textContent = isBgSim() ? `${q.id}.` : `#${q.id}.`;
+    document.getElementById('qNumber').textContent = isBgSim() ? `#${q.id}` : `#${q.id}.`;
     document.getElementById('qText').textContent = q.question;
     // Брояч в хедъра (questionCounter): колко въпроса са ОТГОВОРЕНИ от колко (както "Answered" в Test/Mix/Mistakes),
     // не на кой по ред въпрос си в момента. END EXAM не се променя.

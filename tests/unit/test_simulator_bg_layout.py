@@ -29,7 +29,7 @@ def test_bg_layout_only_on_phones_for_bg_tests():
 def test_classic_layout_is_kept_for_wider_screens():
     assert 'id="dotIndicators"' in HTML and 'id="footerNavWrap"' in HTML and 'id="prefsBtn"' in HTML
     assert "{{ _('End Exam') }}" in HTML and 'class="fin-long"' in HTML
-    assert "isBgSim() ? `${q.id}.` : `#${q.id}.`" in JS
+    assert "isBgSim() ? `#${q.id}` : `#${q.id}.`" in JS
     assert "isBgSim() ? `${idx + 1} / ${totalQuestions}` : `${Object.keys(answers).length} / ${totalQuestions}`" in JS
 
 
@@ -44,7 +44,7 @@ def test_bg_menu_has_test_name_settings_exit_and_uses_shared_panel():
 def test_bg_phone_footer_back_finish_continue_without_dots():
     assert 'order: 2' in CSS and 'order: 3' in CSS                                  # Back | Finish | Continue
     assert '#navRow > div:nth-child(2) { display: none; }' in CSS                    # dots hidden on phones
-    assert 'height: 52px' in CSS and 'height: 38px' in CSS                           # big Back/Continue, small Finish
+    assert 'height: 46px' in CSS and 'height: 36px' in CSS                           # big Back/Continue, small Finish
     assert 'is-ready' in JS and 'is-ready' in CSS
 
 
@@ -91,3 +91,12 @@ def test_settings_panel_fits_the_visible_screen_and_locks_the_page_behind():
     assert 'html.prefs-open #simMain { overflow: hidden !important;' in THEME
     assert '.prefs-panel { overscroll-behavior: contain;' in THEME
     assert 'closePrefsPanel()' in MENU_JS
+
+
+def test_phone_question_number_is_inside_the_text_faded_and_spacing_is_tight():
+    phone = CSS.split('@media (max-width: 767px)')[1]
+    assert '#qNumber { font-size: 13px !important; font-weight: 800; opacity: 0.55;' in phone
+    assert '#qNumber, #simContent[data-admin="BG"] #qText { display: inline; }' in phone
+    assert '.sim-progress { display: none; }' in phone and 'min-height: 44px' in phone
+    assert 'var(--q-img-scale, 0.7)' in phone                      # the Image Size slider still works on phones
+    assert 'h-1 sim-progress' in HTML
