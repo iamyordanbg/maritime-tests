@@ -207,7 +207,6 @@ function renderQuestion(idx, keepScroll) {
         const isLightish = theme === 'light' || theme === 'white' || theme === 'ink';
         const selectedBg = theme === 'white' ? `rgba(37,99,235,${rowOpacity})` : isLightish ? `rgba(180,83,9,${rowOpacity})` : `rgba(167,139,250,${rowOpacity})`;
         const selectedTextColor = isLightish ? (theme === 'white' ? '#0a0a0a' : theme === 'ink' ? '#4a3c28' : '#3d2c1a') : '#ffffff';
-        const selectedLetterColor = theme === 'white' ? '#1d4ed8' : isLightish ? '#b45309' : '#8b5cf6';
         btn.className = `w-full flex items-center gap-4 rounded-xl p-4 text-[15px] font-medium transition text-left
             ${isSelected ? 'font-bold' : 'bg-[#1C2541]/40 text-slate-300'}`;
         if (isSelected) {
@@ -216,8 +215,7 @@ function renderQuestion(idx, keepScroll) {
         }
         btn.onclick = () => selectAnswer(q.id, oIdx);
         btn.innerHTML = `
-            <span class="flex items-center justify-center opt-letter font-black shrink-0"
-                style="width:32px;${isSelected ? `color:${selectedLetterColor}` : ''}">
+            <span class="flex items-center justify-center opt-letter font-bold shrink-0" style="width:32px">
                 ${opt.letter.toUpperCase()}
             </span>
             ${optionBodyHtml(shownText(opt.text), opt)}

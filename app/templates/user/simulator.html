@@ -179,16 +179,15 @@
 
 </div>
 
-<!-- All questions answered (every layout): Finish, or go back to the test to check the answers (then a Finish button appears between the arrows).
+<!-- All questions answered (every layout): compact popup, Go back / Finish; going back leaves the test open for checking the answers (then a Finish button appears between the arrows).
      Opens by itself after the last answer and again from the green counter on phones; js/simulator.js. Shared popup design, text in the interface language. -->
 <div id="finishConfirmModal" class="auth-overlay" data-on-click='[["!ifSelf","backToReview"]]'>
-  <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="finishConfirmTitle" aria-describedby="finishConfirmText">
-    <button data-on-click='[["backToReview"]]' class="auth-close-btn" aria-label="{{ _('Close') }}">✕</button>
-    <div class="dn-icon" aria-hidden="true">!</div>
-    <h2 id="finishConfirmTitle" class="auth-title">{{ _('You have answered all the questions.') }}</h2>
-    <p id="finishConfirmText" class="auth-subtitle dn-text">{{ _('Finish the test to see your result, or go back and check your answers.') }}</p>
-    <button type="button" class="auth-submit-btn" data-on-click='[["confirmFinish"]]'>{{ _('Finish test') }}</button>
-    <button type="button" class="auth-submit-btn" data-on-click='[["backToReview"]]'>{{ _('Go back to the test') }}</button>
+  <div class="auth-panel narrow center fin-compact" role="alertdialog" aria-modal="true" aria-labelledby="finishConfirmTitle">
+    <h2 id="finishConfirmTitle" class="auth-title">{{ _('Do you want to finish the test?') }}</h2>
+    <div class="fin-compact-btns">
+      <button type="button" class="auth-submit-btn fin-back" data-on-click='[["backToReview"]]'>{{ _('Go back') }}</button>
+      <button type="button" class="auth-submit-btn" data-on-click='[["confirmFinish"]]'>{{ _('Finish test') }}</button>
+    </div>
   </div>
 </div>
 

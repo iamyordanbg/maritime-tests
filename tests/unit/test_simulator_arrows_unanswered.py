@@ -63,16 +63,21 @@ CSS_BG = (Path(__file__).resolve().parents[2] / 'app/static/css/simulator-bg.css
 BG = (Path(__file__).resolve().parents[2] / 'app/services/i18n_bg.py').read_text(encoding='utf-8')
 
 
-def test_popup_is_in_every_layout_uses_the_shared_design_and_the_interface_language():
-    assert "{% if test.administration == 'BG' %}\n<!-- All questions" not in HTML           # not BG-only any more
+def test_popup_is_compact_in_every_layout_and_in_the_interface_language():
+    assert "{% if test.administration == 'BG' %}\n<!-- All questions" not in HTML           # not BG-only
     pop = HTML.split('id="finishConfirmModal"')[1].split('<!-- FULL REVIEW')[0]
-    assert 'auth-panel narrow center' in pop and 'dn-icon' in pop
-    for key in ('You have answered all the questions.', 'Finish the test to see your result, or go back and check your answers.',
-                'Finish test', 'Go back to the test'):
+    assert 'auth-panel narrow center' in pop and 'fin-compact' in pop
+    assert 'dn-icon' not in pop and 'auth-close-btn' not in pop and 'auth-subtitle' not in pop          # no warning badge, no X, no extra text
+    for key in ('Do you want to finish the test?', 'Go back', 'Finish test'):
         assert "{{ _('%s') }}" % key in pop, key
-    for key in ('You have answered all the questions.', 'Finish the test to see your result, or go back and check your answers.', 'Go back to the test', 'Finish test'):
         assert "'%s':" % key in BG, key
-    assert '[["confirmFinish"]]' in pop and '[["backToReview"]]' in pop
+    assert pop.index('[["backToReview"]]') < pop.index('[["confirmFinish"]]')                          # Go back | Finish, side by side
+    assert 'fin-compact-btns { display: flex' in (Path(__file__).resolve().parents[2] / 'app/static/css/simulator-page.css').read_text(encoding='utf-8')
+
+
+def test_selected_answer_letter_is_not_coloured_and_letters_are_bold_not_black():
+    assert 'selectedLetterColor' not in JS
+    assert 'opt-letter font-bold shrink-0' in JS and 'opt-letter font-black' not in JS
 
 
 def test_third_button_sits_in_the_nav_row_between_the_arrows_and_ends_the_test():

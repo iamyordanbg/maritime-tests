@@ -49,5 +49,10 @@
 /* Finish button between the arrows (after "Go back to the test" in the all-answered popup): same height as Back / Continue, soft green like End Exam */
 #simContent #btnFinishReview { min-height: 44px; min-width: 96px; background: rgba(52, 211, 153, 0.22); color: #34d399; border-color: rgba(52, 211, 153, 0.4); }
 
-/* the two buttons of the all-answered popup: a gap between them */
-#finishConfirmModal .auth-submit-btn + .auth-submit-btn { margin-top: 10px; }
+/* all-answered popup: compact, no icon or close button, the two buttons side by side (Go back is the quiet one) */
+#finishConfirmModal .fin-compact { padding: 22px 18px; }
+#finishConfirmModal .fin-compact .auth-title { font-size: 17px; margin: 0 0 16px; }
+#finishConfirmModal .fin-compact-btns { display: flex; gap: 8px; }
+#finishConfirmModal .fin-compact-btns .auth-submit-btn { flex: 1 1 0; min-width: 0; margin: 0; padding-left: 8px; padding-right: 8px; }
+#finishConfirmModal .fin-compact-btns .fin-back { background: #eef0f4; color: #374151; }
+#finishConfirmModal .fin-compact-btns .fin-back:hover { background: #e2e5ea; }
