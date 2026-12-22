@@ -1,4 +1,4 @@
-"""Review of a SIMULATOR result (/result/<id>) uses the new simulator design; Test / Mix reviews keep the old one."""
+"""Every review (/result/<id>: simulator, test, mix) and every solving page use the new simulator design (css/list-new-design.css, class .nd)."""
 import json
 from pathlib import Path
 
@@ -22,7 +22,7 @@ def _review(db, admin_user, app, test_type):
 def test_simulator_review_has_the_new_design_marks_and_letters(db, admin_user, app):
     try:
         html = _review(db, admin_user, app, 'simulator')
-        assert 'rr-sim' in html and 'css/result-review-sim.css' in html
+        assert ' nd"' in html and 'css/list-new-design.css' in html
         assert html.count('class="rr-divider"') == 2 and 'class="rr-qnum"' in html
         assert 'class="rr-letter shrink-0">A<' in html and 'class="rr-letter shrink-0">D<' in html           # letters, not 1) 2)
         assert 'rr-mark-ok' in html and 'rr-mark-bad' in html and 'rr-notice' in html
@@ -31,24 +31,32 @@ def test_simulator_review_has_the_new_design_marks_and_letters(db, admin_user, a
         _cleanup(db, 'RevSim')
 
 
-def test_test_and_mix_reviews_keep_the_old_design(db, admin_user, app):
+def test_test_and_mix_reviews_use_the_new_design_too(db, admin_user, app):
     for kind in ('test', 'mix'):
         try:
             html = _review(db, admin_user, app, kind)
-            assert 'rr-sim' not in html and 'result-review-sim.css' not in html and 'rr-divider' not in html and 'rr-letter' not in html
-            assert 'fa-circle-check' in html
+            assert ' nd"' in html and 'css/list-new-design.css' in html
+            assert html.count('class="rr-divider"') == 2 and 'class="rr-letter shrink-0">A<' in html and 'fa-circle-check' in html
         finally:
             _cleanup(db, 'RevSim')
 
 
+def test_solving_pages_and_all_mistakes_review_use_the_new_design():
+    for f in ('test.html', 'all_mistakes_review.html'):
+        t = (ROOT / 'app/templates/user' / f).read_text(encoding='utf-8')
+        assert 'css/list-new-design.css' in t and ' nd" id="mainContent"' in t and 'rr-qnum' in t and 'rr-divider' in t, f
+    js = (ROOT / 'app/static/js/test.js').read_text(encoding='utf-8')          # the progressively added questions have the same markup as the server ones
+    assert 'rr-qnum' in js and 'rr-divider' in js and 'rr-answers' in js and 'opt-letter rr-letter font-bold' in js
+
+
 def test_css_is_scoped_and_header_and_cards_share_the_rounding():
-    css = (ROOT / 'app/static/css/result-review-sim.css').read_text(encoding='utf-8')
+    css = (ROOT / 'app/static/css/list-new-design.css').read_text(encoding='utf-8')
     for line in css.split('}'):
         sel = line.split('{')[0].strip()
         if sel and not sel.startswith(('/*', '@media')) and '/*' not in sel[:2]:
-            assert '#mainContent.rr-sim' in sel or sel.startswith('}'), sel                  # nothing leaks to other pages
+            assert '#mainContent.nd' in sel or sel.startswith('}'), sel                  # nothing leaks to other pages
     assert 'border-radius: 16px' in css.split('[id^="qbox_"] {')[1].split('}')[0]
-    assert 'border-radius: 16px' in css.split('> header.rr-hdr {')[1].split('}')[0]
+    assert 'border-radius: 16px' in css.split('> header {')[1].split('}')[0]
     assert '--q-font-scale: 0.78' in css and '--a-font-scale: 0.72' in css
 
 

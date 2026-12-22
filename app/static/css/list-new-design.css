@@ -1,0 +1,55 @@
+/* The new simulator look for every page that lists questions (class .nd on #mainContent): the answer reviews (result_review.html,
+   all_mistakes_review.html) and solving Test / Mix / Mistakes / All Mistakes (test.html + test.js) - the same look as the simulator:
+   header as a rounded card, question in a 16px card with the faded #N inside the text, a divider, answers as rounded cards with a plain bold letter.
+   Correct answers are green, the wrong chosen answer is red (the colours the review always used: emerald / rose, strength from the highlight slider).
+   All screen sizes; the column is as wide as the classic simulator card (807px) on tablets, laptops and desktops. Theme colours: css/reading-theme.css. */
+
+/* ---- header: a rounded card, same width as the question cards ---- */
+#mainContent.nd > header {
+  box-sizing: border-box; width: calc(100% - 4px); max-width: 803px; margin: 4px auto 0; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 16px; top: 4px;
+}
+#mainContent.nd[data-theme="dark"] > header { border-color: rgba(255, 255, 255, 0.08) !important; }
+#mainContent.nd[data-theme="light"] > header { border-color: #e8e5dd !important; }
+#mainContent.nd[data-theme="white"] > header { border-color: #e4e4e7 !important; }
+#mainContent.nd[data-theme="ink"] > header { border-color: rgba(60, 50, 35, 0.12) !important; }
+#mainContent.nd #mistakeBtn, #mainContent.nd #prefsBtn, #mainContent.nd > header a[title="Close"] { border-radius: 12px; }
+
+/* ---- the notice line under the header: quiet text, no coloured band ---- */
+#mainContent.nd > .rr-notice { background: transparent !important; border-bottom: 0 !important; padding: 6px 12px 2px !important; }
+
+/* ---- question cards ---- */
+#mainContent.nd > main.solve-main { width: 100% !important; max-width: 807px; padding: 6px 2px 16px; box-sizing: border-box; }
+#mainContent.nd > main.solve-main > * + * { margin-top: 8px !important; }
+#mainContent.nd [id^="qbox_"] { border-radius: 16px; padding: 8px; }
+#mainContent.nd [id^="qbox_"] > p { padding: 0 6px; margin: 0; text-align: left; line-height: 1.35; font-size: 15px; }
+#mainContent.nd .rr-qnum { font-size: 13px; font-weight: 800; opacity: 0.55; margin-right: 4px; }
+#mainContent.nd .rr-divider { height: 1px; margin: 12px 0 10px; background: rgba(128, 128, 128, 0.22); }
+#mainContent.nd [id^="qbox_"] > .mt-3 { margin-top: 10px; }
+
+/* ---- answers: rounded cards, 8px apart, plain bold letter, the mark on the right ---- */
+#mainContent.nd .rr-answers { padding-top: 0; }
+#mainContent.nd .rr-answers > * + * { margin-top: 8px !important; }
+#mainContent.nd .opt-label { border-radius: 12px; padding: 8px; gap: 8px; align-items: center; border: 1px solid transparent; text-align: left; }
+#mainContent.nd .opt-label .rr-letter { width: 18px; font-size: 16px; font-weight: 700; text-align: left; justify-content: flex-start; }
+#mainContent.nd .opt-label .opt-body, #mainContent.nd .opt-label .opt-text { text-align: left; }
+#mainContent.nd .opt-label.is-correct { border-color: rgba(16, 185, 129, 0.45); }
+#mainContent.nd .opt-label.is-wrong { border-color: rgba(244, 63, 94, 0.45); }
+#mainContent.nd .rr-mark { order: 3; margin-left: auto; flex: 0 0 auto; font-size: 18px; }
+#mainContent.nd .opt-label > span:last-child { flex: 1 1 0; min-width: 0; }
+#mainContent.nd .rr-mark-ok { color: #34d399; }
+#mainContent.nd .rr-mark-bad { color: #fb7185; }
+#mainContent.nd[data-theme="light"] .rr-mark-ok, #mainContent.nd[data-theme="white"] .rr-mark-ok, #mainContent.nd[data-theme="ink"] .rr-mark-ok { color: #059669; }
+#mainContent.nd[data-theme="light"] .rr-mark-bad, #mainContent.nd[data-theme="white"] .rr-mark-bad, #mainContent.nd[data-theme="ink"] .rr-mark-bad { color: #e11d48; }
+
+/* ---- phones: the reading-settings sizes are scaled down like in the simulator, so a question and its answers fit the screen ---- */
+@media (max-width: 767px) { #mainContent.nd { --q-font-scale: 0.78; --a-font-scale: 0.72; } }
+
+/* ---- tablet / laptop / desktop: more room inside the cards ---- */
+@media (min-width: 768px) {
+  #mainContent.nd > header { margin-top: 8px; top: 8px; }
+  #mainContent.nd > main.solve-main { padding: 10px 2px 24px; }
+  #mainContent.nd [id^="qbox_"] { padding: 14px; }
+  #mainContent.nd [id^="qbox_"] > p { padding: 0 8px; font-size: 17px; }
+  #mainContent.nd .opt-label { padding: 10px 12px; gap: 12px; }
+  #mainContent.nd .opt-label .rr-letter { width: 22px; font-size: 18px; }
+}

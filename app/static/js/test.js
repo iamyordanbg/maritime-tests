@@ -68,7 +68,7 @@ function buildQuestionHtml(q, i) {
         </div>`;
     }
 
-    const qLabel = isShuffleJs ? ('#' + q.id) : loopIndex;
+    const qLabel = isShuffleJs ? q.id : loopIndex;
     let imgHtml = '';
     if (q.image) {
         imgHtml = `
@@ -84,7 +84,7 @@ function buildQuestionHtml(q, i) {
         optsHtml += `
                 <label class="opt-label flex items-center gap-4 bg-[#1C2541]/40 rounded-xl p-4 text-[15px] font-medium text-slate-300 cursor-pointer transition" id="lbl_${q.id}_${oIdx}">
                     <input type="radio" name="q_${i}" value="${oIdx}" data-qidx="${i}" data-qid="${q.id}" data-oidx="${oIdx}" onchange="onAnswer(this)" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">
-                    <span class="flex items-center justify-center opt-letter font-black shrink-0" style="width:32px">${optLetter}</span>
+                    <span class="flex items-center justify-center opt-letter rr-letter font-bold shrink-0">${optLetter}</span>
                     ${optionBodyHtml(escapeHtml(optText), opt)}
                 </label>`;
     });
@@ -92,9 +92,10 @@ function buildQuestionHtml(q, i) {
     html += `
         <div class="bg-[#1C2541]/60 border border-slate-700/40 rounded-2xl p-8 space-y-3" id="qbox_${i}">
             <p class="text-white text-[17px] font-bold leading-relaxed">
-                <span class="mr-1.5">${qLabel}.</span>${escapeHtml(q.question)}
+                <span class="rr-qnum">#${qLabel}</span> ${escapeHtml(q.question)}
             </p>${imgHtml}
-            <div class="space-y-2" style="margin-top:20px">${optsHtml}
+            <div class="rr-divider" aria-hidden="true"></div>
+            <div class="space-y-2 rr-answers" style="margin-top:20px">${optsHtml}
             </div>
         </div>`;
     return html;
