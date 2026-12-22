@@ -64,15 +64,16 @@ def test_bg_phone_header_timer_left_counter_middle_ready_state_and_confirm_popup
     assert "'Do you want to finish the test?': 'Искате ли да приключите теста?'" in (ROOT / 'app/services/i18n_bg.py').read_text()
 
 
-def test_bg_phone_cards_text_fills_to_the_edge_with_hyphens_and_equal_spacing():
+def test_bg_phone_cards_text_is_left_aligned_with_soft_hyphens_and_equal_spacing():
     phone = CSS.split('@media (max-width: 767px)')[1]
     assert '#answersContainer > button { padding: 6px; gap: 6px; }' in phone
     assert '.opt-letter { width: 18px !important;' in phone
-    assert 'text-align: justify; hyphens: auto; hyphenate-limit-chars: 5 2 2;' in phone
+    assert 'text-align: left; hyphens: manual; }' in phone and 'justify' not in phone.replace('justify-content', '')   # no stretched spaces
     assert '#simMain { padding: 6px 2px 2px; }' in phone and '#qBox { padding: 8px;' in phone                    # card +4px, +4px under the header
     assert '#qAnswerDivider { margin: 18px 0 !important; }' in phone and '#answersContainer > * + * { margin-top: 8px; }' in phone
-    assert '#qBox > div:first-child { min-height: 0 !important; padding: 0 6px; text-align: justify;' in phone  # justified on the block, not on the inline text
-    assert "function textLang" in JS and "u0400-\\u04FF" in JS and "lang = textLang(q.question)" in JS   # hyphenation dictionary follows the text language
+    assert '#qBox > div:first-child { min-height: 0 !important; padding: 0 6px; text-align: left;' in phone
+    assert 'function shownText' in JS and 'shownText(q.question)' in JS and 'shownText(opt.text)' in JS    # soft hyphens only in the phone layout
+    assert 'plainText(q.question)' in JS and 'plainText(opt.text)' in JS                                  # the review shows the plain text
     # nothing of this reaches tablets, laptops and desktops
     assert 'hyphens' not in _outside_phone_block(CSS)
 

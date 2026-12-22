@@ -37,9 +37,6 @@
   .sim-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--pp-text); font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; text-decoration: none; }
   .sim-menu-item:hover { background: rgba(128, 128, 128, 0.14); }
   .sim-menu-item i { width: 18px; text-align: center; }
-  .sim-menu .app-lang { border-top: 1px solid var(--pp-border); margin-top: 4px; padding-top: 4px; }   /* language: the last item */
-  .sim-menu .app-lang .lang-code { color: var(--pp-text); font-size: 15px; }
-  .sim-menu .app-lang .lang-btn, .sim-menu .app-lang .lang-opt { min-height: 44px; }
   .sim-menu-exit { color: #ef4444; }
 
   /* ---- question area: tight, so the answers fit on the same screen ----
@@ -54,14 +51,14 @@
   #simContent[data-admin="BG"] .sim-progress { display: none; }
   #simContent[data-admin="BG"] #simMain { padding: 6px 2px 2px; }   /* 4px more space under the header */
   #simContent[data-admin="BG"] #qBox { padding: 8px; min-height: 0 !important; margin: 0 !important; }
-  /* the justified text must be set on the block (the number and the text are inline inside it) so the lines reach both edges */
-  #simContent[data-admin="BG"] #qBox > div:first-child { min-height: 0 !important; padding: 0 6px; text-align: justify; hyphens: auto; hyphenate-limit-chars: 5 2 2; }
+  /* left-aligned like the original text (no stretched spaces); long words break at the soft hyphens put in the text by the server */
+  #simContent[data-admin="BG"] #qBox > div:first-child { min-height: 0 !important; padding: 0 6px; text-align: left; hyphens: manual; }
   #simContent[data-admin="BG"] #qAnswerDivider { margin: 18px 0 !important; }
   #simContent[data-admin="BG"] #answersContainer > * + * { margin-top: 8px; }
   /* answer card: 6px from the left edge to the letter, 6px from the letter to the text, the text runs to 6px from the right edge */
   #simContent[data-admin="BG"] #answersContainer > button { padding: 6px; gap: 6px; }
   #simContent[data-admin="BG"] #answersContainer > button .opt-letter { width: 18px !important; justify-content: flex-start; }
-  #simContent[data-admin="BG"] #answersContainer > button > span:last-child { flex: 1 1 0; min-width: 0; text-align: justify; hyphens: auto; hyphenate-limit-chars: 5 2 2; }
+  #simContent[data-admin="BG"] #answersContainer > button > span:last-child { flex: 1 1 0; min-width: 0; text-align: left; hyphens: manual; }
   #simContent[data-admin="BG"] #qImageWrap:not(.hidden) { margin-top: 8px; }
   #simContent[data-admin="BG"] .q-image { width: calc(157px * var(--q-img-scale, 0.7)); height: calc(157px * var(--q-img-scale, 0.7)); }   /* 110px at the default; the Image Size slider still works */
 

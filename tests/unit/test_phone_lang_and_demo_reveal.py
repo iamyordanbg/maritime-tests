@@ -13,11 +13,8 @@ DEMO_JS = (ROOT / 'app/static/js/demo.js').read_text()
 LIB_JS = (ROOT / 'app/static/js/library.js').read_text()
 
 
-def test_simulator_menu_ends_with_the_shared_language_picker():
-    menu = SIM.split('id="simMenu"')[1].split('{% endif %}')[0]
-    assert "{% set lang_variant = 'inline' %}{% include '_app_lang.html' %}" in menu
-    assert menu.rindex("_app_lang.html") > menu.index("{{ _('Exit') }}")          # after Settings and Exit = at the bottom
-    assert '.sim-menu .app-lang' in SIM_CSS
+def test_simulator_menu_has_no_language_picker():
+    assert '_app_lang.html' not in SIM and '.sim-menu .app-lang' not in SIM_CSS     # the language is chosen only in the account settings
 
 
 def test_settings_have_the_language_as_the_last_row_of_general():

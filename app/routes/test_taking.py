@@ -14,6 +14,7 @@ from app.utils.decorators import login_required
 from app.utils.images import inject_images
 from app.services.plans import simulator_for
 from app.services.demo import DEMO_ANSWER_LIMIT, DEMO_MODES, public_questions
+from app.services.hyphenation import soften_questions
 from app.services.simulator_pick import pick_questions, seen_counts
 from app.permissions.roles import user_can_access_test
 
@@ -189,6 +190,8 @@ def simulator(test_id):
     sim = simulator_for(test.level)  # брой въпроси и минути според нивото на теста (plans.py)
     # покриване на целия тест: най-рядко виждани въпроси първи (виж services/simulator_pick.py), разбъркани
     questions = pick_questions(questions, sim['questions'], seen_counts(user.id, test_id))
+    if test.administration == 'BG':
+        questions = soften_questions(questions)        # soft hyphens: the phone layout breaks long words instead of leaving gaps
     is_free_plan = not user.is_admin and not user.has_active_plan()
     return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_free_plan=is_free_plan)
 
@@ -217,6 +220,8 @@ def demo_test(test_id):
         rnd.shuffle(questions)
         sim = simulator_for(test.level)
         questions = public_questions(questions[:sim['questions']])      # без верните отговори — в браузъра не стига нищо, което ги издава
+        if test.administration == 'BG':
+            questions = soften_questions(questions)
         return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_demo=True,
                                is_free_plan=DEMO_SHOWS_ADS, demo_limit=DEMO_ANSWER_LIMIT)
     if mode == 'mix':
