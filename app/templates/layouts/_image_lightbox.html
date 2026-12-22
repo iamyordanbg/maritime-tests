@@ -1,8 +1,9 @@
-{# Shared question-image viewer markup. JS: js/image-lightbox.js, CSS: css/image-lightbox.css #}
-<div id="imgModal" class="img-lightbox">
+{# Shared question-image viewer markup (zoom with wheel / pinch, drag to move, tap or click the picture or the X to close). JS: js/image-lightbox.js, CSS: css/image-lightbox.css #}
+<div id="imgModal" class="img-lightbox" role="dialog" aria-modal="true">
     <div class="img-lightbox-header">
-        <span class="img-lightbox-label">{{ _('IMAGE (drag to move, click image to close)') }}</span>
         <button type="button" class="img-lightbox-close" aria-label="{{ _('Close image') }}">✕</button>
     </div>
-    <img id="modalImg" class="img-lightbox-img" src="" alt="{{ _('Enlarged question image') }}">
+    <div id="imgView" class="img-lightbox-view">
+        <img id="modalImg" class="img-lightbox-img" src="" alt="{{ _('Enlarged question image') }}" draggable="false">
+    </div>
 </div>

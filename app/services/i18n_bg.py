@@ -134,7 +134,6 @@ BG = {
     'How should we address you?': 'Как да се обръщаме към теб?',
     'How should we show your review?': 'Как да покажем отзива ти?',
     'ID': 'ID',
-    'IMAGE (drag to move, click image to close)': 'СНИМКА (дръпни за преместване, натисни върху нея за затваряне)',
     'Image (optional)': 'Снимка (по желание)',
     'Image Size': 'Размер на снимките',
     'Ink': 'Мастило',
