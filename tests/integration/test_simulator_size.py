@@ -90,7 +90,7 @@ def test_simulator_header_counter_answered_classic_position_bg():
     js = (root / 'app/static/js/simulator.js').read_text()
     html = (root / 'app/templates/user/simulator.html').read_text()
     assert "`${Object.keys(answers).length} / ${totalQuestions}`" in js
-    assert "getElementById('qText').textContent = q.question" in js and "getElementById('qNumber').textContent" in js   # the question itself is still drawn
+    assert "getElementById('qText').textContent = shownText(q.question)" in js and "getElementById('qNumber').textContent" in js   # the question itself is still drawn
     assert "{{ _('Answered') }}" in html and "{{ _('Question') }}" not in html.split('id="questionCounter"')[0][-200:]
     assert html.count('id="questionCounter"') == 1 and '>0 / {{ questions|length }}<' in html
     assert "allAnswered = Object.keys(answers).length >= answerableTotal" in js          # END EXAM rule untouched
