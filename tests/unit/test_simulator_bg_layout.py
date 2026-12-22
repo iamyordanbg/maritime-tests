@@ -83,3 +83,11 @@ def test_answer_pictures_magnifier_two_by_two_and_bigger_letters():
 def test_enlarge_image_text_is_translated():
     from app.services.i18n_bg_js import BG_JS
     assert BG_JS['Enlarge image']
+
+
+def test_settings_panel_fits_the_visible_screen_and_locks_the_page_behind():
+    assert 'window.innerHeight - (r.bottom + 8) - 12' in PREFS                # as tall as the visible screen (not 100vh)
+    assert "classList.add('prefs-open')" in PREFS and "classList.remove('prefs-open')" in PREFS
+    assert 'html.prefs-open #simMain { overflow: hidden !important;' in THEME
+    assert '.prefs-panel { overscroll-behavior: contain;' in THEME
+    assert 'closePrefsPanel()' in MENU_JS

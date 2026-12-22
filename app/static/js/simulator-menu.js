@@ -6,8 +6,7 @@ function toggleSimMenu() {
     var btn = document.getElementById('simMenuBtn');
     if (!menu || !btn) return;
     if (menu.style.display === 'block') { closeSimMenu(); return; }
-    var panel = document.getElementById('prefsPanel');
-    if (panel) panel.style.display = 'none';
+    if (typeof closePrefsPanel === 'function') closePrefsPanel();
     var r = btn.getBoundingClientRect();
     menu.style.position = 'fixed';
     menu.style.top = (r.bottom + 8) + 'px';

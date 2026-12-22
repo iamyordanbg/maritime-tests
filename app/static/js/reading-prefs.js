@@ -26,10 +26,15 @@
 // напълно безобидни no-op правила - затова е безопасно да се генерират
 // и двата пattern-а винаги, вместо да се "гадае" в кой режим сме.
 
+function closePrefsPanel() {
+    const p = document.getElementById('prefsPanel');
+    if (p) p.style.display = 'none';
+    document.documentElement.classList.remove('prefs-open');
+}
 function togglePrefsPanel(btnId) {
     const p = document.getElementById('prefsPanel');
     const wasOpen = p.style.display === 'block';
-    if (wasOpen) { p.style.display = 'none'; return; }
+    if (wasOpen) { closePrefsPanel(); return; }
     // Панелът е единствен, споделен елемент - позиционираме го спрямо
     // РЕАЛНО кликнатия бутон (различни страници/екрани може да имат
     // повече от един бутон, отварящ същия панел - напр. симулаторовия
@@ -41,17 +46,24 @@ function togglePrefsPanel(btnId) {
     p.style.top = (r.bottom + 8) + 'px';
     p.style.right = (window.innerWidth - r.right) + 'px';
     p.style.left = 'auto';
+    // The panel is as tall as the VISIBLE screen allows (innerHeight, not 100vh: on phones 100vh is taller than what is on the screen),
+    // and scrolls inside, so its last items can always be reached.
+    p.style.maxHeight = Math.max(160, window.innerHeight - (r.bottom + 8) - 12) + 'px';
     p.style.display = 'block';
+    // While it is open the page behind does not scroll (css: html.prefs-open, reading-theme.css)
+    document.documentElement.classList.add('prefs-open');
 }
 document.addEventListener('click', function(e) {
     const panel = document.getElementById('prefsPanel');
     if (!panel || panel.style.display !== 'block') return;
     const btn1 = document.getElementById('prefsBtn');
     const btn2 = document.getElementById('frPrefsBtn');
+    const btn3 = document.getElementById('simMenuBtn');
     const onBtn = (btn1 && (e.target === btn1 || btn1.contains(e.target)))
-               || (btn2 && (e.target === btn2 || btn2.contains(e.target)));
+               || (btn2 && (e.target === btn2 || btn2.contains(e.target)))
+               || (btn3 && (e.target === btn3 || btn3.contains(e.target)));
     if (!panel.contains(e.target) && !onBtn) {
-        panel.style.display = 'none';
+        closePrefsPanel();
     }
 });
 
