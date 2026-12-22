@@ -227,7 +227,8 @@ function renderQuestion(idx, keepScroll) {
     });
 
     // Бутони
-    document.getElementById('btnBack').style.visibility = idx === 0 ? 'hidden' : 'visible';
+    // on the first question Back is hidden only when every question is answered (otherwise it walks back round to the last unanswered one)
+    document.getElementById('btnBack').style.visibility = (idx === 0 && everyQuestionAnswered()) ? 'hidden' : 'visible';
 
     // Continue/Back остават ВИНАГИ видими - дори на последния въпрос,
     // клиентът може да иска да се върне назад и да прегледа отговорите си.
@@ -291,13 +292,30 @@ function selectAnswer(qId, oIdx) {
 // ============================================================
 // НАВИГАЦИЯ
 // ============================================================
+// While some questions are still unanswered the arrows only walk through THOSE questions (next / previous unanswered, wrapping round the ends);
+// when every question is answered they move one by one, so the answers can be checked.
+function unansweredIdx(from, step) {
+    for (let k = 1; k < totalQuestions; k++) {
+        const i = ((from + step * k) % totalQuestions + totalQuestions) % totalQuestions;
+        if (answers[questions[i].id] === undefined) return i;
+    }
+    return -1;
+}
+function everyQuestionAnswered() { return Object.keys(answers).length >= totalQuestions; }
+
 function nextQuestion() {
-    if (currentIdx < totalQuestions - 1) renderQuestion(currentIdx + 1);
-    else if (adVisible()) renderQuestion(currentIdx, true);          // last question: the card closes, the question is back
+    let i = -1;
+    if (everyQuestionAnswered()) { if (currentIdx < totalQuestions - 1) i = currentIdx + 1; }
+    else i = unansweredIdx(currentIdx, 1);
+    if (i !== -1) renderQuestion(i);
+    else if (adVisible()) renderQuestion(currentIdx, true);          // nowhere to go: the card closes, the question is back
 }
 function prevQuestion() {
-    if (adVisible()) renderQuestion(currentIdx, true);               // Back from the card: the question that was just answered
-    else if (currentIdx > 0) renderQuestion(currentIdx - 1);
+    if (adVisible()) { renderQuestion(currentIdx, true); return; }   // Back from the card: the question that was just answered
+    let i = -1;
+    if (everyQuestionAnswered()) { if (currentIdx > 0) i = currentIdx - 1; }
+    else i = unansweredIdx(currentIdx, -1);
+    if (i !== -1) renderQuestion(i);
 }
 
 // ============================================================
