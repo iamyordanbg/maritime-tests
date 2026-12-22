@@ -1,4 +1,5 @@
 // Simulator header menu (BG tests, templates/user/simulator.html): test name, Settings, Exit.
+// Also the "finish the test?" popup that the green counter opens when every question is answered (phones).
 // "Settings" opens the shared Reading settings panel (#prefsPanel, reading-prefs.js) right under the menu button.
 
 function toggleSimMenu() {
@@ -40,3 +41,28 @@ document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeSimMenu();
 });
 window.addEventListener('resize', closeSimMenu);
+
+
+// ---- finish confirmation (the counter is only a button while all questions are answered: .is-ready, simulator.js) ----
+function onCounterTap() {
+    var box = document.querySelector('.sim-hdr-counter');
+    if (!box || !box.classList.contains('is-ready')) return;
+    var modal = document.getElementById('finishConfirmModal');
+    if (modal) modal.style.display = 'block';
+}
+
+function closeFinishConfirm() {
+    var modal = document.getElementById('finishConfirmModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function confirmFinish() {
+    closeFinishConfirm();
+    finishExam();
+}
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeFinishConfirm();
+    var box = document.querySelector('.sim-hdr-counter');
+    if ((e.key === 'Enter' || e.key === ' ') && box && box === document.activeElement) { e.preventDefault(); onCounterTap(); }
+});

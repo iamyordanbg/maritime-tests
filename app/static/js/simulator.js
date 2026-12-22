@@ -153,9 +153,16 @@ function renderQuestion(idx, keepScroll) {
     // важно за Mix/Simulator, където въпросите се подават разбъркано.
     document.getElementById('qNumber').textContent = isBgSim() ? `#${q.id}` : `#${q.id}.`;
     document.getElementById('qText').textContent = q.question;
+    document.getElementById('qText').lang = textLang(q.question);
     // Брояч в хедъра (questionCounter): колко въпроса са ОТГОВОРЕНИ от колко (както "Answered" в Test/Mix/Mistakes),
     // не на кой по ред въпрос си в момента. END EXAM не се променя.
-    document.getElementById('questionCounter').textContent = `${Object.keys(answers).length} / ${totalQuestions}`;
+    // BG phones: once every question is answered the counter becomes the green Finish button (css/simulator-bg.css, js/simulator-menu.js)
+    const counterReady = isBgSim() && Object.keys(answers).length >= totalQuestions;
+    document.getElementById('questionCounter').textContent = `${Object.keys(answers).length} / ${totalQuestions}` + (counterReady ? ' ✓' : '');
+    const counterBox = document.querySelector('.sim-hdr-counter');
+    counterBox.classList.toggle('is-ready', counterReady);
+    if (counterReady) { counterBox.setAttribute('role', 'button'); counterBox.setAttribute('tabindex', '0'); }
+    else { counterBox.removeAttribute('role'); counterBox.removeAttribute('tabindex'); }
 
     // Progress бар
     const pct = ((idx) / totalQuestions) * 100;
@@ -215,6 +222,7 @@ function renderQuestion(idx, keepScroll) {
             </span>
             ${optionBodyHtml(opt.text, opt)}
         `;
+        btn.lastElementChild.lang = textLang(opt.text);
         container.appendChild(btn);
     });
 
@@ -257,6 +265,11 @@ function renderQuestion(idx, keepScroll) {
 // ============================================================
 // ИЗБОР НА OFГОВОР
 // ============================================================
+// Language of a question / answer text, for the browser's hyphenation (css/simulator-bg.css, phones): Cyrillic = Bulgarian, otherwise English.
+function textLang(text) {
+    return /[\u0400-\u04FF]/.test(text || '') ? 'bg' : 'en';
+}
+
 function selectAnswer(qId, oIdx) {
     if (isDemo && !demoAllowsAnswer(qId)) return;          // demo-limit.js: лимит на демото
     const answeredBefore = Object.keys(answers).length;

@@ -99,6 +99,7 @@ BG = {
     'Email address': 'Имейл адрес',
     'End Exam': 'Край на изпита',
     'Finish': 'Край',
+    'Do you want to finish the test?': 'Искате ли да приключите теста?',
     'Enlarge image': 'Увеличи снимката',
     'Menu': 'Меню',
     'Engine': 'Машина',

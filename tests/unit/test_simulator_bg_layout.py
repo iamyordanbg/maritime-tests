@@ -41,11 +41,37 @@ def test_bg_menu_has_test_name_settings_exit_and_uses_shared_panel():
     assert HTML.count("layouts/_reading_prefs_panel.html") == 1                      # one panel, not a second copy
 
 
-def test_bg_phone_footer_back_finish_continue_without_dots():
-    assert 'order: 2' in CSS and 'order: 3' in CSS                                  # Back | Finish | Continue
-    assert '#navRow > div:nth-child(2) { display: none; }' in CSS                    # dots hidden on phones
-    assert 'height: 46px' in CSS and 'height: 36px' in CSS                           # big Back/Continue, small Finish
-    assert 'is-ready' in JS and 'is-ready' in CSS
+def test_bg_phone_footer_only_two_big_arrow_buttons_and_no_finish_button():
+    phone = CSS.split('@media (max-width: 767px)')[1]
+    assert '#navRow > div:nth-child(2) { display: none; }' in phone                  # dots hidden on phones
+    assert 'height: 68px' in phone and 'font-size: 0' in phone                      # big Back/Continue, arrows only
+    assert '#finishWrap { display: none !important; }' in phone                     # Finish is the green counter
+    assert 'fin-short' not in phone.split('#finishWrap')[1]
+
+
+def test_bg_phone_header_timer_left_counter_middle_ready_state_and_confirm_popup():
+    phone = CSS.split('@media (max-width: 767px)')[1]
+    assert '.sim-hdr-timer { order: 1;' in phone and 'left: 50%' in phone and 'translate(-50%, -50%)' in phone
+    assert '.sim-hdr-counter.is-ready' in phone and 'border-radius: 999px' in phone
+    assert "counterReady = isBgSim() && Object.keys(answers).length >= totalQuestions" in JS
+    assert "' ✓'" in JS and "classList.toggle('is-ready', counterReady)" in JS
+    assert 'data-on-click=\'[["onCounterTap"]]\'' in HTML
+    pop = HTML.split('id="finishConfirmModal"')[1].split('{% endif %}')[0]
+    assert 'auth-overlay' in HTML and 'auth-panel narrow center' in pop and 'dn-icon' in pop           # the one shared popup design
+    assert "{{ _('Do you want to finish the test?') }}" in pop and '[["confirmFinish"]]' in pop and '[["closeFinishConfirm"]]' in pop
+    assert 'function onCounterTap' in MENU_JS and 'finishExam()' in MENU_JS and "classList.contains('is-ready')" in MENU_JS
+    assert "'Do you want to finish the test?': 'Искате ли да приключите теста?'" in (ROOT / 'app/services/i18n_bg.py').read_text()
+
+
+def test_bg_phone_cards_text_fills_to_the_edge_with_hyphens_and_equal_spacing():
+    phone = CSS.split('@media (max-width: 767px)')[1]
+    assert '#answersContainer > button { padding: 6px; gap: 6px; }' in phone
+    assert '.opt-letter { width: 18px !important;' in phone
+    assert 'text-align: justify; hyphens: auto; hyphenate-limit-chars: 5 2 2;' in phone
+    assert '#simMain { padding: 2px; }' in phone and '#qBox { padding: 4px;' in phone
+    assert "function textLang" in JS and "u0400-\\u04FF" in JS and "lang = textLang(q.question)" in JS   # hyphenation dictionary follows the text language
+    # nothing of this reaches tablets, laptops and desktops
+    assert 'hyphens' not in _outside_phone_block(CSS)
 
 
 def test_bg_menu_button_follows_the_four_themes():
