@@ -47,11 +47,8 @@
 #mainContent.nd[data-theme="light"] .rr-mark-ok, #mainContent.nd[data-theme="white"] .rr-mark-ok, #mainContent.nd[data-theme="ink"] .rr-mark-ok { color: #059669; }
 #mainContent.nd[data-theme="light"] .rr-mark-bad, #mainContent.nd[data-theme="white"] .rr-mark-bad, #mainContent.nd[data-theme="ink"] .rr-mark-bad { color: #e11d48; }
 
-/* ---- phones: the reading-settings sizes are scaled down like in the simulator, so a question and its answers fit the screen ---- */
-@media (max-width: 767px) {
-  #mainContent.nd { --q-font-scale: 0.78; --a-font-scale: 0.72; }
-  /* answer cards (Light and Ink themes) like in the simulator: white with an even soft bluish shadow above and below.
-     The chosen / correct / wrong rows keep their tint (strength from the highlight slider), only the shadow is the same. */
+/* answer cards, ALL screen sizes (Light and Ink themes) like in the simulator: white with an even soft bluish shadow above and below.
+   The chosen / correct / wrong rows keep their tint (strength from the highlight slider), only the shadow is the same. */
   #mainContent.nd[data-theme="white"] .opt-label, #mainContent.nd[data-theme="light"] .opt-label {
     border-radius: 14px; border-color: transparent;
     box-shadow: 0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22), 0 0 0 1px rgba(30, 41, 90, 0.05); }
@@ -59,6 +56,10 @@
   #mainContent.nd[data-theme="light"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) { background: #ffffff !important; }
   #mainContent.nd[data-theme="white"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) .rr-letter,
   #mainContent.nd[data-theme="light"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) .rr-letter { color: #3b4a8a; }
+
+/* ---- phones: the reading-settings sizes are scaled down like in the simulator, so a question and its answers fit the screen ---- */
+@media (max-width: 767px) {
+  #mainContent.nd { --q-font-scale: 0.78; --a-font-scale: 0.72; }
   #mainContent.nd[data-theme="white"] .rr-answers > * + *, #mainContent.nd[data-theme="light"] .rr-answers > * + * { margin-top: 10px !important; }
   #mainContent.nd[data-theme="white"] .rr-answers, #mainContent.nd[data-theme="light"] .rr-answers { padding-top: 4px; }
 }
@@ -72,4 +73,6 @@
   #mainContent.nd [id^="qbox_"] > p { padding: 0 8px; font-size: 17px; }
   #mainContent.nd .opt-label { padding: 10px 12px; gap: 12px; }
   #mainContent.nd .opt-label .rr-letter { width: 22px; font-size: 18px; }
+  #mainContent.nd[data-theme="white"] .rr-answers > * + *, #mainContent.nd[data-theme="light"] .rr-answers > * + * { margin-top: 12px !important; }
+  #mainContent.nd[data-theme="white"] .rr-answers, #mainContent.nd[data-theme="light"] .rr-answers { padding-top: 4px; }
 }
