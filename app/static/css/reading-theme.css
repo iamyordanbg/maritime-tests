@@ -320,3 +320,9 @@ html.prefs-open #simMain { overflow: hidden !important; overscroll-behavior: non
 .prefs-acc[open] > summary { border-bottom:1px solid var(--pp-border); }
 .prefs-acc-body { padding:12px 12px 2px; }
 .prefs-acc-body .prefs-theme-grid:last-child { margin-bottom:12px; }
+
+/* The big action buttons of the test / simulator pages never get the browser's black focus frame after a click or a key (Back / Check / Continue, End Exam, header buttons). */
+#singleNav button, #btnBack, #btnNext, #btnFinishReview, #finishExamBtn, #frMistakeBtn, #submitBtn, #submitBtnBottom, #prefsBtn, #simMenuBtn, #frPrefsBtn { -webkit-tap-highlight-color: transparent; }
+#singleNav button:focus, #singleNav button:focus-visible, #btnBack:focus, #btnBack:focus-visible, #btnNext:focus, #btnNext:focus-visible, #btnFinishReview:focus, #btnFinishReview:focus-visible,
+#finishExamBtn:focus, #finishExamBtn:focus-visible, #frMistakeBtn:focus, #frMistakeBtn:focus-visible, #submitBtn:focus, #submitBtn:focus-visible, #submitBtnBottom:focus, #submitBtnBottom:focus-visible,
+#prefsBtn:focus, #prefsBtn:focus-visible, #simMenuBtn:focus, #simMenuBtn:focus-visible, #frPrefsBtn:focus, #frPrefsBtn:focus-visible { outline: none; box-shadow: none; }
