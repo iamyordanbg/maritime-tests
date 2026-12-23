@@ -474,29 +474,30 @@ async function finishExam() {
         const icon = document.getElementById('resultIcon');
         const title = document.getElementById('resultTitle');
         if (examPassed) {
-            icon.className = 'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto bg-emerald-500/20 border border-emerald-500/30';
-            icon.innerHTML = '<i class="fa-solid fa-trophy text-emerald-400"></i>';
+            icon.className = 'dn-icon pass';
+            icon.textContent = '\u2713';
             title.textContent = t('PASSED');
-            title.className = 'text-xl font-black text-emerald-400';
+            title.className = 'rs-title rs-pass';
         } else {
-            icon.className = 'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto bg-red-500/20 border border-red-500/30';
-            icon.innerHTML = '<i class="fa-solid fa-anchor text-red-400"></i>';
+            icon.className = 'dn-icon fail';
+            icon.textContent = '\u2715';
             title.textContent = t('FAILED');
-            title.className = 'text-xl font-black text-red-400';
+            title.className = 'rs-title rs-fail';
         }
 
-        document.getElementById('resultScore').innerHTML =
-            `<span class="${examPassed ? 'text-emerald-400' : 'text-red-400'}">${data.percent}%</span>`;
+        const scoreEl = document.getElementById('resultScore');
+        scoreEl.textContent = `${data.percent}%`;
+        scoreEl.className = 'rs-score ' + (examPassed ? 'rs-pass' : 'rs-fail');
 
         document.getElementById('resultStats').innerHTML = `
-            <p>${t('Answered:')} <b class="text-white">${answered}</b> ${t('of')} <b class="text-white">${answerableTotal}</b></p>
-            <p>
-                <span class="text-emerald-400 font-bold">✓ ${t('Correct:')} ${data.score}</span> &nbsp;|&nbsp;
-                <span class="text-red-400 font-bold">✗ ${t('Wrong:')} ${wrong}</span> &nbsp;|&nbsp;
-                <span class="text-slate-500">${t('Skipped:')} ${skipped}</span>
-            </p>
-            <p class="text-slate-500">${t('Time:')} ${String(mUsed).padStart(2,'0')}:${String(sUsed).padStart(2,'0')} ${t('minutes')}</p>
-            <p class="text-[10px] text-slate-600 mt-1">${t('Minimum 90% to pass')}</p>
+            <div>${t('Answered:')} <b>${answered}</b> ${t('of')} <b>${answerableTotal}</b></div>
+            <div>
+                <span class="rs-pass">\u2713 ${t('Correct:')} ${data.score}</span> &nbsp;|&nbsp;
+                <span class="rs-fail">\u2717 ${t('Wrong:')} ${wrong}</span> &nbsp;|&nbsp;
+                <span class="rs-muted">${t('Skipped:')} ${skipped}</span>
+            </div>
+            <div class="rs-muted">${t('Time:')} ${String(mUsed).padStart(2,'0')}:${String(sUsed).padStart(2,'0')} ${t('minutes')}</div>
+            <div class="rs-small">${t('Minimum 90% to pass')}</div>
         `;
 
         document.getElementById('resultModal').classList.remove('hidden');

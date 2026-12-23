@@ -149,6 +149,7 @@ function onAnswer(radio) {
     updateProgress();
     highlightSelected(qId, oIdx);
     if (revealOn()) revealQuestion(qId);
+    if (isSingle()) updateSingleNav();
     if (isDemo) demoAfterAnswer();
 }
 
@@ -200,6 +201,28 @@ function isSingle() {
     return !!(window._testPrefs && window._testPrefs.test_layout === 'single');
 }
 
+function everyQuestionAnswered() { return Object.keys(answers).length >= totalQuestions; }
+
+// Like the simulator: while some questions are still unanswered the arrows walk only through THOSE questions (next / previous unanswered,
+// wrapping round the ends); when every question is answered they move one by one, so the answers can be checked.
+function unansweredIdx(from, step) {
+    for (let k = 1; k < totalQuestions; k++) {
+        const i = ((from + step * k) % totalQuestions + totalQuestions) % totalQuestions;
+        if (answers[allQuestions[i].id] === undefined) return i;
+    }
+    return -1;
+}
+
+function updateSingleNav() {
+    const all = everyQuestionAnswered();
+    const pos = document.getElementById('singlePos');
+    if (pos) { pos.textContent = `${singleIdx + 1} / ${totalQuestions}`; pos.style.display = all ? 'none' : ''; }
+    const fin = document.getElementById('singleFinish');
+    if (fin) fin.style.display = all ? 'flex' : 'none';       // Check sits between the arrows once every question is answered
+    const back = document.getElementById('singleBack');
+    if (back) back.style.visibility = (singleIdx === 0 && all) ? 'hidden' : 'visible';
+}
+
 function showSingle(i) {
     i = Math.max(0, Math.min(i, totalQuestions - 1));
     renderUpTo(i);
@@ -211,17 +234,22 @@ function showSingle(i) {
         const prev = box.previousElementSibling;
         if (prev && prev.classList.contains('ad-slot')) prev.classList.add('q-active');     // the ad slot of every 10th question goes with it
     }
-    const pos = document.getElementById('singlePos');
-    if (pos) pos.textContent = `${i + 1} / ${totalQuestions}`;
-    const back = document.getElementById('singleBack');
-    const next = document.getElementById('singleNext');
-    if (back) back.style.visibility = i === 0 ? 'hidden' : 'visible';
-    if (next) next.style.visibility = i >= totalQuestions - 1 ? 'hidden' : 'visible';
+    updateSingleNav();
     window.scrollTo(0, 0);
 }
 
-function singlePrev() { showSingle(singleIdx - 1); }
-function singleNext() { showSingle(singleIdx + 1); }
+function singleNext() {
+    let i = -1;
+    if (everyQuestionAnswered()) { if (singleIdx < totalQuestions - 1) i = singleIdx + 1; }
+    else i = unansweredIdx(singleIdx, 1);
+    if (i !== -1) showSingle(i);
+}
+function singlePrev() {
+    let i = -1;
+    if (everyQuestionAnswered()) { if (singleIdx > 0) i = singleIdx - 1; }
+    else i = unansweredIdx(singleIdx, -1);
+    if (i !== -1) showSingle(i);
+}
 
 function applyLayout() {
     const main = document.getElementById('mainContent');
@@ -301,8 +329,9 @@ function handleTestKeydown(e) {
         (ae.tagName === 'INPUT' && ae.type !== 'radio' && ae.type !== 'checkbox'));
     if (isTypingContext) return;
     if (isSingle()) {
-        if (e.code === 'Space' || e.code === 'KeyS' || e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); singleNext(); }
-        else if (e.code === 'KeyW' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); singlePrev(); }
+        // the simulator keys: A / left arrow = Back, D / right arrow = Continue (physical keys, so they work with a Bulgarian keyboard too)
+        if (e.code === 'KeyD' || e.code === 'ArrowRight' || e.code === 'Space' || e.code === 'KeyS' || e.code === 'ArrowDown') { e.preventDefault(); singleNext(); }
+        else if (e.code === 'KeyA' || e.code === 'ArrowLeft' || e.code === 'KeyW' || e.code === 'ArrowUp') { e.preventDefault(); singlePrev(); }
         return;
     }
     if (e.code === 'Space') {
@@ -479,29 +508,29 @@ async function submitTest() {
         const title = document.getElementById('resultTitle');
 
         if (data.passed) {
-            icon.className = 'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto bg-emerald-500/20 border border-emerald-500/30';
-            icon.innerHTML = '<i class="fa-solid fa-trophy text-emerald-400"></i>';
+            icon.className = 'dn-icon pass';
+            icon.textContent = '\u2713';
             title.textContent = t('PASSED');
-            title.className = 'text-xl font-black text-emerald-400';
+            title.className = 'rs-title rs-pass';
         } else {
-            icon.className = 'w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto bg-red-500/20 border border-red-500/30';
-            icon.innerHTML = '<i class="fa-solid fa-xmark text-red-400"></i>';
+            icon.className = 'dn-icon fail';
+            icon.textContent = '\u2715';
             title.textContent = t('FAILED');
-            title.className = 'text-xl font-black text-red-400';
+            title.className = 'rs-title rs-fail';
         }
 
-        document.getElementById('resultScore').innerHTML =
-            `<span class="${data.passed ? 'text-emerald-400' : 'text-red-400'}">${data.percent}%</span>`;
+        const scoreEl = document.getElementById('resultScore');
+        scoreEl.textContent = `${data.percent}%`;
+        scoreEl.className = 'rs-score ' + (data.passed ? 'rs-pass' : 'rs-fail');
 
         document.getElementById('resultStats').innerHTML = `
-            <p>${t('Answered:')} <b class="text-white">${answered}</b> ${t('of')} <b class="text-white">${totalQuestions}</b></p>
-            <p><span class="text-emerald-400 font-bold">✓ ${t('Correct:')} ${data.score}</span>
+            <div>${t('Answered:')} <b>${answered}</b> ${t('of')} <b>${totalQuestions}</b></div>
+            <div><span class="rs-pass">\u2713 ${t('Correct:')} ${data.score}</span>
                &nbsp;|&nbsp;
-               <span class="text-red-400 font-bold">✗ ${t('Wrong:')} ${wrong}</span>
+               <span class="rs-fail">\u2717 ${t('Wrong:')} ${wrong}</span>
                &nbsp;|&nbsp;
-               <span class="text-slate-500">${t('Skipped:')} ${skipped}</span>
-            </p>
-            <p class="text-[10px] text-slate-600 mt-1">${t('Minimum 90% to pass')}</p>
+               <span class="rs-muted">${t('Skipped:')} ${skipped}</span></div>
+            <div class="rs-small">${t('Minimum 90% to pass')}</div>
         `;
 
         document.getElementById('resultModal').classList.remove('hidden');

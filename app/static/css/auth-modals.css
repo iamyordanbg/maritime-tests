@@ -284,3 +284,27 @@
     .auth-forgot-link, .auth-footer-link, .auth-back-link { display: inline-block; padding: 10px 8px; margin: -10px -8px; }
     .legal-close-btn { min-width: 40px; min-height: 40px; }
 }
+
+
+/* Result popup of the tests and the simulator (#resultModal): the shared popup (.auth-overlay + .auth-panel narrow center + .dn-icon)
+   with a LIGHT overlay (the page behind stays readable, no blur). Filled by js/test.js and js/simulator.js. */
+.auth-overlay.soft { background: rgba(15, 23, 42, 0.22); backdrop-filter: none; }
+#resultModal.auth-overlay { display: block; }
+#resultModal.auth-overlay.hidden { display: none; }
+#resultModal .auth-panel { padding: 30px 24px; }
+.dn-icon.pass { background: #ecfdf5; color: #059669; border-color: #6ee7b7; }
+.dn-icon.fail { background: #fff1f2; color: #e11d48; border-color: #fda4af; }
+.rs-title { font-size: 18px; font-weight: 800; letter-spacing: 0.02em; }
+.rs-score { font-size: 44px; font-weight: 800; line-height: 1.1; margin: 6px 0 10px; }
+.rs-stats { font-size: 13px; line-height: 1.8; color: #52525b; }
+.rs-stats b { color: #0a0a0a; }
+.rs-small { font-size: 11px; color: #a1a1aa; }
+.rs-pass { color: #059669; }
+.rs-fail { color: #e11d48; }
+.rs-muted { color: #71717a; }
+.rs-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+.rs-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 20px; border-radius: 12px; background: #f1f1f3; color: #0a0a0a;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; transition: background 0.2s; }
+.rs-btn:hover { background: #e4e4e7; }
+.rs-btn.primary { background: #3b4a8a; color: #ffffff; }
+.rs-btn.primary:hover { background: #2f3c73; }

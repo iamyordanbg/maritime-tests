@@ -145,6 +145,7 @@
     <nav id="singleNav" aria-label="{{ _('Question') }}">
         <button data-on-click='[["singlePrev"]]' id="singleBack" type="button"><i class="fa-solid fa-arrow-left"></i> {{ _('Back') }}</button>
         <span id="singlePos"></span>
+        <button data-on-click='[["submitTest"]]' id="singleFinish" type="button" style="display:none"><i class="fa-solid fa-check-circle"></i> {{ _('Check') }}</button>
         <button data-on-click='[["singleNext"]]' id="singleNext" type="button">{{ _('Continue') }} <i class="fa-solid fa-arrow-right"></i></button>
     </nav>
 </div>
@@ -152,21 +153,15 @@
 </div>
 
 <!-- RESULT MODAL -->
-<div id="resultModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
-    <div class="bg-[#1C2541] border border-slate-700/60 w-[440px] rounded-2xl p-7 shadow-2xl text-center space-y-4">
-        <div id="resultIcon" class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto"></div>
-        <h2 id="resultTitle" class="text-lg font-black"></h2>
-        <p id="resultScore" class="text-3xl font-black"></p>
-        <div id="resultStats" class="text-[12px] text-slate-400 space-y-1"></div>
-        <div class="flex gap-2 justify-center pt-2">
-            <a href="{{ url_for('dashboard.user_dashboard') }}"
-                class="bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-2 px-4 rounded-lg text-[11px] uppercase tracking-wider transition">
-                <i class="fa-solid fa-arrow-left mr-1"></i> {{ _('Back') }}
-            </a>
-            <a href="#" id="viewMistakesBtn"
-                class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-4 rounded-lg text-[11px] uppercase tracking-wider transition">
-                <i class="fa-solid fa-eye mr-1"></i> {{ _('View Mistakes') }}
-            </a>
+<div id="resultModal" class="auth-overlay soft hidden">
+    <div class="auth-panel narrow center">
+        <div id="resultIcon" class="dn-icon"></div>
+        <h2 id="resultTitle" class="rs-title"></h2>
+        <p id="resultScore" class="rs-score"></p>
+        <div id="resultStats" class="rs-stats"></div>
+        <div class="rs-actions">
+            <a href="{{ url_for('dashboard.user_dashboard') }}" class="rs-btn">&larr; {{ _('Back') }}</a>
+            <a href="#" id="viewMistakesBtn" class="rs-btn primary">{{ _('View Mistakes') }}</a>
         </div>
     </div>
 </div>
