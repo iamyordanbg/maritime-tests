@@ -89,6 +89,11 @@
     <button class="btn-hero btn-hero-out" data-on-click='[["closeMobileMenu"],["openLoginModal"]]'>Login</button>
 {% endif %}
   </div>
+  {# language: the last row of the phone menu (on phones the header has no picker); the choice is remembered in the cookie like the header picker #}
+  <div class="mobile-menu-lang" role="group" aria-label="{{ 'Език' if lang == 'bg' else 'Language' }}">
+    <a href="/" hreflang="bg" lang="bg" data-lang="bg" title="Български" aria-label="Български" class="{{ 'on' if lang == 'bg' }}" data-on-click='[["chooseLandingLang","$this"]]'>BG</a>
+    <a href="/en" hreflang="en" lang="en" data-lang="en" title="English" aria-label="English" class="{{ 'on' if lang == 'en' }}" data-on-click='[["chooseLandingLang","$this"]]'>EN</a>
+  </div>
 </div>
 
 

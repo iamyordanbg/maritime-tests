@@ -383,3 +383,15 @@ def test_english_landing_is_optimised_for_bulgarian_maritime_administration_exam
     alts = [_html.unescape(a) for a in alts]
     assert len(alts) >= 6 and all(len(a) <= 125 for a in alts), [len(a) for a in alts]
     assert any('exam' in a.lower() for a in alts)
+
+
+def test_language_is_also_the_last_row_of_the_phone_menu_and_hidden_in_the_header_on_phones(client):
+    for url, cur in (('/', 'bg'), ('/en', 'en')):
+        html = client.get(url).get_data(as_text=True)
+        menu = html.split('id="mobileMenu"')[1].split('</header>')[0].split('<section class="hero">')[0]
+        row = menu.split('class="mobile-menu-lang"')[1]
+        assert 'data-lang="bg"' in row and 'data-lang="en"' in row
+        assert menu.index('mobile-menu-btns') < menu.index('mobile-menu-lang')            # under the buttons, i.e. the last row
+        assert f'class="on" data-on-click' in row and ' onclick=' not in row
+    css = (ROOT / 'app/static/css/landing.css').read_text()
+    assert '.topbar .lang-pick{display:none}' in css
