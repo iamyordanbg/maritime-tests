@@ -225,21 +225,15 @@
 </div>
 
 <!-- RESULT MODAL -->
-<div id="resultModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
-    <div class="bg-[#1C2541] border border-slate-700/60 w-[460px] rounded-2xl p-7 shadow-2xl text-center space-y-4">
-        <div id="resultIcon" class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto"></div>
-        <h2 id="resultTitle" class="text-xl font-black"></h2>
-        <p id="resultScore" class="text-4xl font-black"></p>
-        <div id="resultStats" class="text-[12px] text-slate-400 space-y-1.5"></div>
-        <div class="flex gap-2 justify-center pt-2" id="resultActions">
-            <a href="{{ url_for('dashboard.user_dashboard') }}"
-                class="bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-2.5 px-5 rounded-xl text-[11px] uppercase tracking-wider transition">
-                <i class="fa-solid fa-arrow-left mr-1"></i> {{ _('Back') }}
-            </a>
-            <a href="#" id="simViewResultBtn"
-                class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 px-5 rounded-xl text-[11px] uppercase tracking-wider transition">
-                <i class="fa-solid fa-eye mr-1"></i> {{ _('Review') }}
-            </a>
+<div id="resultModal" class="auth-overlay soft hidden">
+    <div class="auth-panel narrow center">
+        <div id="resultIcon" class="dn-icon"></div>
+        <h2 id="resultTitle" class="rs-title"></h2>
+        <p id="resultScore" class="rs-score"></p>
+        <div id="resultStats" class="rs-stats"></div>
+        <div class="rs-actions" id="resultActions">
+            <a href="{{ url_for('dashboard.user_dashboard') }}" class="rs-btn">&larr; {{ _('Back') }}</a>
+            <a href="#" id="simViewResultBtn" class="rs-btn primary">{{ _('Review') }}</a>
         </div>
     </div>
 </div>

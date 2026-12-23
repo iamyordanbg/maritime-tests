@@ -130,7 +130,7 @@ def test_phone_gap_between_question_cards_is_24px_on_solving_pages_16px_on_revie
 
 def test_answers_on_all_question_lists_are_white_cards_with_even_shadows_on_every_screen():
     css = (ROOT / 'app/static/css/list-new-design.css').read_text(encoding='utf-8')
-    shadow = '0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22)'
+    shadow = '0 -3px 8px -3px rgba(30, 41, 90, 0.12), 0 3px 8px -3px rgba(30, 41, 90, 0.12)'
     head = css.split('@media (max-width: 767px)')[0]
     assert shadow in head and '.opt-label:not(.is-correct):not(.is-wrong)' in head and 'background: #ffffff !important' in head   # all sizes
     assert 'margin-top: 10px !important' in css.split('@media (max-width: 767px)')[1].split('@media (min-width: 768px)')[0]

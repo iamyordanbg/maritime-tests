@@ -310,3 +310,19 @@ html.prefs-open #simMain { overflow: hidden !important; overscroll-behavior: non
 .prefs-select { width:100%; background:var(--pp-field); border:1px solid var(--pp-field-border); border-radius:8px; padding:7px 8px; color:var(--pp-text); font-size:12px; margin-bottom:8px; }
 .prefs-reset { width:100%; background:rgba(239,68,68,0.1); color:#dc2626; border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:8px 0; font-size:11px; font-weight:700; cursor:pointer; }
 [data-theme="dark"] .prefs-reset { color:#f87171; border-color:rgba(239,68,68,0.25); }
+
+/* Reading settings panel: collapsible sections (<details class="prefs-acc">) - the colours follow the .prefs-panel theme variables */
+.prefs-acc { border:1px solid var(--pp-border); border-radius:12px; margin-bottom:8px; overflow:hidden; }
+.prefs-acc > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 12px; min-height:40px; font-size:12px; font-weight:700; color:var(--pp-text); }
+.prefs-acc > summary::-webkit-details-marker { display:none; }
+.prefs-acc > summary::after { content:"\25BE"; color:var(--pp-label); font-size:12px; transition:transform .15s; }
+.prefs-acc[open] > summary::after { transform:rotate(180deg); }
+.prefs-acc[open] > summary { border-bottom:1px solid var(--pp-border); }
+.prefs-acc-body { padding:12px 12px 2px; }
+.prefs-acc-body .prefs-theme-grid:last-child { margin-bottom:12px; }
+
+/* The big action buttons of the test / simulator pages never get the browser's black focus frame after a click or a key (Back / Check / Continue, End Exam, header buttons). */
+#singleNav button, #btnBack, #btnNext, #btnFinishReview, #finishExamBtn, #frMistakeBtn, #submitBtn, #submitBtnBottom, #prefsBtn, #simMenuBtn, #frPrefsBtn { -webkit-tap-highlight-color: transparent; }
+#singleNav button:focus, #singleNav button:focus-visible, #btnBack:focus, #btnBack:focus-visible, #btnNext:focus, #btnNext:focus-visible, #btnFinishReview:focus, #btnFinishReview:focus-visible,
+#finishExamBtn:focus, #finishExamBtn:focus-visible, #frMistakeBtn:focus, #frMistakeBtn:focus-visible, #submitBtn:focus, #submitBtn:focus-visible, #submitBtnBottom:focus, #submitBtnBottom:focus-visible,
+#prefsBtn:focus, #prefsBtn:focus-visible, #simMenuBtn:focus, #simMenuBtn:focus-visible, #frPrefsBtn:focus, #frPrefsBtn:focus-visible { outline: none; box-shadow: none; }

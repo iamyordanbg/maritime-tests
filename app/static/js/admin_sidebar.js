@@ -3,7 +3,6 @@
 // News Center логиката е СПОДЕЛЕНА с user_sidebar - виж news_center.js, не се дублира тук.
 
 // ---------- Event wiring (заменя премахнатите onclick) ----------
-document.getElementById('adminSidebarToggleBtn')?.addEventListener('click', toggleAdminSidebar);
 document.getElementById('admin-support-link')?.addEventListener('click', function(e) {
     e.preventDefault();
     openSupportPopup();
@@ -41,11 +40,25 @@ document.getElementById('spReplyInput')?.addEventListener('keydown', function(e)
 document.getElementById('newsSearchInput')?.addEventListener('input', function() { filterNews(this.value); });
 document.getElementById('naImage')?.addEventListener('change', function() { previewNewsImage(this); });
 
+// Same behaviour as the user menu (js/user_sidebar.js): the lighthouse (mouse) or the chevron button (touch tablets) opens/closes it,
+// the page is pushed, the state is remembered in a cookie the server renders from. Phones use the drawer (js/admin-mobile-nav.js).
+const ADMIN_SIDEBAR_MOUSE = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 function toggleAdminSidebar() {
-    const collapsed = document.cookie.split(';').find(c => c.trim().startsWith('adminSidebarCollapsed='))?.split('=')[1]?.trim() === 'true';
-    const newVal = !collapsed;
-    document.cookie = 'adminSidebarCollapsed=' + newVal + ';path=/;max-age=31536000';
-    window.location.reload();
+    if (window.matchMedia('(max-width: 767px)').matches) { closeAdminNav(); return; }
+    const sidebar = document.getElementById('adminSidebar');
+    const collapsed = sidebar.getAttribute('data-collapsed') !== 'true';
+    sidebar.setAttribute('data-collapsed', collapsed);
+    document.cookie = 'adminSidebarCollapsed=' + collapsed + ';path=/;max-age=31536000';
+    const btn = document.getElementById('sidebarToggleBtn');
+    if (btn) btn.setAttribute('data-collapsed', collapsed);
+    const icon = document.getElementById('sidebarToggleIcon');
+    if (icon) icon.className = collapsed ? 'fa-solid fa-chevron-right' : 'fa-solid fa-chevron-left';
+}
+// First visit with a mouse (no saved state): the menu starts collapsed to the icons, like the user menu.
+if (ADMIN_SIDEBAR_MOUSE && !/(?:^|; )adminSidebarCollapsed=/.test(document.cookie)) {
+    document.getElementById('adminSidebar')?.setAttribute('data-collapsed', 'true');
+    document.cookie = 'adminSidebarCollapsed=true;path=/;max-age=31536000';
 }
 function toggleAdminMenu(e) {
     e.stopPropagation();

@@ -1,6 +1,30 @@
-{# Панел 'Reading settings' (theme/шрифтове/яркост) - споделен от test.html, result_review.html и all_mistakes_review.html.
+{# Панел 'Reading settings' (разгъваеми секции) - споделен от simulator.html, test.html, result_review.html и all_mistakes_review.html.
+   Секциите 'как се показват въпросите' и 'верен отговор' се показват само когато страницата зададе test_options (test.html - решаване, не симулатор).
    Логиката е в static/js/reading-prefs.js. #}
                 <div id="prefsPanel" class="prefs-panel" style="display:none">
+                    {% if test_options %}
+                    <details class="prefs-acc">
+                        <summary>{{ _('How the questions are shown') }}</summary>
+                        <div class="prefs-acc-body">
+                            <div class="prefs-theme-grid">
+                                <button data-on-click='[["setPref","test_layout","list"]]' data-pref-btn="test_layout" data-pref-val="list" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('List (all questions)') }}</button>
+                                <button data-on-click='[["setPref","test_layout","single"]]' data-pref-btn="test_layout" data-pref-val="single" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('One question at a time') }}</button>
+                            </div>
+                        </div>
+                    </details>
+                    <details class="prefs-acc">
+                        <summary>{{ _('Correct answer') }}</summary>
+                        <div class="prefs-acc-body">
+                            <div class="prefs-theme-grid">
+                                <button data-on-click='[["setPref","reveal_answers",true]]' data-pref-btn="reveal_answers" data-pref-val="true" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Show right after choosing') }}</button>
+                                <button data-on-click='[["setPref","reveal_answers",false]]' data-pref-btn="reveal_answers" data-pref-val="false" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Hide until the end') }}</button>
+                            </div>
+                        </div>
+                    </details>
+                    {% endif %}
+                    <details class="prefs-acc" open>
+                        <summary>{{ _('Font and sizes') }}</summary>
+                        <div class="prefs-acc-body">
                     <p class="prefs-label">{{ _('Question Font Size') }} <span id="qSizeVal">5</span>/10</p>
                     <input type="range" id="qSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","q_font_size","$value","qSizeVal"]]' class="prefs-range">
 
@@ -9,16 +33,6 @@
 
                     <p class="prefs-label">{{ _('Answer Highlight Intensity') }} <span id="hiVal">5</span>/10</p>
                     <input type="range" id="hiSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","highlight_intensity","$value","hiVal"]]' class="prefs-range">
-
-                    <p class="prefs-label m8">{{ _('Background') }}</p>
-                    <div class="prefs-theme-grid">
-                        <button data-on-click='[["setPref","theme","light"]]' data-pref-btn="theme" data-pref-val="light" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Ink') }}</button>
-                        <button data-on-click='[["setPref","theme","white"]]' data-pref-btn="theme" data-pref-val="white" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Light') }}</button>
-                    </div>
-
-                    <p class="prefs-label">{{ _('Background Brightness') }} <span id="brVal">5</span>/10</p>
-                    <input type="range" id="brSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","bg_brightness","$value","brVal"]]' class="prefs-range">
-
                     <p class="prefs-label">{{ _('Font Weight') }} <span id="fwVal">5</span>/10</p>
                     <input type="range" id="fwSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","font_weight","$value","fwVal"]]' class="prefs-range">
 
@@ -73,6 +87,19 @@
                         <option value="verdana">{{ _('Verdana') }}</option>
                         <option value="arial">{{ _('Arial') }}</option>
                     </select>
+                        </div>
+                    </details>
+                    <details class="prefs-acc">
+                        <summary>{{ _('Background') }}</summary>
+                        <div class="prefs-acc-body">
+                                        <div class="prefs-theme-grid">
+                        <button data-on-click='[["setPref","theme","light"]]' data-pref-btn="theme" data-pref-val="light" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Ink') }}</button>
+                        <button data-on-click='[["setPref","theme","white"]]' data-pref-btn="theme" data-pref-val="white" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Light') }}</button>
+                    </div>
+                    <p class="prefs-label">{{ _('Background Brightness') }} <span id="brVal">5</span>/10</p>
+                    <input type="range" id="brSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","bg_brightness","$value","brVal"]]' class="prefs-range">
+                        </div>
+                    </details>
                     <button data-on-click='[["resetPrefsToDefault"]]' class="prefs-reset">
                         {{ _('Reset to Default') }}
                     </button>
