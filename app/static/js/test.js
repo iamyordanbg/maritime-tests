@@ -201,26 +201,15 @@ function isSingle() {
     return !!(window._testPrefs && window._testPrefs.test_layout === 'single');
 }
 
-function everyQuestionAnswered() { return Object.keys(answers).length >= totalQuestions; }
-
-// Like the simulator: while some questions are still unanswered the arrows walk only through THOSE questions (next / previous unanswered,
-// wrapping round the ends); when every question is answered they move one by one, so the answers can be checked.
-function unansweredIdx(from, step) {
-    for (let k = 1; k < totalQuestions; k++) {
-        const i = ((from + step * k) % totalQuestions + totalQuestions) % totalQuestions;
-        if (answers[allQuestions[i].id] === undefined) return i;
-    }
-    return -1;
-}
-
+// Back / Next always move ONE question (also over the answered ones). Only the Check button (and the finish after the last answer) sends the person
+// to the first question that is still unanswered (see submitTest).
 function updateSingleNav() {
-    const all = everyQuestionAnswered();
     const pos = document.getElementById('singlePos');
-    if (pos) { pos.textContent = `${singleIdx + 1} / ${totalQuestions}`; pos.style.display = all ? 'none' : ''; }
-    const fin = document.getElementById('singleFinish');
-    if (fin) fin.style.display = all ? 'flex' : 'none';       // Check sits between the arrows once every question is answered
+    if (pos) pos.textContent = `${singleIdx + 1} / ${totalQuestions}`;
     const back = document.getElementById('singleBack');
-    if (back) back.style.visibility = (singleIdx === 0 && all) ? 'hidden' : 'visible';
+    if (back) back.style.visibility = singleIdx === 0 ? 'hidden' : 'visible';
+    const next = document.getElementById('singleNext');
+    if (next) next.style.visibility = singleIdx >= totalQuestions - 1 ? 'hidden' : 'visible';
 }
 
 function showSingle(i) {
@@ -238,18 +227,8 @@ function showSingle(i) {
     window.scrollTo(0, 0);
 }
 
-function singleNext() {
-    let i = -1;
-    if (everyQuestionAnswered()) { if (singleIdx < totalQuestions - 1) i = singleIdx + 1; }
-    else i = unansweredIdx(singleIdx, 1);
-    if (i !== -1) showSingle(i);
-}
-function singlePrev() {
-    let i = -1;
-    if (everyQuestionAnswered()) { if (singleIdx > 0) i = singleIdx - 1; }
-    else i = unansweredIdx(singleIdx, -1);
-    if (i !== -1) showSingle(i);
-}
+function singleNext() { if (singleIdx < totalQuestions - 1) showSingle(singleIdx + 1); }
+function singlePrev() { if (singleIdx > 0) showSingle(singleIdx - 1); }
 
 function applyLayout() {
     const main = document.getElementById('mainContent');
