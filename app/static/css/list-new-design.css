@@ -48,7 +48,20 @@
 #mainContent.nd[data-theme="light"] .rr-mark-bad, #mainContent.nd[data-theme="white"] .rr-mark-bad, #mainContent.nd[data-theme="ink"] .rr-mark-bad { color: #e11d48; }
 
 /* ---- phones: the reading-settings sizes are scaled down like in the simulator, so a question and its answers fit the screen ---- */
-@media (max-width: 767px) { #mainContent.nd { --q-font-scale: 0.78; --a-font-scale: 0.72; } }
+@media (max-width: 767px) {
+  #mainContent.nd { --q-font-scale: 0.78; --a-font-scale: 0.72; }
+  /* answer cards (Light and Ink themes) like in the simulator: white with an even soft bluish shadow above and below.
+     The chosen / correct / wrong rows keep their tint (strength from the highlight slider), only the shadow is the same. */
+  #mainContent.nd[data-theme="white"] .opt-label, #mainContent.nd[data-theme="light"] .opt-label {
+    border-radius: 14px; border-color: transparent;
+    box-shadow: 0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22), 0 0 0 1px rgba(30, 41, 90, 0.05); }
+  #mainContent.nd[data-theme="white"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]),
+  #mainContent.nd[data-theme="light"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) { background: #ffffff !important; }
+  #mainContent.nd[data-theme="white"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) .rr-letter,
+  #mainContent.nd[data-theme="light"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) .rr-letter { color: #3b4a8a; }
+  #mainContent.nd[data-theme="white"] .rr-answers > * + *, #mainContent.nd[data-theme="light"] .rr-answers > * + * { margin-top: 10px !important; }
+  #mainContent.nd[data-theme="white"] .rr-answers, #mainContent.nd[data-theme="light"] .rr-answers { padding-top: 4px; }
+}
 
 /* ---- tablet / laptop / desktop: more room inside the cards ---- */
 @media (min-width: 768px) {

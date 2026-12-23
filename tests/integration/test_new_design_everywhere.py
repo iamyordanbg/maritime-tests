@@ -126,3 +126,12 @@ def test_phone_gap_between_question_cards_is_16px_on_solving_pages_only():
     assert "main#questionsContainer.solve-main > * + * { margin-top: 16px !important; }" in solving
     # reviews keep 8px on phones (shared file untouched), simulator has its own css
     assert "> main.solve-main > * + * { margin-top: 8px !important; }" in shared
+
+
+def test_phone_answers_on_all_question_lists_are_white_cards_with_even_shadows():
+    css = (ROOT / 'app/static/css/list-new-design.css').read_text(encoding='utf-8')
+    phone = css.split('@media (max-width: 767px)')[1].split('@media (min-width: 768px)')[0]
+    assert '0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22)' in phone
+    assert '.opt-label:not(.is-correct):not(.is-wrong)' in phone and 'background: #ffffff !important' in phone
+    assert 'margin-top: 10px !important' in phone
+    assert '0 5px 14px -4px' not in css.split('@media (min-width: 768px)')[1]   # laptops are not touched
