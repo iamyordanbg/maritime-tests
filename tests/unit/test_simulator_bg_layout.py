@@ -139,3 +139,11 @@ def test_phone_header_is_a_card_with_the_same_rounding_as_the_question_card():
     hdr = phone.split('> header.sim-hdr {')[1].split('}')[0]
     assert 'margin: 4px 2px 0' in hdr and 'border: 1px solid' in hdr and 'border-radius: 16px' in hdr
     assert 'border-radius: 12px' in phone.split('.sim-bg-only.sim-menu-btn {')[1].split('}')[0]
+
+
+def test_bg_simulator_laptop_question_is_its_own_card_with_answers_outside():
+    desk = CSS.split('@media (min-width: 768px)')[1]
+    assert '#qBox::before' in desk and 'grid-row: 1 / 3' in desk          # the card behind the question text and its picture
+    assert '#answersContainer { grid-column: 1; grid-row: 4; }' in desk    # answers are not inside the card
+    assert '#qImageWrap:not(.hidden) { grid-column: 1; grid-row: 2;' in desk and 'justify-content: center' in desk
+    assert '--q-card-bg: #ffffff' in desk and '--q-card-bg: #fdfcf9' in desk
