@@ -366,4 +366,4 @@ def test_language_switch_is_in_the_hamburger_menu_and_the_footer_not_in_the_head
         assert ' onclick=' not in menu and '<style' not in menu
     assert (ROOT / 'app/static/js/lang-switch.js').read_text().count('toggleLangRow') >= 1
     css = (ROOT / 'app/static/css/landing.css').read_text()
-    assert '.ll-opt{display:none}' in css and '.ll.open .ll-opt{display:block}' in css and 'lang-pick' not in css
+    assert '.ll .ll-opt{display:none}' in css and '.ll.open .ll-opt{display:block}' in css and 'lang-pick' not in css
