@@ -104,23 +104,28 @@ function buildQuestionHtml(q, i) {
 // Прогресивно добавя останалите въпроси (извън първите 12) на партиди от
 // по 25, всяка партида в свободното време на браузъра (requestIdleCallback),
 // за да не блокира main thread-а наведнъж — точно тук беше 7-сек фризът.
-function renderRemainingQuestions() {
+// Index of the next question that is not in the page yet (shared by the idle batches and by renderUpTo)
+let nextRenderIdx = INITIAL_RENDERED;
+
+function renderUpTo(lastIdx) {
+    // Puts the questions up to lastIdx (inclusive) into the page at once - "one question at a time" needs the shown one to exist.
     const container = document.getElementById('questionsContainer');
+    const end = Math.min(lastIdx, allQuestions.length - 1);
+    let html = '';
+    while (nextRenderIdx <= end) {
+        html += buildQuestionHtml(allQuestions[nextRenderIdx], nextRenderIdx);
+        nextRenderIdx++;
+    }
+    if (html) { container.insertAdjacentHTML('beforeend', html); loadAdsForNewSlots(); }
+}
+
+function renderRemainingQuestions() {
     const total = allQuestions.length;
-    let idx = INITIAL_RENDERED;
     const BATCH_SIZE = 25;
 
     function renderBatch() {
-        let html = '';
-        let count = 0;
-        while (idx < total && count < BATCH_SIZE) {
-            html += buildQuestionHtml(allQuestions[idx], idx);
-            idx++;
-            count++;
-        }
-        if (html) container.insertAdjacentHTML('beforeend', html);
-        loadAdsForNewSlots();
-        if (idx < total) scheduleNextBatch();
+        if (nextRenderIdx < total) renderUpTo(nextRenderIdx + BATCH_SIZE - 1);
+        if (nextRenderIdx < total) scheduleNextBatch();
     }
 
     function scheduleNextBatch() {
@@ -131,7 +136,7 @@ function renderRemainingQuestions() {
         }
     }
 
-    if (idx < total) scheduleNextBatch();
+    if (nextRenderIdx < total) scheduleNextBatch();
 }
 document.addEventListener('DOMContentLoaded', renderRemainingQuestions);
 document.addEventListener('DOMContentLoaded', updateProgress);
@@ -143,7 +148,96 @@ function onAnswer(radio) {
     answers[qId] = oIdx;
     updateProgress();
     highlightSelected(qId, oIdx);
+    if (revealOn()) revealQuestion(qId);
     if (isDemo) demoAfterAnswer();
+}
+
+// ==== Correct answer shown right after the choice (setting "Correct answer": shown at once / hidden until the end) ====
+let testSubmitted = false;
+
+function revealOn() {
+    return !!(window._testPrefs && window._testPrefs.reveal_answers) && !testSubmitted;
+}
+
+// Colours the question: the correct answer green, a wrong chosen answer red, the rest neutral - and locks the choice.
+function revealQuestion(qId) {
+    const opts = optionsMap[qId] || [];
+    const chosen = answers[qId];
+    opts.forEach((opt, oIdx) => {
+        const lbl = document.getElementById(`lbl_${qId}_${oIdx}`);
+        if (!lbl) return;
+        lbl.className = 'opt-label flex items-center gap-3 rounded-lg p-3.5 text-[15px] transition';
+        lbl.style.cssText = '';
+        if (opt.isCorrect) lbl.classList.add('is-correct', 'text-slate-200', 'font-bold');
+        else if (chosen === oIdx) lbl.classList.add('is-wrong', 'text-slate-200');
+        else lbl.classList.add('is-neutral', 'text-slate-500');
+        const radio = lbl.querySelector('input[type="radio"]');
+        if (radio) radio.disabled = true;
+    });
+}
+
+// The setting was switched off (or the answer is only chosen): unlock the question and show the normal "chosen" look again.
+function unrevealQuestion(qId) {
+    const opts = optionsMap[qId] || [];
+    opts.forEach((opt, oIdx) => {
+        const lbl = document.getElementById(`lbl_${qId}_${oIdx}`);
+        const radio = lbl && lbl.querySelector('input[type="radio"]');
+        if (radio) radio.disabled = false;
+    });
+    if (answers[qId] !== undefined) highlightSelected(qId, answers[qId]);
+}
+
+function syncReveal() {
+    if (testSubmitted) return;
+    const on = revealOn();
+    Object.keys(answers).forEach(k => { const qId = parseInt(k); if (on) revealQuestion(qId); else unrevealQuestion(qId); });
+}
+
+// ==== "One question at a time" (setting "How the questions are shown"): one question card in the page, Back / Next below ====
+let singleIdx = 0;
+
+function isSingle() {
+    return !!(window._testPrefs && window._testPrefs.test_layout === 'single');
+}
+
+function showSingle(i) {
+    i = Math.max(0, Math.min(i, totalQuestions - 1));
+    renderUpTo(i);
+    singleIdx = i;
+    document.querySelectorAll('#mainContent .q-active').forEach(el => el.classList.remove('q-active'));
+    const box = document.getElementById('qbox_' + i);
+    if (box) {
+        box.classList.add('q-active');
+        const prev = box.previousElementSibling;
+        if (prev && prev.classList.contains('ad-slot')) prev.classList.add('q-active');     // the ad slot of every 10th question goes with it
+    }
+    const pos = document.getElementById('singlePos');
+    if (pos) pos.textContent = `${i + 1} / ${totalQuestions}`;
+    const back = document.getElementById('singleBack');
+    const next = document.getElementById('singleNext');
+    if (back) back.style.visibility = i === 0 ? 'hidden' : 'visible';
+    if (next) next.style.visibility = i >= totalQuestions - 1 ? 'hidden' : 'visible';
+    window.scrollTo(0, 0);
+}
+
+function singlePrev() { showSingle(singleIdx - 1); }
+function singleNext() { showSingle(singleIdx + 1); }
+
+function applyLayout() {
+    const main = document.getElementById('mainContent');
+    if (!main) return;
+    const single = isSingle();
+    const was = main.classList.contains('single-q');
+    if (single && !was) {
+        const start = getCurrentTopQuestionIndex();
+        main.classList.add('single-q');
+        showSingle(start);
+    } else if (!single && was) {
+        main.classList.remove('single-q');
+        document.querySelectorAll('#mainContent .q-active').forEach(el => el.classList.remove('q-active'));
+        const box = document.getElementById('qbox_' + singleIdx);
+        if (box) box.scrollIntoView({ block: 'start' });
+    }
 }
 
 // ==== Keyboard навигация: Space = пропуска 2 въпроса напред (page-turn),
@@ -206,6 +300,11 @@ function handleTestKeydown(e) {
     const isTypingContext = ae && (ae.tagName === 'TEXTAREA' ||
         (ae.tagName === 'INPUT' && ae.type !== 'radio' && ae.type !== 'checkbox'));
     if (isTypingContext) return;
+    if (isSingle()) {
+        if (e.code === 'Space' || e.code === 'KeyS' || e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); singleNext(); }
+        else if (e.code === 'KeyW' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); singlePrev(); }
+        return;
+    }
     if (e.code === 'Space') {
         e.preventDefault();
         navigateQuestions(2);
@@ -289,6 +388,7 @@ async function submitTest() {
             }
         }
         if (firstUnansweredIdx !== -1) {
+            if (isSingle()) showSingle(firstUnansweredIdx);
             const target = document.getElementById('qbox_' + firstUnansweredIdx);
             if (target) {
                 target.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -339,6 +439,7 @@ async function submitTest() {
             throw new Error(data.message || data.error);
         }
 
+        testSubmitted = true;
         // Оцвети всеки въпрос директно по qId
         Object.keys(optionsMap).forEach(qIdStr => {
             const qId = parseInt(qIdStr);
@@ -470,6 +571,8 @@ window.onPrefsApplied = function (prefs) {
     document.querySelectorAll('input[type="radio"]:checked').forEach(function(radio) {
         highlightSelected(parseInt(radio.dataset.qid), parseInt(radio.dataset.oidx));
     });
+    syncReveal();        // the correct answers shown at once / hidden (setting "Correct answer")
+    applyLayout();       // the questions as a strip / one at a time (setting "How the questions are shown")
 };
 
 // Image viewer (toggleLightbox/closeImgModal/drag): js/image-lightbox.js

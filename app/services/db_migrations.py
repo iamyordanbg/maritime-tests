@@ -4,7 +4,7 @@ Moved out of app/__init__.py to keep that file small (CLAUDE.md rule 5).
 """
 from app.extensions import db
 from app.models import MonthlySnapshot
-from app.services.reading_defaults import DEFAULT_THEME
+from app.services.reading_defaults import DEFAULT_THEME, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS
 
 
 def migrate_db(app):
@@ -212,6 +212,8 @@ def migrate_db(app):
                     ('pref_a_font_family', "ALTER TABLE \"user\" ADD COLUMN pref_a_font_family VARCHAR(20) DEFAULT 'default'"),
                     ('pref_q_bold', "ALTER TABLE \"user\" ADD COLUMN pref_q_bold BOOLEAN DEFAULT TRUE"),
                     ('pref_a_bold', "ALTER TABLE \"user\" ADD COLUMN pref_a_bold BOOLEAN DEFAULT FALSE"),
+                    ('pref_test_layout', f"ALTER TABLE \"user\" ADD COLUMN pref_test_layout VARCHAR(10) DEFAULT '{DEFAULT_TEST_LAYOUT}'"),
+                    ('pref_reveal_answers', f"ALTER TABLE \"user\" ADD COLUMN pref_reveal_answers BOOLEAN DEFAULT {'TRUE' if DEFAULT_REVEAL_ANSWERS else 'FALSE'}"),
                 ]:
                     if col not in user_cols_prefs:
                         try:

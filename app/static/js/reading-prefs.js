@@ -212,9 +212,14 @@ function applyPrefs(prefs) {
     if (qFontSelect) qFontSelect.value = prefs.q_font_family || 'default';
     if (aFontSelect) aFontSelect.value = prefs.a_font_family || 'default';
 
+    // The segmented buttons of the panel: the theme, how the questions are shown, the correct answer shown at once or hidden
+    const chosen = {
+        theme: theme,
+        test_layout: prefs.test_layout !== undefined ? prefs.test_layout : DEFAULT_PREFS.test_layout,
+        reveal_answers: String(prefs.reveal_answers !== undefined ? !!prefs.reveal_answers : DEFAULT_PREFS.reveal_answers),
+    };
     document.querySelectorAll('.pref-opt-btn').forEach(function(b) {
-        const active = b.dataset.prefBtn === 'theme' && b.dataset.prefVal === theme;
-        b.classList.toggle('is-active', active);
+        b.classList.toggle('is-active', chosen[b.dataset.prefBtn] === b.dataset.prefVal);
     });
 
     // Page-specific довършителни действия (напр. симулаторът преизчертава
@@ -226,7 +231,7 @@ function applyPrefs(prefs) {
 }
 
 // Копие на app/services/reading_defaults.py (тема по подразбиране: светла) — тест следи да съвпадат
-const DEFAULT_PREFS = {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'white', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5};
+const DEFAULT_PREFS = {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'white', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5, test_layout:'list', reveal_answers:false};
 
 // Публичното демо не праща нищо към сървъра: настройките за четене важат само в тази страница и не се пазят.
 function prefsDemoOnly() {

@@ -10,3 +10,11 @@ SELECTABLE_THEMES = ('light', 'white')
 def selectable_theme(theme):
     """The saved theme if it can still be chosen, otherwise the default one (users who had chosen dark / ink / the old sepia)."""
     return theme if theme in SELECTABLE_THEMES else DEFAULT_THEME
+
+
+# Solving pages only (Test / Mix / Mistakes / All Mistakes; not the simulator):
+# how the questions are shown - 'list' = one long strip, 'single' = one question at a time like the simulator,
+# and whether the correct answer is shown right after the choice (False = hidden until the end, as it always was).
+TEST_LAYOUTS = ('list', 'single')
+DEFAULT_TEST_LAYOUT = 'list'
+DEFAULT_REVEAL_ANSWERS = False

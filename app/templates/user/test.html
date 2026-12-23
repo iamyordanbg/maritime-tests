@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="{{ static_url('css/phone-menu.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/test-page.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/list-new-design.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/test-single.css') }}">
 {% endblock %}
 {% block body %}
 <div class="min-h-screen bg-[#0B132B] flex flex-col no-copy nd" id="mainContent" data-theme="{{ user_pref_theme }}" style="opacity:0;transition:opacity 0.3s ease">
@@ -63,6 +64,7 @@
                     class="w-[36px] h-[36px] bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition">
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
+                {% set test_options = true %}   {# the two solving-page settings: how the questions are shown, the correct answer #}
                 {% include "layouts/_reading_prefs_panel.html" %}
             </div>
             <a href="{{ url_for('dashboard.user_dashboard') }}" title="{{ _('Exit') }}"
@@ -139,6 +141,12 @@
             <i class="fa-solid fa-check-circle mr-1"></i> {{ _('Check') }}
         </button>
     </div>
+    <!-- "One question at a time" (setting): Back / Next under the shown question; hidden in the list mode (css/test-single.css) -->
+    <nav id="singleNav" aria-label="{{ _('Question') }}">
+        <button data-on-click='[["singlePrev"]]' id="singleBack" type="button"><i class="fa-solid fa-arrow-left"></i> {{ _('Back') }}</button>
+        <span id="singlePos"></span>
+        <button data-on-click='[["singleNext"]]' id="singleNext" type="button">{{ _('Continue') }} <i class="fa-solid fa-arrow-right"></i></button>
+    </nav>
 </div>
 
 </div>

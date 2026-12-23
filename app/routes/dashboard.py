@@ -3,7 +3,8 @@ import json
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash, jsonify
 from app.extensions import db
 from app.models.user import User
-from app.services.reading_defaults import DEFAULT_THEME, SELECTABLE_THEMES, selectable_theme
+from app.services.reading_defaults import (DEFAULT_THEME, SELECTABLE_THEMES, selectable_theme,
+                                           TEST_LAYOUTS, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS)
 from app.models.test import Test
 from app.models.result import TestResult
 from app.models.snapshot import MonthlySnapshot
@@ -363,6 +364,8 @@ def api_test_preferences():
             'a_font_family': user.pref_a_font_family or 'default',
             'q_bold': user.pref_q_bold if user.pref_q_bold is not None else True,
             'a_bold': user.pref_a_bold if user.pref_a_bold is not None else False,
+            'test_layout': user.pref_test_layout if user.pref_test_layout in TEST_LAYOUTS else DEFAULT_TEST_LAYOUT,
+            'reveal_answers': user.pref_reveal_answers if user.pref_reveal_answers is not None else DEFAULT_REVEAL_ANSWERS,
         })
 
     data = request.get_json(silent=True) or {}
@@ -383,6 +386,8 @@ def api_test_preferences():
         user.pref_a_font_family = 'default'
         user.pref_q_bold = True
         user.pref_a_bold = False
+        user.pref_test_layout = DEFAULT_TEST_LAYOUT
+        user.pref_reveal_answers = DEFAULT_REVEAL_ANSWERS
         db.session.commit()
         return jsonify({'success': True, 'reset': True})
 
@@ -423,6 +428,10 @@ def api_test_preferences():
         user.pref_q_bold = bool(data['q_bold'])
     if 'a_bold' in data:
         user.pref_a_bold = bool(data['a_bold'])
+    if data.get('test_layout') in TEST_LAYOUTS:
+        user.pref_test_layout = data['test_layout']
+    if 'reveal_answers' in data:
+        user.pref_reveal_answers = bool(data['reveal_answers'])
     db.session.commit()
     return jsonify({'success': True})
 
