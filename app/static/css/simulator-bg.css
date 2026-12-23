@@ -1,7 +1,7 @@
 /* Exam simulator, BG tests, ALL screen sizes - templates/user/simulator.html (data-admin="BG" on the page root).
    Slim header card (timer, question counter, menu), the question with its own number, answers as rounded cards and one bottom row
    Back / Continue. Phones (< 768px): everything on one screen, big arrow buttons, Finish is the green counter (it opens a confirm popup).
-   Laptops and desktops (>= 768px): the same card column (803px, as wide as the header), normal font sizes, arrows with words and the End Exam button between them.
+   Laptops and desktops (>= 768px): the same card column (960px, as wide as the header), normal font sizes, arrows with words and the End Exam button between them.
    Colours come from the four reading themes (reading-theme.css). Font sizes: 17 question (set by the reading settings),
    15 text and buttons, 13 small. */
 
@@ -83,18 +83,28 @@
 
 /* ---- tablets, laptops, desktops (>= 768px): the same card column, normal sizes ---- */
 @media (min-width: 768px) {
-  #simContent[data-admin="BG"] > header.sim-hdr { box-sizing: border-box; width: calc(100% - 4px); max-width: 803px; margin: 8px auto 0; min-height: 48px; }
-  #simContent[data-admin="BG"] #questionCardWrap { max-width: 803px !important; }
-  #simContent[data-admin="BG"] #simMain { padding: 10px 2px 8px; }
+  #simContent[data-admin="BG"] > header.sim-hdr { box-sizing: border-box; width: calc(100% - 4px); max-width: 960px; margin: 14px auto 0; min-height: 64px; padding: 0 22px; border-radius: 16px; }
+  #simContent[data-admin="BG"] #questionCardWrap { max-width: 960px !important; }
+  #simContent[data-admin="BG"] #simMain { padding: 14px 2px 8px; }
   #simContent[data-admin="BG"] #qBox { padding: 14px; }
-  #simContent[data-admin="BG"] #qBox > div:first-child { padding: 0 8px; }
-  #simContent[data-admin="BG"] #answersContainer > button { padding: 10px 12px; gap: 12px; }
+  #simContent[data-admin="BG"][data-theme]:not([data-theme="ink"]) #qBox { padding: 30px; border-radius: 20px; }
+  #simContent[data-admin="BG"] #qBox > div:first-child { padding: 0; }
+  #simContent[data-admin="BG"] #answersContainer > button { padding: 15px 20px; gap: 16px; border-radius: 14px; border: 1px solid transparent; }
+  #simContent[data-admin="BG"] #answersContainer > * + * { margin-top: 10px; }
+  #simContent[data-admin="BG"] #qAnswerDivider { margin: 22px 0 0 !important; }
+  /* Light theme: answers are white with a thin outline (the chosen one keeps the highlight colour set by the script) */
+  #simContent[data-admin="BG"][data-theme="white"] #answersContainer > button { background: #ffffff !important; border-color: #e4e4e7 !important; }
+  #simContent[data-admin="BG"][data-theme="white"] #answersContainer > button .opt-letter { color: #52525b; }
   #simContent[data-admin="BG"] #answersContainer > button .opt-letter { width: 22px !important; }
   #simContent[data-admin="BG"] .sim-foot { padding: 8px 0 14px; }
-  #simContent[data-admin="BG"] #footerNavWrap { max-width: 803px !important; padding-left: 2px; padding-right: 2px; box-sizing: border-box; }
+  #simContent[data-admin="BG"] #footerNavWrap { max-width: 960px !important; padding-left: 2px; padding-right: 2px; box-sizing: border-box; }
   #simContent[data-admin="BG"] #btnBack, #simContent[data-admin="BG"] #btnNext { height: 52px; border-radius: 14px; font-size: 13px; }
   /* End Exam between the arrows (its colours come from the script: pale until every question is answered) */
   #simContent[data-admin="BG"] #finishWrap { order: 2; flex: 0 0 220px; padding: 0 !important; }
   #simContent[data-admin="BG"] #finishExamBtn { width: 100%; height: 52px; padding: 0 8px; border-radius: 14px; font-size: 13px; }
   #simContent[data-admin="BG"] #btnFinishReview { width: 180px; height: 52px; border-radius: 14px; }
+  /* header 64px: timer and counter a few pixels bigger */
+  #simContent[data-admin="BG"] #timerDisplay { font-size: 20px; }
+  #simContent[data-admin="BG"] #questionCounter { font-size: 23px; }
+  #simContent[data-admin="BG"] .sim-bg-only.sim-menu-btn { width: 46px; height: 46px; }
 }

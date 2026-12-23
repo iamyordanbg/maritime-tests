@@ -18,7 +18,7 @@ def test_bg_layout_on_every_screen_size_for_bg_tests_only():
     assert '.sim-bg-only, .fin-short { display: none; }' in CSS
     assert '@media (max-width: 767px)' in CSS and '@media (min-width: 768px)' in CSS and CSS.count('@media') == 2     # phones / laptops+desktops
     desk = CSS.split('@media (min-width: 768px)')[1]
-    assert 'max-width: 803px' in desk and '#finishWrap { order: 2;' in desk and '#btnBack, #simContent[data-admin="BG"] #btnNext { height: 52px;' in desk
+    assert 'max-width: 960px' in desk and '#finishWrap { order: 2;' in desk and '#btnBack, #simContent[data-admin="BG"] #btnNext { height: 52px;' in desk
     phone = CSS.split('@media (max-width: 767px)')[1].split('@media (min-width: 768px)')[0]
     assert '--q-font-scale: 0.78' in phone and '#finishWrap { display: none !important; }' in phone       # phone-only: scaled fonts, no End Exam button
 
