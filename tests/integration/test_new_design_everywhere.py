@@ -103,7 +103,7 @@ def test_saved_dark_or_ink_theme_falls_back_and_cannot_be_saved_again(client, db
     with client.session_transaction() as s:
         s['user_id'] = admin_user.id
     admin_user.pref_theme = 'dark'; db.session.commit()
-    assert client.get('/api/test-preferences').get_json()['theme'] == 'light'
+    assert client.get('/api/test-preferences').get_json()['theme'] == 'white'          # the default (Light)
     client.post('/api/test-preferences', json={'theme': 'ink'})
     assert User.query.get(admin_user.id).pref_theme == 'dark'            # 'ink' was refused, nothing changed
     client.post('/api/test-preferences', json={'theme': 'white'})

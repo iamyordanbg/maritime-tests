@@ -28,7 +28,7 @@ def logged(client, db, free_user):
     client.post('/login', data={'email': 'free@test.bg', 'password': 'Test123'}, headers=AJAX)
     yield free_user
     u = User.query.get(free_user.id)
-    u.pref_theme, u.pref_bg_brightness, u.pref_font_weight = 'light', 5, 5
+    u.pref_theme, u.pref_bg_brightness, u.pref_font_weight = 'white', 5, 5
     db.session.commit()
 
 
@@ -46,7 +46,7 @@ def _set(client, **kw):
 
 def test_defaults(client, logged):
     data = client.get('/api/test-preferences').get_json()
-    assert data['theme'] == 'light' and data['bg_brightness'] == 5 and data['font_weight'] == 5
+    assert data['theme'] == 'white' and data['bg_brightness'] == 5 and data['font_weight'] == 5
 
 
 def test_brightness_weight_and_theme_persist(client, logged):
@@ -66,7 +66,7 @@ def test_reset_restores_all(client, logged):
     _set(client, theme='ink', bg_brightness=1, font_weight=9)
     client.post('/api/test-preferences', json={'reset': True})
     data = client.get('/api/test-preferences').get_json()
-    assert (data['theme'], data['bg_brightness'], data['font_weight']) == ('light', 5, 5)
+    assert (data['theme'], data['bg_brightness'], data['font_weight']) == ('white', 5, 5)
 
 
 def test_theme_is_rendered_server_side_on_every_mode(client, db, logged, env_test):
@@ -108,12 +108,12 @@ def test_image_size_column_is_added_to_an_old_database(app):
         assert 'pref_image_size' in [c['name'] for c in inspect(_db.engine).get_columns('user')]
 
 
-def test_new_user_gets_light_theme_and_sliders_at_five(db):
+def test_new_user_gets_the_light_theme_and_sliders_at_five(db):
     import uuid
     u = User(name='N', email=f'{uuid.uuid4().hex[:8]}@t.bg', password='x')
     db.session.add(u)
     db.session.commit()
-    assert u.pref_theme == 'light'
+    assert u.pref_theme == 'white'
     db.session.delete(u)
     db.session.commit()
 
@@ -132,7 +132,7 @@ def test_users_own_choice_stays_until_they_change_it(app, db, free_user):
     _set(b, theme='light')
     assert login().get('/api/test-preferences').get_json()['theme'] == 'light'
     u = User.query.get(free_user.id)
-    u.pref_theme, u.pref_q_font_size, u.pref_bg_brightness = 'light', 5, 5
+    u.pref_theme, u.pref_q_font_size, u.pref_bg_brightness = 'white', 5, 5
     db.session.commit()
 
 
@@ -146,7 +146,7 @@ def test_browser_defaults_match_the_server_default():
 
 def test_demo_and_anonymous_pages_open_in_light(db, demo_test, client):
     html = client.get(f'/demo/test/{demo_test.id}?mode=test').get_data(as_text=True)
-    assert 'data-theme="light"' in html
+    assert 'data-theme="white"' in html
 
 
 def test_prefs_panel_follows_theme_via_css_not_inline_colors():
@@ -173,3 +173,27 @@ def test_prefs_accent_colour_is_the_same_in_light_white_ink():
     for th in ('light', 'white', 'ink'):
         line = [l for l in css.splitlines() if l.startswith(f'[data-theme="{th}"] .prefs-panel')][0]
         assert '--pp-accent:#6B7D54' in line or '--pp-accent:#6b7d54' in line, th
+
+
+def test_accounts_on_the_old_default_move_to_light_once_and_then_keep_their_choice(app, db, free_user):
+    """Миграцията сменя старото 'light' (Ink) на новото по подразбиране (Light) само веднъж; после избраното от потребителя остава."""
+    from sqlalchemy import text
+    from app.extensions import db as _db
+    from app.services import db_migrations
+    with app.app_context():
+        with _db.engine.connect() as conn:
+            conn.execute(text("DELETE FROM _applied_migrations WHERE name = 'pref_theme_default_white'"))
+            conn.execute(text('UPDATE "user" SET pref_theme = \'light\' WHERE id = :i'), {'i': free_user.id})
+            conn.commit()
+        db_migrations.migrate_db(app)
+        _db.session.expire_all()
+        assert User.query.get(free_user.id).pref_theme == 'white'
+        u = User.query.get(free_user.id)
+        u.pref_theme = 'light'                      # the user now chooses Ink on purpose
+        _db.session.commit()
+        db_migrations.migrate_db(app)               # a later start must not undo it
+        _db.session.expire_all()
+        assert User.query.get(free_user.id).pref_theme == 'light'
+        u = User.query.get(free_user.id)
+        u.pref_theme = 'white'
+        _db.session.commit()

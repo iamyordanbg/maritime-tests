@@ -226,7 +226,7 @@ function applyPrefs(prefs) {
 }
 
 // Копие на app/services/reading_defaults.py (тема по подразбиране: светла) — тест следи да съвпадат
-const DEFAULT_PREFS = {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'light', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5};
+const DEFAULT_PREFS = {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'white', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5};
 
 // Публичното демо не праща нищо към сървъра: настройките за четене важат само в тази страница и не се пазят.
 function prefsDemoOnly() {
