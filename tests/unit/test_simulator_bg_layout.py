@@ -149,6 +149,6 @@ def test_bg_simulator_laptop_header_is_bigger_and_the_question_card_is_the_class
 
 
 def test_bg_simulator_answers_are_white_cards_with_even_shadows_and_the_counter_is_bold_like_the_clock():
-    assert 'background: #ffffff !important' in CSS and '0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22)' in CSS
+    assert 'background: #ffffff !important' in CSS and '0 -3px 8px -3px rgba(30, 41, 90, 0.12), 0 3px 8px -3px rgba(30, 41, 90, 0.12)' in CSS
     assert '#questionCounter, #simContent[data-admin="BG"] #timerDisplay { font-weight: 700; }' in CSS
     assert '#qNumber { font-size: 16px !important;' in CSS

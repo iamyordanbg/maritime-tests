@@ -47,11 +47,11 @@
 #mainContent.nd[data-theme="light"] .rr-mark-ok, #mainContent.nd[data-theme="white"] .rr-mark-ok, #mainContent.nd[data-theme="ink"] .rr-mark-ok { color: #059669; }
 #mainContent.nd[data-theme="light"] .rr-mark-bad, #mainContent.nd[data-theme="white"] .rr-mark-bad, #mainContent.nd[data-theme="ink"] .rr-mark-bad { color: #e11d48; }
 
-/* answer cards, ALL screen sizes (Light and Ink themes) like in the simulator: white with an even soft bluish shadow above and below.
+/* answer cards, ALL screen sizes (Light and Ink themes) like in the simulator: white with an even, very light bluish shadow above and below.
    The chosen / correct / wrong rows keep their tint (strength from the highlight slider), only the shadow is the same. */
   #mainContent.nd[data-theme="white"] .opt-label, #mainContent.nd[data-theme="light"] .opt-label {
     border-radius: 14px; border-color: transparent;
-    box-shadow: 0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22), 0 0 0 1px rgba(30, 41, 90, 0.05); }
+    box-shadow: 0 -3px 8px -3px rgba(30, 41, 90, 0.12), 0 3px 8px -3px rgba(30, 41, 90, 0.12), 0 0 0 1px rgba(30, 41, 90, 0.06); }
   #mainContent.nd[data-theme="white"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]),
   #mainContent.nd[data-theme="light"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) { background: #ffffff !important; }
   #mainContent.nd[data-theme="white"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) .rr-letter,
@@ -64,7 +64,7 @@
 #mainContent.nd[data-theme="white"] [id^="qbox_"] > div:has(> img), #mainContent.nd[data-theme="light"] [id^="qbox_"] > div:has(> img) { display: flex; justify-content: center; margin-top: 12px; }
 #mainContent.nd[data-theme="white"] [id^="qbox_"] img:not(.opt-image), #mainContent.nd[data-theme="light"] [id^="qbox_"] img:not(.opt-image) {
   background: #ffffff; padding: 10px; border: 0 !important; border-radius: 14px; box-sizing: border-box;
-  box-shadow: 0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22), 0 0 0 1px rgba(30, 41, 90, 0.05); }
+  box-shadow: 0 -3px 8px -3px rgba(30, 41, 90, 0.12), 0 3px 8px -3px rgba(30, 41, 90, 0.12), 0 0 0 1px rgba(30, 41, 90, 0.06); }
 #mainContent.nd[data-theme="white"] [id^="qbox_"] img.q-image, #mainContent.nd[data-theme="light"] [id^="qbox_"] img.q-image { box-sizing: content-box; max-width: calc(100% - 20px); }   /* the size slider keeps the picture itself the same size */
 #mainContent.nd[data-theme="white"] [id^="qbox_"] > .rr-divider, #mainContent.nd[data-theme="light"] [id^="qbox_"] > .rr-divider { display: none; }
 #mainContent.nd[data-theme="white"] [id^="qbox_"] > .rr-answers, #mainContent.nd[data-theme="light"] [id^="qbox_"] > .rr-answers { margin-top: 8px !important; }

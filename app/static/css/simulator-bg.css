@@ -55,7 +55,7 @@
 /* answer cards (Light and Ink themes): white, with an even soft bluish shadow above and below, so the first card has it on top too */
 #simContent[data-admin="BG"][data-theme="white"] #answersContainer > button, #simContent[data-admin="BG"][data-theme="light"] #answersContainer > button {
   background: #ffffff !important; border-color: transparent !important; border-radius: 14px;
-  box-shadow: 0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22), 0 0 0 1px rgba(30, 41, 90, 0.05); }
+  box-shadow: 0 -3px 8px -3px rgba(30, 41, 90, 0.12), 0 3px 8px -3px rgba(30, 41, 90, 0.12), 0 0 0 1px rgba(30, 41, 90, 0.06); }
 #simContent[data-admin="BG"][data-theme="white"] #answersContainer > button:not([style*="background"]) .opt-letter,
 #simContent[data-admin="BG"][data-theme="light"] #answersContainer > button:not([style*="background"]) .opt-letter { color: #3b4a8a; }
 #simContent[data-admin="BG"] #qImageWrap:not(.hidden) { margin-top: 8px; }
