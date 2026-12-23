@@ -153,7 +153,7 @@ def test_demo_page_follows_the_language_but_the_buttons_stay_english(client):
     and the language picker sits in the demo header only (not on the other public pages)."""
     client.set_cookie('landing_lang', 'bg')
     bg = client.get('/demo').get_data(as_text=True)
-    assert '<html lang="bg">' in bg and 'Опитай безплатното демо' in bg and 'Разгледай примерни въпроси без регистрация' in bg
+    assert '<html lang="bg">' in bg and 'Започни да решаваш' in bg and 'Разгледай примерни въпроси без регистрация' in bg
     assert 'placeholder="Търси тестове..."' in bg and 'Въпроси от Морска администрация за палубна команда' in bg
     assert 'Искаш достъп до всички тестове?' in bg
     assert '>Login</a>' in bg and '>Sign Up</a>' in bg and 'Sign Up →' in bg      # buttons stay English
@@ -162,7 +162,7 @@ def test_demo_page_follows_the_language_but_the_buttons_stay_english(client):
     assert 'lang-pick--public' in hdr and 'class="lang-code">BG<' in hdr and 'class="lang-code">EN<' in hdr
     client.set_cookie('landing_lang', 'en')
     en = client.get('/demo').get_data(as_text=True)
-    assert '<html lang="en">' in en and 'Try free demo' in en and 'Опитай безплатното демо' not in en
+    assert '<html lang="en">' in en and 'Start practicing' in en and 'Започни да решаваш' not in en
     assert 'lang-pick--public' in en
 
 

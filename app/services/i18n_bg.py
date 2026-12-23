@@ -406,7 +406,7 @@ BG = {
     '↩ Log out': '↩ Изход',
     '✓ SENT': '✓ ИЗПРАТЕНО',
     '🗑 Delete Account': '🗑 Изтрий акаунта',
-    'Try free demo': 'Опитай безплатното демо',
+    'Start practicing': 'Започни да решаваш',
     'Finish test': 'Завърши',
     'Correct': 'Вярно',
     'Wrong': 'Грешно',
