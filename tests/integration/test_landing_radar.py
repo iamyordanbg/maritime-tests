@@ -361,7 +361,7 @@ def test_language_switch_is_in_the_hamburger_menu_and_the_footer_not_in_the_head
         assert 'class="ll ll--menu"' in menu
         assert menu.index('openContactModal') < menu.index('ll--menu')                                    # under Contact
         foot = html.split('<footer')[1]
-        assert 'class="ll ll--footer"' in foot and foot.index('openContactModal') < foot.index('ll--footer')
+        assert 'class="ll ll--footer"' in foot and foot.index('openLegalModal","cookies"') < foot.index('ll--footer')      # under Cookies, the last link of the legal column
         assert f'<span class="ll-code">{cur}</span>' in foot and f'>{other}</a>' in foot
         assert ' onclick=' not in menu and '<style' not in menu
     assert (ROOT / 'app/static/js/lang-switch.js').read_text().count('toggleLangRow') >= 1
