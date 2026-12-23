@@ -26,7 +26,7 @@
 /* ---- question cards ---- */
 #mainContent.nd > main.solve-main { width: 100% !important; max-width: 807px; padding: 2px 2px 16px; box-sizing: border-box; }
 #mainContent.nd > main.solve-main > * + * { margin-top: 16px !important; }
-#mainContent.nd [id^="qbox_"] { border-radius: 16px; padding: 5px; }   /* the white card hugs the inner cards: 5px on phones, 8px on laptops */
+#mainContent.nd [id^="qbox_"] { border-radius: 16px; padding: 8px; }
 #mainContent.nd [id^="qbox_"] > p { padding: 0 6px; margin: 0; text-align: left; line-height: 1.35; font-size: 15px; }
 #mainContent.nd .rr-qnum { font-size: 13px; font-weight: 800; opacity: 0.55; margin-right: 4px; }
 #mainContent.nd .rr-divider { height: 1px; margin: 12px 0 10px; background: rgba(128, 128, 128, 0.22); }
@@ -81,7 +81,7 @@
   #mainContent.nd { --nd-ring: 8px; }
   #mainContent.nd > main.solve-main { padding: 2px 2px 24px; }
   #mainContent.nd > main.solve-main > * + * { margin-top: 24px !important; }   /* laptops / desktops: the question cards stand clearly apart */
-  #mainContent.nd [id^="qbox_"] { padding: 8px; }
+  #mainContent.nd [id^="qbox_"] { padding: 14px; }
   #mainContent.nd [id^="qbox_"] > p { padding: 0 8px; font-size: 17px; }
   #mainContent.nd .opt-label { padding: 10px 12px; gap: 12px; }
   #mainContent.nd .opt-label .rr-letter { width: 22px; font-size: 18px; }
