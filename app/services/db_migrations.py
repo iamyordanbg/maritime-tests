@@ -236,6 +236,18 @@ def migrate_db(app):
                 except Exception:
                     pass
 
+            # the default reading theme became Light ('white'): every account still on the old default ('light' = Ink) or without a saved theme moves to it once;
+            # after that a theme the user chooses is kept (this runs once, tracked in _applied_migrations)
+            with db.engine.connect() as conn:
+                try:
+                    done = conn.execute(text("SELECT 1 FROM _applied_migrations WHERE name = 'pref_theme_default_white'")).fetchone()
+                    if not done:
+                        conn.execute(text("UPDATE \"user\" SET pref_theme = :t WHERE pref_theme = 'light' OR pref_theme IS NULL"), {'t': DEFAULT_THEME})
+                        conn.execute(text("INSERT INTO _applied_migrations (name) VALUES ('pref_theme_default_white') ON CONFLICT DO NOTHING"))
+                        conn.commit()
+                except Exception:
+                    pass
+
             # tests_used колона в user
             user_cols_ext = [c['name'] for c in inspector.get_columns('user')]
             if 'tests_used' not in user_cols_ext:

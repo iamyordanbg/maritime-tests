@@ -1,6 +1,6 @@
 /* ---- phones, solving pages only (test / mix / mistakes / all mistakes; not the simulator, not the reviews): twice the gap between the question cards (8px -> 16px) ---- */
 @media (max-width: 767px) {
-  #mainContent.nd > main#questionsContainer.solve-main > * + * { margin-top: 16px !important; }
+  #mainContent.nd > main#questionsContainer.solve-main > * + * { margin-top: 24px !important; }
 }
 
 /* Страница на теста (templates/user/test.html) */

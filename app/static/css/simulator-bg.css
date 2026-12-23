@@ -1,7 +1,7 @@
 /* Exam simulator, BG tests, ALL screen sizes - templates/user/simulator.html (data-admin="BG" on the page root).
    Slim header card (timer, question counter, menu), the question with its own number, answers as rounded cards and one bottom row
    Back / Continue. Phones (< 768px): everything on one screen, big arrow buttons, Finish is the green counter (it opens a confirm popup).
-   Laptops and desktops (>= 768px): the same card column (803px, as wide as the header), normal font sizes, arrows with words and the End Exam button between them.
+   Laptops and desktops (>= 768px): the same card column (960px, as wide as the header), normal font sizes, arrows with words and the End Exam button between them.
    Colours come from the four reading themes (reading-theme.css). Font sizes: 17 question (set by the reading settings),
    15 text and buttons, 13 small. */
 
@@ -29,6 +29,7 @@
 #simContent[data-admin="BG"][data-theme="white"] > header.sim-hdr { border-color: #e4e4e7 !important; }
 #simContent[data-admin="BG"][data-theme="ink"] > header.sim-hdr { border-color: rgba(60, 50, 35, 0.12) !important; }
 #simContent[data-admin="BG"] .sim-hdr-counter { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
+#simContent[data-admin="BG"] #questionCounter, #simContent[data-admin="BG"] #timerDisplay { font-weight: 700; }   /* the counter is as bold as the clock */
 #simContent[data-admin="BG"] #questionCounter { font-size: 15px; }
 /* all questions answered: the counter (with the check mark) opens the "finish the test?" popup; it is not coloured */
 #simContent[data-admin="BG"] .sim-hdr-counter.is-ready { min-height: 36px; display: flex; align-items: center; padding: 0 14px; cursor: pointer; }
@@ -42,7 +43,7 @@
 /* question number sits inside the question text: small and faded, so the lines start at the left edge of the card */
 #simContent[data-admin="BG"] #qBox > div:first-child { display: block; }
 #simContent[data-admin="BG"] #qBox > div:first-child > div, #simContent[data-admin="BG"] #qNumber, #simContent[data-admin="BG"] #qText { display: inline; }
-#simContent[data-admin="BG"] #qNumber { font-size: 13px !important; font-weight: 800; opacity: 0.55; margin-right: 6px; }
+#simContent[data-admin="BG"] #qNumber { font-size: 16px !important; font-weight: 800; opacity: 0.55; margin-right: 6px; }
 #simContent[data-admin="BG"] .sim-progress { display: none; }
 #simContent[data-admin="BG"] #qBox { min-height: 0 !important; margin: 0 !important; }
 /* left-aligned like the original text (no stretched spaces); long words break at the soft hyphens put in the text by the server */
@@ -51,6 +52,12 @@
 /* answer card: 6px from the left edge to the letter, 6px from the letter to the text, the text runs to 6px from the right edge */
 #simContent[data-admin="BG"] #answersContainer > button .opt-letter { justify-content: flex-start; }
 #simContent[data-admin="BG"] #answersContainer > button > span:last-child { flex: 1 1 0; min-width: 0; text-align: left; hyphens: manual; }
+/* answer cards (Light and Ink themes): white, with an even soft bluish shadow above and below, so the first card has it on top too */
+#simContent[data-admin="BG"][data-theme="white"] #answersContainer > button, #simContent[data-admin="BG"][data-theme="light"] #answersContainer > button {
+  background: #ffffff !important; border-color: transparent !important; border-radius: 14px;
+  box-shadow: 0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22), 0 0 0 1px rgba(30, 41, 90, 0.05); }
+#simContent[data-admin="BG"][data-theme="white"] #answersContainer > button:not([style*="background"]) .opt-letter,
+#simContent[data-admin="BG"][data-theme="light"] #answersContainer > button:not([style*="background"]) .opt-letter { color: #3b4a8a; }
 #simContent[data-admin="BG"] #qImageWrap:not(.hidden) { margin-top: 8px; }
 
 /* ---- bottom row: Back and Continue big, Finish small between them; the question dots are not shown ---- */
@@ -69,7 +76,8 @@
   #simContent[data-admin="BG"] { --q-font-scale: 0.78; --a-font-scale: 0.72; }
   #simContent[data-admin="BG"] #simMain { padding: 6px 2px 2px; }   /* 4px more space under the header */
   #simContent[data-admin="BG"] #qBox { padding: 8px; min-height: 0 !important; margin: 0 !important; }
-  #simContent[data-admin="BG"] #answersContainer > button { padding: 6px; gap: 6px; }
+  #simContent[data-admin="BG"] #answersContainer > button { padding: 6px; gap: 6px; border-radius: 12px; }
+  #simContent[data-admin="BG"] #answersContainer > * + * { margin-top: 10px; }
   #simContent[data-admin="BG"] #answersContainer > button .opt-letter { width: 18px !important; justify-content: flex-start; }
   #simContent[data-admin="BG"] .q-image { width: calc(157px * var(--q-img-scale, 0.7)); height: calc(157px * var(--q-img-scale, 0.7)); }   /* 110px at the default; the Image Size slider still works */
   #simContent[data-admin="BG"] .sim-foot { padding: 5px 4px; border-top: 1px solid rgba(128, 128, 128, 0.25); }
@@ -83,18 +91,24 @@
 
 /* ---- tablets, laptops, desktops (>= 768px): the same card column, normal sizes ---- */
 @media (min-width: 768px) {
-  #simContent[data-admin="BG"] > header.sim-hdr { box-sizing: border-box; width: calc(100% - 4px); max-width: 803px; margin: 8px auto 0; min-height: 48px; }
-  #simContent[data-admin="BG"] #questionCardWrap { max-width: 803px !important; }
+  #simContent[data-admin="BG"] > header.sim-hdr { box-sizing: border-box; width: calc(100% - 4px); max-width: 960px; margin: 14px auto 0; min-height: 64px; padding: 0 22px; border-radius: 16px; }
+  #simContent[data-admin="BG"] #questionCardWrap { max-width: 960px !important; }
   #simContent[data-admin="BG"] #simMain { padding: 10px 2px 8px; }
   #simContent[data-admin="BG"] #qBox { padding: 14px; }
   #simContent[data-admin="BG"] #qBox > div:first-child { padding: 0 8px; }
-  #simContent[data-admin="BG"] #answersContainer > button { padding: 10px 12px; gap: 12px; }
+  #simContent[data-admin="BG"] #answersContainer > button { padding: 9px 14px; gap: 12px; }
+  #simContent[data-admin="BG"] #answersContainer > * + * { margin-top: 12px; }
+  #simContent[data-admin="BG"] #answersContainer { padding-top: 4px; }
   #simContent[data-admin="BG"] #answersContainer > button .opt-letter { width: 22px !important; }
   #simContent[data-admin="BG"] .sim-foot { padding: 8px 0 14px; }
-  #simContent[data-admin="BG"] #footerNavWrap { max-width: 803px !important; padding-left: 2px; padding-right: 2px; box-sizing: border-box; }
+  #simContent[data-admin="BG"] #footerNavWrap { max-width: 960px !important; padding-left: 2px; padding-right: 2px; box-sizing: border-box; }
   #simContent[data-admin="BG"] #btnBack, #simContent[data-admin="BG"] #btnNext { height: 52px; border-radius: 14px; font-size: 13px; }
   /* End Exam between the arrows (its colours come from the script: pale until every question is answered) */
   #simContent[data-admin="BG"] #finishWrap { order: 2; flex: 0 0 220px; padding: 0 !important; }
   #simContent[data-admin="BG"] #finishExamBtn { width: 100%; height: 52px; padding: 0 8px; border-radius: 14px; font-size: 13px; }
   #simContent[data-admin="BG"] #btnFinishReview { width: 180px; height: 52px; border-radius: 14px; }
+  /* header 64px: timer and counter a few pixels bigger */
+  #simContent[data-admin="BG"] #timerDisplay { font-size: 20px; }
+  #simContent[data-admin="BG"] #questionCounter { font-size: 23px; }
+  #simContent[data-admin="BG"] .sim-bg-only.sim-menu-btn { width: 46px; height: 46px; }
 }

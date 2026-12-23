@@ -18,7 +18,7 @@ def test_bg_layout_on_every_screen_size_for_bg_tests_only():
     assert '.sim-bg-only, .fin-short { display: none; }' in CSS
     assert '@media (max-width: 767px)' in CSS and '@media (min-width: 768px)' in CSS and CSS.count('@media') == 2     # phones / laptops+desktops
     desk = CSS.split('@media (min-width: 768px)')[1]
-    assert 'max-width: 803px' in desk and '#finishWrap { order: 2;' in desk and '#btnBack, #simContent[data-admin="BG"] #btnNext { height: 52px;' in desk
+    assert 'max-width: 960px' in desk and '#finishWrap { order: 2;' in desk and '#btnBack, #simContent[data-admin="BG"] #btnNext { height: 52px;' in desk
     phone = CSS.split('@media (max-width: 767px)')[1].split('@media (min-width: 768px)')[0]
     assert '--q-font-scale: 0.78' in phone and '#finishWrap { display: none !important; }' in phone       # phone-only: scaled fonts, no End Exam button
 
@@ -60,7 +60,7 @@ def test_bg_phone_header_timer_left_counter_middle_ready_state_and_confirm_popup
 
 def test_bg_phone_cards_text_is_left_aligned_with_soft_hyphens_and_equal_spacing():
     phone = CSS
-    assert '#answersContainer > button { padding: 6px; gap: 6px; }' in phone
+    assert '#answersContainer > button { padding: 6px; gap: 6px; border-radius: 12px; }' in phone
     assert '.opt-letter { width: 18px !important;' in phone
     assert 'text-align: left; hyphens: manual; }' in phone and 'justify' not in phone.replace('justify-content', '')   # no stretched spaces
     assert '#simMain { padding: 6px 2px 2px; }' in phone and '#qBox { padding: 8px;' in phone                    # card +4px, +4px under the header
@@ -118,7 +118,7 @@ def test_settings_panel_fits_the_visible_screen_and_locks_the_page_behind():
 
 def test_phone_question_number_is_inside_the_text_faded_and_spacing_is_tight():
     phone = CSS
-    assert '#qNumber { font-size: 13px !important; font-weight: 800; opacity: 0.55;' in phone
+    assert '#qNumber { font-size: 16px !important; font-weight: 800; opacity: 0.55;' in phone
     assert '#qNumber, #simContent[data-admin="BG"] #qText { display: inline; }' in phone
     assert '.sim-progress { display: none; }' in phone and 'min-height: 44px' in phone
     assert 'var(--q-img-scale, 0.7)' in phone                      # the Image Size slider still works on phones
@@ -139,3 +139,16 @@ def test_phone_header_is_a_card_with_the_same_rounding_as_the_question_card():
     hdr = phone.split('> header.sim-hdr {')[1].split('}')[0]
     assert 'margin: 4px 2px 0' in hdr and 'border: 1px solid' in hdr and 'border-radius: 16px' in hdr
     assert 'border-radius: 12px' in phone.split('.sim-bg-only.sim-menu-btn {')[1].split('}')[0]
+
+
+def test_bg_simulator_laptop_header_is_bigger_and_the_question_card_is_the_classic_one():
+    desk = CSS.split('@media (min-width: 768px)')[1]
+    assert 'min-height: 64px' in desk and '#timerDisplay { font-size: 20px; }' in desk and '#questionCounter { font-size: 23px; }' in desk
+    assert '#qBox { padding: 14px; }' in desk and '#answersContainer > button { padding: 9px 14px; gap: 12px; }' in desk
+    assert '#qBox::before' not in desk and 'grid-row' not in desk          # the question is one card with the answers inside, as before
+
+
+def test_bg_simulator_answers_are_white_cards_with_even_shadows_and_the_counter_is_bold_like_the_clock():
+    assert 'background: #ffffff !important' in CSS and '0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22)' in CSS
+    assert '#questionCounter, #simContent[data-admin="BG"] #timerDisplay { font-weight: 700; }' in CSS
+    assert '#qNumber { font-size: 16px !important;' in CSS

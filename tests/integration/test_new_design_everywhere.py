@@ -83,7 +83,7 @@ def test_finish_buttons_show_only_when_every_question_is_answered_and_menu_butto
     tj = (ROOT / 'app/static/js/test.js').read_text(encoding='utf-8')
     assert 'bottomCheck' not in tj                                              # the Check button under the last question is always there (pale until all are answered, like before)
     assert 'class="test-bottom-check">' in (ROOT / 'app/templates/user/test.html').read_text(encoding='utf-8')
-    assert 'margin-top: 16px !important' in (ROOT / 'app/static/css/list-new-design.css').read_text(encoding='utf-8').split('@media (min-width: 768px)')[1]
+    assert 'margin-top: 24px !important' in (ROOT / 'app/static/css/list-new-design.css').read_text(encoding='utf-8').split('@media (min-width: 768px)')[1]
     theme = (ROOT / 'app/static/css/reading-theme.css').read_text(encoding='utf-8')
     for t in ('dark', 'light', 'white', 'ink'):
         assert f'#mainContent[data-theme="{t}"] #simMenuBtn' in theme, t
@@ -103,7 +103,7 @@ def test_saved_dark_or_ink_theme_falls_back_and_cannot_be_saved_again(client, db
     with client.session_transaction() as s:
         s['user_id'] = admin_user.id
     admin_user.pref_theme = 'dark'; db.session.commit()
-    assert client.get('/api/test-preferences').get_json()['theme'] == 'light'
+    assert client.get('/api/test-preferences').get_json()['theme'] == 'white'          # the default (Light)
     client.post('/api/test-preferences', json={'theme': 'ink'})
     assert User.query.get(admin_user.id).pref_theme == 'dark'            # 'ink' was refused, nothing changed
     client.post('/api/test-preferences', json={'theme': 'white'})
@@ -118,11 +118,28 @@ def test_theme_buttons_are_named_ink_for_the_warm_one_and_light_for_the_white_on
     assert BG['Ink'] == 'Мастило' and BG['Light'] == 'Светла'
 
 
-def test_phone_gap_between_question_cards_is_16px_on_solving_pages_only():
+def test_phone_gap_between_question_cards_is_24px_on_solving_pages_16px_on_reviews():
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[2] / "app" / "static" / "css"
     solving = (root / "test-page.css").read_text(encoding="utf-8")
     shared = (root / "list-new-design.css").read_text(encoding="utf-8")
-    assert "main#questionsContainer.solve-main > * + * { margin-top: 16px !important; }" in solving
-    # reviews keep 8px on phones (shared file untouched), simulator has its own css
-    assert "> main.solve-main > * + * { margin-top: 8px !important; }" in shared
+    assert "main#questionsContainer.solve-main > * + * { margin-top: 24px !important; }" in solving
+    # reviews 16px on phones, simulator has its own css
+    assert "> main.solve-main > * + * { margin-top: 16px !important; }" in shared
+
+
+def test_answers_on_all_question_lists_are_white_cards_with_even_shadows_on_every_screen():
+    css = (ROOT / 'app/static/css/list-new-design.css').read_text(encoding='utf-8')
+    shadow = '0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22)'
+    head = css.split('@media (max-width: 767px)')[0]
+    assert shadow in head and '.opt-label:not(.is-correct):not(.is-wrong)' in head and 'background: #ffffff !important' in head   # all sizes
+    assert 'margin-top: 10px !important' in css.split('@media (max-width: 767px)')[1].split('@media (min-width: 768px)')[0]
+    assert 'margin-top: 12px !important' in css.split('@media (min-width: 768px)')[1]
+
+
+def test_question_text_is_a_darker_panel_and_its_picture_a_separate_shadowed_tile():
+    css = (ROOT / 'app/static/css/list-new-design.css').read_text(encoding='utf-8')
+    head = css.split('@media (max-width: 767px)')[0]
+    assert '[id^="qbox_"] > p { background: #ececef; border-radius: 14px; padding: 14px; }' in head
+    assert '> div:has(> img)' in head and 'justify-content: center' in head and '.rr-divider { display: none; }' in head
+    assert 'img:not(.opt-image)' in head and 'padding: 10px' in head
