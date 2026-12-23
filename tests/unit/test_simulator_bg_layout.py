@@ -141,9 +141,8 @@ def test_phone_header_is_a_card_with_the_same_rounding_as_the_question_card():
     assert 'border-radius: 12px' in phone.split('.sim-bg-only.sim-menu-btn {')[1].split('}')[0]
 
 
-def test_bg_simulator_laptop_question_is_its_own_card_with_answers_outside():
+def test_bg_simulator_laptop_header_is_bigger_and_the_question_card_is_the_classic_one():
     desk = CSS.split('@media (min-width: 768px)')[1]
-    assert '#qBox::before' in desk and 'grid-row: 1 / 3' in desk          # the card behind the question text and its picture
-    assert '#answersContainer { grid-column: 1; grid-row: 4; }' in desk    # answers are not inside the card
-    assert '#qImageWrap:not(.hidden) { grid-column: 1; grid-row: 2;' in desk and 'justify-content: center' in desk
-    assert '--q-card-bg: #ffffff' in desk and '--q-card-bg: #fdfcf9' in desk
+    assert 'min-height: 64px' in desk and '#timerDisplay { font-size: 20px; }' in desk and '#questionCounter { font-size: 23px; }' in desk
+    assert '#qBox { padding: 14px; }' in desk and '#answersContainer > button { padding: 10px 12px; gap: 12px; }' in desk
+    assert '#qBox::before' not in desk and 'grid-row' not in desk          # the question is one card with the answers inside, as before

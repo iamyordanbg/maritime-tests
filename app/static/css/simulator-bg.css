@@ -85,29 +85,10 @@
 @media (min-width: 768px) {
   #simContent[data-admin="BG"] > header.sim-hdr { box-sizing: border-box; width: calc(100% - 4px); max-width: 960px; margin: 14px auto 0; min-height: 64px; padding: 0 22px; border-radius: 16px; }
   #simContent[data-admin="BG"] #questionCardWrap { max-width: 960px !important; }
-  #simContent[data-admin="BG"] #simMain { padding: 14px 2px 8px; }
-  /* The question (text + its picture) is its own card; the answers sit below it, outside the card, directly on the page.
-     #qBox becomes a grid: the card is drawn by ::before behind rows 1-2 (question, picture); the divider is just a gap and the answers follow. */
-  #simContent[data-admin="BG"] #qBox { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; padding: 0 !important; background: transparent !important; border: 0 !important;
-    --q-card-bg: #111A33; --q-card-bd: rgba(51, 65, 85, 0.4); }
-  #simContent[data-admin="BG"][data-theme="light"] #qBox { --q-card-bg: #fdfcf9; --q-card-bd: #e8e5dd; }
-  #simContent[data-admin="BG"][data-theme="white"] #qBox { --q-card-bg: #ffffff; --q-card-bd: #e4e4e7; }
-  #simContent[data-admin="BG"][data-theme="ink"] #qBox { --q-card-bg: transparent; --q-card-bd: transparent; }
-  #simContent[data-admin="BG"] #qBox::before { content: ""; grid-column: 1; grid-row: 1 / 3; border: 1px solid var(--q-card-bd); border-radius: 20px; background: var(--q-card-bg); }
-  #simContent[data-admin="BG"] #qBox > div:first-child { grid-column: 1; grid-row: 1; position: relative; z-index: 1; padding: 28px 30px; }
-  #simContent[data-admin="BG"] #qBox:has(#qImageWrap:not(.hidden)) > div:first-child { padding-bottom: 20px; }
-  /* the question picture: centred under the text, in a light frame */
-  #simContent[data-admin="BG"] #qImageWrap:not(.hidden) { grid-column: 1; grid-row: 2; position: relative; z-index: 1; margin: 0; padding: 0 30px 28px; justify-content: center; }
-  #simContent[data-admin="BG"] #qImageWrap .q-image { box-sizing: content-box; padding: 14px; border: 0; border-radius: 14px; background: rgba(120, 120, 130, 0.12); }
-  #simContent[data-admin="BG"][data-theme="dark"] #qImageWrap .q-image { background: rgba(255, 255, 255, 0.06); }
-  #simContent[data-admin="BG"][data-theme="ink"] #qImageWrap .q-image { background: transparent; }
-  #simContent[data-admin="BG"] #qAnswerDivider { grid-column: 1; grid-row: 3; height: 16px; margin: 0 !important; }
-  #simContent[data-admin="BG"] #answersContainer { grid-column: 1; grid-row: 4; }
-  #simContent[data-admin="BG"] #answersContainer > button { padding: 15px 20px; gap: 16px; border-radius: 14px; border: 1px solid transparent; }
-  #simContent[data-admin="BG"] #answersContainer > * + * { margin-top: 10px; }
-  /* Light theme: answers are white with a thin outline (the chosen one keeps the highlight colour set by the script) */
-  #simContent[data-admin="BG"][data-theme="white"] #answersContainer > button { background: #ffffff !important; border-color: #e4e4e7 !important; }
-  #simContent[data-admin="BG"][data-theme="white"] #answersContainer > button .opt-letter { color: #52525b; }
+  #simContent[data-admin="BG"] #simMain { padding: 10px 2px 8px; }
+  #simContent[data-admin="BG"] #qBox { padding: 14px; }
+  #simContent[data-admin="BG"] #qBox > div:first-child { padding: 0 8px; }
+  #simContent[data-admin="BG"] #answersContainer > button { padding: 10px 12px; gap: 12px; }
   #simContent[data-admin="BG"] #answersContainer > button .opt-letter { width: 22px !important; }
   #simContent[data-admin="BG"] .sim-foot { padding: 8px 0 14px; }
   #simContent[data-admin="BG"] #footerNavWrap { max-width: 960px !important; padding-left: 2px; padding-right: 2px; box-sizing: border-box; }
