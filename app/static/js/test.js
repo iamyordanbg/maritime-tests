@@ -204,8 +204,6 @@ function isSingle() {
 // Back / Next always move ONE question (also over the answered ones). Only the Check button (and the finish after the last answer) sends the person
 // to the first question that is still unanswered (see submitTest).
 function updateSingleNav() {
-    const pos = document.getElementById('singlePos');
-    if (pos) pos.textContent = `${singleIdx + 1} / ${totalQuestions}`;
     const back = document.getElementById('singleBack');
     if (back) back.style.visibility = singleIdx === 0 ? 'hidden' : 'visible';
     const next = document.getElementById('singleNext');
