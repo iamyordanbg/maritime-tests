@@ -135,3 +135,11 @@ def test_answers_on_all_question_lists_are_white_cards_with_even_shadows_on_ever
     assert shadow in head and '.opt-label:not(.is-correct):not(.is-wrong)' in head and 'background: #ffffff !important' in head   # all sizes
     assert 'margin-top: 10px !important' in css.split('@media (max-width: 767px)')[1].split('@media (min-width: 768px)')[0]
     assert 'margin-top: 12px !important' in css.split('@media (min-width: 768px)')[1]
+
+
+def test_question_text_is_a_darker_panel_and_its_picture_a_separate_shadowed_tile():
+    css = (ROOT / 'app/static/css/list-new-design.css').read_text(encoding='utf-8')
+    head = css.split('@media (max-width: 767px)')[0]
+    assert '[id^="qbox_"] > p { background: #ececef; border-radius: 14px; padding: 14px; }' in head
+    assert '> div:has(> img)' in head and 'justify-content: center' in head and '.rr-divider { display: none; }' in head
+    assert 'img:not(.opt-image)' in head and 'padding: 10px' in head

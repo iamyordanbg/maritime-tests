@@ -57,6 +57,18 @@
   #mainContent.nd[data-theme="white"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) .rr-letter,
   #mainContent.nd[data-theme="light"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) .rr-letter { color: #3b4a8a; }
 
+/* question block, ALL screen sizes (Light and Ink themes): the question text sits in a slightly darker panel inside the white card;
+   its picture is a separate white tile with the same soft shadow as the answers, centred under the panel; no divider line any more */
+#mainContent.nd[data-theme="white"] [id^="qbox_"] > p { background: #ececef; border-radius: 14px; padding: 14px; }
+#mainContent.nd[data-theme="light"] [id^="qbox_"] > p { background: #efece4; border-radius: 14px; padding: 14px; }
+#mainContent.nd[data-theme="white"] [id^="qbox_"] > div:has(> img), #mainContent.nd[data-theme="light"] [id^="qbox_"] > div:has(> img) { display: flex; justify-content: center; margin-top: 12px; }
+#mainContent.nd[data-theme="white"] [id^="qbox_"] img:not(.opt-image), #mainContent.nd[data-theme="light"] [id^="qbox_"] img:not(.opt-image) {
+  background: #ffffff; padding: 10px; border: 0 !important; border-radius: 14px; box-sizing: border-box;
+  box-shadow: 0 -5px 14px -4px rgba(30, 41, 90, 0.22), 0 5px 14px -4px rgba(30, 41, 90, 0.22), 0 0 0 1px rgba(30, 41, 90, 0.05); }
+#mainContent.nd[data-theme="white"] [id^="qbox_"] img.q-image, #mainContent.nd[data-theme="light"] [id^="qbox_"] img.q-image { box-sizing: content-box; max-width: calc(100% - 20px); }   /* the size slider keeps the picture itself the same size */
+#mainContent.nd[data-theme="white"] [id^="qbox_"] > .rr-divider, #mainContent.nd[data-theme="light"] [id^="qbox_"] > .rr-divider { display: none; }
+#mainContent.nd[data-theme="white"] [id^="qbox_"] > .rr-answers, #mainContent.nd[data-theme="light"] [id^="qbox_"] > .rr-answers { margin-top: 8px !important; }
+
 /* ---- phones: the reading-settings sizes are scaled down like in the simulator, so a question and its answers fit the screen ---- */
 @media (max-width: 767px) {
   #mainContent.nd { --q-font-scale: 0.78; --a-font-scale: 0.72; }
