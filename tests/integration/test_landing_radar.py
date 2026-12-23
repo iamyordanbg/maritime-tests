@@ -287,26 +287,6 @@ def test_english_landing_is_kept_at_en_with_a_language_switch(client):
     assert '/en</loc>' in client.get('/sitemap.xml').get_data(as_text=True)
 
 
-def test_language_menu_is_a_flag_dropdown_and_the_choice_is_remembered(client):
-    bg = client.get('/').get_data(as_text=True)
-    head = bg.split('<header')[1].split('</header>')[0]
-    assert 'id="langBtn"' in head and 'id="langMenu"' in head and 'lang-caret' not in head
-    assert head.count('class="lang-flag"') == 3                      # current flag + two in the list
-    en_head = client.get('/en').get_data(as_text=True).split('<header')[1].split('</header>')[0]
-    assert 'id="langBtn"' in en_head and en_head.count('class="lang-flag"') == 3   # the picker is on both languages
-    menu = head.split('id="langMenu"')[1]
-    assert 'href="/"' in menu and 'href="/en"' in menu and 'Български' in menu and 'English' in menu
-    assert 'js/lang-switch.js' in bg and 'css/lang-switch.css' in bg
-    assert ' onclick=' not in head and '<script' not in head and '<style' not in head
-    # choosing English is remembered: "/" then opens the English landing
-    client.set_cookie('landing_lang', 'en')
-    r = client.get('/')
-    assert r.status_code == 302 and r.headers['Location'].endswith('/en')
-    client.set_cookie('landing_lang', 'bg')
-    assert client.get('/').status_code == 200 and client.get('/en').status_code == 200
-    client.delete_cookie('landing_lang')
-
-
 def test_reviews_title_says_users_not_customers(client):
     html = client.get('/').get_data(as_text=True)
     assert 'Какво казват нашите потребители' in html and 'нашите клиенти' not in html
@@ -334,19 +314,6 @@ def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
 def test_bulgarian_landing_has_exactly_one_h1(client):
     bg = client.get('/').get_data(as_text=True)
     assert bg.count('<h1') == 1 and '<h2 class="cmp-h1">Избери плана' in bg
-
-
-def test_language_picker_has_initials_on_all_screens(client):
-    for path, cur, other in (('/', 'BG', 'EN'), ('/en', 'EN', 'BG')):
-        head = client.get(path).get_data(as_text=True).split('<header')[1].split('</header>')[0]
-        assert head.count('class="lang-code"') == 3 and '>%s</span>' % cur in head and '>%s</span>' % other in head
-    css = open('app/static/css/lang-switch.css').read()
-    assert '.lang-flag{display:none}' in css and '@media (max-width:900px){\n  .lang-flag' not in css
-
-
-def test_language_picker_has_no_frames_or_focus_rings():
-    css = open('app/static/css/lang-switch.css').read()
-    assert '.lang-btn:focus,.lang-btn:focus-visible' in css and 'outline:none' in css and 'outline:2px' not in css
 
 
 def test_bridge_slogans_carry_keywords_in_bulgarian_and_stay_short(client):
@@ -383,3 +350,20 @@ def test_english_landing_is_optimised_for_bulgarian_maritime_administration_exam
     alts = [_html.unescape(a) for a in alts]
     assert len(alts) >= 6 and all(len(a) <= 125 for a in alts), [len(a) for a in alts]
     assert any('exam' in a.lower() for a in alts)
+
+
+def test_language_switch_is_in_the_hamburger_menu_and_the_footer_not_in_the_header(client):
+    for url, cur, other in (('/', 'BG', 'English'), ('/en', 'EN', 'Български')):
+        html = client.get(url).get_data(as_text=True)
+        head = html.split('<header')[1].split('</header>')[0]
+        assert 'class="ll ' not in head and 'id="langBtn"' not in head and 'lang-pick' not in head      # the header has no language picker
+        menu = html.split('id="mobileMenu"')[1].split('<section class="hero">')[0]
+        assert 'class="ll ll--menu"' in menu
+        assert menu.index('openContactModal') < menu.index('ll--menu')                                    # under Contact
+        foot = html.split('<footer')[1]
+        assert 'class="ll ll--footer"' in foot and foot.index('openLegalModal","cookies"') < foot.index('ll--footer')      # under Cookies, the last link of the legal column
+        assert f'<span class="ll-code">{cur}</span>' in foot and f'>{other}</a>' in foot
+        assert ' onclick=' not in menu and '<style' not in menu
+    assert (ROOT / 'app/static/js/lang-switch.js').read_text().count('toggleLangRow') >= 1
+    css = (ROOT / 'app/static/css/landing.css').read_text()
+    assert '.ll .ll-opt{display:none}' in css and '.ll.open .ll-opt{display:block}' in css and 'lang-pick' not in css

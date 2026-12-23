@@ -40,7 +40,6 @@
     <a href="/demo" class="btn-top" style="text-decoration:none">Demo</a>
 {% endif %}
   </div>
-  {% include '_landing_lang.html' %}
 {% if lang == 'bg' %}
   <button class="hamburger-btn" id="hamburgerBtn" data-on-click='[["toggleMobileMenu"]]' aria-label="Меню">
 {% else %}
@@ -79,6 +78,8 @@
     <a href="#faq" data-on-click='[["closeMobileMenu"]]'>FAQ</a>
     <a href="#" data-on-click='[["closeMobileMenu"],["openContactModal"],["!prevent"]]'>Contact</a>
 {% endif %}
+    {# language: under Contact, the last row of the links #}
+    {% set lang_place = 'menu' %}{% include '_landing_lang_link.html' %}
   </div>
   <div class="mobile-menu-btns">
 {% if lang == 'bg' %}
@@ -558,11 +559,11 @@
 {% if lang == 'bg' %}
     <div class="f-col"><h4>Платформа</h4><a href="#">Как работи</a><a href="#plans">Планове</a><a href="#">Демо</a><a href="#faq">Въпроси</a></div>
     <div class="f-col"><h4>Информация</h4><a href="#" data-on-click='[["openLegalModal","about"],["!prevent"]]'>За нас</a><a href="/feed" data-on-click='[["newsClick"],["!prevent"]]'>Новини</a><a href="#" data-on-click='[["blogClick"],["!prevent"]]'>Блог</a><a href="#" data-on-click='[["openContactModal"],["!prevent"]]'>Контакти</a></div>
-    <div class="f-col"><h4>Правна информация</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Общи условия</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Поверителност и данни</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Бисквитки</a></div>
+    <div class="f-col"><h4>Правна информация</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Общи условия</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Поверителност и данни</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Бисквитки</a>{% set lang_place = 'footer' %}{% include '_landing_lang_link.html' %}</div>
 {% else %}
     <div class="f-col"><h4>Platform</h4><a href="#">How it works</a><a href="#plans">Plans</a><a href="#">Demo</a><a href="#faq">FAQ</a></div>
     <div class="f-col"><h4>Information</h4><a href="#" data-on-click='[["openLegalModal","about"],["!prevent"]]'>About us</a><a href="/feed" data-on-click='[["newsClick"],["!prevent"]]'>News</a><a href="#" data-on-click='[["blogClick"],["!prevent"]]'>Blog</a><a href="#" data-on-click='[["openContactModal"],["!prevent"]]'>Contact</a></div>
-    <div class="f-col"><h4>Legal</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Terms of Service</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Privacy &amp; Data</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Cookies</a></div>
+    <div class="f-col"><h4>Legal</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Terms of Service</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Privacy &amp; Data</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Cookies</a>{% set lang_place = 'footer' %}{% include '_landing_lang_link.html' %}</div>
 {% endif %}
   </div>
 {% if lang == 'bg' %}

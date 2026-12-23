@@ -19,8 +19,6 @@
 
 /* inside the landing header: logo left, the rest pushed to the right edge */
 .topbar .nav-logo{margin-right:auto}
-.topbar .lang-pick{margin-left:12px}
-.topbar .lang-pick{margin-right:4px}
 
 /* ---- App picker (templates/_app_lang.html): initials only, same behaviour as the landing one ---- */
 .app-lang .lang-btn{height:36px;min-width:40px}

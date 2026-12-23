@@ -29,6 +29,19 @@ body{font-family:'Inter',sans-serif;background:var(--navy);color:#e8edf2;overflo
 .mobile-menu-links{display:flex;flex-direction:column}
 .mobile-menu-links a{padding:16px 24px;color:rgba(232,237,242,0.85);font-size:16px;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.07)}
 .mobile-menu-btns{display:flex;flex-direction:column;gap:12px;padding:20px 24px 0}
+/* language switch (templates/_landing_lang_link.html): translate icon + code, no frame; the other language shows up under it when tapped */
+.ll-btn{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.ll-btn:focus,.ll-btn:focus-visible{outline:none}
+.ll-ico{width:15px;height:15px;flex:none}
+.ll .ll-opt{display:none}   /* beats ".f-col a" and ".mobile-menu-links a" (display:block) so only the current language shows until it is tapped */
+.ll.open .ll-opt{display:block}
+.ll--menu{padding:6px 24px 0}
+.ll--menu .ll-btn{min-height:44px;gap:6px;color:rgba(232,237,242,.85);font-size:16px;font-weight:400;letter-spacing:.02em}
+.ll--menu .ll-ico{width:24px;height:24px}
+.ll--menu .ll-opt{padding:12px 0 12px 30px;color:rgba(232,237,242,.7);font-size:16px;text-decoration:none}
+.ll--footer .ll-btn{color:rgba(255,255,255,0.3);font-size:14px;margin-bottom:8px;transition:color .2s}
+.ll--footer .ll-btn:hover{color:#e8a020}
+.ll--footer .ll-opt{padding-left:23px}
 
 @media (max-width:900px){
   .topbar{padding:0 1rem}
