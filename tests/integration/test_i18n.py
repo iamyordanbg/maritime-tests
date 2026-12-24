@@ -219,8 +219,8 @@ def test_demo_title_and_description_follow_the_language_and_search_engines_get_b
     client.set_cookie('landing_lang', 'bg')
     bg = client.get('/demo').get_data(as_text=True)
     assert '<title>Тестове от Морска администрация – демо | MARADTEST.COM</title>' in bg
-    assert 'name="description" content="Тестове от Морска администрация за палубна и машинна команда. Тренирай навсякъде, намали грешките до минимум и се подготви уверено."' in bg
-    assert 'property="og:description" content="Тестове от Морска администрация за палубна' in bg and 'безплатно' not in bg.split('name="description"')[1].split('>')[0].lower()
+    assert 'name="description" content="Тестове за правоспособност на море от Морска администрация за палуба и машина. Провери знанията си и се подготви. Започни да решаваш сега!"' in bg
+    assert 'property="og:description" content="Тестове за правоспособност на море от Морска администрация' in bg and 'безплатно' not in bg.split('name="description"')[1].split('>')[0].lower()
     assert 'property="og:title" content="Тестове от Морска администрация' in bg and 'name="twitter:title" content="Тестове от Морска администрация' in bg
     assert 'Free Maritime Exam Demo Tests' not in bg
     client.set_cookie('landing_lang', 'en')
@@ -229,3 +229,14 @@ def test_demo_title_and_description_follow_the_language_and_search_engines_get_b
     client.delete_cookie('landing_lang')
     bot = client.get('/demo', headers={'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'}).get_data(as_text=True)
     assert '<title>Тестове от Морска администрация' in bot
+
+
+@pytest.mark.real_first_visit_lang
+def test_landing_description_is_bulgarian_on_the_main_page_and_different_from_the_demo(client):
+    """/ : the description is the training one (not the demo's); /en keeps its English one; no "free" / payment wording."""
+    bg = client.get('/').get_data(as_text=True)
+    d = 'Тестове от Морска администрация за палубна и машинна команда. Тренирай навсякъде, намали грешките до минимум и се подготви уверено.'
+    assert f'name="description" content="{d}"' in bg and f'property="og:description" content="{d}"' in bg and d in bg
+    assert 'безплатн' not in d.lower()
+    en = client.get('/en').get_data(as_text=True)
+    assert 'Practice tests for Bulgarian Maritime Administration exams' in en and d not in en

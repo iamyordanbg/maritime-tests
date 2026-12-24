@@ -271,7 +271,7 @@ def test_landing_is_bulgarian_and_carries_the_search_keywords(client):
     assert hero.lstrip('>').startswith('Тестове за степени с въпроси от Морска администрация:') and 'тестове МА' not in hero and 'Самоподготовка' not in hero
     en_hero = client.get('/en').get_data(as_text=True).split('class="hero-sub"')[1].split('</p>')[0]
     assert en_hero.lstrip('>').startswith('Tests by grade with questions from the Bulgarian Maritime Administration:') and 'Self-study' not in en_hero
-    assert 'name="description"' in html and 'Тестове за степен и тестови въпроси за правоспособност на море' in html.split('name="description"')[1][:300]
+    assert 'name="description"' in html and 'Тестове от Морска администрация за палубна и машинна команда' in html.split('name="description"')[1][:300]
 
 
 def test_english_landing_is_kept_at_en_with_a_language_switch(client):
