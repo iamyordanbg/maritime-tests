@@ -97,13 +97,13 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
     session.defaultSession.setPermissionCheckHandler(() => false);
     const dataDir = path.join(app.getPath('userData'), 'data');
     try {
-      const key = loadOrCreateKey(app.getPath('userData'), safeStorage);
+      const key = await loadOrCreateKey(app.getPath('userData'), safeStorage);
       const vault = new Vault(dataDir, key);
       service = new AppService({
         vault, hostLabel: os.hostname().slice(0, 80),

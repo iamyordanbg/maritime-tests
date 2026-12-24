@@ -330,5 +330,6 @@
 - Нужни env променливи в Railway: `DESKTOP_LICENSE_PRIVATE_KEY` (base64 на 32-байтов Ed25519 seed; без него API връща 503) и `DESKTOP_DOWNLOAD_URL` (без него страницата показва „N/A").
 - Адресът за ъпдейти се подава при билд: `npm run dist -- -c.publish.provider=generic -c.publish.url=<URL>`.
 - Тестове на програмата (`cd desktop && npm test`) не са в CI — workflow файловете не могат да се редактират от тук.
-- Липсва `desktop/build/icon.ico`. Не са проверени: реално стартиране на Electron, .exe билд, подписване, автоъндейт.
+- Иконата е в `desktop/build/icon.ico`. Линк „Програма за Windows“ е в страничното меню (видим на таблет/лаптоп, не и в телефонната лента).
+- Проверено: истински Electron под виртуален екран (връзка → сваляне → решаване → запис, без четим текст на диска); `electron-builder --win --dir` дава `MARADTEST.exe`. Инсталаторът (NSIS) изисква Wine → билдва се на Windows. Не са проверени: подписване, автоъндейт, работа на реален Windows.
 - Mac — по-късно.
