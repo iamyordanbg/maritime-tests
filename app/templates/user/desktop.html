@@ -1,0 +1,64 @@
+{% extends 'layouts/base.html' %}
+{% block title %}{{ _('Windows program') }} | MARADTEST.COM{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static_url('css/desktop-link.css') }}">{% endblock %}
+{% block body %}
+<div class="h-screen flex overflow-hidden">
+    {% include "layouts/user_sidebar.html" %}
+
+    <div class="flex-1 flex flex-col overflow-hidden" id="mainContent" data-theme="{{ user_pref_theme }}">
+        {% include 'layouts/_mobile_header.html' %}
+        <header class="mhdr-replaced flex justify-between items-center border-b border-slate-700/30 shrink-0 px-6 bg-[#0B132B]" style="height:56px">
+            <p id="headerGreeting" style="font-size:13px;font-style:italic;color:rgba(6,214,160,0.8);opacity:0;transition:opacity 0.7s ease">
+                <i class="fa-solid fa-anchor" style="font-size:11px"></i>
+                <span id="headerGreetingText"></span>
+            </p>
+        </header>
+        <div class="flex-1 overflow-y-auto px-6 pb-4">
+        <main class="dl-page" id="desktopPage"
+              data-err-limit="{{ _('Too many codes. Try again in an hour.') }}"
+              data-err-generic="{{ _('Something went wrong. Try again.') }}">
+            <h1 class="dl-title">{{ _('Windows program') }}</h1>
+            <p class="dl-text">{{ _('Solve your tests without internet, for example at sea. Your results are added to your history when the computer is online again.') }}</p>
+
+            {% if not has_offline %}
+            <div class="dl-note" id="dlNoPlan">{{ _('Offline tests are included in {plans}. Choose your test in the Library after you activate a plan, then download it in the program.').format(plans=offline_plans|join(', ')) }}</div>
+            {% endif %}
+
+            <section class="dl-card">
+                <h2 class="dl-step">1. {{ _('Download') }}</h2>
+                {% if download_url %}
+                <a class="dl-btn" href="{{ download_url }}" rel="noopener">{{ _('Download for Windows') }}</a>
+                {% else %}
+                <p class="dl-text" id="dlNoDownload">N/A</p>
+                {% endif %}
+            </section>
+
+            <section class="dl-card">
+                <h2 class="dl-step">2. {{ _('Link the program to your account') }}</h2>
+                <p class="dl-text">{{ _('Open the program and enter this code. It works once and for {minutes} minutes.').format(minutes=code_minutes) }}</p>
+                <button type="button" class="dl-btn" id="dlGetCode" data-on-click='[["desktopGetCode"]]'>{{ _('Get a code') }}</button>
+                <p class="dl-code" id="dlCode" aria-live="polite"></p>
+                <p class="dl-error" id="dlError" role="alert"></p>
+            </section>
+
+            <section class="dl-card">
+                <h2 class="dl-step">{{ _('Linked computer') }}</h2>
+                <p class="dl-text">{{ _('One computer at a time. Linking a new one disconnects the old one.') }}</p>
+                {% for d in devices %}
+                <div class="dl-device" id="dlDevice{{ d.id }}">
+                    <div class="dl-device-info">
+                        <strong>{{ d.label }}</strong>
+                        <span>{{ _('Linked') }}: {{ d.created_at.strftime('%d.%m.%Y') }}{% if d.last_seen_at %} · {{ _('Last seen') }}: {{ d.last_seen_at.strftime('%d.%m.%Y %H:%M') }}{% endif %}</span>
+                    </div>
+                    <button type="button" class="dl-btn dl-btn-ghost" data-device="{{ d.id }}" data-on-click='[["desktopUnlink","$num:device"]]'>{{ _('Disconnect') }}</button>
+                </div>
+                {% else %}
+                <p class="dl-text" id="dlNoDevice">{{ _('No computer is linked.') }}</p>
+                {% endfor %}
+            </section>
+        </main>
+        </div>
+    </div>
+</div>
+<script src="{{ static_url('js/desktop-link.js') }}"></script>
+{% endblock %}

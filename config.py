@@ -44,6 +44,10 @@ def _resolve_database_url():
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key')
+    # Windows program (desktop/): Ed25519 key that signs the offline licence (base64 of the 32-byte seed; empty = the
+    # offline API answers 503 'not configured') and the page the installer is downloaded from (empty = shown as N/A).
+    DESKTOP_LICENSE_PRIVATE_KEY = os.environ.get('DESKTOP_LICENSE_PRIVATE_KEY', '')
+    DESKTOP_DOWNLOAD_URL = os.environ.get('DESKTOP_DOWNLOAD_URL', '')
 
     _db_url = _resolve_database_url()
     if _db_url.startswith('postgres://'):

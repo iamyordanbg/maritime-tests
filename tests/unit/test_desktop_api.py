@@ -1,0 +1,363 @@
+"""Windows program API (routes/desktop_api.py, services/desktop.py): linking, licence, download, offline results."""
+import base64
+import json
+from datetime import datetime, timedelta
+
+import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from werkzeug.security import generate_password_hash
+
+from app.models.desktop_device import DesktopDevice, DesktopPairing, DesktopResult
+from app.models.plan_grant import PlanGrant
+from app.models.result import TestResult
+from app.models.test import Test
+from app.models.user import User
+from app.services import desktop as svc
+
+SEED = base64.b64encode(bytes(range(32))).decode()
+
+
+def _questions():
+    return [{'id': i, 'question': f'Q{i}', 'options': [
+        {'letter': 'A', 'text': 'right', 'isCorrect': True},
+        {'letter': 'B', 'text': 'wrong', 'isCorrect': False}]} for i in (1, 2, 3)]
+
+
+@pytest.fixture
+def world(app, db):
+    app.config['DESKTOP_LICENSE_PRIVATE_KEY'] = SEED
+    svc._exchange_tries.clear()
+    user = User(name='Dsk', email='dsk@test.bg', password=generate_password_hash('x'), plan='basic', is_active=True,
+                is_admin=False, email_verified=True)
+    other = Test(title='Other', level='Operational Level', category='deck', is_demo=False, questions_json=json.dumps(_questions()))
+    test = Test(title='Deck 1', level='Operational Level', category='deck', is_demo=False, questions_json=json.dumps(_questions()))
+    db.session.add_all([user, test, other])
+    db.session.commit()
+    now = datetime.utcnow()
+    grant = PlanGrant(user_id=user.id, plan='basic', quota=2, tests_used=0, library_test_id=test.id,
+                      activated_at=now - timedelta(days=1), expires_at=now + timedelta(days=6))
+    db.session.add(grant)
+    db.session.commit()
+
+    def link():
+        code = svc.create_pairing(user)
+        device, token = svc.pair_device(code, 'PC')
+        return device, {'Authorization': f'Bearer {token}'}
+
+    yield dict(user=user, test=test, other=other, grant=grant, link=link, now=now)
+    db.session.rollback()
+    DesktopResult.query.delete()
+    DesktopDevice.query.delete()
+    DesktopPairing.query.delete()
+    TestResult.query.delete()
+    PlanGrant.query.delete()
+    Test.query.delete()
+    User.query.delete()
+    db.session.commit()
+    app.config['DESKTOP_LICENSE_PRIVATE_KEY'] = ''
+
+
+def _item(world, client_id='c1', answers=None, **extra):
+    base = {'client_id': client_id, 'test_id': world['test'].id, 'test_type': 'test', 'duration': 60,
+            'answers': answers if answers is not None else {'1': 0, '2': 0, '3': 1}, 'question_ids': [],
+            'taken_at': (datetime.utcnow() - timedelta(minutes=5)).strftime('%Y-%m-%dT%H:%M:%SZ')}
+    base.update(extra)
+    return base
+
+
+# ---------------------------------------------------------------- linking
+
+def test_pair_swaps_code_for_token_once(client, world):
+    code = svc.create_pairing(world['user'])
+    r = client.post('/api/desktop/pair', json={'code': code, 'label': 'CAPTAIN-PC'})
+    assert r.status_code == 200
+    body = r.get_json()
+    assert len(body['token']) >= 40 and body['licence_public_key']
+    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'CAPTAIN-PC'}).status_code == 400   # works once
+
+
+def test_code_is_stored_hashed_and_token_is_stored_hashed(client, world):
+    code = svc.create_pairing(world['user'])
+    assert code.replace('-', '') not in [p.code_hash for p in DesktopPairing.query.all()]
+    _device, headers = world['link']()
+    token = headers['Authorization'][7:]
+    assert token not in [d.token_hash for d in DesktopDevice.query.all()]
+
+
+def test_wrong_and_expired_codes_are_refused(client, world, db):
+    assert client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC'}).status_code == 400
+    code = svc.create_pairing(world['user'])
+    DesktopPairing.query.update({'expires_at': datetime.utcnow() - timedelta(seconds=1)})
+    db.session.commit()
+    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'PC'}).status_code == 400
+    assert client.post('/api/desktop/pair', json={'label': 'PC'}).status_code == 400
+    assert client.post('/api/desktop/pair', json={'code': code}).status_code == 400
+
+
+def test_linking_a_new_computer_ends_the_old_one(client, world):
+    _d1, h1 = world['link']()
+    assert client.get('/api/desktop/manifest', headers=h1).status_code == 200
+    _d2, h2 = world['link']()
+    assert client.get('/api/desktop/manifest', headers=h1).status_code == 401
+    assert client.get('/api/desktop/manifest', headers=h2).status_code == 200
+
+
+def test_too_many_attempts_are_braked(client, world):
+    for _ in range(svc.EXCHANGE_MAX_TRIES):
+        client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC'})
+    assert client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC'}).status_code == 429
+
+
+def test_codes_per_hour_are_limited(world):
+    for _ in range(svc.PAIRING_MAX_PER_HOUR):
+        svc.create_pairing(world['user'])
+    with pytest.raises(svc.PairingLimit):
+        svc.create_pairing(world['user'])
+
+
+def test_a_new_code_cancels_the_previous_unused_one(client, world):
+    first = svc.create_pairing(world['user'])
+    svc.create_pairing(world['user'])
+    assert client.post('/api/desktop/pair', json={'code': first, 'label': 'PC'}).status_code == 400
+
+
+def test_api_needs_a_valid_token(client, world):
+    assert client.get('/api/desktop/manifest').status_code == 401
+    assert client.get('/api/desktop/manifest', headers={'Authorization': 'Bearer nope'}).status_code == 401
+    assert client.get('/api/desktop/tests/1').status_code == 401
+    assert client.post('/api/desktop/results', json={'results': []}).status_code == 401
+
+
+def test_unlink_stops_the_token(client, world):
+    _d, h = world['link']()
+    assert client.post('/api/desktop/unlink', headers=h).status_code == 200
+    assert client.get('/api/desktop/manifest', headers=h).status_code == 401
+
+
+def test_deleting_the_account_stops_the_program(client, world, db):
+    from app.services.account_deletion import delete_account
+    _d, h = world['link']()
+    delete_account(world['user'])
+    assert client.get('/api/desktop/manifest', headers=h).status_code == 401
+
+
+def test_without_a_licence_key_the_api_says_not_configured(client, world, app):
+    _d, h = world['link']()
+    code = svc.create_pairing(world['user'])
+    app.config['DESKTOP_LICENSE_PRIVATE_KEY'] = ''
+    assert client.get('/api/desktop/manifest', headers=h).status_code == 503
+    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'PC'}).status_code == 503
+    app.config['DESKTOP_LICENSE_PRIVATE_KEY'] = 'not-base64!'
+    assert client.get('/api/desktop/manifest', headers=h).status_code == 503
+
+
+# ---------------------------------------------------------------- manifest and licence
+
+def test_manifest_lists_the_chosen_test_with_a_valid_signature(client, world):
+    _d, h = world['link']()
+    body = client.get('/api/desktop/manifest', headers=h).get_json()
+    assert [t['id'] for t in body['tests']] == [world['test'].id]
+    t = body['tests'][0]
+    assert (t['title'], t['attempts_left'], t['plan'], t['question_count']) == ('Deck 1', 2, 'basic', 3)
+    assert t['simulator'] == {'questions': 60, 'minutes': 60}
+    lic = body['licence']
+    pub = Ed25519PublicKey.from_public_bytes(base64.b64decode(client.post('/api/desktop/pair', json={'code': svc.create_pairing(world['user']), 'label': 'PC2'}).get_json()['licence_public_key']))
+    pub.verify(base64.b64decode(lic['signature']), lic['payload'].encode())       # raises when wrong
+    signed = json.loads(lic['payload'])
+    assert signed['tests'][0]['valid_until'] == t['valid_until'] and signed['user_id'] == world['user'].id
+
+
+def test_a_tampered_licence_does_not_verify(client, world):
+    _d, h = world['link']()
+    lic = client.get('/api/desktop/manifest', headers=h).get_json()['licence']
+    pub = Ed25519PrivateKey.from_private_bytes(base64.b64decode(SEED)).public_key()
+    from cryptography.exceptions import InvalidSignature
+    with pytest.raises(InvalidSignature):
+        pub.verify(base64.b64decode(lic['signature']), lic['payload'].replace('"attempts_left":2', '"attempts_left":99').encode())
+
+
+def test_free_or_expired_users_get_nothing(client, world, db):
+    _d, h = world['link']()
+    world['grant'].expires_at = datetime.utcnow() - timedelta(minutes=1)
+    db.session.commit()
+    assert client.get('/api/desktop/manifest', headers=h).get_json()['tests'] == []
+
+
+def test_only_plans_with_offline_are_listed(client, world, monkeypatch):
+    from app.services import plans
+    _d, h = world['link']()
+    monkeypatch.setitem(plans.PLANS['basic'], 'offline', False)
+    assert client.get('/api/desktop/manifest', headers=h).get_json()['tests'] == []
+
+
+def test_attempts_left_follows_the_real_counter(client, world):
+    _d, h = world['link']()
+    client.post('/api/desktop/results', headers=h, json={'results': [_item(world)]})
+    assert client.get('/api/desktop/manifest', headers=h).get_json()['tests'][0]['attempts_left'] == 1
+
+
+def test_version_changes_when_a_question_changes(client, world, db):
+    _d, h = world['link']()
+    before = client.get('/api/desktop/manifest', headers=h).get_json()['tests'][0]['version']
+    qs = _questions(); qs[0]['options'][0]['text'] = 'fixed'
+    world['test'].questions_json = json.dumps(qs)
+    db.session.commit()
+    assert client.get('/api/desktop/manifest', headers=h).get_json()['tests'][0]['version'] != before
+
+
+# ---------------------------------------------------------------- download
+
+def test_download_has_the_questions_and_correct_answers(client, world):
+    _d, h = world['link']()
+    r = client.get(f"/api/desktop/tests/{world['test'].id}", headers=h)
+    assert r.status_code == 200
+    body = r.get_json()
+    assert len(body['questions']) == 3 and body['questions'][0]['options'][0]['isCorrect'] is True
+    assert body['version'] and body['simulator'] == {'questions': 60, 'minutes': 60}
+
+
+def test_download_of_a_test_outside_the_plan_is_refused(client, world):
+    _d, h = world['link']()
+    assert client.get(f"/api/desktop/tests/{world['other'].id}", headers=h).status_code == 403
+    assert client.get('/api/desktop/tests/99999', headers=h).status_code == 403
+
+
+# ---------------------------------------------------------------- results
+
+def test_results_are_scored_like_the_website_and_counted(client, world, db):
+    from app.services.results import score_answers
+    _d, h = world['link']()
+    res = client.post('/api/desktop/results', headers=h, json={'results': [_item(world)]}).get_json()['results'][0]
+    expected = score_answers(world['test'].get_questions(), {'1': 0, '2': 0, '3': 1}, 'test')
+    assert res['status'] == 'saved' and (res['score'], res['total'], res['percent'], res['passed']) == expected
+    row = db.session.get(TestResult, res['result_id'])
+    assert row.user_id == world['user'].id and row.test_type == 'test' and row.user_seq == 1
+    db.session.refresh(world['grant'])
+    assert world['grant'].tests_used == 1
+
+
+def test_a_retried_sync_does_not_duplicate(client, world):
+    _d, h = world['link']()
+    first = client.post('/api/desktop/results', headers=h, json={'results': [_item(world)]}).get_json()['results'][0]
+    again = client.post('/api/desktop/results', headers=h, json={'results': [_item(world)]}).get_json()['results'][0]
+    assert again['status'] == 'saved' and again['result_id'] == first['result_id']
+    assert TestResult.query.filter_by(user_id=world['user'].id).count() == 1
+
+
+def test_the_quota_of_the_plan_is_enforced_at_sync(client, world):
+    _d, h = world['link']()
+    out = client.post('/api/desktop/results', headers=h, json={'results': [_item(world, 'a'), _item(world, 'b'), _item(world, 'c')]}).get_json()['results']
+    assert [r['status'] for r in out] == ['saved', 'saved', 'quota_exceeded']
+    assert TestResult.query.filter_by(user_id=world['user'].id).count() == 2
+
+
+def test_simulator_uses_the_simulator_pass_mark(client, world):
+    _d, h = world['link']()
+    res = client.post('/api/desktop/results', headers=h, json={'results': [_item(world, test_type='simulator', answers={'1': 0, '2': 0, '3': 0})]}).get_json()['results'][0]
+    assert res['status'] == 'saved' and res['passed'] is True
+
+
+def test_results_outside_the_grant_are_refused(client, world, db):
+    _d, h = world['link']()
+    world['grant'].activated_at = datetime.utcnow() - timedelta(days=3)
+    world['grant'].expires_at = datetime.utcnow() - timedelta(days=1)
+    db.session.commit()
+    after = (datetime.utcnow() - timedelta(hours=2)).strftime('%Y-%m-%dT%H:%M:%SZ')      # the plan had already ended
+    before = (datetime.utcnow() - timedelta(days=5)).strftime('%Y-%m-%dT%H:%M:%SZ')      # the plan had not started yet
+    out = client.post('/api/desktop/results', headers=h, json={'results': [
+        _item(world, 'x', taken_at=after), _item(world, 'y', taken_at=before),
+        _item(world, 'z', test_id=world['other'].id), _item(world, 'w', test_id=424242)]}).get_json()['results']
+    assert [r['status'] for r in out] == ['no_access'] * 4
+    assert TestResult.query.filter_by(user_id=world['user'].id).count() == 0
+
+
+def test_a_result_made_before_the_plan_expired_is_still_accepted(client, world, db):
+    _d, h = world['link']()
+    world['grant'].expires_at = datetime.utcnow() - timedelta(hours=1)
+    world['grant'].activated_at = datetime.utcnow() - timedelta(days=3)
+    db.session.commit()
+    taken = (datetime.utcnow() - timedelta(days=2)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    out = client.post('/api/desktop/results', headers=h, json={'results': [_item(world, taken_at=taken)]}).get_json()['results']
+    assert out[0]['status'] == 'saved'
+
+
+def test_malformed_items_are_marked_invalid(client, world):
+    _d, h = world['link']()
+    bad = [{'client_id': 'm1'}, _item(world, 'm2', test_type='all_mistakes'), _item(world, 'm3', duration=-1),
+           _item(world, 'm4', taken_at='yesterday'), _item(world, 'm5', answers={'1': 'x'}), 'junk']
+    out = client.post('/api/desktop/results', headers=h, json={'results': bad}).get_json()['results']
+    assert [r['status'] for r in out] == ['invalid'] * 6
+    assert client.post('/api/desktop/results', headers=h, json={'results': 'x'}).status_code == 400
+    assert client.post('/api/desktop/results', headers=h, json={'results': [{}] * (svc.MAX_RESULTS_PER_SYNC + 1)}).status_code == 400
+
+
+def test_a_future_taken_at_is_cut_to_now(client, world, db):
+    _d, h = world['link']()
+    future = (datetime.utcnow() + timedelta(days=3)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    res = client.post('/api/desktop/results', headers=h, json={'results': [_item(world, taken_at=future)]}).get_json()['results'][0]
+    assert res['status'] == 'saved'
+    assert db.session.get(TestResult, res['result_id']).taken_at <= datetime.utcnow() + timedelta(seconds=5)
+
+
+# ---------------------------------------------------------------- website page
+
+def _login(client, user):
+    with client.session_transaction() as s:
+        s['user_id'] = user.id
+        s['is_admin'] = False
+
+
+def test_page_needs_login(client):
+    assert client.get('/desktop').status_code == 302
+    assert client.post('/desktop/code').status_code == 302
+
+
+def test_page_shows_na_without_a_download_link_and_the_plan_names(client, world, app):
+    app.config['DESKTOP_DOWNLOAD_URL'] = ''
+    _login(client, world['user'])
+    html = client.get('/desktop').get_data(as_text=True)
+    assert 'id="dlNoDownload">N/A<' in html and 'dlNoDevice' in html
+    app.config['DESKTOP_DOWNLOAD_URL'] = 'https://example.test/MARADTEST-Setup.exe'
+    html = client.get('/desktop').get_data(as_text=True)
+    assert 'https://example.test/MARADTEST-Setup.exe' in html
+    app.config['DESKTOP_DOWNLOAD_URL'] = ''
+
+
+def test_free_user_sees_the_plan_note(client, world, db):
+    free = User(name='F', email='free-dsk@test.bg', password=generate_password_hash('x'), plan='free', is_active=False,
+                is_admin=False, email_verified=True)
+    db.session.add(free)
+    db.session.commit()
+    _login(client, free)
+    html = client.get('/desktop').get_data(as_text=True)
+    assert 'dlNoPlan' in html and 'Basic, Plus, Gold' in html
+
+
+def test_page_code_and_disconnect(client, world):
+    _login(client, world['user'])
+    code = client.post('/desktop/code').get_json()['code']
+    assert len(code) == 9 and code[4] == '-'
+    device, _h = world['link']()
+    assert f'dlDevice{device.id}' in client.get('/desktop').get_data(as_text=True)
+    assert client.post(f'/desktop/devices/{device.id}/unlink').get_json() == {'ok': True}
+    assert f'dlDevice{device.id}' not in client.get('/desktop').get_data(as_text=True)
+    assert client.post(f'/desktop/devices/{device.id}/unlink').get_json() == {'ok': False}
+
+
+def test_a_user_cannot_disconnect_someone_elses_computer(client, world, db):
+    device, h = world['link']()
+    stranger = User(name='S', email='s-dsk@test.bg', password=generate_password_hash('x'), plan='free', is_active=False,
+                    is_admin=False, email_verified=True)
+    db.session.add(stranger)
+    db.session.commit()
+    _login(client, stranger)
+    assert client.post(f'/desktop/devices/{device.id}/unlink').get_json() == {'ok': False}
+    assert client.get('/api/desktop/manifest', headers=h).status_code == 200
+
+
+def test_the_page_has_a_bulgarian_text_for_every_phrase():
+    import re
+    from app.services.i18n_bg import BG
+    html = open('app/templates/user/desktop.html', encoding='utf-8').read()
+    missing = [t for t in re.findall(r"_\('((?:[^'\\]|\\.)*)'", html) if t not in BG]
+    assert missing == []

@@ -1,0 +1,18 @@
+/* app/static/css/desktop-link.css - page "Windows program" (templates/user/desktop.html). Colors/fonts as the rest of the app. */
+.dl-page { max-width: 720px; margin: 16px auto 32px; display: flex; flex-direction: column; gap: 14px; color: #e8edf2; }
+.dl-title { font-size: 18px; font-weight: 700; margin: 0; }
+.dl-text { font-size: 13px; line-height: 1.5; color: #94A3B8; margin: 0; }
+.dl-card { border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; background: rgba(255, 255, 255, 0.02); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.dl-step { font-size: 13px; font-weight: 700; margin: 0; }
+.dl-note { font-size: 13px; line-height: 1.5; color: #E8A020; background: rgba(232, 160, 32, 0.1); border: 1px solid rgba(232, 160, 32, 0.3); border-radius: 10px; padding: 12px 14px; }
+.dl-btn { align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 18px; border-radius: 10px; border: 1px solid #E8A020; background: #E8A020; color: #071a2e; font: 600 13px 'Inter', sans-serif; text-decoration: none; cursor: pointer; }
+.dl-btn-ghost { background: transparent; color: #E8A020; }
+.dl-code { font-size: 18px; font-weight: 700; letter-spacing: 0.12em; color: #06D6A0; margin: 0; min-height: 24px; word-break: break-all; }
+.dl-error { font-size: 13px; color: #f87171; margin: 0; min-height: 0; }
+.dl-device { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 10px; }
+.dl-device-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
+.dl-device-info span { font-size: 12px; color: #94A3B8; }
+@media (max-width: 767px) {
+    .dl-page { margin: 8px 0 24px; }
+    .dl-btn { align-self: stretch; }
+}

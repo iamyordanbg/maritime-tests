@@ -1,0 +1,48 @@
+"""
+app/routes/desktop_web.py
+=========================
+Website page "Windows program": download link, one-time linking code and the linked computer. HTTP handling only;
+the rules are in app/services/desktop.py.
+"""
+from flask import Blueprint, current_app, jsonify, redirect, render_template, session, url_for
+
+from app.extensions import db
+from app.models.user import User
+from app.services import desktop as svc
+from app.services.plans import PLANS
+from app.utils.decorators import login_required
+
+desktop_web = Blueprint('desktop_web', __name__)
+
+
+def _user():
+    return db.session.get(User, session['user_id'])
+
+
+@desktop_web.route('/desktop')
+@login_required
+def desktop_page():
+    user = _user()
+    if user.is_admin:
+        return redirect(url_for('admin.admin_dashboard'))
+    return render_template(
+        'user/desktop.html', user=user,
+        download_url=current_app.config.get('DESKTOP_DOWNLOAD_URL') or '',
+        offline_plans=[p['name'] for p in PLANS.values() if p['offline']],
+        has_offline=bool(svc.offline_entries(user)),
+        devices=svc.active_devices(user), code_minutes=svc.PAIRING_MINUTES)
+
+
+@desktop_web.route('/desktop/code', methods=['POST'])
+@login_required
+def desktop_code():
+    try:
+        return jsonify({'code': svc.create_pairing(_user()), 'minutes': svc.PAIRING_MINUTES})
+    except svc.PairingLimit:
+        return jsonify({'error': 'limit'}), 429
+
+
+@desktop_web.route('/desktop/devices/<int:device_id>/unlink', methods=['POST'])
+@login_required
+def desktop_unlink(device_id):
+    return jsonify({'ok': svc.revoke_device(_user(), device_id)})

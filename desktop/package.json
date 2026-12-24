@@ -1,0 +1,30 @@
+{
+  "name": "maradtest-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MARADTEST - program for Windows: maritime exam tests that work without internet",
+  "main": "main.js",
+  "author": "MARADTEST",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "check": "node --check main.js && node --check preload.js && node --check renderer/app.js",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.maradtest.desktop",
+    "productName": "MARADTEST",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "app.config.json", "src/**", "renderer/**", "package.json"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.ico" },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "deleteAppDataOnUninstall": false }
+  }
+}
