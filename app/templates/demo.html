@@ -1,7 +1,7 @@
 {% extends 'layouts/base.html' %}
 {% from 'layouts/_seo_meta.html' import seo_meta with context %}
-{% block title %}Free Maritime Exam Demo Tests | MARADTEST.COM{% endblock %}
-{% block seo %}{{ seo_meta('Free Maritime Exam Demo Tests | MARADTEST.COM', 'Try free maritime exam tests without registering: deck and engine officers and ratings, with questions from the Bulgarian Maritime Administration.', '/demo') }}{% endblock %}
+{% block title %}{{ _('Free Maritime Exam Demo Tests | MARADTEST.COM') }}{% endblock %}
+{% block seo %}{{ seo_meta(_('Free Maritime Exam Demo Tests | MARADTEST.COM'), _('Try free maritime exam tests without registering: deck and engine officers and ratings, with questions from the Bulgarian Maritime Administration.'), '/demo') }}{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="{{ static_url('css/dept-cards.css') }}">

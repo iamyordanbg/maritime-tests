@@ -211,3 +211,20 @@ def test_maritime_card_text_is_in_the_page_html_for_search_engines(client):
     client.set_cookie('landing_lang', 'en')
     en = client.get('/demo').get_data(as_text=True)
     assert '<div class="lib-dept-title">Maritime tests</div>' in en and '<div class="lib-dept-subtitle">Questions for seafarer exams</div>' in en
+
+
+@pytest.mark.real_first_visit_lang
+def test_demo_title_and_description_follow_the_language_and_search_engines_get_bulgarian(client):
+    """/demo: <title>, description, og:/twitter: tags are in the page language; a search engine (no cookie, no country) gets Bulgarian."""
+    client.set_cookie('landing_lang', 'bg')
+    bg = client.get('/demo').get_data(as_text=True)
+    assert '<title>Тестове от Морска администрация – демо | MARADTEST.COM</title>' in bg
+    assert 'name="description" content="Безплатно демо без регистрация: тестове от Морска администрация' in bg
+    assert 'property="og:title" content="Тестове от Морска администрация' in bg and 'name="twitter:title" content="Тестове от Морска администрация' in bg
+    assert 'Free Maritime Exam Demo Tests' not in bg
+    client.set_cookie('landing_lang', 'en')
+    en = client.get('/demo').get_data(as_text=True)
+    assert '<title>Free Maritime Exam Demo Tests | MARADTEST.COM</title>' in en and 'content="Try free maritime exam tests without registering' in en
+    client.delete_cookie('landing_lang')
+    bot = client.get('/demo', headers={'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'}).get_data(as_text=True)
+    assert '<title>Тестове от Морска администрация' in bot
