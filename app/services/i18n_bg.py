@@ -161,6 +161,8 @@ BG = {
     'Machinery · Electro · Systems': 'Машини · Електро · Системи',
     'Main': 'Главно',
     'Maritime tests': 'Морски тестове',
+    'Free Maritime Exam Demo Tests | MARADTEST.COM': 'Тестове от Морска администрация – демо | MARADTEST.COM',
+    'Try free maritime exam tests without registering: deck and engine officers and ratings, with questions from the Bulgarian Maritime Administration.': 'Тестове от Морска администрация за палубна и машинна команда. Тренирай навсякъде, намали грешките до минимум и се подготви уверено.',
     'Mark all read': 'Маркирай всички като прочетени',
     'Merriweather': 'Merriweather',
     'Message': 'Съобщение',
