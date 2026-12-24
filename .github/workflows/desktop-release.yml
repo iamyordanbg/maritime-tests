@@ -1,1 +1,62 @@
+# Автоматичен билд на програмата за Windows.
+# КАЧВА СЕ РЪЧНО от потребителя като .github/workflows/desktop-release.yml (токенът на Claude няма право за workflow файлове).
+#
+# Нужно веднъж:
+#   1. Публично repo само за инсталатори: iamyordanbg/maradtest-desktop (с един README, без код).
+#   2. Fine-grained token САМО за това repo, право "Contents: Read and write".
+#   3. В частното repo: Settings -> Secrets and variables -> Actions -> New secret: RELEASES_TOKEN = токенът.
+#
+# Нова версия: tag във вида desktop-v0.2.0 (или бутон "Run workflow" и въвеждане на версията).
+name: Desktop release
+on:
+  push:
+    tags: ['desktop-v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Версия без v (напр. 0.2.0)'
+        required: true
 
+env:
+  RELEASES_REPO: iamyordanbg/maradtest-desktop
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Version
+        id: v
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then V="${{ github.event.inputs.version }}"; else V="${GITHUB_REF_NAME#desktop-v}"; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - name: Tests of the program core
+        run: node --test test/core.test.js
+      - name: Build installer
+        env:
+          # Подписване (по-късно): добави тези secrets и билдът подписва сам; без тях е неподписан.
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          npx electron-builder --win nsis --x64 --publish never \
+            -c.extraMetadata.version=${{ steps.v.outputs.version }} \
+            -c.publish.provider=generic \
+            -c.publish.url=https://github.com/${{ env.RELEASES_REPO }}/releases/latest/download/
+      - name: Publish to the releases repo
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          gh release create "v${{ steps.v.outputs.version }}" \
+            dist/MARADTEST-Setup.exe dist/MARADTEST-Setup.exe.blockmap dist/latest.yml \
+            --repo "$RELEASES_REPO" --title "MARADTEST ${{ steps.v.outputs.version }}" \
+            --notes "Програма за Windows ${{ steps.v.outputs.version }}" --latest
