@@ -333,3 +333,4 @@
 - Иконата е в `desktop/build/icon.ico`. Линк „Програма за Windows“ е в страничното меню (видим на таблет/лаптоп, не и в телефонната лента).
 - Проверено: истински Electron под виртуален екран (връзка → сваляне → решаване → запис, без четим текст на диска); `electron-builder --win --dir` дава `MARADTEST.exe`. Инсталаторът (NSIS) изисква Wine → билдва се на Windows. Не са проверени: подписване, автоъндейт, работа на реален Windows.
 - Mac — по-късно.
+- Хостинг и автоматичен билд: GitHub Releases в публично repo `iamyordanbg/maradtest-desktop` (само инсталатори). Workflow е в `desktop/ci/desktop-release.yml` (качва се ръчно в `.github/workflows/`), нужен secret `RELEASES_TOKEN`. `DESKTOP_DOWNLOAD_URL` = `https://github.com/iamyordanbg/maradtest-desktop/releases/latest/download/MARADTEST-Setup.exe`.
