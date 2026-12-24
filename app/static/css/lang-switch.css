@@ -44,7 +44,3 @@
 .app-lang.lang-pick--row .lang-code{color:#374151}
 .app-lang.lang-pick--row .lang-opt:hover .lang-code,.app-lang.lang-pick--row .lang-opt:focus-visible .lang-code{color:#e8a020}
 /* where the picker lives: the settings (row variant) and the phone "More" sheet (inline variant); NOT in the dashboard header */
-/* free demo header (layouts/_public_header.html): next to Login / Sign Up on every screen size, white initials like the landing */
-.lang-pick--public .lang-btn{height:36px;min-width:36px;padding:0 4px}
-.app-lang.lang-pick--public .lang-code{color:#fff}
-.app-lang.lang-pick--public .lang-opt:hover .lang-code,.app-lang.lang-pick--public .lang-opt:focus-visible .lang-code{color:#e8a020}

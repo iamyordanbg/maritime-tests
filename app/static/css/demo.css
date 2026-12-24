@@ -48,6 +48,7 @@ body{background:#071a2e;font-family:'Inter',sans-serif;color:#e8edf2;min-height:
 .demo-hdr-actions{display:flex;align-items:center;gap:10px}
 .demo-btn{padding:8px 20px;border-radius:9px;font-size:13px;text-decoration:none;white-space:nowrap}
 .demo-btn--out{color:#E8A020;border:1.5px solid #E8A020;background:transparent;font-weight:500}
+.demo-hdr-login{min-width:90px;text-align:center}   /* the one Login button of the PC header (phones/tablets show the hamburger instead) */
 .demo-btn--gold{background:#E8A020;color:#071a2e;font-weight:600}
 .demo-main{max-width:920px;margin:0 auto;padding:60px 2rem;position:relative;z-index:1}
 .demo-hero{text-align:center;margin-bottom:32px}
@@ -62,10 +63,11 @@ body{background:#071a2e;font-family:'Inter',sans-serif;color:#e8edf2;min-height:
 .demo-cta-text{color:rgba(232,237,242,0.55);font-size:13px}
 .demo-cta-btn{background:#E8A020;color:#071a2e;font-size:13px;font-weight:600;padding:12px 28px;border-radius:10px;text-decoration:none;white-space:nowrap}
 .search-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-@media (max-width:900px){.search-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.search-grid{grid-template-columns:1fr 1fr}.demo-hdr-login{display:none}}   /* phones/tablets: the hamburger replaces the Login button */
 
 /* Само телефон: responsive (iPhone 13 = 390px, малки телефони до 360px) */
 @media (max-width:560px){
+  body{--menu-top:56px}   /* the hamburger menu starts under the 56px header (css/mobile-menu.css) */
   .demo-hdr{padding:0 1rem;height:56px}
   .demo-logo{font-size:15px;gap:8px;padding:12px 0} /* по-голяма зона за докосване */
   .demo-hdr-actions{gap:8px}
@@ -82,13 +84,12 @@ body{background:#071a2e;font-family:'Inter',sans-serif;color:#e8edf2;min-height:
   .demo-cta{flex-direction:column;align-items:stretch;text-align:center;padding:20px 16px;gap:14px}
   .demo-cta-btn{display:block;text-align:center}
 }
-/* very small phones (320px): logo + Login + Sign Up + language picker must fit in one row */
+/* very small phones (320px): logo + hamburger must fit in one row */
 @media (max-width:360px){
   .demo-hdr{padding:0 .75rem}
   .demo-logo{font-size:13px;gap:6px}
   .demo-hdr-actions{gap:4px}
   .demo-btn{padding:7px 10px}
-  .lang-pick--public .lang-btn{min-width:32px;padding:0 2px}
 }
 
 html{scrollbar-gutter:stable}   /* same reason as .lib-scroll in library-tonnage.css: the arrow must not shift when a long department view adds a scrollbar */

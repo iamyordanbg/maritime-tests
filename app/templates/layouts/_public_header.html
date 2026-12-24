@@ -1,13 +1,27 @@
-{# Public pages (free demo, test and position pages): blurred lighthouse background + header with Login / Sign Up. Styles: css/demo.css #}
+{# Public pages (free demo, test and position pages): blurred lighthouse background + header with Login / Sign Up. Styles: css/demo.css.
+   The free demo sets public_menu_header: one Login button on PCs, the landing-style hamburger menu on phones (css/mobile-menu.css). #}
 <div class="demo-bg" style="background-image:url('{{ url_for("static", filename="img/lighthouse.png") }}')"></div>
 <div class="demo-bg-shade"></div>
 
+{% if public_menu_header %}
+{# Free demo: laptops/PCs get the logo and ONE Login button (in the page language); phones/tablets get only the hamburger with the same menu as the landing page #}
+{% set lang = ui_lang() %}
+<header class="demo-hdr">
+  <a href="/" class="demo-logo">MARADTEST.COM</a>
+  <div class="demo-hdr-actions">
+    <a href="#" data-on-click='[["openLoginModal"],["!prevent"]]' class="demo-btn demo-btn--out demo-hdr-login">{{ _('Login') }}</a>
+    <button type="button" class="hamburger-btn" id="hamburgerBtn" data-on-click='[["toggleMobileMenu"]]' aria-label="{{ _('Menu') }}">
+      <span class="hb-line"></span><span class="hb-line"></span><span class="hb-line"></span>
+    </button>
+  </div>
+</header>
+{% set menu_home = '/' %}{% set menu_contact_modal = false %}{% set lang_return = '/demo' %}{% include '_landing_menu.html' %}
+{% else %}
 <header class="demo-hdr">
   <a href="/" class="demo-logo">MARADTEST.COM</a>
   <div class="demo-hdr-actions">
     <a href="#" data-on-click='[["openLoginModal"],["!prevent"]]' class="demo-btn demo-btn--out">Login</a>
     <a href="#" data-on-click='[["openRegisterModal"],["!prevent"]]' class="demo-btn demo-btn--gold">Sign Up</a>
-    {# Language picker only where the page sets public_lang_picker (the free demo); Login / Sign Up stay English on purpose #}
-    {% if public_lang_picker %}{% set lang_variant = 'public' %}{% include '_app_lang.html' %}{% endif %}
   </div>
 </header>
+{% endif %}

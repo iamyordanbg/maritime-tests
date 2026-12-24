@@ -18,36 +18,9 @@ body{font-family:'Inter',sans-serif;background:var(--navy);color:#e8edf2;overflo
 .navstrip a:hover{color:#fff}
 .navstrip a:hover::after{transform:scaleX(1)}
 
-.hamburger-btn{display:none;background:transparent;border:none;cursor:pointer;padding:8px;width:38px;height:38px;flex-direction:column;align-items:center;justify-content:center;gap:5px}
-.hb-line{display:block;width:22px;height:2px;background:#fff;border-radius:2px;transition:transform 0.3s ease,opacity 0.3s ease}
-.hamburger-btn.open .hb-line:nth-child(1){transform:translateY(7px) rotate(45deg)}
-.hamburger-btn.open .hb-line:nth-child(2){opacity:0}
-.hamburger-btn.open .hb-line:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-
-.mobile-menu{display:none;position:fixed;top:62px;left:0;right:0;bottom:0;z-index:98;background:#071a2e;flex-direction:column;justify-content:space-between;padding:8px 0 24px;overflow-y:auto;transform:translateY(-100%);opacity:0;transition:transform 0.3s ease,opacity 0.3s ease}
-.mobile-menu.open{transform:translateY(0);opacity:1}
-.mobile-menu-links{display:flex;flex-direction:column}
-.mobile-menu-links a{padding:16px 24px;color:rgba(232,237,242,0.85);font-size:16px;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.07)}
-.mobile-menu-btns{display:flex;flex-direction:column;gap:12px;padding:20px 24px 0}
-/* language switch (templates/_landing_lang_link.html): translate icon + code, no frame; the other language shows up under it when tapped */
-.ll-btn{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
-.ll-btn:focus,.ll-btn:focus-visible{outline:none}
-.ll-ico{width:15px;height:15px;flex:none}
-.ll .ll-opt{display:none}   /* beats ".f-col a" and ".mobile-menu-links a" (display:block) so only the current language shows until it is tapped */
-.ll.open .ll-opt{display:block}
-.ll--menu{padding:6px 24px 0}
-.ll--menu .ll-btn{min-height:44px;gap:6px;color:rgba(232,237,242,.85);font-size:16px;font-weight:400;letter-spacing:.02em}
-.ll--menu .ll-ico{width:24px;height:24px}
-.ll--menu .ll-opt{padding:12px 0 12px 30px;color:rgba(232,237,242,.7);font-size:16px;text-decoration:none}
-.ll--footer .ll-btn{color:rgba(255,255,255,0.3);font-size:14px;margin-bottom:8px;transition:color .2s}
-.ll--footer .ll-btn:hover{color:#e8a020}
-.ll--footer .ll-opt{padding-left:23px}
-
 @media (max-width:900px){
   .topbar{padding:0 1rem}
   .navstrip{display:none}
-  .hamburger-btn{display:flex}
-  .mobile-menu{display:flex}
   #how,#plans,#faq,#contact{scroll-margin-top:62px}
 }
 @media (max-width:560px){
@@ -76,11 +49,6 @@ body{font-family:'Inter',sans-serif;background:var(--navy);color:#e8edf2;overflo
 .hero h1 em{color:#e8a020;font-style:normal}
 .hero-sub{color:rgba(255,255,255,0.85);font-size:17px;line-height:1.8;margin-bottom:36px;animation:fadeDown 1s 0.2s ease both}
 .hero-actions{display:flex;gap:14px;justify-content:center;margin-bottom:56px;animation:fadeDown 1s 0.3s ease both}
-.btn-hero{font-size:15px;font-weight:500;padding:14px 0;border-radius:12px;cursor:pointer;width:220px;text-align:center;transition:all 0.25s}
-.btn-hero-gold{background:#e8a020;color:#071a2e;border:none;box-shadow:0 4px 24px rgba(232,160,32,0.35)}
-.btn-hero-gold:hover{background:#f5b942;transform:translateY(-3px);box-shadow:0 10px 32px rgba(232,160,32,0.45)}
-.btn-hero-out{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.4)}
-.btn-hero-out:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.7);transform:translateY(-3px)}
 
 @media (max-width:900px){
   .hero-bg{object-position:26% center}
