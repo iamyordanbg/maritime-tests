@@ -8,12 +8,13 @@
 <link rel="stylesheet" href="{{ static_url('css/dept-country.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/rank-badge.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/demo.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/mobile-menu.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/library-tonnage.css') }}">
 {% endblock %}
 {% block body %}
 {% import 'layouts/_tonnage_flow.html' as tonnage_flow %}
 
-{% set public_lang_picker = true %}
+{% set public_menu_header = true %}
 {% include 'layouts/_public_header.html' %}
 
 <main class="demo-main">
@@ -118,4 +119,6 @@ window.DEMO_DATA = { tests: {{ demo_tests | tojson | default("[]") | safe }} };
 <script src="{{ static_url('js/library-tonnage.js') }}"></script>
 <script src="{{ static_url('js/dropdown-place.js') }}"></script>
 <script src="{{ static_url('js/demo.js') }}"></script>
+<script src="{{ static_url('js/mobile-menu.js') }}"></script>
+<script src="{{ static_url('js/lang-switch.js') }}"></script>
 {% endblock %}

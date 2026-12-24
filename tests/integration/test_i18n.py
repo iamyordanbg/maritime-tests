@@ -148,22 +148,27 @@ def test_first_visit_without_a_choice_is_bulgarian_and_the_choice_wins(user_clie
     assert '<html lang="bg">' in user_client.get('/dashboard').get_data(as_text=True)
 
 
-def test_demo_page_follows_the_language_but_the_buttons_stay_english(client):
-    """Free demo: the interface texts follow the language cookie, Login / Sign Up / Load and the mode menu stay English,
-    and the language picker sits in the demo header only (not on the other public pages)."""
+def test_demo_page_follows_the_language_and_has_one_login_button_and_the_landing_menu(client):
+    """Free demo: the interface texts follow the language cookie; the header has ONE Login button (in that language) for laptops/PCs
+    and only the hamburger (the same menu as the landing page, with the language row) for phones/tablets."""
     client.set_cookie('landing_lang', 'bg')
     bg = client.get('/demo').get_data(as_text=True)
     assert '<html lang="bg">' in bg and 'Започни да решаваш' in bg and 'Разгледай примерни въпроси без регистрация' in bg
     assert 'placeholder="Търси тестове..."' in bg and 'Въпроси от Морска администрация за палубна команда' in bg
     assert 'Искаш достъп до всички тестове?' in bg
-    assert '>Login</a>' in bg and '>Sign Up</a>' in bg and 'Sign Up →' in bg      # buttons stay English
     assert "{{ _(" not in bg and 'window.I18N = {' in bg and 'window.I18N = {}' not in bg
-    hdr = bg.split('class="demo-hdr-actions"')[1].split('</header>')[0]
-    assert 'lang-pick--public' in hdr and 'class="lang-code">BG<' in hdr and 'class="lang-code">EN<' in hdr
+    hdr = bg.split('<header class="demo-hdr">')[1].split('</header>')[0]
+    assert hdr.count('openLoginModal') == 1 and 'demo-hdr-login">Вход</a>' in hdr and 'Sign Up' not in hdr   # ONE login button, in Bulgarian
+    assert 'id="hamburgerBtn"' in hdr and 'lang-pick' not in hdr
+    menu = bg.split('id="mobileMenu"')[1].split('</main>')[0]
+    assert 'href="/#how"' in menu and 'href="/#plans"' in menu and 'href="/#faq"' in menu and 'href="/#contact"' in menu
+    assert 'class="ll ll--menu"' in menu and 'href="/demo" hreflang="en"' in menu and '>Вход</button>' in menu     # language row stays on the demo
+    assert 'js/mobile-menu.js' in bg and 'js/lang-switch.js' in bg and 'css/mobile-menu.css' in bg
     client.set_cookie('landing_lang', 'en')
     en = client.get('/demo').get_data(as_text=True)
     assert '<html lang="en">' in en and 'Start practicing' in en and 'Започни да решаваш' not in en
-    assert 'lang-pick--public' in en
+    hdr = en.split('<header class="demo-hdr">')[1].split('</header>')[0]
+    assert 'demo-hdr-login">Login</a>' in hdr and 'href="/demo" hreflang="bg"' in en.split('id="mobileMenu"')[1]
 
 
 def test_demo_javascript_texts_have_bulgarian_entries_and_buttons_do_not():
@@ -176,8 +181,8 @@ def test_demo_javascript_texts_have_bulgarian_entries_and_buttons_do_not():
     assert 'renderTestCard(tst)' in js                         # the parameter must not shadow the translation function t()
 
 
-def test_language_picker_is_set_only_by_the_demo_page():
-    users = [f.name for f in (ROOT / 'app/templates').rglob('*.html') if 'public_lang_picker' in f.read_text() and f.name != '_public_header.html']
+def test_menu_header_is_set_only_by_the_demo_page():
+    users = [f.name for f in (ROOT / 'app/templates').rglob('*.html') if 'public_menu_header' in f.read_text() and f.name != '_public_header.html']
     assert users == ['demo.html']
 
 

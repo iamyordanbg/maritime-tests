@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ static_url('css/landing-radar.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/landing-modes.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/landing-bridge.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/mobile-menu.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/lang-switch.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='lighthouse-beam.css') }}">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -65,33 +66,7 @@
 {% endif %}
 </nav>
 
-<div class="mobile-menu" id="mobileMenu">
-  <div class="mobile-menu-links">
-{% if lang == 'bg' %}
-    <a href="#how" data-on-click='[["closeMobileMenu"]]'>Как работи</a>
-    <a href="#plans" data-on-click='[["closeMobileMenu"]]'>Планове</a>
-    <a href="#faq" data-on-click='[["closeMobileMenu"]]'>Въпроси</a>
-    <a href="#" data-on-click='[["closeMobileMenu"],["openContactModal"],["!prevent"]]'>Контакти</a>
-{% else %}
-    <a href="#how" data-on-click='[["closeMobileMenu"]]'>How it works</a>
-    <a href="#plans" data-on-click='[["closeMobileMenu"]]'>Plans</a>
-    <a href="#faq" data-on-click='[["closeMobileMenu"]]'>FAQ</a>
-    <a href="#" data-on-click='[["closeMobileMenu"],["openContactModal"],["!prevent"]]'>Contact</a>
-{% endif %}
-    {# language: under Contact, the last row of the links #}
-    {% set lang_place = 'menu' %}{% include '_landing_lang_link.html' %}
-  </div>
-  <div class="mobile-menu-btns">
-{% if lang == 'bg' %}
-    <a href="/demo" class="btn-hero btn-hero-gold" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Започни да решаваш</a>
-    <button class="btn-hero btn-hero-out" data-on-click='[["closeMobileMenu"],["openLoginModal"]]'>Вход</button>
-{% else %}
-    <a href="/demo" class="btn-hero btn-hero-gold" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Start practicing</a>
-    <button class="btn-hero btn-hero-out" data-on-click='[["closeMobileMenu"],["openLoginModal"]]'>Login</button>
-{% endif %}
-  </div>
-</div>
-
+{% set menu_home = '' %}{% set menu_contact_modal = true %}{% set lang_return = '' %}{% include '_landing_menu.html' %}
 
 <section class="hero">
   {% from '_responsive_img.html' import responsive_img %}{{ responsive_img('lighthouse-clean', 'jpg', 'hero-bg', '', lazy=False, tablet=True, priority=True) }}
@@ -690,6 +665,7 @@
 <script src="{{ static_url('js/landing.js') }}" defer></script>
 <script src="{{ static_url('js/landing-notice.js') }}" defer></script>
 <script src="{{ static_url('js/lang-switch.js') }}" defer></script>
+<script src="{{ static_url('js/mobile-menu.js') }}" defer></script>
 <script src="{{ static_url('js/demo-limit-popup.js') }}" defer></script>
 <script src="{{ static_url('js/landing-steps.js') }}" defer></script>
 <script src="{{ static_url('js/landing-carousel.js') }}" defer></script>
