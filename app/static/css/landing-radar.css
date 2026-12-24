@@ -6,7 +6,7 @@
 .radar-in { grid-column: 1; align-self: stretch; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 24px 24px 8svh; text-align: center; text-shadow: 0 2px 18px rgba(0,0,0,0.85); }
 
 .radar-in::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(to bottom, rgba(4,10,20,0), rgba(4,10,20,0.88)); z-index: -1; pointer-events: none; }
-.radar-slogan { margin: 22px 0 6px; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: clamp(24px, 3vw, 38px); line-height: 1.2; color: #fff; }
+.radar-slogan { margin: 22px 0 6px; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: clamp(24px, 3vw, 38px); line-height: 1.2; color: #fff; text-wrap: balance; }
 .radar-slogan span { color: #e8a020; }
 .radar-slogan-sub { margin: 0; font-size: clamp(13px, 1.2vw, 16px); color: rgba(255,255,255,0.65); max-width: 440px; text-wrap: balance; }
 

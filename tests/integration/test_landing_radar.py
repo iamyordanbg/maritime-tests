@@ -26,7 +26,7 @@ def test_preview_is_decorative_inert_and_not_interactive(html):
     assert 'data-radar' in block and 'aria-hidden="true" inert' in block
     for bad in (' onclick=', ' href=', '<script', '<style', '<form', '<input', '<button'):
         assert bad not in block, bad
-    for text in ('Обявени са датите на изпитната сесия', 'Завършени тестове', 'Навигация и навигационна вахта', 'Грешки', 'Тестове МА — с теб на'):
+    for text in ('Обявени са датите на изпитната сесия', 'Завършени тестове', 'Навигация и навигационна вахта', 'Грешки', 'Тестове от Морска администрация —&nbsp;с&nbsp;теб&nbsp;на'):
         assert text in block
     assert block.count('lp-nav-i') >= 5          # долна навигация като на телефонния дашборд
 
@@ -297,7 +297,7 @@ def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
     html = client.get('/').get_data(as_text=True)
     for alt in ('Тестове Морска администрация', 'Тестове за степен', 'Морски тестове', 'Тестове за степен МА', 'Подготовка за правоспособност на море', 'Механици ремонтират главната машина'):
         assert 'alt="%s' % alt in html, alt
-    assert '<h2 class="radar-slogan">Тестове МА' in html
+    assert '<h2 class="radar-slogan">Тестове от Морска администрация' in html
     # phones/tablets get WebP, laptops keep the original; the lighthouse is one URL (no second ?v= copy)
     assert 'media="(max-width: 600px)"' in html and 'media="(max-width: 1024px)"' in html
     assert 'lighthouse-clean-m.webp' in html and 'lighthouse-clean-t.webp' in html and 'bridge-watch-m.webp' in html
