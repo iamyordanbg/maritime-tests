@@ -219,7 +219,8 @@ def test_demo_title_and_description_follow_the_language_and_search_engines_get_b
     client.set_cookie('landing_lang', 'bg')
     bg = client.get('/demo').get_data(as_text=True)
     assert '<title>Тестове от Морска администрация – демо | MARADTEST.COM</title>' in bg
-    assert 'name="description" content="Безплатно демо без регистрация: тестове от Морска администрация' in bg
+    assert 'name="description" content="Тестове от Морска администрация за палубна и машинна команда. Тренирай навсякъде, намали грешките до минимум и се подготви уверено."' in bg
+    assert 'property="og:description" content="Тестове от Морска администрация за палубна' in bg and 'безплатно' not in bg.split('name="description"')[1].split('>')[0].lower()
     assert 'property="og:title" content="Тестове от Морска администрация' in bg and 'name="twitter:title" content="Тестове от Морска администрация' in bg
     assert 'Free Maritime Exam Demo Tests' not in bg
     client.set_cookie('landing_lang', 'en')
