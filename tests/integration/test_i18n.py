@@ -201,3 +201,13 @@ def test_select_test_errors_follow_the_language(user_client):
     r = user_client.post('/library/select', json={'test_id': 'x', 'action': 'bad'})
     msg = r.get_json().get('message', '')
     assert r.status_code == 400 and not msg.startswith('Invalid')
+
+
+def test_maritime_card_text_is_in_the_page_html_for_search_engines(client):
+    """The Maritime card (title + subtitle) is plain HTML text on the demo page, in the page language, so it is indexed."""
+    client.set_cookie('landing_lang', 'bg')
+    bg = client.get('/demo').get_data(as_text=True)
+    assert '<div class="lib-dept-title">Морски тестове</div>' in bg and '<div class="lib-dept-subtitle">Въпроси за изпити на моряци</div>' in bg
+    client.set_cookie('landing_lang', 'en')
+    en = client.get('/demo').get_data(as_text=True)
+    assert '<div class="lib-dept-title">Maritime tests</div>' in en and '<div class="lib-dept-subtitle">Questions for seafarer exams</div>' in en
