@@ -6,7 +6,6 @@
 .dl-title { font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
 .dl-title span { color: #E8A020; }
 .dl-text { font-size: 14px; line-height: 1.6; color: #A9B6C9; margin: 0; max-width: 560px; }
-.dl-hero .dl-text { text-align: center; }
 
 .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .dl-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); }
