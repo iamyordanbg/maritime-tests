@@ -35,10 +35,10 @@ from app.services.results import save_result, score_answers
 from app.utils.grants import find_active_grant_for_test, find_result_grant, grant_real_used
 
 PROTOCOL = 1
-PAIRING_MINUTES = 10                  # life of a one-time code
+PAIRING_MINUTES = 24 * 60             # life of a one-time linking key (the client first installs the program, then links it)
 PAIRING_MAX_PER_HOUR = 5              # codes one account may ask for per hour
 CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'   # no 0/O/1/I
-CODE_LENGTH = 8
+CODE_LENGTH = 20                      # 100 bits: the key is opened by a link, nobody types it
 EXCHANGE_MAX_TRIES = 10               # wrong/any code attempts per address ...
 EXCHANGE_WINDOW_SECONDS = 600         # ... in this time
 TOUCH_SECONDS = 300                   # last_seen_at is refreshed at most this often
@@ -86,7 +86,7 @@ def _token_hash(token):
 
 
 def create_pairing(user, now=None):
-    """A new one-time code 'XXXX-XXXX' (shown once; only its hash is kept). Older unused codes stop working."""
+    """A new one-time linking key (shown once; only its hash is kept). Older unused keys stop working."""
     now = now or _utcnow()
     recent = DesktopPairing.query.filter(DesktopPairing.user_id == user.id,
                                          DesktopPairing.created_at > now - timedelta(hours=1)).count()
@@ -97,7 +97,7 @@ def create_pairing(user, now=None):
     db.session.add(DesktopPairing(user_id=user.id, code_hash=_code_hash(raw), created_at=now,
                                   expires_at=now + timedelta(minutes=PAIRING_MINUTES)))
     db.session.commit()
-    return f'{raw[:4]}-{raw[4:]}'
+    return raw
 
 
 _exchange_tries = {}

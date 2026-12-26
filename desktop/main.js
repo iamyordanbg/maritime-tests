@@ -10,6 +10,7 @@ const { Vault } = require('./src/core/vault');
 const { createApi } = require('./src/core/api');
 const { AppService } = require('./src/core/service');
 const { loadOrCreateKey } = require('./src/main/keystore');
+const { PROTOCOL, parseLinkUrl, findLinkArg } = require('./src/core/linkurl');
 
 const RENDERER_DIR = path.join(__dirname, 'renderer');
 const RENDERER_URL = pathToFileURL(RENDERER_DIR).href;
@@ -93,10 +94,36 @@ function backgroundRefresh() {
   service.refresh().then(notifyStatus, notifyStatus);
 }
 
+// ---- link from the website: maradtest://link?key=XXXX (the "Open in the program" button) -------------------------
+// Only a well-formed key is accepted, and the user is always asked first: a web page could otherwise tie this program to someone else's account.
+let pendingLinkKey = null;
+
+async function handleLinkUrl(raw) {
+  const key = parseLinkUrl(raw);
+  if (!key) return;
+  if (!service || !win) { pendingLinkKey = key; return; }          // the program is still starting: done when it is ready
+  if (win.isMinimized()) win.restore();
+  win.focus();
+  const ask = await dialog.showMessageBox(win, {
+    type: 'question', buttons: ['Link', 'Cancel'], defaultId: 0, cancelId: 1, title: 'MARADTEST',
+    message: 'Link this program to your MARADTEST account?',
+    detail: service.status().linked ? 'It is linked to an account now; that link will be replaced.' : undefined,
+  });
+  if (ask.response !== 0) return;
+  try { await service.link(key); } catch (err) { dialog.showErrorBox('MARADTEST', 'Linking failed. Get a new link on the website and try again.'); }
+  notifyStatus();
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.on('second-instance', (_e, argv) => {
+    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+    const link = findLinkArg(argv);
+    if (link) handleLinkUrl(link);
+  });
+  app.on('open-url', (e, url) => { e.preventDefault(); handleLinkUrl(url); });                  // macOS
+  pendingLinkKey = parseLinkUrl(findLinkArg(process.argv));                                      // the program was started by the link
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
     session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
@@ -118,6 +145,8 @@ if (!app.requestSingleInstanceLock()) {
     }
     registerIpc();
     createWindow();
+    if (app.isPackaged) app.setAsDefaultProtocolClient(PROTOCOL);
+    if (pendingLinkKey) { const k = pendingLinkKey; pendingLinkKey = null; win.webContents.once('did-finish-load', () => handleLinkUrl(PROTOCOL + '://link?key=' + k)); }
     startUpdater();
     backgroundRefresh();
     setInterval(backgroundRefresh, REFRESH_EVERY_MS);

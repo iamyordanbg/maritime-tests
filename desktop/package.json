@@ -22,6 +22,7 @@
   "build": {
     "appId": "com.maradtest.desktop",
     "productName": "MARADTEST",
+    "protocols": [{ "name": "MARADTEST link", "schemes": ["maradtest"] }],
     "directories": {
       "output": "dist"
     },

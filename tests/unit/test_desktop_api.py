@@ -335,13 +335,14 @@ def test_free_user_sees_the_plan_note(client, world, db):
     db.session.commit()
     _login(client, free)
     html = client.get('/desktop').get_data(as_text=True)
-    assert 'dlNoPlan' in html and 'Basic, Plus, Gold' in html
+    assert 'dlNoPlan' in html and 'Basic, Plus, Gold' in html and 'promo code' in html     # offline also comes with a promo code (Gold grants)
 
 
 def test_page_code_and_disconnect(client, world):
     _login(client, world['user'])
     code = client.post('/desktop/code').get_json()['code']
-    assert len(code) == 9 and code[4] == '-'
+    assert len(code) == svc.CODE_LENGTH == 20 and code.isalnum()                   # one long key opened by a link, nobody types it
+    assert svc.PAIRING_MINUTES == 24 * 60
     device, _h = world['link']()
     assert f'dlDevice{device.id}' in client.get('/desktop').get_data(as_text=True)
     assert client.post(f'/desktop/devices/{device.id}/unlink').get_json() == {'ok': True}

@@ -4,8 +4,8 @@
   var TEXT = {
     bg: {
       appName: 'MARADTEST', library: 'Библиотека', history: 'История', settings: 'Настройки',
-      linkTitle: 'Свържи програмата с акаунта си', linkSteps: 'На сайта отвори „Програма за Windows“ и натисни „Вземи код“. Въведи кода тук.',
-      codeLabel: 'Код', codePlaceholder: 'XXXX-XXXX', linkButton: 'Свържи', linking: 'Свързване…',
+      linkTitle: 'Свържи програмата с акаунта си', linkSteps: 'На сайта отвори „Програма за Windows“ и натисни „Отвори в програмата“. Ако не се отвори сама, постави ключа тук.',
+      codeLabel: 'Ключ', codePlaceholder: 'XXXXXXXXXXXXXXXXXXXX', linkButton: 'Свържи', linking: 'Свързване…',
       err_invalid_code: 'Кодът е грешен или е изтекъл. Вземи нов от сайта.', err_too_many_attempts: 'Твърде много опити. Опитай пак след малко.',
       err_offline: 'Няма връзка със сървъра. Провери интернет.', err_not_configured: 'Сървърът още не е готов за програмата.',
       err_unauthorized: 'Програмата е прекъсната от акаунта. Свържи я отново.', err_generic: 'Нещо се обърка. Опитай отново.',
@@ -35,8 +35,8 @@
     },
     en: {
       appName: 'MARADTEST', library: 'Library', history: 'History', settings: 'Settings',
-      linkTitle: 'Link the program to your account', linkSteps: 'On the website open “Windows program” and press “Get a code”. Enter the code here.',
-      codeLabel: 'Code', codePlaceholder: 'XXXX-XXXX', linkButton: 'Link', linking: 'Linking…',
+      linkTitle: 'Link the program to your account', linkSteps: 'On the website open “Windows program” and press “Open in the program”. If it does not open by itself, paste the key here.',
+      codeLabel: 'Key', codePlaceholder: 'XXXXXXXXXXXXXXXXXXXX', linkButton: 'Link', linking: 'Linking…',
       err_invalid_code: 'The code is wrong or has expired. Get a new one on the website.', err_too_many_attempts: 'Too many attempts. Try again in a moment.',
       err_offline: 'Cannot reach the server. Check your internet.', err_not_configured: 'The server is not ready for the program yet.',
       err_unauthorized: 'The program was disconnected from the account. Link it again.', err_generic: 'Something went wrong. Try again.',

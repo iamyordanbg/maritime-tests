@@ -103,3 +103,16 @@ test('engine: simulator picks the configured number, mix shuffles, results are c
   assert.throws(() => engine.createSession({ ...T, questions: [] }, 'test', NOW), /no_questions/);
   assert.throws(() => engine.createSession(T, 'x', NOW), /bad_mode/);
 });
+
+test('link url: only a well-formed maradtest://link?key=... is accepted', () => {
+  const { parseLinkUrl, findLinkArg } = require('../src/core/linkurl');
+  const key = 'ABCDEFGHJKLMNPQRST23';
+  assert.equal(parseLinkUrl('maradtest://link?key=' + key), key);
+  assert.equal(parseLinkUrl('MARADTEST://link?key=' + key), key);
+  for (const bad of ['', null, 'maradtest://link', 'maradtest://link?key=short', 'maradtest://other?key=' + key, 'https://x.test/?key=' + key,
+    'maradtest://link?key=' + key + '%20x', 'maradtest://link?key=' + 'A'.repeat(41), 'maradtest://link?key=<script>aaaaaaaaaaaaaaaa']) {
+    assert.equal(parseLinkUrl(bad), null, String(bad));
+  }
+  assert.equal(findLinkArg(['C:\\app.exe', '--flag', 'maradtest://link?key=' + key]), 'maradtest://link?key=' + key);
+  assert.equal(findLinkArg(['C:\\app.exe']), null);
+});

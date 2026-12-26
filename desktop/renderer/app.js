@@ -125,7 +125,7 @@
 
   // ---- link ----------------------------------------------------------------
   function linkView() {
-    var input = el('input', { cls: 'field', attrs: { type: 'text', maxlength: '9', autocomplete: 'off', spellcheck: 'false', placeholder: t('codePlaceholder'), 'aria-label': t('codeLabel') } });
+    var input = el('input', { cls: 'field', attrs: { type: 'text', maxlength: '40', autocomplete: 'off', spellcheck: 'false', placeholder: t('codePlaceholder'), 'aria-label': t('codeLabel') } });
     var submit = async function () {
       state.busy = true;
       var ok = await guarded(async function () { state.status = await call(bridge.link, input.value); state.view = 'library'; return true; });
