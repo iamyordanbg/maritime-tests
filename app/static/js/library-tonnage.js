@@ -4,7 +4,7 @@
 var libTonnage = null;
 var LIB_TONNAGE_LABELS = { over_500: '500 GT or more', up_to_500: 'Up to 500 GT' };
 
-function libTonnageLabel() { return libTonnage ? LIB_TONNAGE_LABELS[libTonnage] : ''; }
+function libTonnageLabel() { return libTonnage ? window.t(LIB_TONNAGE_LABELS[libTonnage]) : ''; }   // in the interface language
 
 // Tests of the chosen tonnage for one department and level.
 function libTonnageMatches(t) { return t.tonnage === libTonnage; }
