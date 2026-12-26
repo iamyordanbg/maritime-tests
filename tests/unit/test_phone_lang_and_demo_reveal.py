@@ -35,10 +35,18 @@ def test_demo_phone_effect_is_ported_without_flags_or_areas():
 
 def test_deck_engine_cards_are_scrolled_into_view_after_the_tonnage_choice():
     """Short phones: after 500 GT / Up to 500 GT the Deck / Engine cards must not stay half hidden under the bottom edge / the bottom menu."""
-    assert 'function libRevealEnd(' in TON_JS and "block: 'nearest'" in TON_JS and "(max-width: 767px)" in TON_JS
+    assert 'function libRevealEnd(' in TON_JS and 'function libIsPhone(' in TON_JS and "(max-width: 767px)" in TON_JS
     select = TON_JS.split('function selectTonnage(')[1].split('\n}\n')[0]
     assert "libRevealEnd('deptSelect')" in select
     back = TON_JS.split('function libBackFromDept(')[1].split('\n}\n')[0]
     assert "libRevealEnd('deptSelect')" in back                                      # also when coming back from a department
     assert 'libRevealOff' in TON_JS.split('function libRevealEnd(')[1].split('\n}\n')[0]   # a search that jumps to a test keeps its own scroll
     assert 'scroll-margin-bottom: calc(68px + env(safe-area-inset-bottom, 0px) + 16px)' in TON_CSS
+
+
+def test_deck_engine_reveal_scroll_is_one_continuous_ease_not_steps():
+    """The scroll follows the opening cards frame by frame (requestAnimationFrame easing), no setTimeout wait + second smooth scroll, no instant snap to the top on phones."""
+    end = TON_JS.split('function libRevealEnd(')[1].split('\n}\n')[0]
+    assert 'requestAnimationFrame' in end and 'setTimeout' not in end and 'prefers-reduced-motion' in end
+    select = TON_JS.split('function selectTonnage(')[1].split('\n}\n')[0]
+    assert 'if (libRevealOff || !libIsPhone()) libScrollTop();' in select
