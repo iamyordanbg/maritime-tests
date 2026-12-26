@@ -54,7 +54,7 @@ def note_ip_change():
     user_id = session.get('user_id')
     if not user_id:
         return
-    _touch_event()
+    _touch_event(user_id)
     ip = client_ip()
     known = session.get('ip')
     session['ip'] = ip
@@ -65,13 +65,14 @@ def note_ip_change():
         _record(user, session.get('slot') or '', ip)
 
 
-def _touch_event():
-    """Mark the current sign-in entry of this browser as active now (its duration grows). Never raises."""
+def _touch_event(user_id):
+    """Mark the current sign-in entry of this browser (and the account's "last seen") as active now. Never raises."""
     event_id = session.get('event_id')
-    if not event_id:
-        return
     try:
-        LoginEvent.query.filter_by(id=event_id).update({'last_seen_at': datetime.utcnow()})
+        now = datetime.utcnow()
+        User.query.filter_by(id=user_id).update({'last_seen': now})
+        if event_id:
+            LoginEvent.query.filter_by(id=event_id).update({'last_seen_at': now})
         db.session.commit()
     except Exception as e:
         db.session.rollback()
@@ -84,7 +85,9 @@ def _prune():
 
 def _record(user, slot, ip):
     try:
-        event = LoginEvent(user_id=user.id, device_id=device_id(), slot=slot, ip=ip, last_seen_at=datetime.utcnow())
+        now = datetime.utcnow()
+        event = LoginEvent(user_id=user.id, device_id=device_id(), slot=slot, ip=ip, last_seen_at=now)
+        user.last_seen = now
         db.session.add(event)
         _prune()
         db.session.commit()

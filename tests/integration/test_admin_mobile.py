@@ -34,7 +34,7 @@ def test_every_admin_page_has_the_drawer_button_overlay_and_assets(admin_client)
 
 
 def test_tables_are_card_ready_with_labels(admin_client):
-    for name, url, labels in (('users', '/admin/users', ('Rank', 'Promo code', 'Tests', 'Registered', 'Status')),
+    for name, url, labels in (('users', '/admin/users', ('Last seen', 'Promo code', 'Tests', 'Avg. time', 'Registered', 'Status')),
                               ('promos', '/admin/promos', ('Holder', 'Paid on', 'Valid until')),
                               ('ads', '/admin/ads', ('Impressions', 'Clicks')),
                               ('demo', '/admin/demo', ('Department', 'Level', 'Questions')),
