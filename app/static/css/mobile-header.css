@@ -17,7 +17,7 @@
         letter-spacing: 0.06em; color: #fff; line-height: 1; white-space: nowrap;
     }
     .mhdr-menu {
-        grid-column: 1; grid-row: 1; justify-self: start; position: relative; display: flex; align-items: center; justify-content: center;
+        grid-column: 3; grid-row: 1; justify-self: end; position: relative; display: flex; align-items: center; justify-content: center;
         width: 56px; height: 56px; padding: 0; border: 0; background: transparent; color: #CBD5E1; cursor: pointer;
         -webkit-tap-highlight-color: transparent;
     }
@@ -26,7 +26,7 @@
     .mhdr-menu:has(.avatar-img) .mhdr-burger { display: none; }         /* a photo: it takes the place of the three lines */
     .mhdr-menu:has(.avatar-img) .mhdr-avatar { display: flex; }
     .mhdr-menu.has-unread::after {          /* a new notification / support message: the account menu is behind this button */
-        content: ''; position: absolute; top: 8px; right: 6px; width: 12px; height: 12px;
+        content: ''; position: absolute; top: 8px; right: 8px; width: 12px; height: 12px;
         border-radius: 50%; background: #F59E0B; border: 2px solid #0B132B;
     }
     .mhdr-avatar {
