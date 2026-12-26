@@ -31,6 +31,17 @@ function libReveal(id) {
   }, 560);                                    // after the step's open animation (.5s) has made room, else the page is still too short to scroll
 }
 
+// Phones: the Deck / Engine cards (shown after the tonnage is chosen, or again when coming back from a department) are scrolled just far enough
+// to be whole above the bottom edge of the screen - and above the bottom menu in the library (css/library-tonnage.css: scroll-margin-bottom).
+// block 'nearest': nothing moves when they are already fully visible (tall phones). Not used while a search jumps straight to a test.
+function libRevealEnd(id) {
+  if (libRevealOff || !window.matchMedia('(max-width: 767px)').matches) return;
+  setTimeout(function () {
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 560);                                    // after the step's open animation (.5s) and the title folding away
+}
+
 // The demo's "Try free demo" title folds away (css/demo.css .demo-hero.is-gone) once the tonnage is chosen or a department is open, so only the
 // search row is left at the top. Same name and shape as the PR 20 function, which also folds the flag carousel (absent here).
 function libFlagsMode(mode) {
@@ -97,6 +108,7 @@ function libBackFromDept() {
   hideDept();
   libFlagsMode(libTonnage ? 'gone' : 'solo');         // back from a department: the Deck / Engine cards under the search row
   libScrollTop();
+  if (libTonnage) libRevealEnd('deptSelect');
 }
 
 function selectTonnage(key) {
@@ -109,6 +121,7 @@ function selectTonnage(key) {
   libStepOpen('deptSelect', true);
   libFlagsMode('gone');                               // the title folds away
   libScrollTop();                                     // the search row stays in view above the cards
+  libRevealEnd('deptSelect');                         // ... and the Deck / Engine cards are never left half hidden at the bottom
 }
 
 // Search jumps straight to a test: show the flow state of that test's tonnage.

@@ -37,3 +37,5 @@
 
 /* Phones: scrollIntoView() of a step stops below the header (fixed 62px demo header, library top bar) */
 #tonnageStep, #deptSelect { scroll-margin-top: 78px; }
+/* ... and above the bottom menu of the library (68px + the phone's safe area) with a little air */
+@media (max-width: 767px) { #tonnageStep, #deptSelect { scroll-margin-bottom: calc(68px + env(safe-area-inset-bottom, 0px) + 16px); } }

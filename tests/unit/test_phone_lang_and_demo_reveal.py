@@ -31,3 +31,14 @@ def test_demo_phone_effect_is_ported_without_flags_or_areas():
     assert '.demo-hero.is-gone' in DEMO_CSS and 'scroll-margin-top: 78px' in TON_CSS
     for us_only in ('areaStep', 'libPickArea', 'libHasAreas', 'libNoTonnage', 'lib-flags'):
         assert us_only not in TON_JS and us_only not in TON_CSS                     # nothing of the US / flags interface
+
+
+def test_deck_engine_cards_are_scrolled_into_view_after_the_tonnage_choice():
+    """Short phones: after 500 GT / Up to 500 GT the Deck / Engine cards must not stay half hidden under the bottom edge / the bottom menu."""
+    assert 'function libRevealEnd(' in TON_JS and "block: 'nearest'" in TON_JS and "(max-width: 767px)" in TON_JS
+    select = TON_JS.split('function selectTonnage(')[1].split('\n}\n')[0]
+    assert "libRevealEnd('deptSelect')" in select
+    back = TON_JS.split('function libBackFromDept(')[1].split('\n}\n')[0]
+    assert "libRevealEnd('deptSelect')" in back                                      # also when coming back from a department
+    assert 'libRevealOff' in TON_JS.split('function libRevealEnd(')[1].split('\n}\n')[0]   # a search that jumps to a test keeps its own scroll
+    assert 'scroll-margin-bottom: calc(68px + env(safe-area-inset-bottom, 0px) + 16px)' in TON_CSS
