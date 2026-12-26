@@ -46,26 +46,26 @@ def test_windows_program_is_not_in_the_side_menu_but_behind_get_the_app(client, 
     assert 'href="#apps"' not in html
 
 
-def test_phone_account_menu_lives_in_the_more_sheet_and_the_header_only_shows_the_photo(client, db, basic_user):
+def test_phone_account_menu_button_is_in_the_header_and_the_photo_replaces_its_icon(client, db, basic_user):
     html = _dash(client, basic_user)
     assert 'id="mobileAccount"' not in html and 'mobile-account' not in html
     header = html.split('class="mhdr"')[1].split('</header>')[0]
-    assert '<button' not in header and 'data-on-click' not in header and 'mobileUserBtn' not in header    # not a menu button any more
-    assert 'data-avatar-slot' in header                                                                    # the photo (js/avatar.js fills it live)
+    assert re.search(r'<button[^>]*class="mhdr-menu"[^>]*data-unread-any', header) and '["@class","#mobileMore","toggle","is-open"]' in header
+    assert 'mhdr-burger' in header and 'data-avatar-slot' in header                                        # the three lines + the photo slot in one button
     css = (ROOT / 'app/static/css/mobile-header.css').read_text()
-    assert '.mhdr-user:not(:has(.avatar-img)) { display: none; }' in css and 'pointer-events: none' in css   # no photo: nothing shown
+    assert '.mhdr-menu:has(.avatar-img) .mhdr-burger { display: none; }' in css and '.mhdr-menu .mhdr-avatar { display: none; }' in css
+    nav = html.split('<nav class="mobile-nav"')[1].split('</nav>')[0]
+    assert '<button' not in nav and nav.count('mobile-nav-item') == 4                                    # the bottom bar has only the 4 pages now
     sheet = html.split('id="mobileMore"')[1]
     for marker in ('mobile-more-email', 'openSettingsModal', 'openPlansModal', 'openNotifications', 'openSupportCenter', '/logout', 'href="/desktop"'):
         assert marker in sheet, marker
     assert basic_user.email in sheet
 
 
-def test_unread_dot_is_on_the_bottom_more_button(client, db, basic_user):
+def test_unread_dot_is_on_the_header_menu_button(client, db, basic_user):
     html = _dash(client, basic_user)
-    nav = html.split('<nav class="mobile-nav"')[1].split('</nav>')[0]
-    assert re.search(r'<button[^>]*aria-haspopup="true" data-unread-any', nav)
-    assert 'data-unread-any' not in html.split('class="mhdr"')[1].split('</header>')[0]
-    assert '.mobile-nav-item.has-unread::after' in (ROOT / 'app/static/css/mobile-nav.css').read_text()
+    assert 'data-unread-any' not in html.split('<nav class="mobile-nav"')[1].split('</nav>')[0]
+    assert '.mhdr-menu.has-unread::after' in (ROOT / 'app/static/css/mobile-header.css').read_text()
 
 
 def test_dashboard_news_card_is_switched_off_but_comes_back_with_the_switch(app, client, db, basic_user):
