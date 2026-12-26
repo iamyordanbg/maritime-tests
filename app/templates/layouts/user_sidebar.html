@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="{{ static_url('css/mobile-header.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/results-mobile.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/notifications.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/desktop-link.css') }}">
     <!-- USER SIDEBAR -->
     {% set collapsed = request.cookies.get('sidebarCollapsed', 'false') == 'true' %}
     <button data-on-click='[["toggleUserSidebar"]]'
@@ -141,7 +142,7 @@
             <div class="sm-tab-icon"><i class="fa-solid fa-bolt"></i></div>
             {{ _('Upgrade plan') }}
         </a>
-        <a href="{{ url_for('desktop_web.desktop_page') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
+        <a href="{{ url_for('desktop_web.desktop_page') }}" data-popup-url="{{ url_for('desktop_web.desktop_popup') }}" data-on-click='[["openDesktopPopup"],["@class","#userMenuPopup","add","hidden"],["!prevent"]]' class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
             <div class="sm-tab-icon"><i class="fa-solid fa-desktop"></i></div>
             {{ _('Get the app') }}
         </a>
@@ -674,3 +675,5 @@ window.USER_FULL_NAME = '{{ (user.firstname or "")|e }} {{ (user.lastname or "")
 <script src="{{ static_url('js/privacy.js') }}"></script>
 <script src="{{ static_url('js/avatar.js') }}"></script>
 <script src="{{ static_url('js/sidebar.js') }}"></script>
+<script src="{{ static_url('js/desktop-link.js') }}"></script>
+<script src="{{ static_url('js/desktop-popup.js') }}"></script>

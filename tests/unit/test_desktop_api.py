@@ -393,3 +393,15 @@ def test_code_endpoint_returns_the_key_and_a_qr_of_its_link(client, world):
     assert j['minutes'] == 60 and j['qr'].startswith('data:image/png;base64,') and len(j['code']) == 20
     import base64
     assert base64.b64decode(j['qr'].split(',', 1)[1])[:4] == b'\x89PNG'
+
+
+def test_popup_serves_the_page_content_without_the_page_and_the_menu_opens_it(client, world):
+    assert client.get('/desktop/popup').status_code == 302                            # not signed in
+    _login(client, world['user'])
+    part = client.get('/desktop/popup').get_data(as_text=True)
+    assert 'id="desktopPage"' in part and 'id="dlGetCode"' in part and 'id="dlQrImg"' in part
+    assert '<html' not in part and 'id="mainContent"' not in part                      # only the content
+    page = client.get('/desktop').get_data(as_text=True)
+    assert 'id="desktopPage"' in page and page.count('id="dlGetCode"') == 1            # the page and the popup never both have the ids
+    assert 'data-popup-url="/desktop/popup"' in page and '[["openDesktopPopup"]' in page   # the account menu opens the popup (the link stays a normal link for a phone)
+    assert 'js/desktop-popup.js' in page and 'js/desktop-link.js' in page and 'css/desktop-link.css' in page

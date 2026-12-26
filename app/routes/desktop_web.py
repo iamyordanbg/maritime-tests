@@ -23,14 +23,10 @@ def _user():
     return db.session.get(User, session['user_id'])
 
 
-@desktop_web.route('/desktop')
-@login_required
-def desktop_page():
-    user = _user()
-    if user.is_admin:
-        return redirect(url_for('admin.admin_dashboard'))
-    return render_template(
-        'user/desktop.html', user=user,
+def _page_context(user):
+    """What the content of /desktop needs; the same for the page and for the popup."""
+    return dict(
+        user=user,
         download_url=current_app.config.get('DESKTOP_DOWNLOAD_URL') or '',
         is_phone=bool(_PHONE_UA.search(request.headers.get('User-Agent', ''))),
         app_url_android=current_app.config.get('MOBILE_APP_URL_ANDROID') or '',
@@ -39,6 +35,25 @@ def desktop_page():
         offline_plans=[p['name'] for p in PLANS.values() if p['offline']],
         has_offline=bool(svc.offline_entries(user)),
         devices=svc.active_devices(user), code_minutes=svc.PAIRING_MINUTES)
+
+
+@desktop_web.route('/desktop')
+@login_required
+def desktop_page():
+    user = _user()
+    if user.is_admin:
+        return redirect(url_for('admin.admin_dashboard'))
+    return render_template('user/desktop.html', **_page_context(user))
+
+
+@desktop_web.route('/desktop/popup')
+@login_required
+def desktop_popup():
+    """The content of the page without the page around it: the glass popup of a computer fills itself with this."""
+    user = _user()
+    if user.is_admin:
+        return ('', 204)
+    return render_template('user/_desktop_body.html', **_page_context(user))
 
 
 @desktop_web.route('/desktop/code', methods=['POST'])
