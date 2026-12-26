@@ -1,7 +1,7 @@
 """
 tests/integration/test_mobile_header_size.py
 ============================================
-Телефонен хедър: височината остава (64px), аватарът е по-малък (40px; бутонът около него си остава 56px за пръста),
+Телефонен хедър: височината остава (64px), аватарът е по-малък (40px; клетката около него е 56px; не е бутон),
 името на сайта е 16px. Браузърният тест (320-430px, library / dashboard / history) е пуснат ръчно с Playwright.
 """
 import re
@@ -21,7 +21,7 @@ def test_header_keeps_its_height():
     assert re.search(r'\.mhdr \{[^}]*height: 64px; min-height: 64px', phone)
 
 
-def test_avatar_is_smaller_but_the_tap_target_is_not():
+def test_avatar_is_smaller_than_its_cell():
     assert 'width: 40px; height: 40px' in _rule('.mhdr-avatar')
     user = _rule('.mhdr-user')
     assert 'width: 56px; height: 56px' in user

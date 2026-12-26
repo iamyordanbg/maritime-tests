@@ -44,6 +44,19 @@ def _resolve_database_url():
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key')
+    # "News" and "Conventions" entries of the signed-in menus (side menu on PC, "More" sheet on phones): switched off for now,
+    # the markup stays in the templates. Set to True to bring both back (see notes.md).
+    MENU_NEWS_AND_CONVENTIONS = False
+    # The news card of the dashboard (right column on PC / tablet, first block on phones): switched off for now, markup, styles and
+    # script stay. True brings it back.
+    DASHBOARD_NEWS_CARD = False
+    # Windows program (desktop/): Ed25519 key that signs the offline licence (base64 of the 32-byte seed; empty = the
+    # offline API answers 503 'not configured') and the page the installer is downloaded from (empty = shown as N/A).
+    DESKTOP_LICENSE_PRIVATE_KEY = os.environ.get('DESKTOP_LICENSE_PRIVATE_KEY', '')
+    DESKTOP_DOWNLOAD_URL = os.environ.get('DESKTOP_DOWNLOAD_URL', '')
+    DESKTOP_DOWNLOAD_URL_MAC = os.environ.get('DESKTOP_DOWNLOAD_URL_MAC', '')   # the Mac installer (empty = shown as N/A)
+    MOBILE_APP_URL_ANDROID = os.environ.get('MOBILE_APP_URL_ANDROID', '')     # phone app links (empty = shown as N/A)
+    MOBILE_APP_URL_IOS = os.environ.get('MOBILE_APP_URL_IOS', '')
 
     _db_url = _resolve_database_url()
     if _db_url.startswith('postgres://'):

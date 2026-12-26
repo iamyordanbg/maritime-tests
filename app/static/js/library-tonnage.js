@@ -31,6 +31,34 @@ function libReveal(id) {
   }, 560);                                    // after the step's open animation (.5s) has made room, else the page is still too short to scroll
 }
 
+// Phones: the Deck / Engine cards (shown after the tonnage is chosen, or again when coming back from a department) are kept whole above the bottom
+// edge of the screen - and above the bottom menu in the library (css/library-tonnage.css: scroll-margin-bottom). The cards open by growing for .5s
+// and the title folds away at the same time, so the scroll position EASES toward its goal frame by frame: one continuous motion, no jump and no
+// waiting-then-moving steps. Goal = the smallest scroll (never below the top) that shows the cards whole. Not used while a search jumps to a test.
+function libIsPhone() { return window.matchMedia('(max-width: 767px)').matches; }
+
+function libRevealEnd(id) {
+  if (libRevealOff || !libIsPhone()) return;
+  var el = document.getElementById(id);
+  if (!el) return;
+  var box = document.querySelector('.lib-scroll');
+  var inner = !!box && /auto|scroll/.test(getComputedStyle(box).overflowY);   // the library scrolls inside .lib-scroll, the demo scrolls the window
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var margin = parseFloat(getComputedStyle(el).scrollMarginBottom) || 0;
+  var t0 = null;
+  function cur() { return inner ? box.scrollTop : window.scrollY; }
+  function put(v) { if (inner) box.scrollTop = v; else window.scrollTo(0, v); }
+  function frame(now) {
+    if (t0 === null) t0 = now;
+    var view = inner ? box.getBoundingClientRect().bottom : window.innerHeight;
+    var goal = Math.max(0, el.getBoundingClientRect().bottom + cur() - (view - margin));
+    var diff = goal - cur();
+    put(reduce || Math.abs(diff) < 0.5 ? goal : cur() + diff * 0.2);
+    if (!reduce && now - t0 < 900) requestAnimationFrame(frame);             // the open animation lasts .5s
+  }
+  requestAnimationFrame(frame);
+}
+
 // The demo's "Try free demo" title folds away (css/demo.css .demo-hero.is-gone) once the tonnage is chosen or a department is open, so only the
 // search row is left at the top. Same name and shape as the PR 20 function, which also folds the flag carousel (absent here).
 function libFlagsMode(mode) {
@@ -97,6 +125,7 @@ function libBackFromDept() {
   hideDept();
   libFlagsMode(libTonnage ? 'gone' : 'solo');         // back from a department: the Deck / Engine cards under the search row
   libScrollTop();
+  if (libTonnage) libRevealEnd('deptSelect');
 }
 
 function selectTonnage(key) {
@@ -108,7 +137,8 @@ function selectTonnage(key) {
   });
   libStepOpen('deptSelect', true);
   libFlagsMode('gone');                               // the title folds away
-  libScrollTop();                                     // the search row stays in view above the cards
+  if (libRevealOff || !libIsPhone()) libScrollTop();  // the search row stays in view above the cards (phones: libRevealEnd eases there itself)
+  libRevealEnd('deptSelect');                         // ... and the Deck / Engine cards are never left half hidden at the bottom
 }
 
 // Search jumps straight to a test: show the flow state of that test's tonnage.

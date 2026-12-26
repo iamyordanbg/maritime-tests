@@ -18,14 +18,11 @@
     }
     .mhdr-user {
         grid-column: 3; grid-row: 1; justify-self: end; position: relative; display: flex; align-items: center; justify-content: center;
-        width: 56px; height: 56px; padding: 0; border: none; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+        width: 56px; height: 56px; padding: 0; pointer-events: none;      /* only shows the photo; the account menu is the bottom "More" button */
     }
+    .mhdr-user:not(:has(.avatar-img)) { display: none; }                 /* no photo: nothing here, only the site name */
     .mhdr-avatar {
-        display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%;     /* the header keeps its height; the 56px button around the avatar stays the tap target */
-        background: rgba(148, 163, 184, 0.2); color: #CBD5E1; font-size: 15px; font-weight: 700;
-    }
-    .mhdr-user.has-unread::after {
-        content: ''; position: absolute; top: 8px; right: 8px; width: 12px; height: 12px;
-        border-radius: 50%; background: #F59E0B; border: 2px solid #0B132B;
+        display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%;     /* the header keeps its height */
+        background: rgba(148, 163, 184, 0.2); color: #CBD5E1; font-size: 15px; font-weight: 700; overflow: hidden;
     }
 }

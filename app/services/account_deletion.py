@@ -23,6 +23,7 @@ from datetime import datetime
 from werkzeug.security import generate_password_hash
 
 from app.extensions import db
+from app.models.desktop_device import DesktopDevice, DesktopPairing
 from app.models.login_event import LoginEvent
 from app.models.notification import Notification
 from app.models.review import Review
@@ -37,6 +38,8 @@ def delete_account(user):
     """Анонимизира акаунта. При грешка прави rollback и повдига изключението."""
     try:
         LoginEvent.query.filter_by(user_id=user.id).delete()
+        DesktopPairing.query.filter_by(user_id=user.id).delete()
+        DesktopDevice.query.filter_by(user_id=user.id, revoked_at=None).update({'revoked_at': datetime.utcnow()})   # the program stops working
         Notification.query.filter_by(user_id=user.id).delete()
         ReviewPrompt.query.filter_by(user_id=user.id).delete()
         Review.query.filter_by(user_id=user.id).update({

@@ -1,9 +1,10 @@
-{# App language picker (signed-in pages): the initials of the current language (BG / EN), the other one opens on hover (tap on touch screens).
-   Same look and behaviour as the landing picker (css/lang-switch.css) but with initials only. js/app-lang.js saves the choice (services/i18n.py) and reloads the page.
-   Pass `lang_variant` before including: 'row' (the settings), 'inline' (phone "More" sheet). #}
+{# App language picker (signed-in pages), used only in the account settings: the translate icon (the same as on the landing page) and the initials
+   of the current language (BG / EN); the other one opens under it (hover, or tap on touch screens). Styles: css/lang-switch.css.
+   js/app-lang.js saves the choice (services/i18n.py) and reloads the page. Pass `lang_variant` ('row') before including. #}
 {% set _cur = ui_lang() %}
 <div class="lang-pick app-lang lang-pick--{{ lang_variant }}">
   <button type="button" class="lang-btn" data-on-click='[["toggleAppLangMenu","$this"]]' aria-haspopup="true" aria-expanded="false" aria-label="{{ _('Language') }}">
+    <svg class="app-lang-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
     <span class="lang-code">{{ _cur | upper }}</span>
   </button>
   <div class="lang-menu" role="menu">

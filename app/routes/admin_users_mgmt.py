@@ -10,6 +10,7 @@ from app.models.user import User
 from app.models.result import TestResult
 from app.utils.decorators import admin_required
 from app.services.account_deletion import delete_account
+from app.services.user_activity import activity_for, AVERAGE_NOTE
 from datetime import datetime
 
 admin_users_mgmt = Blueprint("admin_users_mgmt", __name__, url_prefix="/admin")
@@ -50,7 +51,8 @@ def admin_users():
             labels.append(f"GOLD·{dept_short}{'/' + level_short if level_short else ''}")
         plan_labels[u.id] = labels or ['FREE']
 
-    return render_template('admin/users.html', users=users, now=now, plan_labels=plan_labels, search_q=search_q)
+    return render_template('admin/users.html', users=users, now=now, plan_labels=plan_labels, search_q=search_q,
+                           activity=activity_for(user_ids, now), average_note=AVERAGE_NOTE)
 
 
 @admin_users_mgmt.route('/users/<int:user_id>/delete', methods=['POST'])

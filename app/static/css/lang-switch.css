@@ -26,13 +26,6 @@
 .app-lang .lang-code,.app-lang .lang-btn .lang-code{color:#94a3b8}  /* same grey as the envelope / menu icons */
 .app-lang .lang-opt{height:36px}
 .app-lang .lang-opt:hover .lang-code,.app-lang .lang-opt:focus-visible .lang-code{color:#e8a020}
-/* phone "More" sheet: the list opens inside the row (no floating layer inside a scrolling panel) */
-.lang-pick--inline{flex-direction:column;align-items:flex-start;padding:0 8px}
-.lang-pick--inline .lang-btn{justify-content:flex-start;min-height:48px;padding:0;gap:14px}
-.lang-pick--inline .lang-btn .lang-code{font-size:15px}
-.lang-pick--inline .lang-menu{position:static;transform:none;align-items:flex-start}
-.lang-pick--inline .lang-menu::before{display:none}
-.lang-pick--inline .lang-opt{justify-content:flex-start;height:44px}
 /* settings modal (last row of General): label on the left, the picker on the right, the list opens under the current language */
 .lang-pick--row{flex-direction:column;align-items:flex-end;margin-left:auto}
 .sm-row.sm-lang-row{flex-wrap:nowrap;align-items:flex-start}  /* label left, picker right on phones too */
@@ -43,4 +36,5 @@
 .lang-pick--row .lang-opt{justify-content:flex-end;height:44px;min-width:56px}
 .app-lang.lang-pick--row .lang-code{color:#374151}
 .app-lang.lang-pick--row .lang-opt:hover .lang-code,.app-lang.lang-pick--row .lang-opt:focus-visible .lang-code{color:#e8a020}
-/* where the picker lives: the settings (row variant) and the phone "More" sheet (inline variant); NOT in the dashboard header */
+/* where the picker lives: only the account settings (row variant); NOT in the dashboard header, not in the phone bottom menu */
+.app-lang-ico{width:20px;height:20px;flex:none;margin-right:8px;color:#374151}
