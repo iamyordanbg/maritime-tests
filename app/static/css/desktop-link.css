@@ -14,8 +14,10 @@
 .dl-art { height: 150px; display: flex; align-items: center; justify-content: center; padding: 0 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: linear-gradient(160deg, #16244b 0%, #0f1a38 100%); }
 .dl-art-code { background: linear-gradient(160deg, #2a2210 0%, #1a1608 100%); border-bottom-color: rgba(232, 160, 32, 0.25); }
 .dl-card-body { display: flex; flex-direction: column; gap: 12px; padding: 22px; flex: 1; }
-.dl-step { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; margin: 0; }
-.dl-num { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #E8A020; color: #071a2e; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.dl-step { display: flex; align-items: center; justify-content: center; text-align: center; gap: 12px; font-size: 14px; font-weight: 700; margin: 0; }
+.dl-col { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; }
+.dl-col > .dl-card { width: 100%; flex: 1; }
+.dl-num { flex: none; width: 56px; height: 56px; border-radius: 50%; background: #E8A020; color: #071a2e; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(232, 160, 32, 0.15); }
 
 /* the little program window in the first card */
 .dl-win { width: min(230px, 100%); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14); background: #111c3a; overflow: hidden; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
@@ -28,7 +30,12 @@
 .dl-line-short { width: 65%; }
 .dl-line-pick { height: 22px; width: 100%; border-radius: 6px; border: 1px solid #E8A020; background: rgba(232, 160, 32, 0.1); }
 
-.dl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+.dl-card-body { align-items: center; text-align: center; }
+.dl-card-body .dl-text { text-align: center; }
+/* the buttons of a card: all the same size, centred; two share the row equally, one sits in the middle at the same width */
+.dl-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: auto; }
+.dl-actions .dl-btn { width: 100%; min-height: 52px; text-align: center; }
+.dl-actions:has(> :only-child) { grid-template-columns: minmax(0, calc(50% - 5px)); justify-content: center; }
 .dl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #E8A020; background: #E8A020; color: #071a2e; font: 600 14px 'Inter', sans-serif; text-decoration: none; cursor: pointer; }
 .dl-btn-ghost { background: transparent; color: #E8A020; }
 .dl-btn-off { background: transparent; border-color: rgba(255, 255, 255, 0.18); color: #A9B6C9; cursor: default; }
@@ -51,5 +58,5 @@
     .dl-page { margin: 8px 0 24px; gap: 20px; }
     .dl-grid { grid-template-columns: minmax(0, 1fr); }
     .dl-art { height: 120px; }
-    .dl-btn { flex: 1 1 100%; }
+    .dl-actions, .dl-actions:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 }

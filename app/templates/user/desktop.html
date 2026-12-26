@@ -25,9 +25,10 @@
             </header>
 
             <div class="dl-grid">
+                <div class="dl-col"><span class="dl-num" aria-hidden="true">1</span>
                 <section class="dl-card">
                     <div class="dl-card-body">
-                        <h2 class="dl-step"><span class="dl-num">1</span>{{ _('Download') }}</h2>
+                        <h2 class="dl-step" data-n="1">{{ _('Download') }}</h2>
                         <p class="dl-text">{{ _('Install the app on your phone.') }}</p>
                         <div class="dl-actions">
                             {% if app_url_android %}
@@ -42,13 +43,14 @@
                             {% endif %}
                         </div>
                     </div>
-                </section>
+                </section></div>
+                <div class="dl-col"><span class="dl-num" aria-hidden="true">2</span>
                 <section class="dl-card dl-card-link">
                     <div class="dl-card-body">
-                        <h2 class="dl-step"><span class="dl-num">2</span>{{ _('Sign in to your account') }}</h2>
+                        <h2 class="dl-step" data-n="2">{{ _('Sign in to your account') }}</h2>
                         <p class="dl-text">{{ _('Open the app and sign in with the same email and password as on the website.') }}</p>
                     </div>
-                </section>
+                </section></div>
             </div>
             {% else %}
             <header class="dl-hero">
@@ -58,6 +60,7 @@
             </header>
 
             <div class="dl-grid">
+                <div class="dl-col"><span class="dl-num" aria-hidden="true">1</span>
                 <section class="dl-card">
                     <div class="dl-art dl-art-app" aria-hidden="true">
                         <div class="dl-win">
@@ -66,7 +69,7 @@
                         </div>
                     </div>
                     <div class="dl-card-body">
-                        <h2 class="dl-step"><span class="dl-num">1</span>{{ _('Download') }}</h2>
+                        <h2 class="dl-step" data-n="1">{{ _('Download') }}</h2>
                         <p class="dl-text">{{ _('Install the program on your computer.') }}</p>
                         <div class="dl-actions">
                             {% if download_url %}
@@ -81,14 +84,15 @@
                             {% endif %}
                         </div>
                     </div>
-                </section>
+                </section></div>
 
+                <div class="dl-col"><span class="dl-num" aria-hidden="true">2</span>
                 <section class="dl-card dl-card-link">
                     <div class="dl-art dl-art-code">
                         <p class="dl-code" id="dlCode" aria-live="polite"></p>
                     </div>
                     <div class="dl-card-body">
-                        <h2 class="dl-step"><span class="dl-num">2</span>{{ _('Link the program to your account') }}</h2>
+                        <h2 class="dl-step" data-n="2">{{ _('Link the program to your account') }}</h2>
                         <p class="dl-text">{{ _('Open the program and enter this code. It works once and for {minutes} minutes.').format(minutes=code_minutes) }}</p>
                         <p class="dl-account">{{ _('Account code') }}: <b id="dlAccountCode">{{ account_code }}</b></p>
                         <div class="dl-actions">
@@ -96,7 +100,7 @@
                         </div>
                         <p class="dl-error" id="dlError" role="alert"></p>
                     </div>
-                </section>
+                </section></div>
             </div>
 
             {% endif %}
