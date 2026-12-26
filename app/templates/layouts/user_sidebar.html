@@ -209,7 +209,7 @@
 
             <!-- GENERAL -->
             <div id="stab-content-general" class="sm-tab-content">
-                <h3 class="sm-section-title">{{ _('Profile') }}</h3>
+                <h3 class="sm-section-title sm-profile-title">{{ _('Profile') }}</h3>
                 <div class="sm-row sm-avatar-row">
                     <span class="sm-row-label">{{ _('Avatar') }}</span>
                     <div class="sm-avatar-edit">
@@ -224,7 +224,7 @@
                     </div>
                 </div>
                 <p id="avatarMsg" class="sm-priv-msg" aria-live="polite"></p>
-                <div class="sm-row">
+                <div class="sm-row sm-email-row">
                     <span class="sm-row-label">{{ _('Email') }}</span>
                     <span class="sm-row-value">{{ user.email }}</span>
                 </div>
@@ -247,8 +247,8 @@
                     </button>
                 </div>
 
-                <h3 class="sm-section-title" style="margin-top:28px;margin-bottom:14px">{{ _('Preferences') }}</h3>
-                <div class="sm-row">
+                <h3 class="sm-section-title sm-prefs-only" style="margin-top:28px;margin-bottom:14px">{{ _('Preferences') }}</h3>
+                <div class="sm-row sm-prefs-only">
                     <span class="sm-row-label">{{ _('Appearance') }}</span>
                     <div class="sm-theme-switch">
                         <button id="sm-themeSystem" title="{{ _('System') }}" data-on-click='[["smSetTheme","system"]]' class="sm-theme-btn active">
@@ -262,7 +262,7 @@
                         </button>
                     </div>
                 </div>
-                <div class="sm-row" style="margin-top:4px">
+                <div class="sm-row sm-prefs-only" style="margin-top:4px">
                     <div>
                         <span class="sm-row-label" style="display:block">{{ _('Tips & Messages') }}</span>
                         <span style="font-size:12px;color:#9ca3af">{{ _('Show motivational messages on each page') }}</span>
@@ -448,7 +448,7 @@
         <!-- ACCOUNT FOOTER — видим само в Account таб -->
         <div id="accountFooter" style="display:none;padding:14px 28px;border-top:1px solid #f3f4f6;background:#fff;flex-shrink:0;align-items:center;justify-content:flex-end">
             <button data-on-click='[["showOverlay","smDeleteOverlay"]]'
-                    style="background:transparent;color:#ef4444;border:1.5px solid #fca5a5;border-radius:7px;padding:7px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s"
+                    style="background:transparent;color:#ef4444;border:1.5px solid #fca5a5;border-radius:7px;padding:7px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s"
                     data-on-mouseover='[["@style","$this","background","#fef2f2"],["@style","$this","borderColor","#ef4444"]]'
                     data-on-mouseout='[["@style","$this","background","transparent"],["@style","$this","borderColor","#fca5a5"]]'>
                 {{ _('🗑 Delete Account') }}

@@ -386,9 +386,9 @@ async function _fetchAndRenderUsage() {
 
         if (cards.length === 0) {
             el.innerHTML = `<div style="text-align:center;padding:24px 0">
-                <p style="font-size:13px;color:#6b7280;margin-bottom:12px">${t('You are on the Free plan.')}</p>
+                <p style="font-size:14px;color:#6b7280;margin-bottom:12px">${t('You are on the Free plan.')}</p>
                 <a href="#" onclick="closePlansModal();openPlansModal();return false;"
-                   style="background:#111827;color:#fff;border-radius:8px;padding:8px 20px;font-size:13px;font-weight:600;text-decoration:none">
+                   style="background:#111827;color:#fff;border-radius:8px;padding:8px 20px;font-size:14px;font-weight:600;text-decoration:none">
                     Upgrade
                 </a>
             </div>`;

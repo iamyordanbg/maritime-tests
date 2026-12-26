@@ -174,7 +174,7 @@
     margin-bottom: 18px; padding-right: 36px;
 }
 .sm-usage-clock {
-    font-size: 11px; font-family: monospace; color: #6b7280;
+    font-size: 14px; font-family: monospace; color: #6b7280;
     background: #f3f4f6; border-radius: 6px; padding: 4px 9px; white-space: nowrap;
 }
 
@@ -248,22 +248,32 @@
    ========================================================================== */
 @media (max-width: 767px) {
     .sm-panel { width: calc(100vw - 24px); max-width: 560px; height: min(640px, calc(100vh - 32px)); height: min(640px, calc(100dvh - 32px)); max-height: none; }
-    /* narrow rail that keeps the names: the icon on top, the label under it */
-    .sm-leftnav { width: 66px; min-width: 66px; padding: 10px 0 8px; align-items: stretch; }
+    /* icon tabs in one row along the top (the close button at its end), the page under it, "Log out" as a bar at the bottom */
+    .sm-panel { flex-direction: column; }
+    .sm-leftnav { display: contents; }                                  /* its header / tabs / footer become rows of the panel */
     .sm-leftnav-header { display: none; }
-    .sm-leftnav-nav { padding: 0 4px; }
-    .sm-leftnav-footer { padding: 8px 4px; }
-    .sm-tab-btn, .sm-logout-link {
-        flex-direction: column; justify-content: center; gap: 4px; padding: 6px 2px; min-height: 54px; margin-top: 4px;
-        font-size: 10.5px; line-height: 1.1; text-align: center; letter-spacing: 0;
+    .sm-leftnav-nav {
+        order: 0; flex: 0 0 auto; display: flex; align-items: stretch; padding: 0 52px 0 4px; overflow: visible;
+        border-bottom: 1px solid #eef0f3; background: #fff;
     }
-    .sm-tab-icon { width: 26px; height: 26px; }
-    .sm-tab-icon i { font-size: 13px; }
+    .sm-leftnav-footer { order: 2; padding: 0; border-top: 1px solid #eef0f3; }
+    .sm-rightcol { order: 1; position: static; min-height: 0; }                        /* the close button is placed against the panel */
+    .sm-tab-btn {
+        flex: 1 1 0; min-width: 0; justify-content: center; height: 52px; min-height: 52px; margin: 0; padding: 0; gap: 0;
+        font-size: 0; border-radius: 0; background: transparent; border-bottom: 2px solid transparent;
+    }
+    .sm-tab-btn.active { background: transparent; border-bottom-color: #111827; }
+    .sm-tab-icon { width: 28px; height: 28px; background: transparent; }
+    .sm-tab-icon i { font-size: 18px; }
+    .sm-tab-btn:not(.active) .sm-tab-icon i { color: #9ca3af; }
+    .sm-tab-btn.active .sm-tab-icon i { color: #111827; }
+    .sm-logout-link { justify-content: center; gap: 10px; min-height: 52px; padding: 0; border-radius: 0; font-size: 16px; font-weight: 600; }
+    .sm-logout-link .sm-tab-icon { width: 22px; height: 22px; }
+    .sm-logout-link .sm-tab-icon i { font-size: 16px; color: #374151; }
     .sm-rightcol { min-width: 0; }
     .sm-scrollarea { -webkit-overflow-scrolling: touch; }
-    .sm-close-btn { top: 8px; right: 6px; width: 44px; height: 44px; font-size: 20px; }
+    .sm-close-btn { top: 4px; right: 4px; width: 44px; height: 44px; font-size: 22px; z-index: 2; }
     .sm-tab-content, .sm-account-inner { padding: 16px 14px; }
-    .sm-section-title { padding-right: 44px; }                          /* keep the title clear of the close button */
     .sm-row { flex-wrap: wrap; gap: 8px 12px; }
     .sm-row-label { flex: 1 1 auto; min-width: 0; }
     /* rows with a text field: label on top, field full width (same size on every row) */
@@ -289,18 +299,14 @@
 
 /* Phones: bigger text, icons and touch targets inside the settings pop-up */
 @media (max-width: 767px) {
-    .sm-leftnav { width: 74px; min-width: 74px; }
-    .sm-tab-btn, .sm-logout-link { font-size: 12px; min-height: 62px; gap: 5px; }
-    .sm-tab-icon { width: 32px; height: 32px; }
-    .sm-tab-icon i { font-size: 16px; }
-    .sm-section-title { font-size: 20px; margin-bottom: 14px; }
+    .sm-section-title { font-size: 28px; line-height: 1.15; margin-bottom: 12px; }
     .sm-row-label { font-size: 16px; }
-    .sm-row-value { font-size: 15px; }
-    .sm-priv-sub, .sm-row-sub { font-size: 13.5px; }
-    .sm-priv-head { font-size: 13px; }
-    .sm-priv-list { font-size: 15px; }
-    .sm-priv-links a { font-size: 15px; padding: 9px 0; }
-    .sm-btn-secondary { font-size: 15px; min-height: 44px; padding: 0 18px; }
+    .sm-row-value { font-size: 16px; }
+    .sm-priv-sub, .sm-row-sub { font-size: 14px; }
+    .sm-priv-head { font-size: 14px; }
+    .sm-priv-list { font-size: 16px; }
+    .sm-priv-links a { font-size: 16px; padding: 9px 0; }
+    .sm-btn-secondary { font-size: 16px; min-height: 40px; padding: 0 14px; }
     .sm-input, .sm-pass-input { min-height: 46px; }
     .sm-theme-btn { font-size: 14px; min-height: 40px; padding: 6px 12px; }
     .sm-theme-btn i { font-size: 13px; }
@@ -309,15 +315,23 @@
     .sm-toggle-input--live:checked ~ .sm-toggle-thumb--live, .sm-toggle-thumb { transform: translateX(21px); }
     .sm-toggle-thumb--live { transform: translateX(0); }
     .sm-avatar-big { width: 64px; height: 64px; }
-    .sm-avatar-big .avatar-initials { font-size: 24px; }
+    .sm-avatar-big .avatar-initials { font-size: 28px; }
     .sm-avatar-btn { font-size: 14px; min-height: 40px; padding: 0 14px; }
     .sm-link-btn { font-size: 14px; padding: 6px 0; }
     .sm-bill-card .sm-pay-meta, .sm-pay-test, .sm-code-sub { font-size: 14px; }
-    .sm-close-btn { font-size: 22px; }
 }
 @media (max-width: 380px) {
     .sm-avatar-edit { flex-direction: column; align-items: flex-end; gap: 8px; }
     .sm-avatar-actions { align-items: flex-end; }
+}
+/* Phones, General page: the e-mail is the heading (bigger and bold) in place of "Profile"; Appearance / Tips are off for now (no alternative theme yet) */
+@media (max-width: 767px) {
+    #stab-content-general { display: flex; flex-direction: column; }
+    #stab-content-general.hidden { display: none; }
+    .sm-profile-title, .sm-prefs-only { display: none; }
+    .sm-email-row { order: -1; border-top: 0; padding: 4px 0 8px; }
+    .sm-email-row .sm-row-label { display: none; }
+    .sm-email-row .sm-row-value { font-size: 16px; font-weight: 600; color: #111827; overflow-wrap: anywhere; }
 }
 .sm-priv-btn { min-height: 36px; }
 .sm-priv-history { margin: 4px 0 8px; color: #374151; max-height: 320px; overflow-y: auto; }
