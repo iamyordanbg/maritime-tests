@@ -226,7 +226,7 @@ function renderRanks(ranks, cat, el){
 function tog(id){
   var c=document.getElementById('rc'+id);
   c.classList.toggle('open');
-  if (c.classList.contains('open')) libScrollCardToTop(c);   // phones: the opened position goes to the top, its tests under it
+  if (c.classList.contains('open')) libScrollCardToTop(c);   // the opened position goes to the top, its tests under it (all screen sizes)
 }
 
 function renderDeckRatings(){

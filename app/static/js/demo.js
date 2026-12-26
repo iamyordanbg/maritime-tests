@@ -116,6 +116,7 @@ function toggleRank(id){
   openRanks[id] = !openRanks[id];
   renderDeckRanks();
   renderEngineRanks();
+  if (openRanks[id]) libScrollCardToTop(document.getElementById('card-' + id));   // the opened position goes to the top, its tests under it
 }
 
 function renderRatings(cat) {
@@ -139,13 +140,13 @@ function renderRatings(cat) {
 function toggleRatings(){
   const card = document.getElementById('ratingsCard');
   card.classList.toggle('open');
-  if (card.classList.contains('open')) renderRatings('deck');
+  if (card.classList.contains('open')) { renderRatings('deck'); libScrollCardToTop(card); }
 }
 
 function toggleEngineRatings(){
   const card = document.getElementById('engineRatingsCard');
   card.classList.toggle('open');
-  if (card.classList.contains('open')) renderRatings('engine');
+  if (card.classList.contains('open')) { renderRatings('engine'); libScrollCardToTop(card); }
 }
 
 function showDemoDept(dept){
