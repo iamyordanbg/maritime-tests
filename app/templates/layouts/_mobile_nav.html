@@ -1,5 +1,5 @@
 {# Phone-only bottom navigation (<768px). Included by layouts/user_sidebar.html; the sidebar itself is hidden on phones.
-   Icons only (each item keeps an aria-label). Styles: css/mobile-nav.css. Open/close of the "More" sheet is driven by data-on-click steps (ui-actions.js). #}
+   Icons only (each item keeps an aria-label). Styles: css/mobile-nav.css. Open/close of the "More" sheet (= the account menu) is driven by data-on-click steps (ui-actions.js). #}
 {% set _ep = request.endpoint %}
 <nav class="mobile-nav" aria-label="{{ _('Main') }}">
     <a href="{{ url_for('dashboard.user_dashboard') }}" class="mobile-nav-item{{ ' active' if _ep == 'dashboard.user_dashboard' }}" aria-label="{{ _('Home') }}">
@@ -23,6 +23,18 @@
 <div id="mobileMore" class="mobile-more">
     <div class="mobile-more-backdrop" data-on-click='[["@class","#mobileMore","remove","is-open"]]'></div>
     <div class="mobile-more-panel" role="menu">
+        {# The account menu: opened by this "More" button AND by the avatar in the top bar (layouts/_mobile_header.html). #}
+        <p class="mobile-more-email">{{ user.email }}</p>
+        <button type="button" class="mobile-more-item" role="menuitem"
+                data-on-click='[["@class","#mobileMore","remove","is-open"],["openSettingsModal"]]'>
+            <i class="fa-solid fa-gear"></i> {{ _('Settings') }}
+        </button>
+        <button type="button" class="mobile-more-item" role="menuitem"
+                data-on-click='[["@class","#mobileMore","remove","is-open"],["closePlansModal"],["openPlansModal"]]'>
+            <i class="fa-solid fa-bolt"></i> {{ _('Upgrade plan') }}
+        </button>
+        {% if menu_news_conventions %}
+        {# Switched off for now (config MENU_NEWS_AND_CONVENTIONS, see notes.md) #}
         <a aria-disabled="true" class="mobile-more-item mobile-more-item--inactive" role="menuitem">
             <i class="fa-solid fa-users"></i> {{ _('Conventions') }}
         </a>
@@ -30,36 +42,16 @@
                 data-on-click='[["@class","#mobileMore","remove","is-open"],["openNewsCenter"]]'>
             <i class="fa-solid fa-newspaper"></i> {{ _('News') }}
         </button>
-        {# Pages without the avatar in their header (Library, History, ...) reach the account card from here #}
-        <button type="button" class="mobile-more-item" role="menuitem" data-unread-any
-                data-on-click='[["@class","#mobileMore","remove","is-open"],["@class","#mobileAccount","add","is-open"]]'>
-            <i class="fa-solid fa-circle-user"></i> {{ _('Account') }}
-        </button>
-    </div>
-</div>
-
-{# Account card: opened by the avatar in the dashboard header (or More > Account). Email top-left, then the account actions. #}
-<div id="mobileAccount" class="mobile-account">
-    <div class="mobile-account-backdrop" data-on-click='[["@class","#mobileAccount","remove","is-open"]]'></div>
-    <div class="mobile-account-card" role="menu">
-        <p class="mobile-account-email">{{ user.email }}</p>
-        <button type="button" class="mobile-more-item" role="menuitem"
-                data-on-click='[["@class","#mobileAccount","remove","is-open"],["openSettingsModal"]]'>
-            <i class="fa-solid fa-gear"></i> {{ _('Settings') }}
-        </button>
-        <button type="button" class="mobile-more-item" role="menuitem"
-                data-on-click='[["@class","#mobileAccount","remove","is-open"],["closePlansModal"],["openPlansModal"]]'>
-            <i class="fa-solid fa-bolt"></i> {{ _('Upgrade plan') }}
-        </button>
+        {% endif %}
         <button type="button" class="mobile-more-item" role="menuitem" data-notif-dot
-                data-on-click='[["@class","#mobileAccount","remove","is-open"],["openNotifications"]]'>
+                data-on-click='[["@class","#mobileMore","remove","is-open"],["openNotifications"]]'>
             <i class="fa-solid fa-bell"></i> {{ _('Notifications') }}
         </button>
         <button type="button" class="mobile-more-item" role="menuitem" data-unread-dot
-                data-on-click='[["@class","#mobileAccount","remove","is-open"],["openSupportCenter"]]'>
+                data-on-click='[["@class","#mobileMore","remove","is-open"],["openSupportCenter"]]'>
             <i class="fa-solid fa-headset"></i> {{ _('Support Center') }}
         </button>
-        <a href="{{ url_for('auth.logout') }}" class="mobile-more-item mobile-account-logout" role="menuitem">
+        <a href="{{ url_for('auth.logout') }}" class="mobile-more-item mobile-more-logout" role="menuitem">
             <i class="fa-solid fa-right-from-bracket"></i> {{ _('Log out') }}
         </a>
     </div>

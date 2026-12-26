@@ -56,15 +56,6 @@
                 <span class="sidebar-label">{{ _('History') }}</span>
             </a>
 
-            <!-- Windows program (offline) -->
-            <a href="{{ url_for('desktop_web.desktop_page') }}"
-               class="sidebar-link sidebar-nav-link group flex items-center text-[12px] font-medium transition-all
-                      {{ 'text-white active' if request.endpoint == 'desktop_web.desktop_page' else 'text-slate-400 hover:text-slate-200' }}"
-               title="{{ _('Windows program') }}">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>
-                <span class="sidebar-label">{{ _('Windows program') }}</span>
-            </a>
-
             <!-- divider -->
             <div class="sidebar-divider"></div>
 
@@ -76,6 +67,10 @@
                 <span class="sidebar-label">{{ _('Library') }}</span>
             </a>
 
+            {% if menu_news_conventions %}
+            <!-- divider -->
+            <div class="sidebar-divider"></div>
+
             <!-- Conventions -->
             {# Inactive for now: no link, nothing happens on click (the /conventions page is not reachable from the menu) #}
             <a aria-disabled="true" tabindex="-1"
@@ -85,9 +80,11 @@
                 <span class="sidebar-label">{{ _('Conventions') }}</span>
             </a>
 
+            {% endif %}
             <!-- divider -->
             <div class="sidebar-divider"></div>
 
+            {% if menu_news_conventions %}
             <button data-on-click='[["openNewsCenter"]]'
                class="sidebar-link sidebar-nav-link group flex items-center text-[12px] font-medium transition-all text-slate-400 hover:text-slate-200"
                style="border:none;cursor:pointer;background:transparent;"
@@ -95,6 +92,7 @@
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                 <span class="sidebar-label">{{ _('News') }}</span>
             </button>
+            {% endif %}
 
             <!-- Notifications (replies to my comments etc.) -->
             <button type="button" data-notif-dot data-on-click='[["openNotifications"]]'
@@ -143,8 +141,8 @@
             <div class="sm-tab-icon"><i class="fa-solid fa-bolt"></i></div>
             {{ _('Upgrade plan') }}
         </a>
-        <a href="#apps" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
-            <div class="sm-tab-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+        <a href="{{ url_for('desktop_web.desktop_page') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
+            <div class="sm-tab-icon"><i class="fa-solid fa-desktop"></i></div>
             {{ _('Get the app') }}
         </a>
 <a href="#gift" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">

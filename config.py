@@ -44,6 +44,9 @@ def _resolve_database_url():
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key')
+    # "News" and "Conventions" entries of the signed-in menus (side menu on PC, "More" sheet on phones): switched off for now,
+    # the markup stays in the templates. Set to True to bring both back (see notes.md).
+    MENU_NEWS_AND_CONVENTIONS = False
     # Windows program (desktop/): Ed25519 key that signs the offline licence (base64 of the 32-byte seed; empty = the
     # offline API answers 503 'not configured') and the page the installer is downloaded from (empty = shown as N/A).
     DESKTOP_LICENSE_PRIVATE_KEY = os.environ.get('DESKTOP_LICENSE_PRIVATE_KEY', '')
