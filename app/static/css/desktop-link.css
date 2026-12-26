@@ -1,53 +1,18 @@
-/* app/static/css/desktop-link.css - page "Windows program" (templates/user/desktop.html). Colors/fonts as the rest of the app.
-   Three font sizes only: 28px (title, code), 14px (text, buttons), 12px (small). */
-.dl-page { max-width: 880px; margin: 24px auto 40px; display: flex; flex-direction: column; gap: 24px; color: #e8edf2; }
-.dl-hero { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-.dl-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(6, 214, 160, 0.12); color: #06D6A0; font-size: 12px; font-weight: 600; }
-.dl-title { font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
-.dl-title span { color: #E8A020; }
-.dl-text { font-size: 14px; line-height: 1.6; color: #A9B6C9; margin: 0; max-width: 560px; }
-.dl-hero .dl-text { text-align: center; }
-
-.dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.dl-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); }
-.dl-card-link { border-color: rgba(232, 160, 32, 0.45); background: rgba(232, 160, 32, 0.05); }
-.dl-art { height: 150px; display: flex; align-items: center; justify-content: center; padding: 0 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: linear-gradient(160deg, #16244b 0%, #0f1a38 100%); }
-.dl-art-code { background: linear-gradient(160deg, #2a2210 0%, #1a1608 100%); border-bottom-color: rgba(232, 160, 32, 0.25); }
-.dl-card-body { display: flex; flex-direction: column; gap: 12px; padding: 22px; flex: 1; }
-.dl-step { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; margin: 0; }
-.dl-num { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #E8A020; color: #071a2e; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-
-/* the little program window in the first card */
-.dl-win { width: min(230px, 100%); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14); background: #111c3a; overflow: hidden; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
-.dl-win-bar { display: flex; gap: 5px; padding: 7px 10px; background: #0d1631; }
-.dl-win-bar i { width: 7px; height: 7px; border-radius: 50%; background: #475569; }
-.dl-win-body { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
-.dl-line { display: block; height: 8px; width: 90%; border-radius: 4px; background: rgba(255, 255, 255, 0.16); }
-.dl-line-bar { height: 6px; width: 100%; background: rgba(255, 255, 255, 0.08); }
-.dl-line-bar u { display: block; height: 6px; width: 24%; border-radius: 3px; background: #E8A020; }
-.dl-line-short { width: 65%; }
-.dl-line-pick { height: 22px; width: 100%; border-radius: 6px; border: 1px solid #E8A020; background: rgba(232, 160, 32, 0.1); }
-
-.dl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
-.dl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #E8A020; background: #E8A020; color: #071a2e; font: 600 14px 'Inter', sans-serif; text-decoration: none; cursor: pointer; }
+/* app/static/css/desktop-link.css - page "Windows program" (templates/user/desktop.html). Colors/fonts as the rest of the app. */
+.dl-page { max-width: 720px; margin: 16px auto 32px; display: flex; flex-direction: column; gap: 14px; color: #e8edf2; }
+.dl-title { font-size: 18px; font-weight: 700; margin: 0; }
+.dl-text { font-size: 13px; line-height: 1.5; color: #94A3B8; margin: 0; }
+.dl-card { border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; background: rgba(255, 255, 255, 0.02); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.dl-step { font-size: 13px; font-weight: 700; margin: 0; }
+.dl-note { font-size: 13px; line-height: 1.5; color: #E8A020; background: rgba(232, 160, 32, 0.1); border: 1px solid rgba(232, 160, 32, 0.3); border-radius: 10px; padding: 12px 14px; }
+.dl-btn { align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 18px; border-radius: 10px; border: 1px solid #E8A020; background: #E8A020; color: #071a2e; font: 600 13px 'Inter', sans-serif; text-decoration: none; cursor: pointer; }
 .dl-btn-ghost { background: transparent; color: #E8A020; }
-.dl-btn-off { background: transparent; border-color: rgba(255, 255, 255, 0.18); color: #A9B6C9; cursor: default; }
-.dl-code { font-size: 28px; font-weight: 800; letter-spacing: 0.12em; color: #06D6A0; margin: 0; padding: 10px 18px; border-radius: 14px; background: #0d1631; border: 1px solid rgba(6, 214, 160, 0.4); word-break: break-all; text-align: center; }
-.dl-code:empty::before { content: '····-····'; color: rgba(6, 214, 160, 0.35); }
-.dl-error { font-size: 12px; color: #f87171; margin: 0; }
-.dl-error:empty { display: none; }
-
-.dl-linked { display: flex; flex-direction: column; gap: 10px; }
-.dl-linked .dl-text { max-width: none; font-size: 12px; }
+.dl-code { font-size: 18px; font-weight: 700; letter-spacing: 0.12em; color: #06D6A0; margin: 0; min-height: 24px; word-break: break-all; }
+.dl-error { font-size: 13px; color: #f87171; margin: 0; min-height: 0; }
 .dl-device { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 10px; }
-.dl-device-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
-.dl-device-info span { font-size: 12px; color: #A9B6C9; }
-.dl-note { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.6; color: #F2B84B; background: rgba(232, 160, 32, 0.1); border: 1px solid rgba(232, 160, 32, 0.3); border-radius: 12px; padding: 12px 16px; }
-.dl-note i { margin-top: 3px; }
-
+.dl-device-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
+.dl-device-info span { font-size: 12px; color: #94A3B8; }
 @media (max-width: 767px) {
-    .dl-page { margin: 8px 0 24px; gap: 20px; }
-    .dl-grid { grid-template-columns: minmax(0, 1fr); }
-    .dl-art { height: 120px; }
-    .dl-btn { flex: 1 1 100%; }
+    .dl-page { margin: 8px 0 24px; }
+    .dl-btn { align-self: stretch; }
 }
