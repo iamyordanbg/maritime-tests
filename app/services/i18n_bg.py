@@ -5,7 +5,7 @@ so tests/unit/test_i18n.py can require that EVERY text used in a template has an
 
 BG = {
     '+ New ticket': '+ Нова заявка',
-    '500 GT or more': '500 GT или повече',
+    '500 GT or more': '500 БТ или повече',
     'A file with everything listed above.': 'Файл с всичко изброено по-горе.',
     'ALL MISTAKES': 'ВСИЧКИ ГРЕШКИ',
     'AVAILABLE': 'НАЛИЧЕН',
@@ -317,7 +317,7 @@ BG = {
     'Ubuntu': 'Ubuntu',
     'Under construction': 'В процес на изграждане',
     'Unlock for': 'Отключи за',
-    'Up to 500 GT': 'До 500 GT',
+    'Up to 500 GT': 'До 500 БТ',
     'Upgrade plan': 'Надгради плана',
     'Upgrade →': 'Надгради →',
     'Usage': 'Използване',

@@ -281,8 +281,8 @@ BG_JS = {
     'Tests': 'Тестове',
     'Resend': 'Изпрати отново',
     # library: rank names, groups, counters, badges
-    '500 GT or more': '500 GT или повече',
-    'Up to 500 GT': 'До 500 GT',
+    '500 GT or more': '500 БТ или повече',
+    'Up to 500 GT': 'До 500 БТ',
     'Captain / Master': 'Капитан',
     'Chief Officer': 'Първи помощник-капитан',
     'Second Officer': 'Втори помощник-капитан',
