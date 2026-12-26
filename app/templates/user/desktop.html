@@ -86,19 +86,18 @@
 
                 <div class="dl-col"><span class="dl-num" aria-hidden="true">2</span>
                 <section class="dl-card dl-card-link">
-                    <div class="dl-art dl-art-code" aria-hidden="true">
-                        <div class="dl-link-art"><i class="fa-solid fa-desktop"></i><span></span><i class="fa-solid fa-user"></i></div>
+                    <div class="dl-art dl-art-code">
+                        <div class="dl-link-art" id="dlArtIdle" aria-hidden="true"><i class="fa-solid fa-desktop"></i><span></span><i class="fa-solid fa-user"></i></div>
+                        <div class="dl-qr" id="dlQr" hidden>
+                            <img id="dlQrImg" alt="QR" width="104" height="104">
+                            <p class="dl-code" id="dlCode" aria-live="polite"></p>
+                        </div>
                     </div>
                     <div class="dl-card-body">
                         <h2 class="dl-step" data-n="2">{{ _('Link the program to your account') }}</h2>
-                        <p class="dl-text">{{ _('Press the button: the program opens and links itself to your account. Nothing to type.') }}</p>
-                        <p class="dl-account">{{ _('Account code') }}: <b id="dlAccountCode">{{ account_code }}</b></p>
+                        <p class="dl-text">{{ _('Press “Connect”: the program opens and links itself to your account. The key works once and for {hours} h.').format(hours=code_minutes // 60) }}</p>
                         <div class="dl-actions">
-                            <button type="button" class="dl-btn" id="dlGetCode" data-on-click='[["desktopGetCode"]]'>{{ _('Open in the program') }}</button>
-                        </div>
-                        <div class="dl-fallback" id="dlFallback" hidden>
-                            <p class="dl-text">{{ _('The program did not open? Open it and paste this key (works once, for {hours} hours):').format(hours=code_minutes // 60) }}</p>
-                            <p class="dl-code" id="dlCode" aria-live="polite"></p>
+                            <button type="button" class="dl-btn" id="dlGetCode" data-label-reload="{{ _('Load a new key') }}" data-on-click='[["desktopGetCode"]]'>{{ _('Connect') }}</button>
                         </div>
                         <p class="dl-error" id="dlError" role="alert"></p>
                     </div>

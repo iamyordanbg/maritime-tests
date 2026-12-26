@@ -21,9 +21,11 @@ def clean_events(db):
     _db.session.commit()
 
 
-def _event(user, started, minutes):
+def _event(user, started, minutes, active=None):
+    """A visit that lasted `minutes` (first sign-in to last ping) with `active` minutes of real work (None = an old entry, never measured)."""
     _db.session.add(LoginEvent(user_id=user.id, device_id='d', slot='computer', ip='1.1.1.1',
-                               created_at=started, last_seen_at=started + timedelta(minutes=minutes)))
+                               created_at=started, last_seen_at=started + timedelta(minutes=minutes),
+                               active_seconds=None if active is None else active * 60))
     _db.session.commit()
 
 
@@ -39,9 +41,10 @@ def test_user_without_any_visit_shows_dashes(db, free_user):
     assert a == {'seen_at': '—', 'seen_ago': '', 'average': '—'}
 
 
-def test_average_is_the_mean_visit_length_and_last_seen_is_the_latest_activity(db, free_user):
-    _event(free_user, NOW - timedelta(days=3), 10)      # 10 min
-    _event(free_user, NOW - timedelta(hours=2), 30)     # 30 min, ended 1.5 h ago
+def test_average_is_the_mean_active_time_and_last_seen_is_the_latest_activity(db, free_user):
+    _event(free_user, NOW - timedelta(days=3), 90, active=10)      # open for 90 min, 10 min of real work
+    _event(free_user, NOW - timedelta(hours=2), 30, active=30)     # 30 min, ended 1.5 h ago
+    _event(free_user, NOW - timedelta(days=5), 600)                # an old entry, active time never measured: not counted, not invented
     a = activity_for([free_user.id], NOW)[free_user.id]
     assert a['average'] == '20 min'
     assert a['seen_at'] == (NOW - timedelta(minutes=90)).strftime('%d.%m.%Y %H:%M')
@@ -71,7 +74,7 @@ def test_ping_refreshes_last_seen_of_the_user_and_of_the_visit(app, db, basic_us
 
 
 def test_admin_table_has_the_new_columns_and_no_rank(app, db, admin_user, free_user):
-    _event(free_user, datetime.utcnow() - timedelta(minutes=40), 15)
+    _event(free_user, datetime.utcnow() - timedelta(minutes=40), 15, active=15)
     c = app.test_client()
     with c.session_transaction() as s:
         s['user_id'] = admin_user.id; s['is_admin'] = True
@@ -79,4 +82,26 @@ def test_admin_table_has_the_new_columns_and_no_rank(app, db, admin_user, free_u
     assert '>Last seen<' in html and '>Avg. time<' in html and '>Rank<' not in html
     assert 'data-label="Last seen"' in html and 'data-label="Avg. time"' in html
     assert '15 min' in html and 'min ago' in html
-    assert 'Average length of a visit' in html
+    assert 'Average active time of a visit' in html
+
+
+def test_active_time_counts_only_activity_pings_close_together(app, db, basic_user):
+    from app.services.device_signals import ACTIVE_GAP_SECONDS
+    client = app.test_client()
+    assert client.post('/login', data={'email': basic_user.email, 'password': 'Test123'}, headers=AJAX).get_json()['success']
+    ev = LoginEvent.query.filter_by(user_id=basic_user.id).order_by(LoginEvent.id.desc()).first()
+    assert ev.active_seconds == 0 and ev.active_at is not None
+    base = datetime.utcnow()
+
+    def at(seconds_ago, path):
+        LoginEvent.query.filter_by(id=ev.id).update({'active_at': base - timedelta(seconds=seconds_ago)})
+        _db.session.commit()
+        assert client.get(path).status_code == 200
+        _db.session.expire_all()
+        return LoginEvent.query.get(ev.id).active_seconds
+
+    assert at(240, '/ping?active=1') in range(238, 245)                      # 4 min since the last activity: counted
+    before = LoginEvent.query.get(ev.id).active_seconds
+    assert at(ACTIVE_GAP_SECONDS + 600, '/ping?active=1') == before          # went away for 15 min: not counted
+    again = LoginEvent.query.get(ev.id).active_seconds
+    assert at(240, '/ping') == again                                         # an idle ping (nothing done) adds nothing

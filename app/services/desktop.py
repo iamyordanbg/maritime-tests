@@ -35,8 +35,8 @@ from app.services.results import save_result, score_answers
 from app.utils.grants import find_active_grant_for_test, find_result_grant, grant_real_used
 
 PROTOCOL = 1
-PAIRING_MINUTES = 24 * 60             # life of a one-time linking key (the client first installs the program, then links it)
-PAIRING_MAX_PER_HOUR = 5              # codes one account may ask for per hour
+PAIRING_MINUTES = 60                  # life of a one-time linking key
+PAIRING_MAX_PER_HOUR = 20             # keys one account may ask for per hour ("Load a new key" can be pressed again)
 CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'   # no 0/O/1/I
 CODE_LENGTH = 20                      # 100 bits: the key is opened by a link, nobody types it
 EXCHANGE_MAX_TRIES = 10               # wrong/any code attempts per address ...
@@ -98,6 +98,17 @@ def create_pairing(user, now=None):
                                   expires_at=now + timedelta(minutes=PAIRING_MINUTES)))
     db.session.commit()
     return raw
+
+
+def link_qr(key):
+    """The page's QR (PNG data URI) of the link the program (and later the phone app) opens: maradtest://link?key=KEY."""
+    import base64
+    import io
+    import qrcode
+    img = qrcode.make(f'maradtest://link?key={key}', border=2, box_size=6)
+    buf = io.BytesIO()
+    img.save(buf, format='PNG')
+    return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
 
 
 _exchange_tries = {}

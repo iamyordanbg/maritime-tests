@@ -2,8 +2,9 @@
 app/services/user_activity.py
 =============================
 Admin "Users" table: when each user was last seen on the site and how long a visit lasts on average.
-Source: User.last_seen (kept fresh by /ping) and the LoginEvent rows (one per sign-in; duration = last_seen_at - created_at,
-kept RETENTION_DAYS), so the average covers the last RETENTION_DAYS days only.
+Source: User.last_seen (kept fresh by /ping) and the LoginEvent rows (one per sign-in, kept RETENTION_DAYS). The average is the mean ACTIVE time
+of a visit (active_seconds: summed between activity pings, pauses over a few minutes are not counted), so it covers the last RETENTION_DAYS days
+only and only visits from after active time was measured.
 """
 from datetime import datetime
 
@@ -37,12 +38,12 @@ def activity_for(user_ids, now=None):
     if ids:
         for uid, seen in db.session.query(User.id, User.last_seen).filter(User.id.in_(ids), User.last_seen.isnot(None)):
             last[uid] = seen
-        rows = db.session.query(LoginEvent.user_id, LoginEvent.created_at, LoginEvent.last_seen_at).filter(LoginEvent.user_id.in_(ids))
-        for uid, created, seen in rows:
+        rows = db.session.query(LoginEvent.user_id, LoginEvent.active_seconds, LoginEvent.last_seen_at).filter(LoginEvent.user_id.in_(ids))
+        for uid, active, seen in rows:
             if seen and (uid not in last or seen > last[uid]):
                 last[uid] = seen
-            if seen and created:
-                spans.setdefault(uid, []).append(max(0, int((seen - created).total_seconds())))
+            if active is not None:
+                spans.setdefault(uid, []).append(max(0, int(active)))
     result = {}
     for uid in ids:
         seen = last.get(uid)
@@ -55,4 +56,4 @@ def activity_for(user_ids, now=None):
     return result
 
 
-AVERAGE_NOTE = f'Average length of a visit, last {RETENTION_DAYS} days'
+AVERAGE_NOTE = f'Average active time of a visit, last {RETENTION_DAYS} days'

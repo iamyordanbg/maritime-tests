@@ -49,12 +49,13 @@ def record_login(user, slot):
     _record(user, slot, ip)
 
 
-def note_ip_change():
-    """Called by /ping: keeps this browser's last activity fresh and records a new entry when its IP changed."""
+def note_ip_change(active=False):
+    """Called by /ping: keeps this browser's last activity fresh and records a new entry when its IP changed.
+    active = the person really did something since the previous ping (the page sends /ping?active=1)."""
     user_id = session.get('user_id')
     if not user_id:
         return
-    _touch_event(user_id)
+    _touch_event(user_id, active)
     ip = client_ip()
     known = session.get('ip')
     session['ip'] = ip
@@ -65,14 +66,26 @@ def note_ip_change():
         _record(user, session.get('slot') or '', ip)
 
 
-def _touch_event(user_id):
-    """Mark the current sign-in entry of this browser (and the account's "last seen") as active now. Never raises."""
+ACTIVE_GAP_SECONDS = 300   # two activity pings further apart than this (the page pings every 4 min) mean the person left: that time is not counted
+
+
+def _touch_event(user_id, active=False):
+    """Mark the current sign-in entry of this browser (and the account's "last seen") as active now. Never raises.
+    Real activity (active=True) also adds the time since the previous counted activity to the entry's active_seconds."""
     event_id = session.get('event_id')
     try:
         now = datetime.utcnow()
         User.query.filter_by(id=user_id).update({'last_seen': now})
         if event_id:
-            LoginEvent.query.filter_by(id=event_id).update({'last_seen_at': now})
+            values = {'last_seen_at': now}
+            if active:
+                event = db.session.get(LoginEvent, event_id)
+                if event and event.active_seconds is not None and event.active_at:
+                    gap = int((now - event.active_at).total_seconds())
+                    if 0 < gap <= ACTIVE_GAP_SECONDS:
+                        values['active_seconds'] = event.active_seconds + gap
+                    values['active_at'] = now
+            LoginEvent.query.filter_by(id=event_id).update(values)
         db.session.commit()
     except Exception as e:
         db.session.rollback()
@@ -86,7 +99,7 @@ def _prune():
 def _record(user, slot, ip):
     try:
         now = datetime.utcnow()
-        event = LoginEvent(user_id=user.id, device_id=device_id(), slot=slot, ip=ip, last_seen_at=now)
+        event = LoginEvent(user_id=user.id, device_id=device_id(), slot=slot, ip=ip, last_seen_at=now, active_seconds=0, active_at=now)
         user.last_seen = now
         db.session.add(event)
         _prune()

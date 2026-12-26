@@ -12,7 +12,6 @@ from app.extensions import db
 from app.models.user import User
 from app.services import desktop as svc
 from app.services.plans import PLANS
-from app.utils.codes import free_code
 from app.utils.decorators import login_required
 
 desktop_web = Blueprint('desktop_web', __name__)
@@ -36,7 +35,6 @@ def desktop_page():
         is_phone=bool(_PHONE_UA.search(request.headers.get('User-Agent', ''))),
         app_url_android=current_app.config.get('MOBILE_APP_URL_ANDROID') or '',
         app_url_ios=current_app.config.get('MOBILE_APP_URL_IOS') or '',
-        account_code=free_code(user.id),
         download_url_mac=current_app.config.get('DESKTOP_DOWNLOAD_URL_MAC') or '',
         offline_plans=[p['name'] for p in PLANS.values() if p['offline']],
         has_offline=bool(svc.offline_entries(user)),
@@ -47,7 +45,8 @@ def desktop_page():
 @login_required
 def desktop_code():
     try:
-        return jsonify({'code': svc.create_pairing(_user()), 'minutes': svc.PAIRING_MINUTES})
+        key = svc.create_pairing(_user())
+        return jsonify({'code': key, 'qr': svc.link_qr(key), 'minutes': svc.PAIRING_MINUTES})
     except svc.PairingLimit:
         return jsonify({'error': 'limit'}), 429
 

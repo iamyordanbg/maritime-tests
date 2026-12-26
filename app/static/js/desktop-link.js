@@ -17,8 +17,11 @@
             .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
             .then(function (res) {
                 if (res.status === 200 && res.body.code) {
-                    codeEl.textContent = res.body.code;                                   // shown small, only as a fallback to paste into the program
-                    document.getElementById('dlFallback').hidden = false;
+                    codeEl.textContent = res.body.code;                                   // under the QR: the key to paste into the program if it does not open by itself
+                    document.getElementById('dlQrImg').src = res.body.qr;
+                    document.getElementById('dlQr').hidden = false;
+                    document.getElementById('dlArtIdle').hidden = true;                   // the picture box keeps its size: the card does not grow
+                    document.getElementById('dlGetCode').textContent = document.getElementById('dlGetCode').dataset.labelReload;
                     window.location.href = 'maradtest://link?key=' + encodeURIComponent(res.body.code);
                 } else {
                     codeEl.textContent = '';

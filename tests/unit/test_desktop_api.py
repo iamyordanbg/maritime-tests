@@ -342,7 +342,7 @@ def test_page_code_and_disconnect(client, world):
     _login(client, world['user'])
     code = client.post('/desktop/code').get_json()['code']
     assert len(code) == svc.CODE_LENGTH == 20 and code.isalnum()                   # one long key opened by a link, nobody types it
-    assert svc.PAIRING_MINUTES == 24 * 60
+    assert svc.PAIRING_MINUTES == 60
     device, _h = world['link']()
     assert f'dlDevice{device.id}' in client.get('/desktop').get_data(as_text=True)
     assert client.post(f'/desktop/devices/{device.id}/unlink').get_json() == {'ok': True}
@@ -369,12 +369,11 @@ def test_the_page_has_a_bulgarian_text_for_every_phrase():
     assert missing == []
 
 
-def test_account_code_is_the_users_code_and_phone_gets_the_phone_version(client, world, app):
-    from app.utils.codes import free_code
+def test_connect_step_has_no_account_code_and_phone_gets_the_phone_version(client, world, app):
     _login(client, world['user'])
     html = client.get('/desktop').get_data(as_text=True)
-    assert 'id="dlAccountCode">' + free_code(world['user'].id) + '<' in html          # the same code as in the history IDs (BG + CODE + date)
-    assert 'dlNoAndroid' not in html and 'id="dlGetCode"' in html                      # a computer: the program and the linking code
+    assert 'dlAccountCode' not in html and 'Account code' not in html and 'Код на акаунта' not in html
+    assert 'id="dlGetCode"' in html and 'id="dlQr"' in html                           # a computer: Connect + the QR place
     phone = {'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'}
     html = client.get('/desktop', headers=phone).get_data(as_text=True)
     assert 'id="dlNoAndroid">N/A<' in html and 'id="dlNoIos">N/A<' in html            # no phone app yet: honest N/A
@@ -383,3 +382,11 @@ def test_account_code_is_the_users_code_and_phone_gets_the_phone_version(client,
     html = client.get('/desktop', headers=phone).get_data(as_text=True)
     assert 'https://example.test/app.apk' in html and 'dlNoAndroid' not in html
     app.config['MOBILE_APP_URL_ANDROID'] = ''
+
+
+def test_code_endpoint_returns_the_key_and_a_qr_of_its_link(client, world):
+    _login(client, world['user'])
+    j = client.post('/desktop/code').get_json()
+    assert j['minutes'] == 60 and j['qr'].startswith('data:image/png;base64,') and len(j['code']) == 20
+    import base64
+    assert base64.b64decode(j['qr'].split(',', 1)[1])[:4] == b'\x89PNG'
