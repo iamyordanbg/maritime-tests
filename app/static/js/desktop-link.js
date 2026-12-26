@@ -11,18 +11,14 @@
 
     var hintTimer = null;
 
-    function setHint(done) {
-        var h = document.getElementById('dlHint');
-        h.textContent = done ? h.dataset.done + ' \u2713' : h.dataset.copy;
-    }
-
     window.desktopCopyKey = function () {
         var key = document.getElementById('dlKey').dataset.key;
         if (!key) { return; }
-        function done() {
-            setHint(true);
+        var btn = document.getElementById('dlKey');
+        function done() {                                                                  // the copy icon turns into a check for a moment
+            btn.classList.add('is-copied');
             clearTimeout(hintTimer);
-            hintTimer = setTimeout(function () { setHint(false); }, 1800);
+            hintTimer = setTimeout(function () { btn.classList.remove('is-copied'); }, 1800);
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(key).then(done, function () { fallbackCopy(key, done); });
@@ -55,9 +51,9 @@
                     codeEl.textContent = res.body.code.replace(/(.{5})(?=.)/g, '$1 ');      // groups of 5 to read it easily; the copy gets the plain key
                     var img = document.getElementById('dlQrImg');
                     if (img) { img.src = res.body.qr; }                                    // phone: no QR (a phone cannot scan its own screen)
+                    keyBtn.classList.remove('is-copied');
                     document.getElementById('dlQr').hidden = false;
                     document.getElementById('dlArtIdle').hidden = true;                    // the picture box keeps its size: the card does not grow
-                    setHint(false);
                     document.getElementById('dlGetCode').textContent = document.getElementById('dlGetCode').dataset.labelReload;
                     if (p.dataset.openApp === '1') {                                       // only a computer has the program to open
                         window.location.href = 'maradtest://link?key=' + encodeURIComponent(res.body.code);

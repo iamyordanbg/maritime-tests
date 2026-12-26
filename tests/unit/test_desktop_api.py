@@ -316,7 +316,7 @@ def test_page_shows_na_without_a_download_link_and_the_plan_names(client, world,
     app.config['DESKTOP_DOWNLOAD_URL'] = ''
     _login(client, world['user'])
     html = client.get('/desktop').get_data(as_text=True)
-    assert 'id="dlNoDownload">N/A<' in html and 'dlNoDevice' in html
+    assert 'id="dlNoDownload">N/A<' in html and 'dlNoDevice' not in html and 'dlHint' not in html
     assert 'id="dlNoDownloadMac">N/A<' in html                                      # no Mac installer yet: honest N/A, not an invented link
     app.config['DESKTOP_DOWNLOAD_URL'] = 'https://example.test/MARADTEST-Setup.exe'
     html = client.get('/desktop').get_data(as_text=True)

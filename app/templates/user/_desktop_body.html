@@ -15,7 +15,6 @@
             <div class="dl-art" aria-hidden="true">{{ icons.cloud() }}</div>
             <div class="dl-card-body">
                 <h2 class="dl-step" data-n="1">{{ _('Download') }}</h2>
-                <p class="dl-text">{% if is_phone %}{{ _('Install the app on your phone.') }}{% else %}{{ _('Install the program on your computer.') }}{% endif %}</p>
                 <div class="dl-actions">
                     {% if is_phone %}
                     {% if app_url_android %}
@@ -49,14 +48,12 @@
             <div class="dl-art dl-art-code">
                 <div class="dl-link-art" id="dlArtIdle" aria-hidden="true">{% if is_phone %}{{ icons.phone() }}{% else %}{{ icons.monitor() }}{% endif %}<span></span>{{ icons.user() }}</div>
                 <div class="dl-qr" id="dlQr" hidden>
-                    {% if not is_phone %}<img id="dlQrImg" alt="QR" width="190" height="190">{% endif %}
-                    <button type="button" class="dl-key" id="dlKey" data-on-click='[["desktopCopyKey"]]'><span id="dlCode"></span>{{ icons.copy() }}</button>
-                    <p class="dl-hint" id="dlHint" data-copy="{{ _('Press to copy') }}" data-done="{{ _('Copied') }}">{{ _('Press to copy') }}</p>
+                    {% if not is_phone %}<img id="dlQrImg" alt="QR" width="220" height="220">{% endif %}
+                    <button type="button" class="dl-key" id="dlKey" data-on-click='[["desktopCopyKey"]]'><span id="dlCode"></span>{{ icons.copy() }}{{ icons.check() }}</button>
                 </div>
             </div>
             <div class="dl-card-body">
-                <h2 class="dl-step" data-n="2">{% if is_phone %}{{ _('Link the app to your account') }}{% else %}{{ _('Link the program to your account') }}{% endif %}</h2>
-                <p class="dl-text">{% if is_phone %}{{ _('Press “Connect”: the app opens and links itself to your account. The key works once and for {hours} h.').format(hours=code_minutes // 60) }}{% else %}{{ _('Press “Connect”: the program opens and links itself to your account. The key works once and for {hours} h.').format(hours=code_minutes // 60) }}{% endif %}</p>
+                <h2 class="dl-step" data-n="2">{{ _('Connect') }}</h2>
                 <div class="dl-actions">
                     <button type="button" class="dl-btn" id="dlGetCode" data-label-reload="{{ _('Load a new key') }}" data-on-click='[["desktopGetCode"]]'>{{ _('Connect') }}</button>
                 </div>
@@ -65,9 +62,8 @@
         </section></div>
     </div>
 
-    {% if not is_phone %}
+    {% if not is_phone and devices %}
     <section class="dl-linked">
-        <p class="dl-text"><i class="fa-solid fa-desktop" aria-hidden="true"></i> <strong>{{ _('Linked computer') }}:</strong> {{ _('One computer at a time. Linking a new one disconnects the old one.') }}</p>
         {% for d in devices %}
         <div class="dl-device" id="dlDevice{{ d.id }}">
             <div class="dl-device-info">
@@ -76,8 +72,6 @@
             </div>
             <button type="button" class="dl-btn dl-btn-ghost" data-device="{{ d.id }}" data-on-click='[["desktopUnlink","$num:device"]]'>{{ _('Disconnect') }}</button>
         </div>
-        {% else %}
-        <p class="dl-text" id="dlNoDevice">{{ _('No computer is linked.') }}</p>
         {% endfor %}
     </section>
     {% endif %}
