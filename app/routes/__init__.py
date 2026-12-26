@@ -18,6 +18,8 @@ from .billing import billing
 from .activate import activate_bp
 from .seo import seo_bp
 from .language import language_bp
+from .desktop_api import desktop_api
+from .desktop_web import desktop_web
 
 def register_blueprints(app):
     app.register_blueprint(auth)
@@ -40,3 +42,5 @@ def register_blueprints(app):
     app.register_blueprint(activate_bp)
     app.register_blueprint(seo_bp)
     app.register_blueprint(language_bp)
+    app.register_blueprint(desktop_api)
+    app.register_blueprint(desktop_web)

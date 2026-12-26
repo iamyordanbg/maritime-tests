@@ -231,6 +231,7 @@ document.addEventListener('click', function(e) {
 // ── News widget ──
 // ── News feed ──
 (async function loadDashNews() {
+    if (!document.getElementById('dashNewsFeed')) return;       // the news card is switched off (config DASHBOARD_NEWS_CARD)
     let allPosts = [];
     let firstId = null;          // the post that was opened last: it is always the first tile (all screens)
     let order = null;            // post ids in the order picked at page load (random on every load, kept while the page lives)

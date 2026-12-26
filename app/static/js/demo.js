@@ -71,7 +71,7 @@ function renderDeckRanks(){
         <div style="display:flex;align-items:center;gap:14px">
           <div class="epaulette">${stripes(r.stripes)}</div>
           <div>
-            <div class="rank-title">${r.bg}</div>
+            <div class="rank-title">${window.t(r.bg)}</div>
             <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}${r.level?' · '+r.level:''}</div>
           </div>
         </div>
@@ -96,7 +96,7 @@ function renderEngineRanks(){
         <div style="display:flex;align-items:center;gap:14px">
           <div class="epaulette">${stripes(r.stripes)}</div>
           <div>
-            <div class="rank-title">${r.bg}</div>
+            <div class="rank-title">${window.t(r.bg)}</div>
             <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}${r.level?' · '+r.level:''}</div>
           </div>
         </div>
@@ -116,6 +116,7 @@ function toggleRank(id){
   openRanks[id] = !openRanks[id];
   renderDeckRanks();
   renderEngineRanks();
+  if (openRanks[id]) libScrollCardToTop(document.getElementById('card-' + id));   // the opened position goes to the top, its tests under it
 }
 
 function renderRatings(cat) {
@@ -139,17 +140,19 @@ function renderRatings(cat) {
 function toggleRatings(){
   const card = document.getElementById('ratingsCard');
   card.classList.toggle('open');
-  if (card.classList.contains('open')) renderRatings('deck');
+  if (card.classList.contains('open')) { renderRatings('deck'); libScrollCardToTop(card); }
 }
 
 function toggleEngineRatings(){
   const card = document.getElementById('engineRatingsCard');
   card.classList.toggle('open');
-  if (card.classList.contains('open')) renderRatings('engine');
+  if (card.classList.contains('open')) { renderRatings('engine'); libScrollCardToTop(card); }
 }
 
 function showDemoDept(dept){
   libEnterDept();      // hides the Maritime / tonnage / department steps and folds the title
+  var sub = document.getElementById(dept==='deck' ? 'deckTonnage' : 'engineTonnage');
+  if (sub) sub.textContent = libTonnageLabel();      // the tonnage of the tests, in the interface language
   if(dept==='deck'){
     document.getElementById('deckDept').style.display = 'block';
     renderDeckRanks();

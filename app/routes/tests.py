@@ -120,24 +120,8 @@ def _submit_test_impl(test_id):
     else:
         questions = all_questions
 
-    score = 0
-    for q in questions:
-        q_id = str(q['id'])
-        selected = answers_normalized.get(q_id)
-        if selected is not None:
-            try:
-                if q['options'][int(selected)]['isCorrect']:
-                    score += 1
-            except (IndexError, KeyError):
-                pass
-
-    total = len(questions)
-    percent = round((score / total) * 100, 1) if total > 0 else 0
-    wrong = total - score
-    if test_type == 'simulator':
-        passed = (wrong <= round(total * 0.10)) or (percent >= 90)
-    else:
-        passed = percent >= 90
+    from app.services.results import score_answers
+    score, total, percent, passed = score_answers(questions, answers_normalized, test_type)
 
     duration = request.json.get('duration', 0)
 
@@ -195,48 +179,11 @@ def _submit_test_impl(test_id):
                          'percent': duplicate.percent, 'passed': duplicate.passed,
                          'result_id': duplicate.id})
 
-    # ПОСТОЯНЕН пореден номер за ТОЗИ потребител - записва се ВЕДНЪЖ тук,
-    # никога не се преизчислява от оцелелите редове по-късно. Затова, дори
-    # ако стари резултати бъдат изтрити (напр. Free сесия, изтекла и
-    # почистена), номерацията на бъдещите резултати не се разбърква назад.
-    if user:
-        user.lifetime_test_count = (user.lifetime_test_count or 0) + 1
-        next_seq = user.lifetime_test_count
-    else:
-        next_seq = None
-
-    result = TestResult(
-        user_id=session['user_id'],
-        test_id=test_id,
-        score=score, total=total,
-        percent=percent, passed=passed,
-        answers_json=json.dumps(answers_normalized),
-        test_type=test_type,
-        duration=duration,
-        question_ids_json=json.dumps(question_ids),
-        user_seq=next_seq,
-    )
-    db.session.add(result)
-
-    # Намаляваме брояча на тестовете — от правилния grant (Gold/PlanGrant), не глобално
-    if user and user.is_active:
-        if user.is_admin or skip_quota:
-            pass
-        elif owning_grant:
-            owning_grant.tests_used = (owning_grant.tests_used or 0) + 1
-        else:
-            if user.tests_used is None:
-                user.tests_used = 0
-            user.tests_used += 1
-
-    # Free-план симулатор: 1/ден лимит - вече се "изразходва" тук, при
-    # РЕАЛЕН submit, а не при простото зареждане на /simulator страницата
-    # (виж app/routes/dashboard.py::simulator). Поправка на бъг: преди
-    # това потребител, отворил симулатора без да отговори и излязъл, губеше
-    # дневния си лимит без резултат в историята.
-    if user and not user.is_admin and test_type == 'simulator' and not user.has_active_plan():
-        from datetime import datetime as _dt
-        user.library_last_simulator_at = _dt.utcnow()
+    # ПОСТОЯНЕН пореден номер за ТОЗИ потребител - записва се ВЕДНЪЖ (services/results.py), никога не се
+    # преизчислява от оцелелите редове по-късно, за да не се разбърква при триене на стари резултати.
+    from app.services.results import save_result
+    result = save_result(user, test_id, answers_normalized, test_type, question_ids, duration, score, total, percent,
+                         passed, owning_grant=owning_grant, skip_quota=skip_quota)
 
     db.session.commit()
 

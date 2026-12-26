@@ -80,6 +80,9 @@ function buildLibDD(tid, simLabel) {
 }
 
 // Title on ONE line (ellipsis); tapping it shows the full name, tapping again shortens it.
+// "3 tests" / "1 test" (and questions) in the interface language
+function libCount(n, one, many){ return n + ' ' + window.t(n === 1 ? one : many); }
+
 function libTitleHTML(t, locked){
   return '<div class="lib-title'+(locked?' lib-title--locked':'')+'" title="'+libEsc(t.title)+'" data-on-click=\'[["toggleLibTitle","$this"]]\'>'+libEsc(t.title)+'</div>';
 }
@@ -93,19 +96,19 @@ function renderCard(t){
     // за самата активация) - отделен, еднократен flow, не browsing на вече
     // активна библиотека, затова остава непроменен: "Are you sure..."
     // confirm през selectLibraryTest().
-    var pbadge = sel ? '<span class="lib-badge lib-badge--selected">✓ SELECTED</span>' : '';
+    var pbadge = sel ? '<span class="lib-badge lib-badge--selected">✓ '+window.t('SELECTED')+'</span>' : '';
     var pCardClass = sel ? 'lib-card--selected' : 'lib-card--premium';
     var pBtn;
     if (sel) {
       // The test is already active in the user's current access: ask whether to load it into the code too or just open it where it is.
-      pBtn = '<button onclick="openActiveTestPopup('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">Load</button>';
+      pBtn = '<button onclick="openActiveTestPopup('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">'+window.t('Load')+'</button>';
     } else {
-      pBtn = '<button onclick="selectLibraryTest('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">Load</button>';
+      pBtn = '<button onclick="selectLibraryTest('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">'+window.t('Load')+'</button>';
     }
     return '<div class="tcard '+pCardClass+'" id="tc'+t.id+'"><div class="lib-card-info">'
       +'<div class="lib-badge-row">'+pbadge+'</div>'
       +libTitleHTML(t, false)
-      +'<div class="lib-question-count">'+t.question_count+' questions</div>'
+      +'<div class="lib-question-count">'+libCount(t.question_count,'question','questions')+'</div>'
       +'</div>'+pBtn+'</div>';
   }
 
@@ -124,7 +127,7 @@ function renderCard(t){
     var pbadge = sel
       ? ''
       : pLocked
-        ? '<span class="lib-badge lib-badge--premium">Premium</span>'
+        ? '<span class="lib-badge lib-badge--premium">'+window.t('Premium')+'</span>'
         : '';
     var pCardClass = sel
       ? 'lib-card--selected'
@@ -135,17 +138,17 @@ function renderCard(t){
           : 'lib-card--premium';
     var pBtn;
     if (pLocked) {
-      pBtn = '<button onclick="openUpgradePopup(\'' + libArg(window.t('This test is not included in your current plan. Choose a suitable plan to unlock it.')) + '\')" class="lib-btn lib-btn--locked">Load</button>';
+      pBtn = '<button onclick="openUpgradePopup(\'' + libArg(window.t('This test is not included in your current plan. Choose a suitable plan to unlock it.')) + '\')" class="lib-btn lib-btn--locked">' + window.t('Load') + '</button>';
     } else if (sel) {
       // Тестът е вече зареден в плана - Библиотеката е само информативна, без повторен избор.
-      pBtn = '<button onclick="window.location.href=DASHBOARD_URL" class="lib-btn lib-btn--load">Loaded</button>';
+      pBtn = '<button onclick="window.location.href=DASHBOARD_URL" class="lib-btn lib-btn--load">'+window.t('Loaded')+'</button>';
     } else {
-      pBtn = '<button onclick="selectLibraryTest('+t.id+',\''+safeTitle+'\')" class="lib-btn '+(canPick ? 'lib-btn--open' : 'lib-btn--load')+'">Load</button>';
+      pBtn = '<button onclick="selectLibraryTest('+t.id+',\''+safeTitle+'\')" class="lib-btn '+(canPick ? 'lib-btn--open' : 'lib-btn--load')+'">'+window.t('Load')+'</button>';
     }
     return '<div class="tcard '+pCardClass+'" id="tc'+t.id+'"><div class="lib-card-info">'
       +'<div class="lib-badge-row">'+pbadge+'</div>'
       +libTitleHTML(t, pLocked)
-      +'<div class="lib-question-count">'+t.question_count+' questions</div>'
+      +'<div class="lib-question-count">'+libCount(t.question_count,'question','questions')+'</div>'
       +'</div>'+pBtn+'</div>';
   }
 
@@ -154,9 +157,9 @@ function renderCard(t){
 
   // Бадж
   var badge = sel
-    ? '<span class="lib-badge lib-badge--selected">✓ SELECTED</span>'
+    ? '<span class="lib-badge lib-badge--selected">✓ '+window.t('SELECTED')+'</span>'
     : locked
-      ? '<span class="lib-badge lib-badge--locked-premium">🔒 PREMIUM</span>'
+      ? '<span class="lib-badge lib-badge--locked-premium">🔒 '+window.t('PREMIUM')+'</span>'
       : '';
 
   // Цвят на картата
@@ -172,7 +175,7 @@ function renderCard(t){
     btn = '<button onclick="openUpgradePopup()" class="lib-btn lib-btn--locked">' + window.t('Open') + '</button>';
   } else if (!LIB.window_active && !sel) {
     // Няма активен прозорец → Load за избор на тест
-    btn = '<button onclick="openModal('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">Load</button>';
+    btn = '<button onclick="openModal('+t.id+',\''+safeTitle+'\')" class="lib-btn lib-btn--load">'+window.t('Load')+'</button>';
   } else {
     // Избран тест (free) → бутон с dropdown
     var label = window.t('Open');
@@ -198,7 +201,7 @@ function renderCard(t){
   return '<div class="tcard '+cardClass+'" id="tc'+t.id+'"><div class="lib-card-info">'
     +'<div class="lib-badge-row">'+badge+'</div>'
     +libTitleHTML(t, locked)
-    +'<div class="lib-question-count">'+t.question_count+' questions</div>'
+    +'<div class="lib-question-count">'+libCount(t.question_count,'question','questions')+'</div>'
     +'</div>'+btn+'</div>';
 }
 
@@ -206,14 +209,14 @@ function renderRanks(ranks, cat, el){
   var html='';
   ranks.forEach(function(r,i){
     var tests = libTestsFor(cat, r.level);
-    var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">Coming soon</div>';
+    var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">'+window.t('Coming soon')+'</div>';
     // animation-delay е динамично изчислена стойност по индекс (стъпаловиден
     // fade-in ефект) - не може да е статичен CSS клас, затова остава inline.
     html+='<div class="rank-card" id="rc'+r.id+'" style="animation:fi 0.3s '+(i*60)+'ms ease both">'
       +'<div class="rank-header" onclick="tog(\''+r.id+'\')">'
       +'<div class="lib-rank-header-row"><div class="epaulette">'+stripes(r.stripes)+'</div>'
-      +'<div><div class="lib-rank-title">'+r.label+'</div>'
-      +'<div class="lib-rank-subtitle">'+tests.length+' tests</div></div></div>'
+      +'<div><div class="lib-rank-title">'+window.t(r.label)+'</div>'
+      +'<div class="lib-rank-subtitle">'+libCount(tests.length,'test','tests')+'</div></div></div>'
       +'<div class="chevron">▾</div></div>'
       +'<div class="rank-body"><div class="rank-inner">'+inner+'</div></div></div>';
   });
@@ -223,26 +226,27 @@ function renderRanks(ranks, cat, el){
 function tog(id){
   var c=document.getElementById('rc'+id);
   c.classList.toggle('open');
+  if (c.classList.contains('open')) libScrollCardToTop(c);   // the opened position goes to the top, its tests under it (all screen sizes)
 }
 
 function renderDeckRatings(){
   var html = '<div class="lib-ratings-section">'
     + '<div class="lib-ratings-divider-row">'
     + '<div class="lib-ratings-divider-line"></div>'
-    + '<span>Deck Ratings</span>'
+    + '<span>' + window.t('Deck Ratings') + '</span>'
     + '<div class="lib-ratings-divider-line"></div>'
     + '</div>';
   DECK_RATINGS.forEach(function(r, i){
     var tests = libTestsFor('deck', r.level);
-    var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">Coming soon</div>';
+    var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">'+window.t('Coming soon')+'</div>';
     html += '<div class="rank-card" id="rc'+r.id+'" style="animation:fi 0.3s '+(i*60)+'ms ease both">'
       + '<div class="rank-header" onclick="tog(\''+r.id+'\');">'
       + '<div class="lib-rank-header-row">'
       + '<div class="epaulette lib-rating-epaulette">'
       + '<i class="fa-solid fa-anchor lib-rating-icon"></i>'
       + '</div>'
-      + '<div><div class="lib-rank-title">'+r.label+'</div>'
-      + '<div class="lib-rank-subtitle">'+tests.length+' tests</div>'
+      + '<div><div class="lib-rank-title">'+window.t(r.label)+'</div>'
+      + '<div class="lib-rank-subtitle">'+libCount(tests.length,'test','tests')+'</div>'
       + '</div></div>'
       + '<div class="chevron">▾</div></div>'
       + '<div class="rank-body"><div class="rank-inner">'+inner+'</div></div>'
@@ -256,20 +260,20 @@ function renderEngineRatings(){
   var html = '<div class="lib-ratings-section">'
     + '<div class="lib-ratings-divider-row">'
     + '<div class="lib-ratings-divider-line"></div>'
-    + '<span>Engine Ratings</span>'
+    + '<span>' + window.t('Engine Ratings') + '</span>'
     + '<div class="lib-ratings-divider-line"></div>'
     + '</div>';
   ENGINE_RATINGS.forEach(function(r, i){
     var tests = libTestsFor('engine', r.level);
-    var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">Coming soon</div>';
+    var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">'+window.t('Coming soon')+'</div>';
     html += '<div class="rank-card" id="rc'+r.id+'" style="animation:fi 0.3s '+(i*60)+'ms ease both">'
       + '<div class="rank-header" onclick="tog(\''+r.id+'\');">'
       + '<div class="lib-rank-header-row">'
       + '<div class="epaulette lib-rating-epaulette">'
       + '<i class="fa-solid fa-gear lib-rating-icon"></i>'
       + '</div>'
-      + '<div><div class="lib-rank-title">'+r.label+'</div>'
-      + '<div class="lib-rank-subtitle">'+tests.length+' tests</div>'
+      + '<div><div class="lib-rank-title">'+window.t(r.label)+'</div>'
+      + '<div class="lib-rank-subtitle">'+libCount(tests.length,'test','tests')+'</div>'
       + '</div></div>'
       + '<div class="chevron">▾</div></div>'
       + '<div class="rank-body"><div class="rank-inner">'+inner+'</div></div>'
@@ -461,7 +465,7 @@ function filterTests(q){
         }
         el.innerHTML = '';
         found.forEach(function(t){
-          var badge = '<span class="lib-search-badge lib-search-badge--category">' + (t.category||'').toUpperCase() + '</span>';
+          var badge = '<span class="lib-search-badge lib-search-badge--category">' + window.t(t.category==='engine'?'Engine':t.category==='deck'?'Deck':(t.category||'')).toUpperCase() + '</span>';
           var item = document.createElement('div');
           item.setAttribute('data-id', t.id);
           item.className = 'lib-search-item';

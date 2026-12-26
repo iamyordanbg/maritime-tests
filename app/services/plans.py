@@ -43,6 +43,7 @@ FREE_PLAN = {
     'days': 30,              # колко дни е активен избраният безплатен тест (при TESTING_MODE се свива до TESTING_DAYS)
     'tests_quota': 30,        # брой Test/Mix опити за избрания безплатен тест
     'simulator_per_day': 1,  # един симулатор на ден
+    'offline': False,        # Windows програмата (офлайн тестове) не е включена във Free
 }
 
 
@@ -67,6 +68,11 @@ def simulator_for(level):
     if key not in SIMULATOR_BY_LEVEL:
         raise ValueError(f"No simulator rule for test level {level!r} - add it to SIMULATOR_BY_LEVEL in app/services/plans.py")
     return dict(SIMULATOR_BY_LEVEL[key])
+
+
+def plan_offline(plan_key):
+    """Дали планът ('basic' / 'plus' / 'gold') включва офлайн тестове в Windows програмата. Непознат план -> KeyError (няма скрит default)."""
+    return bool(PLANS[plan_key]['offline'])
 
 
 def simulator_label(level):
@@ -116,6 +122,7 @@ PLANS = {
         'validity_months': None,
         'tests_quota': 30,
         'rating_level': True,
+        'offline': True,          # Windows програмата: тестовете могат да се свалят и решават без интернет
         'display': {
             'access': '7 days', 'tests': '30', 'themes': '1',
             'errors': True, 'all_errors': False,
@@ -140,6 +147,7 @@ PLANS = {
         'validity_months': None,
         'tests_quota': 100,
         'rating_level': True,
+        'offline': True,          # Windows програмата: тестовете могат да се свалят и решават без интернет
         'display': {
             'access': '30 days', 'tests': '100', 'themes': '1',
             'errors': True, 'all_errors': True,
@@ -165,6 +173,7 @@ PLANS = {
         'validity_months': 12,
         'tests_quota': 150,
         'rating_level': True,
+        'offline': True,          # Windows програмата: тестовете могат да се свалят и решават без интернет
         'themes': 2,
         'valid_days_per_code': 30,
         'code_validity_months': 12,

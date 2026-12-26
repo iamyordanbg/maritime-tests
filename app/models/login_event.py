@@ -12,3 +12,5 @@ class LoginEvent(db.Model):
     ip         = db.Column(db.String(64), default='')
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
     last_seen_at = db.Column(db.DateTime, nullable=True)       # last activity of that browser (/ping); duration = last_seen_at - created_at
+    active_seconds = db.Column(db.Integer, nullable=True)      # time really spent working in this sign-in (summed between activity pings); NULL = entry from before this was measured
+    active_at = db.Column(db.DateTime, nullable=True)          # the last activity ping that was counted

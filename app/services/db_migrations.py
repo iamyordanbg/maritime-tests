@@ -428,6 +428,18 @@ def migrate_db(app):
                         except Exception:
                             pass
 
+            # active time of a sign-in (services/user_activity.py: "Avg. time" in the admin Users table)
+            if 'login_event' in inspector.get_table_names():
+                login_event_cols = [c['name'] for c in inspector.get_columns('login_event')]
+                for col, ddl in (('active_seconds', 'INTEGER'), ('active_at', 'TIMESTAMP')):
+                    if col not in login_event_cols:
+                        with db.engine.connect() as conn:
+                            try:
+                                conn.execute(text(f'ALTER TABLE login_event ADD COLUMN {col} {ddl}'))
+                                conn.commit()
+                            except Exception:
+                                pass
+
             print("✓ DB migration OK")
         except Exception as e:
             print(f"Migration error: {e}")

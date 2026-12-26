@@ -14,6 +14,7 @@
 
 /* Main scroll area - отстъп вдясно за News панела (22vw) */
 .dash-scroll-area { padding-right: calc(22vw + 48px); padding-left: 24px; }
+@media (min-width: 768px) { .dash-scroll-area.dash-no-news { padding-right: 24px; } }   /* the news card is switched off (config DASHBOARD_NEWS_CARD): no room kept for it; phones have their own padding */
 
 /* Phone-only pieces - hidden here, shown by dashboard-mobile.css */
 .dash-news-item-text, .dash-quota-bar, .dash-d-long, .dash-q-long { display: none; }
