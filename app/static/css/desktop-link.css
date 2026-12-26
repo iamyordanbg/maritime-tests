@@ -1,64 +1,59 @@
-/* app/static/css/desktop-link.css - page "Windows program" (templates/user/desktop.html). Colors/fonts as the rest of the app.
-   Three font sizes only: 28px (title, code), 14px (text, buttons), 12px (small). */
-.dl-page { max-width: 880px; margin: 24px auto 40px; display: flex; flex-direction: column; gap: 24px; color: #e8edf2; }
+/* app/static/css/desktop-link.css - page "Windows program" / "Phone app" (templates/user/desktop.html). Colors/fonts as the rest of the app.
+   Three font sizes only: 28px (title, step numbers, the key on a wide card), 16px (text, buttons, the key on a narrow card), 14px (small text). Nothing below 14px.
+   Yellow only on the title phrase and on number 1; number 2 is white. */
+.dl-page { max-width: 980px; margin: 24px auto 40px; display: flex; flex-direction: column; gap: 24px; color: #e8edf2; }
 .dl-hero { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-.dl-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(6, 214, 160, 0.12); color: #06D6A0; font-size: 12px; font-weight: 600; }
-.dl-title { font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+.dl-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(6, 214, 160, 0.12); color: #06D6A0; font-size: 14px; font-weight: 600; }
+.dl-title { font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 0; color: #fff; }
 .dl-title span { color: #E8A020; }
-.dl-text { font-size: 14px; line-height: 1.6; color: #A9B6C9; margin: 0; max-width: 560px; }
+.dl-text { font-size: 16px; line-height: 1.5; color: #C7D2E2; margin: 0; max-width: 560px; }
 
-.dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.dl-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); }
-.dl-card-link { border-color: rgba(232, 160, 32, 0.45); background: rgba(232, 160, 32, 0.05); }
-.dl-art { height: 180px; display: flex; align-items: center; justify-content: center; padding: 0 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: linear-gradient(160deg, #16244b 0%, #0f1a38 100%); }
-.dl-art-code { background: linear-gradient(160deg, #2a2210 0%, #1a1608 100%); border-bottom-color: rgba(232, 160, 32, 0.25); }
-.dl-card-body { display: flex; flex-direction: column; gap: 12px; padding: 22px; flex: 1; }
-.dl-step { display: flex; align-items: center; justify-content: center; text-align: center; gap: 12px; font-size: 14px; font-weight: 700; margin: 0; }
+.dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.dl-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.045); }
+.dl-art { container-type: inline-size; height: 320px; display: flex; align-items: center; justify-content: center; padding: 0 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: linear-gradient(160deg, #16244b 0%, #0f1a38 100%); color: #C7D2E2; }
+.dl-art > .dl-icon-big { color: #fff; }
+.dl-card-body { display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; flex: 1; align-items: center; text-align: center; }
+.dl-card-body .dl-text { text-align: center; }
+.dl-step { display: flex; align-items: center; justify-content: center; text-align: center; gap: 12px; font-size: 16px; font-weight: 700; margin: 0; color: #fff; }
 .dl-col { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; }
 .dl-col > .dl-card { width: 100%; flex: 1; }
-.dl-num { flex: none; width: 56px; height: 56px; border-radius: 50%; background: #E8A020; color: #071a2e; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(232, 160, 32, 0.15); }
+.dl-num { flex: none; width: 64px; height: 64px; border-radius: 50%; background: #E8A020; color: #0B132B; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08); }
+.dl-num-2 { background: #fff; }
 
-/* the little program window in the first card */
-.dl-win { width: min(230px, 100%); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14); background: #111c3a; overflow: hidden; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4); }
-.dl-win-bar { display: flex; gap: 5px; padding: 7px 10px; background: #0d1631; }
-.dl-win-bar i { width: 7px; height: 7px; border-radius: 50%; background: #475569; }
-.dl-win-body { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
-.dl-line { display: block; height: 8px; width: 90%; border-radius: 4px; background: rgba(255, 255, 255, 0.16); }
-.dl-line-bar { height: 6px; width: 100%; background: rgba(255, 255, 255, 0.08); }
-.dl-line-bar u { display: block; height: 6px; width: 24%; border-radius: 3px; background: #E8A020; }
-.dl-line-short { width: 65%; }
-.dl-line-pick { height: 22px; width: 100%; border-radius: 6px; border: 1px solid #E8A020; background: rgba(232, 160, 32, 0.1); }
-
-.dl-card-body { align-items: center; text-align: center; }
-.dl-card-body .dl-text { text-align: center; }
-/* the buttons of a card: all the same size, centred; two share the row equally, one sits in the middle at the same width */
-.dl-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: auto; }
-.dl-actions .dl-btn { width: 100%; min-height: 52px; text-align: center; }
-.dl-actions:has(> :only-child) { grid-template-columns: minmax(0, 280px); justify-content: center; }
-.dl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #E8A020; background: #E8A020; color: #071a2e; font: 600 14px 'Inter', sans-serif; text-decoration: none; cursor: pointer; }
-.dl-btn-ghost { background: transparent; color: #E8A020; }
-.dl-btn-off { background: transparent; border-color: rgba(255, 255, 255, 0.18); color: #A9B6C9; cursor: default; }
-.dl-code { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #06D6A0; margin: 0; padding: 10px 14px; border-radius: 12px; background: #0d1631; border: 1px solid rgba(6, 214, 160, 0.4); word-break: break-all; text-align: center; user-select: all; }
-.dl-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.dl-icon { width: 64px; height: 64px; }
+.dl-icon-big { width: 120px; height: 120px; }
+.dl-icon-small { width: 20px; height: 20px; flex: none; }
+.dl-link-art { display: flex; align-items: center; gap: 18px; }
+.dl-link-art span { width: 56px; border-top: 3px dashed rgba(255, 255, 255, 0.4); }
+.dl-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
 .dl-qr[hidden], .dl-link-art[hidden] { display: none; }
-.dl-qr img { width: 104px; height: 104px; border-radius: 8px; background: #fff; }
-.dl-qr .dl-code { padding: 4px 10px; border: 0; background: transparent; }
-.dl-link-art { display: flex; align-items: center; gap: 14px; color: #E8A020; font-size: 28px; }
-.dl-link-art span { width: 64px; border-top: 2px dashed rgba(232, 160, 32, 0.6); }
-.dl-error { font-size: 12px; color: #f87171; margin: 0; }
+.dl-qr img { width: 190px; height: 190px; padding: 8px; box-sizing: content-box; border-radius: 10px; background: #fff; }
+/* the key: one line, one click copies it */
+.dl-key { display: inline-flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(6, 214, 160, 0.5); background: rgba(6, 214, 160, 0.12); color: #06D6A0; font: 700 16px ui-monospace, Consolas, monospace; cursor: pointer; white-space: nowrap; }
+.dl-hint { font-size: 14px; color: #C7D2E2; margin: 0; }
+@container (min-width: 456px) { .dl-key { font-size: 28px; } }
+
+/* the buttons of a card: all the same size, centred; two share the row equally, one sits in the middle at the same width */
+.dl-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; margin-top: auto; }
+.dl-actions .dl-btn { width: 100%; min-height: 52px; text-align: center; }
+.dl-actions:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.dl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #06D6A0; background: #06D6A0; color: #0B132B; font: 700 16px 'Inter', sans-serif; text-decoration: none; cursor: pointer; }
+.dl-btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+.dl-btn-off { background: transparent; border-color: rgba(255, 255, 255, 0.22); color: #fff; font-weight: 600; cursor: default; }
+.dl-error { font-size: 14px; color: #f87171; margin: 0; }
 .dl-error:empty { display: none; }
 
 .dl-linked { display: flex; flex-direction: column; gap: 10px; }
-.dl-linked .dl-text { max-width: none; font-size: 12px; }
+.dl-linked .dl-text { max-width: none; font-size: 14px; color: #C7D2E2; }
 .dl-device { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 10px; }
 .dl-device-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
-.dl-device-info span { font-size: 12px; color: #A9B6C9; }
-.dl-note { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.6; color: #F2B84B; background: rgba(232, 160, 32, 0.1); border: 1px solid rgba(232, 160, 32, 0.3); border-radius: 12px; padding: 12px 16px; }
+.dl-device-info span { font-size: 14px; color: #C7D2E2; }
+.dl-note { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.55; color: #C7D2E2; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 14px 18px; }
 .dl-note i { margin-top: 3px; }
 
 @media (max-width: 767px) {
     .dl-page { margin: 8px 0 24px; gap: 20px; }
     .dl-grid { grid-template-columns: minmax(0, 1fr); }
-    .dl-art { height: 180px; }
+    .dl-art { height: 220px; }
     .dl-actions, .dl-actions:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 }

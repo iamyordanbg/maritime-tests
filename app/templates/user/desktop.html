@@ -2,6 +2,7 @@
 {% block title %}{{ _('Windows program') }} | MARADTEST.COM{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ static_url('css/desktop-link.css') }}">{% endblock %}
 {% block body %}
+{% import 'user/_desktop_icons.html' as icons %}
 <div class="h-screen flex overflow-hidden">
     {% include "layouts/user_sidebar.html" %}
 
@@ -16,8 +17,8 @@
         <div class="flex-1 overflow-y-auto px-6 pb-4">
         <main class="dl-page" id="desktopPage"
               data-err-limit="{{ _('Too many codes. Try again in an hour.') }}"
-              data-err-generic="{{ _('Something went wrong. Try again.') }}">
-            {% if is_phone %}
+              data-err-generic="{{ _('Something went wrong. Try again.') }}"
+              data-open-app="{{ 0 if is_phone else 1 }}">
             <header class="dl-hero">
                 <span class="dl-badge"><i class="fa-solid fa-wifi" aria-hidden="true"></i> {{ _('Works without internet') }}</span>
                 <h1 class="dl-title">{{ _('Solve your tests') }} <span>{{ _('even in the middle of the ocean') }}</span></h1>
@@ -26,10 +27,12 @@
             <div class="dl-grid">
                 <div class="dl-col"><span class="dl-num" aria-hidden="true">1</span>
                 <section class="dl-card">
+                    <div class="dl-art" aria-hidden="true">{{ icons.cloud() }}</div>
                     <div class="dl-card-body">
                         <h2 class="dl-step" data-n="1">{{ _('Download') }}</h2>
-                        <p class="dl-text">{{ _('Install the app on your phone.') }}</p>
+                        <p class="dl-text">{% if is_phone %}{{ _('Install the app on your phone.') }}{% else %}{{ _('Install the program on your computer.') }}{% endif %}</p>
                         <div class="dl-actions">
+                            {% if is_phone %}
                             {% if app_url_android %}
                             <a class="dl-btn" href="{{ app_url_android }}" rel="noopener"><i class="fa-brands fa-android" aria-hidden="true"></i> {{ _('Download for Android') }}</a>
                             {% else %}
@@ -40,36 +43,7 @@
                             {% else %}
                             <span class="dl-btn dl-btn-off"><i class="fa-brands fa-apple" aria-hidden="true"></i> iPhone: <b id="dlNoIos">N/A</b></span>
                             {% endif %}
-                        </div>
-                    </div>
-                </section></div>
-                <div class="dl-col"><span class="dl-num" aria-hidden="true">2</span>
-                <section class="dl-card dl-card-link">
-                    <div class="dl-card-body">
-                        <h2 class="dl-step" data-n="2">{{ _('Sign in to your account') }}</h2>
-                        <p class="dl-text">{{ _('Open the app and sign in with the same email and password as on the website.') }}</p>
-                    </div>
-                </section></div>
-            </div>
-            {% else %}
-            <header class="dl-hero">
-                <span class="dl-badge"><i class="fa-solid fa-wifi" aria-hidden="true"></i> {{ _('Works without internet') }}</span>
-                <h1 class="dl-title">{{ _('Solve your tests') }} <span>{{ _('even in the middle of the ocean') }}</span></h1>
-            </header>
-
-            <div class="dl-grid">
-                <div class="dl-col"><span class="dl-num" aria-hidden="true">1</span>
-                <section class="dl-card">
-                    <div class="dl-art dl-art-app" aria-hidden="true">
-                        <div class="dl-win">
-                            <div class="dl-win-bar"><i></i><i></i><i></i></div>
-                            <div class="dl-win-body"><b class="dl-line dl-line-bar"><u></u></b><b class="dl-line"></b><b class="dl-line dl-line-short"></b><b class="dl-line dl-line-pick"></b></div>
-                        </div>
-                    </div>
-                    <div class="dl-card-body">
-                        <h2 class="dl-step" data-n="1">{{ _('Download') }}</h2>
-                        <p class="dl-text">{{ _('Install the program on your computer.') }}</p>
-                        <div class="dl-actions">
+                            {% else %}
                             {% if download_url %}
                             <a class="dl-btn" href="{{ download_url }}" rel="noopener"><i class="fa-brands fa-windows" aria-hidden="true"></i> {{ _('Download for Windows') }}</a>
                             {% else %}
@@ -80,22 +54,24 @@
                             {% else %}
                             <span class="dl-btn dl-btn-off"><i class="fa-brands fa-apple" aria-hidden="true"></i> Mac: <b id="dlNoDownloadMac">N/A</b></span>
                             {% endif %}
+                            {% endif %}
                         </div>
                     </div>
                 </section></div>
 
-                <div class="dl-col"><span class="dl-num" aria-hidden="true">2</span>
-                <section class="dl-card dl-card-link">
+                <div class="dl-col"><span class="dl-num dl-num-2" aria-hidden="true">2</span>
+                <section class="dl-card">
                     <div class="dl-art dl-art-code">
-                        <div class="dl-link-art" id="dlArtIdle" aria-hidden="true"><i class="fa-solid fa-desktop"></i><span></span><i class="fa-solid fa-user"></i></div>
+                        <div class="dl-link-art" id="dlArtIdle" aria-hidden="true">{% if is_phone %}{{ icons.phone() }}{% else %}{{ icons.monitor() }}{% endif %}<span></span>{{ icons.user() }}</div>
                         <div class="dl-qr" id="dlQr" hidden>
-                            <img id="dlQrImg" alt="QR" width="104" height="104">
-                            <p class="dl-code" id="dlCode" aria-live="polite"></p>
+                            {% if not is_phone %}<img id="dlQrImg" alt="QR" width="190" height="190">{% endif %}
+                            <button type="button" class="dl-key" id="dlKey" data-on-click='[["desktopCopyKey"]]'><span id="dlCode"></span>{{ icons.copy() }}</button>
+                            <p class="dl-hint" id="dlHint" data-copy="{{ _('Press to copy') }}" data-done="{{ _('Copied') }}">{{ _('Press to copy') }}</p>
                         </div>
                     </div>
                     <div class="dl-card-body">
-                        <h2 class="dl-step" data-n="2">{{ _('Link the program to your account') }}</h2>
-                        <p class="dl-text">{{ _('Press “Connect”: the program opens and links itself to your account. The key works once and for {hours} h.').format(hours=code_minutes // 60) }}</p>
+                        <h2 class="dl-step" data-n="2">{% if is_phone %}{{ _('Link the app to your account') }}{% else %}{{ _('Link the program to your account') }}{% endif %}</h2>
+                        <p class="dl-text">{% if is_phone %}{{ _('Press “Connect”: the app opens and links itself to your account. The key works once and for {hours} h.').format(hours=code_minutes // 60) }}{% else %}{{ _('Press “Connect”: the program opens and links itself to your account. The key works once and for {hours} h.').format(hours=code_minutes // 60) }}{% endif %}</p>
                         <div class="dl-actions">
                             <button type="button" class="dl-btn" id="dlGetCode" data-label-reload="{{ _('Load a new key') }}" data-on-click='[["desktopGetCode"]]'>{{ _('Connect') }}</button>
                         </div>
@@ -103,8 +79,6 @@
                     </div>
                 </section></div>
             </div>
-
-            {% endif %}
 
             {% if not is_phone %}
             <section class="dl-linked">

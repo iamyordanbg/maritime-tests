@@ -352,3 +352,10 @@
 - Admin Users "Avg. time" = mean ACTIVE time of a visit (last 30 days): `LoginEvent.active_seconds` grows only on `/ping?active=1` pings ≤5 min apart. Old visits have no value and show "—" (nothing invented); the average fills from now on.
 - /desktop: the account code is no longer shown. Card 2 has one button "Connect" (BG «Свържи») → after the first press "Load a new key" (BG «Зареди нов ключ»). The press opens `maradtest://link?key=…` and swaps the picture area for a QR (same link) + the key under it; the card never changes size.
 - Linking key now lives 1 hour (`PAIRING_MINUTES = 60`), once; up to 20 keys per hour per account. `/desktop/code` returns `code`, `qr` (PNG data URI), `minutes`.
+
+## 2026-12-26 — Страница /desktop: нов вид (компютър и телефон)
+- Шрифтове само 28 / 16 / 14px (правилото е записано в CLAUDE.md т. 12); жълто само в „и в средата на океана" и в кръга на 1, кръгът на 2 е бял; бутоните са зелени (#06D6A0).
+- Карта 1: иконка „облак със стрелка" (inline SVG в `user/_desktop_icons.html`). Карта 2: преди „Свържи" — монитор (телефон при телефон) и профил с пунктир; след „Свържи" — QR + ключ на един ред (клик го копира), бутонът става „Зареди нов ключ". Картата не расте.
+- Ключът е на групи по 5 за четене; копира се чистият. При широка карта (≥456px, container query) шрифтът му е 28px, иначе 16px, винаги на един ред.
+- Телефон: бутони Android / iPhone, без QR (телефонът не може да сканира собствения си екран), само ключ за копиране. Не се опитва да отвори приложение (`data-open-app="0"`), докато няма такова; камерата за QR ще е в самото приложение.
+- Няма ред „Свързан телефон" — телефонните приложения още нямат свързани устройства в базата.

@@ -373,11 +373,14 @@ def test_connect_step_has_no_account_code_and_phone_gets_the_phone_version(clien
     _login(client, world['user'])
     html = client.get('/desktop').get_data(as_text=True)
     assert 'dlAccountCode' not in html and 'Account code' not in html and 'Код на акаунта' not in html
-    assert 'id="dlGetCode"' in html and 'id="dlQr"' in html                           # a computer: Connect + the QR place
+    assert 'id="dlGetCode"' in html and 'id="dlQr"' in html and 'id="dlQrImg"' in html     # a computer: Connect + the QR place
+    assert 'data-open-app="1"' in html and 'id="dlKey"' in html
     phone = {'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'}
     html = client.get('/desktop', headers=phone).get_data(as_text=True)
     assert 'id="dlNoAndroid">N/A<' in html and 'id="dlNoIos">N/A<' in html            # no phone app yet: honest N/A
-    assert 'dlGetCode' not in html and 'dlNoDownload"' not in html
+    assert 'dlNoDownload"' not in html and 'dlNoDownloadMac' not in html
+    assert 'id="dlGetCode"' in html and 'id="dlKey"' in html and 'dlQrImg' not in html      # a phone: Connect + the key, no QR (it cannot scan its own screen)
+    assert 'data-open-app="0"' in html
     app.config['MOBILE_APP_URL_ANDROID'] = 'https://example.test/app.apk'
     html = client.get('/desktop', headers=phone).get_data(as_text=True)
     assert 'https://example.test/app.apk' in html and 'dlNoAndroid' not in html
