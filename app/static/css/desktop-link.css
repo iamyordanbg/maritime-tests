@@ -65,7 +65,7 @@
 
 /* ---- glass popup (computer / laptop / tablet): the page content on a translucent panel, the page behind it shows through ---- */
 .dl-pop { background: rgba(7, 26, 46, 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-.dl-pop-panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(980px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+.dl-pop-panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
     padding: 36px 48px 28px; border-radius: 32px; color: #fff;
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)); backdrop-filter: blur(30px) saturate(150%); -webkit-backdrop-filter: blur(30px) saturate(150%);
     border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
@@ -73,13 +73,14 @@
 .dl-pop-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 .dl-pop-panel .dl-page { margin: 0; max-width: none; gap: 20px; }
 .dl-pop-panel .dl-grid { gap: 0; }
-.dl-pop-panel .dl-col { padding: 0 36px; }
+.dl-pop-panel .dl-col { padding: 0 28px; }
 .dl-pop-panel .dl-col + .dl-col { border-left: 1px solid rgba(255, 255, 255, 0.22); }
 .dl-pop-panel .dl-card { background: transparent; border: 0; border-radius: 0; overflow: visible; }
-.dl-pop-panel .dl-art { height: 320px; background: transparent; border: 0; padding: 0; }
-.dl-pop-panel .dl-qr img { width: 200px; height: 200px; }
+.dl-pop-panel .dl-step { display: none; }
+.dl-pop-panel .dl-art { height: 270px; background: transparent; border: 0; padding: 0; }
+.dl-pop-panel .dl-qr img { width: 190px; height: 190px; }
 .dl-pop-panel .dl-qr { gap: 10px; }
-.dl-pop-panel .dl-card-body { padding: 14px 0 0; }
+.dl-pop-panel .dl-card-body { padding: 10px 0 0; gap: 10px; }
 .dl-pop-panel .dl-badge { background: rgba(6, 214, 160, 0.22); color: #5FF0CB; }
 .dl-pop-panel .dl-note { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.22); }
 .dl-pop-panel .dl-btn-off { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.45); }

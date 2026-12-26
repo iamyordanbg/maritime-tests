@@ -55,7 +55,7 @@ def test_phone_account_menu_lives_in_the_more_sheet_and_the_header_only_shows_th
     css = (ROOT / 'app/static/css/mobile-header.css').read_text()
     assert '.mhdr-user:not(:has(.avatar-img)) { display: none; }' in css and 'pointer-events: none' in css   # no photo: nothing shown
     sheet = html.split('id="mobileMore"')[1]
-    for marker in ('mobile-more-email', 'openSettingsModal', 'openPlansModal', 'openNotifications', 'openSupportCenter', '/logout'):
+    for marker in ('mobile-more-email', 'openSettingsModal', 'openPlansModal', 'openNotifications', 'openSupportCenter', '/logout', 'href="/desktop"'):
         assert marker in sheet, marker
     assert basic_user.email in sheet
 
