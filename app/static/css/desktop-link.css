@@ -34,6 +34,8 @@
 .dl-btn-off { background: transparent; border-color: rgba(255, 255, 255, 0.18); color: #A9B6C9; cursor: default; }
 .dl-code { font-size: 28px; font-weight: 800; letter-spacing: 0.12em; color: #06D6A0; margin: 0; padding: 10px 18px; border-radius: 14px; background: #0d1631; border: 1px solid rgba(6, 214, 160, 0.4); word-break: break-all; text-align: center; }
 .dl-code:empty::before { content: '····-····'; color: rgba(6, 214, 160, 0.35); }
+.dl-account { font-size: 14px; color: #A9B6C9; margin: 0; }
+.dl-account b { color: #E8EDF2; letter-spacing: 0.08em; }
 .dl-error { font-size: 12px; color: #f87171; margin: 0; }
 .dl-error:empty { display: none; }
 

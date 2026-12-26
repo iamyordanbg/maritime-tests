@@ -366,3 +366,19 @@ def test_the_page_has_a_bulgarian_text_for_every_phrase():
     html = open('app/templates/user/desktop.html', encoding='utf-8').read()
     missing = [t for t in re.findall(r"_\('((?:[^'\\]|\\.)*)'", html) if t not in BG]
     assert missing == []
+
+
+def test_account_code_is_the_users_code_and_phone_gets_the_phone_version(client, world, app):
+    from app.utils.codes import free_code
+    _login(client, world['user'])
+    html = client.get('/desktop').get_data(as_text=True)
+    assert 'id="dlAccountCode">' + free_code(world['user'].id) + '<' in html          # the same code as in the history IDs (BG + CODE + date)
+    assert 'dlNoAndroid' not in html and 'id="dlGetCode"' in html                      # a computer: the program and the linking code
+    phone = {'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'}
+    html = client.get('/desktop', headers=phone).get_data(as_text=True)
+    assert 'id="dlNoAndroid">N/A<' in html and 'id="dlNoIos">N/A<' in html            # no phone app yet: honest N/A
+    assert 'dlGetCode' not in html and 'dlNoDownload"' not in html
+    app.config['MOBILE_APP_URL_ANDROID'] = 'https://example.test/app.apk'
+    html = client.get('/desktop', headers=phone).get_data(as_text=True)
+    assert 'https://example.test/app.apk' in html and 'dlNoAndroid' not in html
+    app.config['MOBILE_APP_URL_ANDROID'] = ''

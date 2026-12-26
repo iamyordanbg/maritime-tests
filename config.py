@@ -55,6 +55,8 @@ class Config:
     DESKTOP_LICENSE_PRIVATE_KEY = os.environ.get('DESKTOP_LICENSE_PRIVATE_KEY', '')
     DESKTOP_DOWNLOAD_URL = os.environ.get('DESKTOP_DOWNLOAD_URL', '')
     DESKTOP_DOWNLOAD_URL_MAC = os.environ.get('DESKTOP_DOWNLOAD_URL_MAC', '')   # the Mac installer (empty = shown as N/A)
+    MOBILE_APP_URL_ANDROID = os.environ.get('MOBILE_APP_URL_ANDROID', '')     # phone app links (empty = shown as N/A)
+    MOBILE_APP_URL_IOS = os.environ.get('MOBILE_APP_URL_IOS', '')
 
     _db_url = _resolve_database_url()
     if _db_url.startswith('postgres://'):
