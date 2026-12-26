@@ -30,13 +30,17 @@ def api_history():
 @dashboard.route('/dashboard')
 @login_required
 def user_dashboard():
-    from app.services.dashboard_stats import compute_dashboard_view_data
+    from app.services.dashboard_stats import compute_dashboard_view_data, needs_test_selection
     user = User.query.get(session['user_id'])
     if user and user.is_admin:
         return redirect(url_for('admin.admin_dashboard'))
     data = compute_dashboard_view_data(user)
     if data['refreshed']:
         session['library_just_refreshed'] = True
+    # Entering the app straight on /dashboard (bookmark, typed address: the browser says Sec-Fetch-Site: none) with
+    # no test chosen -> Library. Links inside the app and addresses with parameters (popups, news) stay here.
+    if request.headers.get('Sec-Fetch-Site') == 'none' and not request.args and needs_test_selection(user):
+        return redirect(url_for('dashboard.library'))
     # Toast се показва само веднъж — при първото зареждане след refresh
     show_refresh_toast = session.pop('library_just_refreshed', False)
     del data['refreshed']
