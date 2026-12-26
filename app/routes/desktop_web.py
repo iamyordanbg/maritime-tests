@@ -28,6 +28,7 @@ def desktop_page():
     return render_template(
         'user/desktop.html', user=user,
         download_url=current_app.config.get('DESKTOP_DOWNLOAD_URL') or '',
+        download_url_mac=current_app.config.get('DESKTOP_DOWNLOAD_URL_MAC') or '',
         offline_plans=[p['name'] for p in PLANS.values() if p['offline']],
         has_offline=bool(svc.offline_entries(user)),
         devices=svc.active_devices(user), code_minutes=svc.PAIRING_MINUTES)
