@@ -37,6 +37,27 @@ function libReveal(id) {
 // waiting-then-moving steps. Goal = the smallest scroll (never below the top) that shows the cards whole. Not used while a search jumps to a test.
 function libIsPhone() { return window.matchMedia('(max-width: 767px)').matches; }
 
+// Phones: a position card that was just opened (Captain, Chief Officer ...) is brought to the very top of the list, so its tests show from the top
+// down instead of below the screen. Same easing as above: the card opens by growing for .5s, so the goal is recomputed every frame.
+function libScrollCardToTop(el) {
+  if (!el || !libIsPhone()) return;
+  var box = document.querySelector('.lib-scroll');
+  var inner = !!box && /auto|scroll/.test(getComputedStyle(box).overflowY);
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t0 = null;
+  function cur() { return inner ? box.scrollTop : window.scrollY; }
+  function put(v) { if (inner) box.scrollTop = v; else window.scrollTo(0, v); }
+  function frame(now) {
+    if (t0 === null) t0 = now;
+    var top = inner ? box.getBoundingClientRect().top : 0;
+    var goal = Math.max(0, el.getBoundingClientRect().top - top + cur() - 8);
+    var diff = goal - cur();
+    put(reduce || Math.abs(diff) < 0.5 ? goal : cur() + diff * 0.25);
+    if (!reduce && now - t0 < 900) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
 function libRevealEnd(id) {
   if (libRevealOff || !libIsPhone()) return;
   var el = document.getElementById(id);
