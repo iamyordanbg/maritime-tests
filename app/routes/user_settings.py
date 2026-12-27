@@ -4,6 +4,7 @@ app/routes/user_settings.py
 User Settings (profile/password/notifications/delete account) — extraction-нат
 от dashboard.py (Group A audit, File Limits).
 """
+from app.services.i18n import translate
 from flask import Blueprint, render_template, request, session, redirect, url_for, jsonify, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.extensions import db
@@ -51,7 +52,7 @@ def settings_profile():
         user.firstname = request.form.get('firstname', '').strip()
         user.lastname = request.form.get('lastname', '').strip()
         db.session.commit()
-        return jsonify({'success': True, 'message': '✓ Profile saved'})
+        return jsonify({'success': True, 'message': translate('✓ Profile saved')})
     except Exception as e:
         db.session.rollback()
         return jsonify({'success': False, 'message': str(e)})
@@ -83,7 +84,7 @@ def settings_sign_out_all():
     from app.services.session_guard import sign_out_all_devices
     user = User.query.get(session['user_id'])
     if not user:
-        return jsonify({'success': False, 'message': 'Account not found.'}), 404
+        return jsonify({'success': False, 'message': translate('Account not found.')}), 404
     sign_out_all_devices(user)
     return jsonify({'success': True})
 
@@ -105,7 +106,7 @@ def settings_export():
     from app.services.data_export import build_user_export
     user = User.query.get(session['user_id'])
     if not user:
-        return jsonify({'success': False, 'message': 'Account not found.'}), 404
+        return jsonify({'success': False, 'message': translate('Account not found.')}), 404
     body = json.dumps(build_user_export(user), indent=2, ensure_ascii=False)
     return Response(body, mimetype='application/json',
                     headers={'Content-Disposition': 'attachment; filename="maradtest-my-data.json"'})
@@ -126,11 +127,11 @@ def avatar_upload():
     user = User.query.get(session['user_id'])
     f = request.files.get('avatar')
     if not user or not f:
-        return jsonify({'success': False, 'message': 'Choose a photo first.'}), 400
+        return jsonify({'success': False, 'message': translate('Choose a photo first.')}), 400
     try:
         user.avatar_data = make_avatar(f.stream.read(MAX_UPLOAD_BYTES + 1))
     except AvatarError as e:
-        return jsonify({'success': False, 'message': str(e)}), 400
+        return jsonify({'success': False, 'message': translate(str(e))}), 400
     user.avatar_version = (user.avatar_version or 0) + 1
     db.session.commit()
     return jsonify({'success': True, 'version': user.avatar_version})
@@ -159,12 +160,12 @@ def logout_all():
 def delete_account_route():
     user = User.query.get(session['user_id'])
     if not user:
-        return jsonify({'success': False, 'message': 'Account not found.'})
+        return jsonify({'success': False, 'message': translate('Account not found.')})
     try:
         delete_account(user)
     except Exception:
         current_app.logger.exception('Delete account %s failed', user.id)
-        return jsonify({'success': False, 'message': 'The account could not be deleted. Nothing was changed.'})
+        return jsonify({'success': False, 'message': translate('The account could not be deleted. Nothing was changed.')})
     session.clear()
     return jsonify({'success': True})
 
@@ -176,9 +177,9 @@ def settings_password():
     cur = request.form.get('current_password', '')
     new_pass = request.form.get('new_password', '')
     if not check_password_hash(user.password, cur):
-        return jsonify({'success': False, 'message': 'Wrong current password'})
+        return jsonify({'success': False, 'message': translate('Wrong current password')})
     if len(new_pass) < 6:
-        return jsonify({'success': False, 'message': 'The password is too short'})
+        return jsonify({'success': False, 'message': translate('The password is too short')})
     user.password = generate_password_hash(new_pass)
     db.session.commit()
-    return jsonify({'success': True, 'message': '✓ Password changed'})
+    return jsonify({'success': True, 'message': translate('✓ Password changed')})

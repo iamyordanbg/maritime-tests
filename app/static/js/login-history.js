@@ -13,8 +13,13 @@ function lhFormatTime(iso) {
     return d.toLocaleString([], { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
+// "< 1 min", "5 min", "2 h 10 min" from the server, in the interface language
+function lhDuration(text) {
+    return String(text || '').replace(/\b(min|h)\b/g, function (unit) { return t(unit); });
+}
+
 function lhCell(label, html) {
-    return '<td data-label="' + label + '">' + html + '</td>';
+    return '<td data-label="' + t(label) + '">' + html + '</td>';
 }
 
 function renderLoginHistory(entries) {
@@ -24,8 +29,8 @@ function renderLoginHistory(entries) {
         return '<tr>'
             + lhCell('Time', lhEscape(lhFormatTime(e.at)) + mark)
             + lhCell('IP address', lhEscape(e.ip) || '—')
-            + lhCell('Device', lhEscape(e.device) || '<span class="lh-muted">—</span>')
-            + lhCell('Duration', lhEscape(e.duration))
+            + lhCell('Device', (e.device && lhEscape(t(e.device))) || '<span class="lh-muted">—</span>')
+            + lhCell('Duration', lhEscape(lhDuration(e.duration)))
             + '</tr>';
     }).join('');
     return '<table class="lh-table"><thead><tr><th>' + t('Time') + '</th><th>' + t('IP address') + '</th><th>' + t('Device') + '</th><th>' + t('Duration') + '</th></tr></thead><tbody>'

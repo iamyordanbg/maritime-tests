@@ -306,12 +306,3 @@
 @keyframes sm-slide-next { from { transform: translateX(40px); opacity: 0.3; } }
 @keyframes sm-slide-prev { from { transform: translateX(-40px); opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .sm-slide-next, .sm-slide-prev { animation: none; } }
-
-/* Computers and tablets: the pop-up opens bottom-left, beside the sidebar (34px closed; open 150px, with a mouse 170px: css/user-layout.css) */
-@media (min-width: 768px) and (min-height: 501px) {
-    .sm-panel { top: auto; bottom: 8px; left: 158px; transform: none; width: 440px; height: min(640px, calc(100dvh - 16px)); }
-    body:has(#userSidebar[data-collapsed="true"]) .sm-panel { left: 42px; }
-}
-@media (min-width: 768px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
-    body:has(#userSidebar:not([data-collapsed="true"])) .sm-panel { left: 178px; }
-}

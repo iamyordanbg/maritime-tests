@@ -4,6 +4,7 @@ app/routes/support.py
 Signals (bug/feature reports) + Support Center (tickets) — user-facing
 route-и, extraction-нати от dashboard.py (Group A audit, File Limits).
 """
+from app.services.i18n import translate
 from flask import Blueprint, request, session, jsonify
 from app.extensions import db
 from app.models.user import User
@@ -130,7 +131,7 @@ def create_ticket():
     body = request.form.get('body', '').replace('<', '&lt;').strip()[:500]
     ticket_type = request.form.get('type', 'question')
     if not subject or not body:
-        return jsonify({'success': False, 'message': 'Please fill in all fields'})
+        return jsonify({'success': False, 'message': translate('Please fill in all fields')})
     ticket = Ticket(user_id=user_id, subject=subject, type=ticket_type)
     db.session.add(ticket)
     db.session.flush()
@@ -149,7 +150,7 @@ def reply_ticket(ticket_id):
     user = User.query.get(session['user_id'])
     body = request.form.get('body', '').replace('<', '&lt;').strip()[:500]
     if not body:
-        return jsonify({'success': False, 'message': 'Empty message'})
+        return jsonify({'success': False, 'message': translate('Empty message')})
     ticket.status = 'open'
     ticket.updated_at = datetime.utcnow()
     msg = TicketMessage(ticket_id=ticket_id, sender='user', body=body)

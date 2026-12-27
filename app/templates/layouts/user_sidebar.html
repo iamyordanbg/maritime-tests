@@ -131,7 +131,7 @@
 <div id="userMenuPopup" class="hidden user-menu-popup bg-white border border-gray-200 rounded-2xl shadow-2xl overflow-hidden">
     <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
         <p class="text-[12px] font-semibold text-gray-800 truncate" id="userPopupEmail"></p>
-        <p class="text-[11px] text-gray-500 mt-0.5" id="sidebar-nick">{{ user.nick or 'Sailor' }}</p>
+        <p class="text-[11px] text-gray-500 mt-0.5" id="sidebar-nick">{{ user.nick or _('Sailor') }}</p>
     </div>
     <div class="p-1.5 space-y-0.5">
         <button data-on-click='[["openSettingsModal"],["@class","#userMenuPopup","add","hidden"]]' class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
@@ -146,11 +146,11 @@
             <div class="sm-tab-icon"><i class="fa-solid fa-desktop"></i></div>
             {{ _('Get the app') }}
         </a>
-<a href="#gift" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
-            <div class="sm-tab-icon"><i class="fa-solid fa-gift"></i></div>
-            {{ _('Get 15% off') }}
-        </a>
-        <button data-on-click='[["openSupportCenter"],["@class","#userMenuPopup","add","hidden"]]' class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
+<button type="button" data-notif-dot data-on-click='[["openNotifications"],["@class","#userMenuPopup","add","hidden"]]' class="um-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
+            <div class="sm-tab-icon"><i class="fa-solid fa-bell"></i></div>
+            {{ _('Notifications') }}
+        </button>
+        <button data-unread-dot data-on-click='[["openSupportCenter"],["@class","#userMenuPopup","add","hidden"]]' class="um-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
             <div class="sm-tab-icon"><i class="fa-solid fa-headset"></i></div>
             {{ _('Support Center') }}
         </button>

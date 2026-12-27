@@ -13,7 +13,7 @@
 <div class="bg-[#0B132B]/40 rounded-lg p-2.5 hover:bg-[#0B132B]/60 transition dash-testrow">
     <div class="dash-testrow-info">
         <p class="text-[12px] font-medium text-white truncate">{{ test.title }}</p>
-        <span class="text-[11px] text-slate-500">{{ test.question_count }} <span class="dash-q-short">q</span><span class="dash-q-long">{{ _('questions') }}</span> · <span class="text-slate-400">{{ test.level }}</span></span>
+        <span class="text-[11px] text-slate-500">{{ test.question_count }} <span class="dash-q-short">{{ _('q') }}</span><span class="dash-q-long">{{ _('questions') }}</span> · <span class="text-slate-400">{{ test.level }}</span></span>
     </div>
     <div class="dash-testrow-actions">
         {% if (library_state.is_premium and row_remaining <= 0) or card.plan_label == 'Free' %}

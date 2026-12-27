@@ -318,9 +318,9 @@ async function _fetchAndRenderUsage() {
         if (cards.length === 0) {
             el.innerHTML = `<div style="text-align:center;padding:24px 0">
                 <p style="font-size:14px;color:#6b7280;margin-bottom:12px">${t('You are on the Free plan.')}</p>
-                <a href="#" onclick="closePlansModal();openPlansModal();return false;"
+                <a href="#" data-on-click='[["closePlansModal"],["openPlansModal"],["!prevent"]]'
                    style="background:#111827;color:#fff;border-radius:8px;padding:8px 20px;font-size:14px;font-weight:600;text-decoration:none">
-                    Upgrade
+                    ${t('Upgrade')}
                 </a>
             </div>`;
             return;
@@ -335,10 +335,10 @@ async function _fetchAndRenderUsage() {
             html += `<div style="${i > 0 ? 'margin-top:20px;padding-top:20px;border-top:1px solid #f3f4f6' : ''}">`;
             html += `<div style="margin-bottom:8px">
                         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
-                            <span style="font-size:14px;font-weight:600;color:#111827">${c.plan} Plan
+                            <span style="font-size:14px;font-weight:600;color:#111827">${t('{plan} Plan').replace('{plan}', c.plan)}
                                 <span style="font-size:14px;font-weight:600;color:#9ca3af;margin-left:6px">${c.subscription_code || ''}</span>
                             </span>
-                            <span style="font-size:14px;color:#6b7280">${c.pct_remaining}% remaining</span>
+                            <span style="font-size:14px;color:#6b7280">${t('{n}% remaining').replace('{n}', c.pct_remaining)}</span>
                         </div>
                         ${testLine}
                      </div>`;
@@ -348,15 +348,15 @@ async function _fetchAndRenderUsage() {
             html += `<div style="display:flex;flex-direction:column;gap:8px">
                         <div style="display:flex;justify-content:space-between;align-items:center">
                             <span style="font-size:14px;color:#6b7280">${t('Plan activated')}</span>
-                            <span style="font-size:14px;font-weight:500;color:#111827">${c.activated_at}</span>
+                            <span style="font-size:14px;font-weight:500;color:#111827">${smDate(c.activated_at)}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
                             <span style="font-size:14px;color:#6b7280">${t('Plan expires')}</span>
-                            <span style="font-size:14px;font-weight:500;color:#111827">${c.expires_at}</span>
+                            <span style="font-size:14px;font-weight:500;color:#111827">${smDate(c.expires_at)}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
                             <span style="font-size:14px;color:#6b7280">${t('Days remaining')}</span>
-                            <span style="font-size:14px;font-weight:700;color:${pctColor}">${c.days_remaining} days</span>
+                            <span style="font-size:14px;font-weight:700;color:${pctColor}">${c.days_remaining} ${t(c.days_remaining === 1 ? 'day' : 'days')}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
                             <span style="font-size:14px;color:#6b7280">${t('Tests remaining')}</span>
@@ -369,6 +369,11 @@ async function _fetchAndRenderUsage() {
     } catch (e) {
         el.innerHTML = '<p style="font-size:14px;color:#ef4444">' + t('Could not load usage data.') + '</p>';
     }
+}
+
+// "26 Dec 2026, …" from the server with the month in the interface language
+function smDate(text) {
+    return String(text).replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, m => t(m));
 }
 
 // Статус на плана: true -> ACTIVE (зелено), false -> EXPIRED (сиво), null/undefined -> нищо.
@@ -420,7 +425,7 @@ async function loadBillingCodes() {
                     if (a.code) html += `<div style="font-size:14px;color:#9ca3af;margin-top:2px;font-family:monospace">${a.code}</div>`;
                 }
                 if (a.active_from && a.active_until) {
-                    html += `<div style="font-size:14px;color:#6b7280;margin-top:3px"><i class="fa-solid fa-clock" style="font-size:9px;margin-right:4px"></i>${smPeriodLabel(a.is_active)}: ${a.active_from} → ${a.active_until}</div>`;
+                    html += `<div style="font-size:14px;color:#6b7280;margin-top:3px"><i class="fa-solid fa-clock" style="font-size:9px;margin-right:4px"></i>${smPeriodLabel(a.is_active)}: ${smDate(a.active_from)} → ${smDate(a.active_until)}</div>`;
                 }
                 html += `</div>`;
             });
@@ -442,9 +447,9 @@ async function loadBillingCodes() {
             html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#fafafa;${p.plan === 'gold' ? 'cursor:pointer' : ''}"` +
                     (p.plan === 'gold' ? ` onclick="toggleSmGold(${p.id})"` : '') + `>`;
             html += `<div><span class="sm-pay-plan">${p.plan === 'gold' ? '🥇 ' : ''}${p.plan}</span>${smStatusBadge(p.is_active)}${goldBadge}` +
-                    `<div class="sm-pay-meta">${p.amount} € · ${p.paid_at}${p.promo_email_sent ? ' · ' + t('✓ codes emailed') : ''}</div>` +
+                    `<div class="sm-pay-meta">${p.amount} € · ${smDate(p.paid_at)}${p.promo_email_sent ? ' · ' + t('✓ codes emailed') : ''}</div>` +
                     (p.loaded_test ? `<div class="sm-pay-test"><i class="fa-solid fa-file-lines sm-pay-ico"></i>${p.loaded_test}</div>` : '') +
-                    (p.active_from && p.active_until ? `<div class="sm-pay-period"><i class="fa-solid fa-clock sm-pay-ico"></i>${smPeriodLabel(p.is_active)}: ${p.active_from} → ${p.active_until}</div>` : '') +
+                    (p.active_from && p.active_until ? `<div class="sm-pay-period"><i class="fa-solid fa-clock sm-pay-ico"></i>${smPeriodLabel(p.is_active)}: ${smDate(p.active_from)} → ${smDate(p.active_until)}</div>` : '') +
                     (p.subscription_code ? `<div class="sm-pay-subcode">${p.subscription_code}</div>` : '') +
                     `</div>`;
             if (p.plan === 'gold') html += `<i class="fa-solid fa-chevron-down" id="sm-chev-${p.id}" style="color:#9ca3af;font-size:14px"></i>`;
@@ -462,9 +467,9 @@ async function loadBillingCodes() {
                     else { badge = 'background:#fffbeb;color:#d97706'; label = t('AVAILABLE'); }
                     const sub = c.is_used ? `${t('Activated by')} ${c.used_by}` : (c.shared_to ? `${t('Sent to')} ${c.shared_to}` : t('Not shared yet'));
                     const activePeriod = (c.is_used && c.active_from && c.active_until)
-                        ? `<div class="sm-code-period"><i class="fa-solid fa-clock sm-pay-ico"></i>${c.active_from} → ${c.active_until}</div>`
+                        ? `<div class="sm-code-period"><i class="fa-solid fa-clock sm-pay-ico"></i>${smDate(c.active_from)} → ${smDate(c.active_until)}</div>`
                         : (!c.is_used && c.activate_by)
-                        ? `<div class="sm-code-hint" title="${c.is_expired ? t('The activation period has ended, this code can no longer be used.') : t('Activate this code by this date, otherwise it expires unused.')}"><i class="fa-solid fa-hourglass-half sm-pay-ico"></i>${c.is_expired ? 'Expired on' : 'Activate by'} ${c.activate_by}</div>`
+                        ? `<div class="sm-code-hint" title="${c.is_expired ? t('The activation period has ended, this code can no longer be used.') : t('Activate this code by this date, otherwise it expires unused.')}"><i class="fa-solid fa-hourglass-half sm-pay-ico"></i>${c.is_expired ? t('Expired on') : t('Activate by')} ${smDate(c.activate_by)}</div>`
                         : '';
                     html += `<div class="sm-code-row${i < p.codes.length-1 ? ' sm-code-row--sep' : ''}">`;
                     html += `<div><span class="sm-code-id">${c.code}</span>` +
