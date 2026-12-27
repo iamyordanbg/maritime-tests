@@ -48,7 +48,6 @@ def settings():
 def settings_profile():
     try:
         user = User.query.get(session['user_id'])
-        user.nick = request.form.get('nick', '').strip()
         user.firstname = request.form.get('firstname', '').strip()
         user.lastname = request.form.get('lastname', '').strip()
         db.session.commit()

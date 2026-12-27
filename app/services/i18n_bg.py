@@ -129,7 +129,6 @@ BG = {
     'Higher plan needed': 'Нужен е по-висок план',
     'History': 'История',
     'Home': 'Начало',
-    'How should we address you?': 'Как да се обръщаме към теб?',
     'How should we show your review?': 'Как да покажем отзива ти?',
     'ID': 'ID',
     'Image (optional)': 'Снимка (по желание)',

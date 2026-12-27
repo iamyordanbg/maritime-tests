@@ -54,3 +54,17 @@ def test_soft_colour_for_the_main_buttons_of_the_account_pop_ups():
     assert '.sup-main-btn, .sm-action, .sup-reply-send { background: #e8effb; color: #1e3a6e;' in shared
     assert '.sm-tab-btn.active::before { background: #e4e7ec; }' in CSS
     assert 'background: #111827' not in CSS
+
+
+def test_no_form_of_address_and_saving_keeps_the_stored_one(app, db, basic_user):
+    assert 'sm-nickInput' not in HTML and 'sidebar-nick' not in HTML
+    from app.models.user import User
+    with app.app_context():
+        db.session.get(User, basic_user.id).nick = 'Capt'
+        db.session.commit()
+    c = app.test_client()
+    with c.session_transaction() as s:
+        s['user_id'] = basic_user.id
+    c.post('/settings/profile', data={'firstname': 'Ivan', 'lastname': ''})
+    with app.app_context():
+        assert db.session.get(User, basic_user.id).nick == 'Capt'

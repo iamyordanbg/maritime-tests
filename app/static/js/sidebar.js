@@ -501,11 +501,9 @@ function toggleSmGold(id) {
 }
 
 async function smSaveProfile() {
-    const nick = document.getElementById('sm-nickInput').value;
     const firstname = document.getElementById('sm-firstnameInput') ? document.getElementById('sm-firstnameInput').value : '';
     const lastname = document.getElementById('sm-lastnameInput') ? document.getElementById('sm-lastnameInput').value : '';
     const fd = new FormData();
-    fd.append('nick', nick);
     fd.append('firstname', firstname);
     fd.append('lastname', lastname);
     const msg = document.getElementById('sm-profileMsg');
@@ -516,8 +514,6 @@ async function smSaveProfile() {
     msg.scrollIntoView({ block: 'nearest' });   // the button can be far from the message (phones: fixed bottom bar)
     setTimeout(()=>msg.style.display='none', 3000);
     // Обновяваме UI
-    const sidebarNick = document.getElementById('sidebar-nick');
-    if (sidebarNick) sidebarNick.textContent = nick || t('Sailor');
     const sidebarName = document.getElementById('sidebar-fullname');
     if (sidebarName) sidebarName.innerHTML = (firstname||'') + (firstname&&lastname?'<br>':'') + (lastname||'') || USER_FULL_NAME;
 }
