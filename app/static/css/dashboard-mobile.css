@@ -220,8 +220,9 @@
     .dash-action-btn, .dash-grey-btn { min-height: 40px; }
 }
 
-/* No test chosen on a phone (upright or sideways): the stats and, in the middle of the free space, the green book with "To the Library" */
+/* No test chosen on a phone (upright or sideways): no stats; only the green book with "To the Library", in the middle of the free space */
 @media (max-width: 767px), (max-height: 500px) {
+    .dash-no-test > .dash-stats,
     .dash-no-test > .dash-results-label,
     .dash-no-test > .dash-history-card,
     .dash-no-test .dash-tests-head,
