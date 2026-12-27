@@ -1,12 +1,25 @@
-{# Notifications modal (replies to the user's comments on news posts). Opened from the phone account card.
-   Styles: css/notifications.css, logic: js/notifications.js #}
-<div id="notifModal" class="nf-overlay">
-    <div class="nf-panel" role="dialog" aria-label="{{ _('Notifications') }}">
-        <div class="nf-header">
-            <button type="button" class="nf-home-btn" data-on-click='[["closeNotifications"]]' aria-label="{{ _('Back to home') }}"><i class="fa-solid fa-house"></i> {{ _('Home') }}</button>
-            <span class="nf-title">{{ _('Notifications') }}</span>
-            <button type="button" class="nf-readall" data-on-click='[["markAllNotificationsRead"]]'>{{ _('Mark all read') }}</button>
+{# Notifications pop-up: messages from the administrator and replies to the user's comments. Same shell as the
+   Support Center (.sup-* in css/modals-secondary.css); own styles: css/notifications.css, logic: js/notifications.js #}
+<div id="notifModal" class="sup-overlay">
+    <div class="sup-panel" role="dialog" aria-modal="true" aria-labelledby="notifTitle">
+        <div class="sup-header">
+            <div class="sup-header-left">
+                <button type="button" id="nfBackBtn" class="sup-back-btn" data-on-click='[["showNotifList"]]' aria-label="{{ _('Back') }}"><i class="fa-solid fa-arrow-left"></i></button>
+                <h2 id="notifTitle" class="sup-title">{{ _('Notifications') }}</h2>
+            </div>
+            <button type="button" class="sup-close-btn" data-on-click='[["closeNotifications"]]' aria-label="{{ _('Close') }}">✕</button>
         </div>
-        <div class="nf-list" id="notifList"></div>
+        <div class="sup-content">
+            <div class="sup-list-view nf-list-view" id="notifListView"><div class="sup-list" id="notifList"></div></div>
+            <article class="nf-message" id="notifMessage">
+                <h3 class="nf-message-title" id="notifMessageTitle"></h3>
+                <p class="nf-message-date" id="notifMessageDate"></p>
+                <p class="nf-message-body" id="notifMessageBody"></p>
+            </article>
+        </div>
+        <div class="sup-footer" id="nfFooter">
+            <button type="button" id="nfReadAllBtn" class="sup-main-btn" data-on-click='[["markAllNotificationsRead"]]'>{{ _('Mark all read') }}</button>
+            <button type="button" id="nfHomeBtn" class="sup-main-btn" data-home="{{ url_for('dashboard.user_dashboard') }}" data-on-click='[["notifGoHome"]]'>{{ _('Home') }}</button>
+        </div>
     </div>
 </div>

@@ -7,6 +7,7 @@ from .signal import Signal
 from .ticket import Ticket, TicketMessage
 from .post import Post, PostComment, PostLike, PostCommentLike, PostShare, PostView
 from .notification import Notification
+from .announcement import Announcement, AnnouncementRead
 from .gold_grant import GoldGrant
 from .promo_grant import PromoGrant
 from .plan_grant import PlanGrant
@@ -22,4 +23,4 @@ from .desktop_device import DesktopDevice, DesktopPairing, DesktopResult
 
 __all__ = ['DesktopDevice', 'DesktopPairing', 'DesktopResult', 'User', 'Test', 'TestImage', 'DemoVisit', 'TestResult',
            'PromoCode', 'MonthlySnapshot', 'Signal', 'Ticket', 'TicketMessage',
-           'Post', 'PostComment', 'PostLike', 'PostCommentLike', 'PostShare', 'PostView', 'Notification', 'GoldGrant', 'PromoGrant', 'PlanGrant', 'Ad', 'FreeSession', 'Review', 'ReviewPrompt', 'AllMistakesPass', 'AllMistakesExclusion', 'LoginEvent']
+           'Post', 'PostComment', 'PostLike', 'PostCommentLike', 'PostShare', 'PostView', 'Notification', 'Announcement', 'AnnouncementRead', 'GoldGrant', 'PromoGrant', 'PlanGrant', 'Ad', 'FreeSession', 'Review', 'ReviewPrompt', 'AllMistakesPass', 'AllMistakesExclusion', 'LoginEvent']

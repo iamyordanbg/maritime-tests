@@ -7,7 +7,7 @@ from app.extensions import db
 from app.models import User
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = ['/admin', '/admin/users', '/admin/tests', '/admin/demo', '/admin/promos', '/admin/reviews', '/admin/signals', '/admin/ads']
+PAGES = ['/admin', '/admin/users', '/admin/tests', '/admin/demo', '/admin/promos', '/admin/reviews', '/admin/signals', '/admin/ads', '/admin/announcements']
 
 
 @pytest.fixture

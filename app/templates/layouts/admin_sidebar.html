@@ -69,6 +69,12 @@
                 <i class="fa-solid fa-rectangle-ad"></i>
                 <span class="sidebar-label">Ads</span>
             </a>
+            <a href="{{ url_for('admin_announcements.page') }}"
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'announcements' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
+               title="Notifications">
+                <i class="fa-solid fa-bell"></i>
+                <span class="sidebar-label">Notifications</span>
+            </a>
             <a href="#" id="admin-support-link"
                class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'support' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="Support">

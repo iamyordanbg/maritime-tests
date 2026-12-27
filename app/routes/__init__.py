@@ -14,6 +14,7 @@ from .admin_reviews_mgmt import admin_reviews_mgmt
 from .reviews import reviews
 from .feed import feed
 from .notifications import notifications
+from .admin_announcements import admin_announcements
 from .billing import billing
 from .activate import activate_bp
 from .seo import seo_bp
@@ -38,6 +39,7 @@ def register_blueprints(app):
     app.register_blueprint(reviews)
     app.register_blueprint(feed)
     app.register_blueprint(notifications)
+    app.register_blueprint(admin_announcements)
     app.register_blueprint(billing)
     app.register_blueprint(activate_bp)
     app.register_blueprint(seo_bp)
