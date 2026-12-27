@@ -51,3 +51,26 @@ document.addEventListener('click', e => {
     if ([...e.target.querySelectorAll('input, textarea')].some(f => f.offsetParent && f.value.trim())) return;
     window[close]();
 });
+
+// Computers: the mouse wheel over the account windows never moves the page behind them. A list inside a window
+// still scrolls; at its end, or over a part that has nothing to scroll, the wheel does nothing.
+const ACCOUNT_WINDOWS = '#userMenuPopup, #settingsModal .sm-panel, #supportModal .sup-panel, #notifModal .sup-panel, #plansModal, .dl-pop';
+
+function canScroll(el, dx, dy) {
+    const vertical = Math.abs(dy) >= Math.abs(dx);
+    const overflow = getComputedStyle(el)[vertical ? 'overflowY' : 'overflowX'];
+    if (overflow !== 'auto' && overflow !== 'scroll') return false;
+    const pos = vertical ? el.scrollTop : el.scrollLeft;
+    const max = vertical ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+    return (vertical ? dy : dx) < 0 ? pos > 0 : pos < max - 1;
+}
+
+document.addEventListener('wheel', e => {
+    if (e.ctrlKey || !isAccountWindow()) return;               // Ctrl + wheel is the browser zoom
+    const win = e.target.closest(ACCOUNT_WINDOWS);
+    if (!win) return;
+    for (let el = e.target; el; el = el === win ? null : el.parentElement) {
+        if (canScroll(el, e.deltaX, e.deltaY)) return;
+    }
+    e.preventDefault();
+}, { passive: false });

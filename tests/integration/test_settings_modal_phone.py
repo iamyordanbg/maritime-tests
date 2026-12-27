@@ -72,3 +72,11 @@ def test_no_form_of_address_and_saving_keeps_the_stored_one(app, db, basic_user)
     c.post('/settings/profile', data={'firstname': 'Ivan', 'lastname': ''})
     with app.app_context():
         assert db.session.get(User, basic_user.id).nick == 'Capt'
+
+
+def test_wheel_over_the_account_windows_does_not_move_the_page():
+    js = (ROOT / 'app/static/js/account-window.js').read_text(encoding='utf-8')
+    assert "document.addEventListener('wheel'" in js and '{ passive: false }' in js
+    assert 'e.ctrlKey || !isAccountWindow()' in js                       # zoom and phones are left alone
+    for window in ('#userMenuPopup', '#settingsModal .sm-panel', '#supportModal .sup-panel', '#notifModal .sup-panel', '#plansModal', '.dl-pop'):
+        assert window in js
