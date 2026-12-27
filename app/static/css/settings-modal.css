@@ -256,7 +256,7 @@
    ========================================================================== */
 @media (max-width: 767px), (max-height: 500px) {
     .sm-panel { width: calc(100vw - 24px); max-width: 560px; height: min(640px, calc(100vh - 32px)); height: min(640px, calc(100dvh - 32px)); max-height: none; }
-    /* icon tabs in one row along the top (the close button at its end), the page under it, "Log out" as a bar at the bottom */
+    /* icon tabs in one row along the top (the close button at its end), the page under it, its main button as a bar at the bottom */
     .sm-panel { flex-direction: column; }
     .sm-leftnav { display: contents; }                                  /* its header / tabs / footer become rows of the panel */
     .sm-leftnav-header { display: none; }
@@ -264,7 +264,7 @@
         order: 0; flex: 0 0 auto; display: flex; align-items: stretch; padding: 0 52px 0 4px; overflow: visible;
         border-bottom: 1px solid #eef0f3; background: #fff;
     }
-    .sm-leftnav-footer { order: 2; padding: 0; border-top: 1px solid #eef0f3; }
+    .sm-leftnav-footer { display: none; }                               /* "Log out" is in the phone menu */
     .sm-rightcol { order: 1; position: static; min-height: 0; }                        /* the close button is placed against the panel */
     .sm-tab-btn {
         flex: 1 1 0; min-width: 0; justify-content: center; height: 52px; min-height: 52px; margin: 0; padding: 0; gap: 0;
@@ -275,9 +275,6 @@
     .sm-tab-icon i { font-size: 18px; }
     .sm-tab-btn:not(.active) .sm-tab-icon i { color: #848c9a; }
     .sm-tab-btn.active .sm-tab-icon i { color: #111827; }
-    .sm-logout-link { justify-content: center; gap: 10px; min-height: 52px; padding: 0; border-radius: 0; font-size: 16px; font-weight: 600; }
-    .sm-logout-link .sm-tab-icon { width: 22px; height: 22px; }
-    .sm-logout-link .sm-tab-icon i { font-size: 16px; color: #374151; }
     .sm-rightcol { min-width: 0; }
     .sm-scrollarea { -webkit-overflow-scrolling: touch; }
     .sm-close-btn { top: 4px; right: 4px; width: 44px; height: 44px; font-size: 22px; z-index: 2; }
@@ -331,7 +328,7 @@
 /* Phones (upright and sideways), General page: photo with the e-mail beside it, the fields, the language picker (icon + initials,
    no word) and "Save changes". The other language opens beside the current one, so nothing below moves.
    Appearance / Tips are off for now (no alternative theme yet). */
-.sm-avatar-mail { display: none; }
+.sm-avatar-mail, .sm-actionbar, .sm-action { display: none; }
 @media (max-width: 767px), (max-height: 500px) {
     #stab-content-general { display: flex; flex-direction: column; padding-top: 6px; }
     #stab-content-general.hidden { display: none; }
@@ -348,9 +345,15 @@
     #stab-content-general .lang-pick--row { flex-direction: row; align-items: center; margin: 0; }
     #stab-content-general .lang-pick--row .lang-btn { justify-content: flex-start; }
     #stab-content-general .lang-pick--row .lang-opt { justify-content: center; }
-    #sm-profileMsg, #stab-content-general .sm-footer-bar { order: 2; }
-    #stab-content-general .sm-footer-bar { border-top: 0; padding-top: 6px; }
-    #stab-content-general .sm-footer-bar .sm-btn-secondary { width: 100%; min-height: 44px; background: #111827; border-color: #111827; color: #fff; }
+    #sm-profileMsg { order: 2; }
+    #stab-content-general .sm-footer-bar, .sm-account-inner .sm-footer-bar { display: none; }
+
+    /* "Save changes" / "Change password": outside the scrolling area, so nothing pushes them */
+    .sm-panel:has(#stab-content-general:not(.hidden)) .sm-actionbar,
+    .sm-panel:has(#stab-content-account:not(.hidden)) .sm-actionbar { display: block; order: 2; flex: 0 0 auto; padding: 8px 14px; border-top: 1px solid #eef0f3; }
+    .sm-panel:has(#stab-content-general:not(.hidden)) .sm-action--general,
+    .sm-panel:has(#stab-content-account:not(.hidden)) .sm-action--account { display: block; }
+    .sm-action { width: 100%; min-height: 44px; border: 0; border-radius: 7px; background: #111827; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
 
     .sm-account-tab { padding: 0; }                                     /* its inner block already has the page padding */
     .sm-delete-bar { position: static; padding: 14px; }

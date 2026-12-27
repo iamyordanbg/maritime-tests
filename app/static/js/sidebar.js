@@ -575,6 +575,7 @@ async function smSaveProfile() {
     msg.textContent = d.message;
     msg.style.color = d.success ? '#059669' : '#dc2626';
     msg.style.display = 'block';
+    msg.scrollIntoView({ block: 'nearest' });   // the button can be far from the message (phones: fixed bottom bar)
     setTimeout(()=>msg.style.display='none', 3000);
     // Обновяваме UI
     const sidebarNick = document.getElementById('sidebar-nick');
@@ -647,8 +648,8 @@ async function smChangePassword() {
     const np  = document.getElementById('sm-newPass').value;
     const cp  = document.getElementById('sm-confPass').value;
     const msg = document.getElementById('sm-passMsg');
-    if (np !== cp) { msg.textContent=t('Passwords do not match'); msg.style.color='#dc2626'; msg.style.display='block'; return; }
-    if (np.length < 6) { msg.textContent=t('Password too short'); msg.style.color='#dc2626'; msg.style.display='block'; return; }
+    if (np !== cp) { msg.textContent=t('Passwords do not match'); msg.style.color='#dc2626'; msg.style.display='block'; msg.scrollIntoView({ block: 'nearest' }); return; }
+    if (np.length < 6) { msg.textContent=t('Password too short'); msg.style.color='#dc2626'; msg.style.display='block'; msg.scrollIntoView({ block: 'nearest' }); return; }
     const fd = new FormData();
     fd.append('current_password', cur);
     fd.append('new_password', np);
@@ -656,6 +657,7 @@ async function smChangePassword() {
     msg.textContent = d.message;
     msg.style.color = d.success ? '#059669' : '#dc2626';
     msg.style.display = 'block';
+    msg.scrollIntoView({ block: 'nearest' });   // the button can be far from the message (phones: fixed bottom bar)
     if (d.success) {
         ['sm-curPass','sm-newPass','sm-confPass'].forEach(id => {
             const el = document.getElementById(id);

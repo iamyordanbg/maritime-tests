@@ -454,6 +454,12 @@
         </div><!-- end rightScrollArea -->
 
         </div><!-- end right column -->
+
+        {# phones only: the page's main button, fixed at the bottom of the pop-up (css shows the one of the open page) #}
+        <div class="sm-actionbar">
+            <button type="button" class="sm-action sm-action--general" data-on-click='[["smSaveProfile"]]'>{{ _('Save changes') }}</button>
+            <button type="button" class="sm-action sm-action--account" data-on-click='[["smChangePassword"]]'>{{ _('Change password') }}</button>
+        </div>
     </div>
 </div>
 <!-- DELETE ACCOUNT CONFIRM -->

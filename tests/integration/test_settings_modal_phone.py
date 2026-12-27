@@ -8,12 +8,11 @@ HTML = (ROOT / 'app/templates/layouts/user_sidebar.html').read_text(encoding='ut
 
 def test_email_is_beside_the_photo():
     assert '<span class="sm-avatar-mail">{{ user.email }}</span>' in HTML
-    assert '.sm-avatar-mail { display: none; }' in CSS  # desktop keeps its own e-mail row
+    assert '.sm-avatar-mail, .sm-actionbar, .sm-action { display: none; }' in CSS  # desktop keeps its own e-mail row and buttons
 
 
 def test_language_order_and_open_direction_on_phones():
     assert '#stab-content-general .sm-lang-row { order: 1;' in CSS
-    assert '#stab-content-general .sm-footer-bar { order: 2; }' in CSS
     assert '#stab-content-general .lang-pick--row { flex-direction: row;' in CSS
 
 
@@ -25,3 +24,10 @@ def test_delete_account_ends_the_account_page():
     start = HTML.index('id="stab-content-account"')
     assert start < HTML.index('class="sm-delete-bar"') < HTML.index('id="stab-content-privacy"')
     assert 'accountFooter' not in HTML
+
+
+def test_main_buttons_are_a_bottom_bar_instead_of_log_out():
+    assert HTML.index('id="rightScrollArea"') < HTML.index('class="sm-actionbar"')
+    assert '.sm-leftnav-footer { display: none; }' in CSS
+    assert 'sm-action--general" data-on-click=\'[["smSaveProfile"]]\'' in HTML
+    assert 'sm-action--account" data-on-click=\'[["smChangePassword"]]\'' in HTML
