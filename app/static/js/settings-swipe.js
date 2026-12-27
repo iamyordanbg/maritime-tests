@@ -1,9 +1,8 @@
-// Settings pop-up on phones: swipe left / right to go to the next / previous page (the tabs along the top).
+// Settings pop-up on touch screens: swipe left / right to go to the next / previous page (the tabs along the top).
 // showSTab() and S_TABS come from sidebar.js; the slide-in animation is in css/settings-modal.css.
 (function () {
     const area = document.querySelector('#settingsModal .sm-rightcol');
     if (!area) return;
-    const phone = window.matchMedia('(max-width: 767px), (max-height: 500px)');
     const MIN_X = 60;          // px: shorter movements are taps or scrolling
     let start = null;
 
@@ -11,7 +10,7 @@
         const field = e.target.closest('input, textarea');
         start = null;
         // one finger only; in the field being typed in, dragging moves the cursor
-        if (!phone.matches || e.touches.length !== 1 || (field && field === document.activeElement)) return;
+        if (e.touches.length !== 1 || (field && field === document.activeElement)) return;
         start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     }, { passive: true });
     area.addEventListener('touchmove', e => { if (e.touches.length !== 1) start = null; }, { passive: true });

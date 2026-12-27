@@ -171,26 +171,8 @@ function openSettingsModal() {
         inp.placeholder = '••••••••';
         inp.autocomplete = 'off';
         inp.setAttribute('data-visible', 'false');
-        inp.style.webkitTextSecurity = 'disc'; // CSS маскиране
-        inp.style.width = '100%';
-        inp.style.border = '1.5px solid #e5e7eb';
-        inp.style.borderRadius = '7px';
-        inp.style.padding = '6px 36px 6px 10px';
-        inp.style.fontSize = '13px';
-        inp.style.color = '#111827';
-        inp.style.outline = 'none';
-        inp.style.boxSizing = 'border-box';
-        inp.style.background = '#fafafa';
-        inp.style.transition = 'all 0.2s';
-        inp.addEventListener('focus', function() {
-            this.style.borderColor = '#6366f1';
-            this.style.background = '#fff';
-        });
-        inp.addEventListener('blur', function() {
-            this.style.borderColor = '#e5e7eb';
-            this.style.background = '#fafafa';
-            checkCurPass(this);
-        });
+        inp.className = 'sm-pass-input';   // look and masking: css/settings-modal.css
+        inp.addEventListener('blur', function() { checkCurPass(this); });
         container.appendChild(inp);
     }
 
@@ -327,7 +309,7 @@ function _startUsageUtcClock() {
 async function _fetchAndRenderUsage() {
     const el = document.getElementById('sm-usage-cards');
     if (!el) return;
-    el.innerHTML = '<p style="font-size:12px;color:#9ca3af">' + t('Loading…') + '</p>';
+    el.innerHTML = '<p style="font-size:14px;color:#9ca3af">' + t('Loading…') + '</p>';
     try {
         const r = await fetch('/api/my-usage');
         const data = await r.json();
@@ -348,15 +330,15 @@ async function _fetchAndRenderUsage() {
         cards.forEach((c, i) => {
             const pctColor = c.pct_remaining > 50 ? '#10b981' : (c.pct_remaining > 20 ? '#f59e0b' : '#ef4444');
             const testLine = c.test_names.length
-                ? `<div style="font-size:12px;color:#374151;margin-top:2px"><i class="fa-solid fa-file-lines" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>${c.test_names.join(', ')}</div>`
+                ? `<div style="font-size:14px;color:#374151;margin-top:2px"><i class="fa-solid fa-file-lines" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>${c.test_names.join(', ')}</div>`
                 : '';
             html += `<div style="${i > 0 ? 'margin-top:20px;padding-top:20px;border-top:1px solid #f3f4f6' : ''}">`;
             html += `<div style="margin-bottom:8px">
                         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
-                            <span style="font-size:13px;font-weight:600;color:#111827">${c.plan} Plan
-                                <span style="font-size:11px;font-weight:600;color:#9ca3af;margin-left:6px">${c.subscription_code || ''}</span>
+                            <span style="font-size:14px;font-weight:600;color:#111827">${c.plan} Plan
+                                <span style="font-size:14px;font-weight:600;color:#9ca3af;margin-left:6px">${c.subscription_code || ''}</span>
                             </span>
-                            <span style="font-size:12px;color:#6b7280">${c.pct_remaining}% remaining</span>
+                            <span style="font-size:14px;color:#6b7280">${c.pct_remaining}% remaining</span>
                         </div>
                         ${testLine}
                      </div>`;
@@ -365,27 +347,27 @@ async function _fetchAndRenderUsage() {
                      </div>`;
             html += `<div style="display:flex;flex-direction:column;gap:8px">
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:13px;color:#6b7280">${t('Plan activated')}</span>
-                            <span style="font-size:13px;font-weight:500;color:#111827">${c.activated_at}</span>
+                            <span style="font-size:14px;color:#6b7280">${t('Plan activated')}</span>
+                            <span style="font-size:14px;font-weight:500;color:#111827">${c.activated_at}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:13px;color:#6b7280">${t('Plan expires')}</span>
-                            <span style="font-size:13px;font-weight:500;color:#111827">${c.expires_at}</span>
+                            <span style="font-size:14px;color:#6b7280">${t('Plan expires')}</span>
+                            <span style="font-size:14px;font-weight:500;color:#111827">${c.expires_at}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:13px;color:#6b7280">${t('Days remaining')}</span>
-                            <span style="font-size:13px;font-weight:700;color:${pctColor}">${c.days_remaining} days</span>
+                            <span style="font-size:14px;color:#6b7280">${t('Days remaining')}</span>
+                            <span style="font-size:14px;font-weight:700;color:${pctColor}">${c.days_remaining} days</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:13px;color:#6b7280">${t('Tests remaining')}</span>
-                            <span style="font-size:13px;font-weight:700;color:${pctColor}">${c.tests_remaining}/${c.quota}</span>
+                            <span style="font-size:14px;color:#6b7280">${t('Tests remaining')}</span>
+                            <span style="font-size:14px;font-weight:700;color:${pctColor}">${c.tests_remaining}/${c.quota}</span>
                         </div>
                      </div>`;
             html += `</div>`;
         });
         el.innerHTML = html;
     } catch (e) {
-        el.innerHTML = '<p style="font-size:12px;color:#ef4444">' + t('Could not load usage data.') + '</p>';
+        el.innerHTML = '<p style="font-size:14px;color:#ef4444">' + t('Could not load usage data.') + '</p>';
     }
 }
 
@@ -408,7 +390,7 @@ async function loadBillingCodes() {
     if (_billingLoaded) return;
     _billingLoaded = true;
 
-    el.innerHTML = '<p style="font-size:12px;color:#9ca3af">' + t('Loading purchases…') + '</p>';
+    el.innerHTML = '<p style="font-size:14px;color:#9ca3af">' + t('Loading purchases…') + '</p>';
     try {
         const r = await fetch('/api/my-billing');
         const data = await r.json();
@@ -424,21 +406,21 @@ async function loadBillingCodes() {
 
         if (activatedCodes.length > 0) {
             html += '<div style="margin-bottom:18px">' +
-                    '<p style="font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">' + t('Activated codes (paid by someone else)') + '</p>';
+                    '<p style="font-size:14px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">' + t('Activated codes (paid by someone else)') + '</p>';
             activatedCodes.forEach(a => {
                 const isCustom = a.plan === 'Custom';
                 html += `<div class="${smBillCardClass(a.is_active, 'sm-bill-card--pad')}">`;
-                html += `<div style="font-size:13px;font-weight:700;color:#111827;text-transform:capitalize">${isCustom ? '📋 ' : '🥇 '}${a.plan}${smStatusBadge(a.is_active)}</div>`;
+                html += `<div style="font-size:14px;font-weight:700;color:#111827;text-transform:capitalize">${isCustom ? '📋 ' : '🥇 '}${a.plan}${smStatusBadge(a.is_active)}</div>`;
                 if (!isCustom) {
-                    html += `<div style="font-size:11px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-envelope" style="font-size:9px;margin-right:4px"></i>${t('Sent from:')} ${a.paid_by_email}</div>`;
+                    html += `<div style="font-size:14px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-envelope" style="font-size:9px;margin-right:4px"></i>${t('Sent from:')} ${a.paid_by_email}</div>`;
                 } else {
-                    html += `<div style="font-size:11px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-user-shield" style="font-size:9px;margin-right:4px"></i>${t('Issued by:')} ${a.paid_by_email}</div>`;
-                    if (a.quota) html += `<div style="font-size:11px;color:#374151;margin-top:2px"><i class="fa-solid fa-list-check" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>${t('Quota:')} ${a.quota} ${t('tests')}</div>`;
-                    if (a.days_remaining !== null && a.days_remaining !== undefined) html += `<div style="font-size:11px;color:#374151;margin-top:2px"><i class="fa-solid fa-calendar-days" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>${t('Days remaining:')} ${a.days_remaining}</div>`;
-                    if (a.code) html += `<div style="font-size:11px;color:#9ca3af;margin-top:2px;font-family:monospace">${a.code}</div>`;
+                    html += `<div style="font-size:14px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-user-shield" style="font-size:9px;margin-right:4px"></i>${t('Issued by:')} ${a.paid_by_email}</div>`;
+                    if (a.quota) html += `<div style="font-size:14px;color:#374151;margin-top:2px"><i class="fa-solid fa-list-check" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>${t('Quota:')} ${a.quota} ${t('tests')}</div>`;
+                    if (a.days_remaining !== null && a.days_remaining !== undefined) html += `<div style="font-size:14px;color:#374151;margin-top:2px"><i class="fa-solid fa-calendar-days" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>${t('Days remaining:')} ${a.days_remaining}</div>`;
+                    if (a.code) html += `<div style="font-size:14px;color:#9ca3af;margin-top:2px;font-family:monospace">${a.code}</div>`;
                 }
                 if (a.active_from && a.active_until) {
-                    html += `<div style="font-size:10px;color:#6b7280;margin-top:3px"><i class="fa-solid fa-clock" style="font-size:9px;margin-right:4px"></i>${smPeriodLabel(a.is_active)}: ${a.active_from} → ${a.active_until}</div>`;
+                    html += `<div style="font-size:14px;color:#6b7280;margin-top:3px"><i class="fa-solid fa-clock" style="font-size:9px;margin-right:4px"></i>${smPeriodLabel(a.is_active)}: ${a.active_from} → ${a.active_until}</div>`;
                 }
                 html += `</div>`;
             });
@@ -451,7 +433,7 @@ async function loadBillingCodes() {
         }
 
         html += '<div style="border-top:1px solid #f3f4f6;margin:18px 0;padding-top:18px">' +
-                    '<p style="font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">' + t('Purchase history') + '</p>';
+                    '<p style="font-size:14px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">' + t('Purchase history') + '</p>';
 
         payments.forEach(p => {
             const goldBadge = p.plan === 'gold'
@@ -465,7 +447,7 @@ async function loadBillingCodes() {
                     (p.active_from && p.active_until ? `<div class="sm-pay-period"><i class="fa-solid fa-clock sm-pay-ico"></i>${smPeriodLabel(p.is_active)}: ${p.active_from} → ${p.active_until}</div>` : '') +
                     (p.subscription_code ? `<div class="sm-pay-subcode">${p.subscription_code}</div>` : '') +
                     `</div>`;
-            if (p.plan === 'gold') html += `<i class="fa-solid fa-chevron-down" id="sm-chev-${p.id}" style="color:#9ca3af;font-size:11px"></i>`;
+            if (p.plan === 'gold') html += `<i class="fa-solid fa-chevron-down" id="sm-chev-${p.id}" style="color:#9ca3af;font-size:14px"></i>`;
             html += `</div>`;
 
             if (p.plan === 'gold') {
@@ -500,7 +482,7 @@ async function loadBillingCodes() {
         html += '</div>';
         el.innerHTML = html;
     } catch (e) {
-        el.innerHTML = '<p style="font-size:12px;color:#ef4444">' + t('Could not load purchase history.') + '</p>';
+        el.innerHTML = '<p style="font-size:14px;color:#ef4444">' + t('Could not load purchase history.') + '</p>';
     }
 }
 

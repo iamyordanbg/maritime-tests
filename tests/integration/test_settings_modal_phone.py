@@ -1,4 +1,5 @@
-"""Settings pop-up on phones: e-mail beside the photo, language under the nickname and above "Save", nothing pushed on open."""
+"""Settings pop-up (one layout on every screen): e-mail beside the photo, language under the nickname and above "Save", nothing pushed on open."""
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -8,7 +9,7 @@ HTML = (ROOT / 'app/templates/layouts/user_sidebar.html').read_text(encoding='ut
 
 def test_email_is_beside_the_photo():
     assert '<span class="sm-avatar-mail">{{ user.email }}</span>' in HTML
-    assert '.sm-avatar-mail, .sm-actionbar, .sm-action { display: none; }' in CSS  # desktop keeps its own e-mail row and buttons
+    assert '.sm-avatar-mail, .sm-actionbar, .sm-action { display: none; }' in CSS
 
 
 def test_language_order_and_open_direction_on_phones():
@@ -28,7 +29,7 @@ def test_delete_account_ends_the_account_page():
 
 def test_main_buttons_are_a_bottom_bar_instead_of_log_out():
     assert HTML.index('id="rightScrollArea"') < HTML.index('class="sm-actionbar"')
-    assert '.sm-leftnav-footer { display: none; }' in CSS
+    assert 'sm-leftnav-footer' not in HTML and 'sm-logout-link' not in HTML
     assert 'sm-action--general" data-on-click=\'[["smSaveProfile"]]\'' in HTML
     assert 'sm-action--account" data-on-click=\'[["smChangePassword"]]\'' in HTML
 
@@ -37,3 +38,9 @@ def test_swipe_between_pages():
     js = (ROOT / 'app/static/js/settings-swipe.js').read_text(encoding='utf-8')
     assert 'showSTab(next)' in js
     assert "js/settings-swipe.js" in HTML
+
+
+def test_one_layout_everywhere_bottom_left_on_computers():
+    assert '@media (max-width: 767px), (max-height: 500px)' not in CSS
+    assert '.sm-panel { top: auto; bottom: 8px; left: 158px;' in CSS
+    assert not re.search(r'font-size: ?(9|10|11|12|13)px', CSS)
