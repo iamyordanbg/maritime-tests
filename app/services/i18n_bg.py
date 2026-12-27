@@ -16,7 +16,7 @@ BG = {
     'Activate a subscription to access this test.': 'Активирай абонамент, за да получиш достъп до този тест.',
     'Activated by': 'Активиран чрез',
     'Advertisement': 'Реклама',
-    'All Mistakes': 'Грешките',
+    'All Mistakes': 'Всички грешки',
     'Bulgarian Maritime Administration': 'Българска морска администрация',
     'All Mistakes is locked': 'Всички грешки е заключен',
     'All Mistakes is not included in your plan': 'Всички грешки не е включен в плана ти',
