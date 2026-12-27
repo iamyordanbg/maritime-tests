@@ -1,4 +1,4 @@
-"""Try free demo (landing): всеки тест се отваря с Test / Mix / Simulator, Mistakes е блед и показва известие (demo.js, test.js)."""
+"""Try free demo (landing): всеки тест се отваря с Test / Mix / Simulator, Mistakes е блед и не прави нищо (demo.js, test.js)."""
 import json
 import shutil
 import subprocess
@@ -26,12 +26,12 @@ def test_every_test_gets_the_same_menu_whether_or_not_it_is_a_demo_test(is_demo)
     html = _card({'id': 7, 'title': 'T', 'question_count': 50, 'simulator_label': '40 q', 'is_demo': is_demo})
     for mode in ('test', 'mix', 'simulator'):
         assert f'/demo/test/7?mode={mode}' in html
-    assert 'DEMO' not in html and 'Subscription required' not in html and html.count('fa-lock') == 1     # only Mistakes
+    assert 'DEMO' not in html and 'Subscription required' not in html and 'fa-lock' not in html
 
 
-def test_mistakes_entry_is_faded_and_only_shows_a_notice():
+def test_mistakes_entry_is_faded_and_does_nothing():
     html = _card({'id': 7, 'title': 'T', 'question_count': 5, 'simulator_label': 'x'})
-    assert 'dml--off' in html and 'showDemoMistakesNotice' in html and 'mode=mistakes' not in html
+    assert 'dml--off' in html and 'fa-circle-xmark' in html and 'showDemoMistakesNotice' not in html and 'mode=mistakes' not in html
 
 
 def test_test_js_hooks_the_demo_limit_and_never_submits_in_the_demo():

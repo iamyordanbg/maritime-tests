@@ -35,6 +35,8 @@ body{background:#071a2e;font-family:'Inter',sans-serif;color:#e8edf2;min-height:
 .dmi{width:24px;text-align:center;flex-shrink:0;font-size:16px;color:#e8a020}
 .dmt{display:block;font-size:16px;font-weight:600;line-height:1.3;color:#fff}
 .dms{display:block;font-size:14px;line-height:1.35;color:#94a3b8}
+.dml--off{cursor:default}
+.dml--off:hover{background:none}   /* not available: nothing happens */
 .dml--off > *{opacity:0.45}
 .ratings-card{border:1px solid rgba(100,160,240,0.15);border-radius:14px;background:rgba(255,255,255,0.02);overflow:hidden;transition:all 0.3s;margin-top:8px}
 .ratings-card.open{border-color:rgba(100,160,240,0.3)}

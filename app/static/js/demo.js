@@ -42,23 +42,11 @@ function renderTestCard(tst) {
         <div class="ddm demo-ddm">
           <a href="/demo/test/${tst.id}?mode=test" class="dml"><i class="fa-solid fa-graduation-cap dmi" aria-hidden="true"></i><span><span class="dmt">${t('Test')}</span><span class="dms">${t('All questions in order')}</span></span></a>
           <a href="/demo/test/${tst.id}?mode=mix" class="dml"><i class="fa-solid fa-shuffle dmi" aria-hidden="true"></i><span><span class="dmt">${t('Mix')}</span><span class="dms">${t('Questions shuffled')}</span></span></a>
-          <div class="dml dml--off" data-on-click='[["showDemoMistakesNotice"]]'><i class="fa-solid fa-lock dmi" aria-hidden="true"></i><span><span class="dmt">${t('Mistakes')}</span><span class="dms">${t('Not available in the demo')}</span></span></div>
+          <div class="dml dml--off" aria-disabled="true"><i class="fa-solid fa-circle-xmark dmi" aria-hidden="true"></i><span><span class="dmt">${t('Mistakes')}</span><span class="dms">${t('Not available in the demo')}</span></span></div>
           <a href="/demo/test/${tst.id}?mode=simulator" class="dml"><i class="fa-solid fa-flag-checkered dmi" aria-hidden="true"></i><span><span class="dmt">${t('Simulator')}</span><span class="dms">${tSimLabel(tst.simulator_label)}</span></span></a>
         </div>
       </div>
     </div>`;
-}
-
-// ERROR/Mistakes: тези данни се трупат с времето в акаунта — в демото няма какво да се покаже
-function showDemoMistakesNotice() {
-  var old = document.getElementById('demoMistakesNotice');
-  if (old) old.remove();
-  var el = document.createElement('div');
-  el.id = 'demoMistakesNotice';
-  el.textContent = t('Mistakes build up as you solve tests, so they cannot be tried in the demo at this stage.');
-  el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100000;background:#0d1f35;color:#fff;border:1px solid rgba(232,160,32,0.45);border-radius:12px;padding:12px 18px;font-size:13px;line-height:1.5;max-width:min(92vw,420px);box-shadow:0 20px 60px rgba(0,0,0,0.6)';
-  document.body.appendChild(el);
-  setTimeout(function(){ if (el.parentNode) el.remove(); }, 5000);
 }
 
 function renderDeckRanks(){
@@ -191,7 +179,7 @@ function toggleDD(btn) {
   _demoDD = dd;
 }
 
-document.addEventListener('click', closeDemoDD);
+document.addEventListener('click', function(e){ if (!(e.target.closest && e.target.closest('.dml--off'))) closeDemoDD(); });   // the unavailable row does nothing
 window.addEventListener('resize', closeDemoDD);
 window.addEventListener('scroll', function(e){ if (!(_demoDD && e.target instanceof Node && _demoDD.contains(e.target))) closeDemoDD(); }, true);   // scrolling inside the menu itself keeps it open
 

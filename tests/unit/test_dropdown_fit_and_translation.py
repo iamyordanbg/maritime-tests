@@ -35,7 +35,7 @@ def test_pages_load_the_shared_script(client):
 
 def test_demo_menu_has_no_heading_and_gold_icons():
     assert 'Choose Mode' not in DEMO and 'demo-ddm' in DEMO
-    for icon in ('fa-graduation-cap', 'fa-shuffle', 'fa-lock', 'fa-flag-checkered'):
+    for icon in ('fa-graduation-cap', 'fa-shuffle', 'fa-circle-xmark', 'fa-flag-checkered'):
         assert icon in DEMO, icon
     css = (ROOT / 'app/static/css/demo.css').read_text(encoding='utf-8')
     assert '.demo-ddm{' in css and '.dmi{' in css and '#e8a020' in css
