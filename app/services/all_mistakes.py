@@ -89,9 +89,10 @@ def plan_has_all_mistakes(plan_key):
 
 
 def apply_promo_flags(grant, promo):
-    """Копира флага на Custom промо кода в PromoGrant при активация (GoldGrant няма такъв флаг)."""
+    """Копира флаговете на Custom промо кода (All Mistakes, офлайн) в PromoGrant при активация (GoldGrant няма такива)."""
     if isinstance(grant, PromoGrant):
         grant.all_mistakes = bool(getattr(promo, 'all_mistakes', False))
+        grant.offline = bool(getattr(promo, 'offline', False))
 
 
 def _status(grant, now):

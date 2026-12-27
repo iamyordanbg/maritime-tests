@@ -96,16 +96,19 @@
                             <label class="text-slate-400 block mb-1">Internal note (admin only):</label>
                             <input type="text" id="internalNote" placeholder="Not visible to the client" class="w-full bg-[#0B132B] border border-slate-700/60 rounded p-1 text-white focus:outline-none focus:border-[#4CC9F0]">
                         </div>
-                        <div class="flex items-end gap-2">
+                        <div class="promo-flags">
                             <label class="flex items-center gap-1.5 text-slate-400 text-[14px] cursor-pointer select-none">
                                 <input type="checkbox" id="autoEmail" class="accent-[#4CC9F0]"> Auto-email now
                             </label>
                             <label class="flex items-center gap-1.5 text-slate-400 text-[14px] cursor-pointer select-none">
                                 <input type="checkbox" id="allMistakes" class="accent-[#4CC9F0]"> Include All Mistakes
                             </label>
+                            <label class="flex items-center gap-1.5 text-slate-400 text-[14px] cursor-pointer select-none">
+                                <input type="checkbox" id="offlineSolving" class="accent-[#4CC9F0]"> Include offline solving
+                            </label>
                         </div>
 
-                        <div class="col-span-4 flex justify-end">
+                        <div class="promo-submit flex justify-end">
                             <button id="promo-create-btn" class="bg-[#4CC9F0] hover:bg-[#4CC9F0] text-white font-bold py-1.5 px-4 rounded h-[28px] uppercase text-[14px] tracking-wider transition shadow-md">
                                 <i class="fa-solid fa-plus text-[14px]"></i> Create Code
                             </button>

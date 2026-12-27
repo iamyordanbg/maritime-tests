@@ -244,7 +244,7 @@ def grant_real_used(grant, user_id, test_id=None):
     return quota_used(user_id, test_ids, grant.activated_at)
 
 
-def find_active_grant_for_test(user, test_id, now=None):
+def find_active_grant_for_test(user, test_id, now=None, accept=None):
     """
     Намира АКТИВНИЯ Gold/PlanGrant, който в момента покрива test_id за дадения
     потребител (за разлика от find_result_grant, който гледа кой grant е
@@ -300,6 +300,8 @@ def find_active_grant_for_test(user, test_id, now=None):
     matches = [g for g in gold_grants if test_id in g.test_id_list()]
     matches += [g for g in promo_grants if test_id in g.test_id_list()]
     matches += [g for g in plan_grants if g.library_test_id == test_id]
+    if accept:                      # only the grants with a given property (e.g. offline access)
+        matches = [g for g in matches if accept(g)]
 
     if not matches:
         return None

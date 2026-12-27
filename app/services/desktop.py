@@ -7,7 +7,7 @@ Server side of the Windows program (desktop/). Business rules only - HTTP is in 
   One account = ONE linked computer program (linking a new one ends the old one), which keeps the existing rule
   "2 devices: a phone and a computer, one at a time".
 * What can be taken offline: only tests that an ACTIVE paid grant (Basic / Plus / Gold / Custom) covers and whose plan
-  has 'offline' in services/plans.py. The test must already be chosen on the website (that is where the plan is bound
+  has 'offline' in services/plans.py (a Custom Promo: only with the generator's "offline solving" box). The test must already be chosen on the website (that is where the plan is bound
   to a test), so the program never changes who owns which test.
 * Licence: a document signed with Ed25519 (config DESKTOP_LICENSE_PRIVATE_KEY). The program pins the public key at
   linking and checks the signature and the expiry date of every test while offline.
@@ -28,6 +28,7 @@ from sqlalchemy import func
 
 from app.extensions import db
 from app.models.desktop_device import DesktopDevice, DesktopPairing, DesktopResult
+from app.models.promo_grant import PromoGrant
 from app.models.test import Test, TestImage
 from app.models.user import User
 from app.services.plans import plan_offline, simulator_for
@@ -225,6 +226,13 @@ def _plan_key(grant):
     return grant.plan if hasattr(grant, 'plan') else 'gold'      # PlanGrant is basic/plus; Gold and Custom Promo follow Gold
 
 
+def grant_offline(grant):
+    """May this grant's tests be solved without internet: a Custom Promo by its own box, every other grant by its plan."""
+    if isinstance(grant, PromoGrant):
+        return bool(grant.offline)
+    return plan_offline(_plan_key(grant))
+
+
 def _covered_test_ids(user):
     ids = []
     for g in user.active_plan_grants():
@@ -247,8 +255,8 @@ def offline_entries(user, now=None):
     entries = []
     for test_id in _covered_test_ids(user):
         test = db.session.get(Test, test_id)
-        grant = find_active_grant_for_test(user, test_id, now) if test else None
-        if not grant or not plan_offline(_plan_key(grant)):
+        grant = find_active_grant_for_test(user, test_id, now, accept=grant_offline) if test else None
+        if not grant:
             continue
         left = max(0, (grant.quota or 0) - grant_real_used(grant, user.id, test_id))
         try:
@@ -311,7 +319,10 @@ def _import_one(user, device, it, now):
         return 'no_access', None
     is_active, grant = find_result_grant(SimpleNamespace(user_id=user.id, test_id=test.id, taken_at=it['taken_at']), now)
     # only paid grants of a plan with offline access, and the test was done while the grant was valid
-    if not grant or not hasattr(grant, 'quota') or not plan_offline(_plan_key(grant)) or it['taken_at'] > grant.expires_at:
+    if isinstance(grant, PromoGrant) and not grant.offline:        # a promo without the offline box: another grant may cover it
+        other = find_active_grant_for_test(user, test.id, it['taken_at'], accept=grant_offline)
+        grant = other if other and other.activated_at <= it['taken_at'] else None
+    if not grant or not hasattr(grant, 'quota') or not grant_offline(grant) or it['taken_at'] > grant.expires_at:
         return 'no_access', None
     if grant_real_used(grant, user.id, test.id) >= (grant.quota or 0):
         return 'quota_exceeded', None

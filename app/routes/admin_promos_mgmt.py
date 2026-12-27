@@ -321,6 +321,7 @@ def create_promo():
     usage_limit_count = numbers['usage_limit_count']
     auto_email = request.form.get('auto_email') in ('1', 'true', 'on')
     all_mistakes = request.form.get('all_mistakes') in ('1', 'true', 'on')
+    offline = request.form.get('offline') in ('1', 'true', 'on')
 
     expires_at = datetime.utcnow() + timedelta(days=activation_window_days) if activation_window_days else None   # None = no time limit
 
@@ -332,7 +333,7 @@ def create_promo():
         topics_allowed=topics_allowed, tests_quota_override=tests_quota_override,
         restricted_email=restricted_email, usage_limit_type=usage_limit_type,
         usage_limit_count=usage_limit_count, used_count=0,
-        expires_at=expires_at, is_custom=True, all_mistakes=all_mistakes,
+        expires_at=expires_at, is_custom=True, all_mistakes=all_mistakes, offline=offline,
     )
     db.session.add(promo)
     db.session.flush()  # присвоява реално ID, преди пълния commit

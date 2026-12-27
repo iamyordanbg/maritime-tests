@@ -152,6 +152,8 @@ def migrate_db(app):
             # All Mistakes флаг на промо кодове/grant-ове - app/services/promo_schema.py
             from app.services.promo_schema import migrate_promo_all_mistakes
             migrate_promo_all_mistakes(app, db, inspector)
+            from app.services.promo_schema import migrate_promo_offline
+            migrate_promo_offline(app, db, inspector)
             from app.services.promo_schema import migrate_revoked_at
             migrate_revoked_at(app, db, inspector)
 
