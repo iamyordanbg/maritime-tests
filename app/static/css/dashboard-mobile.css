@@ -229,7 +229,4 @@
     .dash-no-test .dash-empty-tests .dash-wide { display: none; }
     .dash-no-test > #tests { flex: 1 0 auto; display: flex; flex-direction: column; }
     .dash-no-test .dash-empty-tests { flex: 1 0 auto; justify-content: center; align-content: center; background: none; border: none; padding: 16px 0; }
-    .dash-no-test .dash-empty-tests a { flex-direction: column; justify-content: center; gap: 14px; min-width: 200px; min-height: 120px; font-size: 16px; font-weight: 700; }
-    .dash-no-test .dash-empty-tests a svg { display: block; width: 72px; height: 72px; stroke-width: 1.4; }
-    .dash-no-test .dash-empty-tests a .dash-narrow { display: inline; }
 }

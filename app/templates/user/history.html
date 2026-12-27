@@ -1,5 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% block title %}History | MARADTEST.COM{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static_url('css/library-cta.css') }}">{% endblock %}
 {% block body %}
 <div class="h-screen flex overflow-hidden">
     {% include "layouts/user_sidebar.html" %}
@@ -14,11 +15,11 @@
             </p>
 
         </header>
-        <div class="flex-1 overflow-y-auto px-6 pb-4">
+        <div class="history-scroll flex-1 overflow-y-auto px-6 pb-4">
 
-        <main class="history-page flex-1 mt-4 space-y-4">
+        <main class="history-page flex-1 mt-4 space-y-4{{ '' if results else ' history-empty' }}">
             <!-- Обобщение -->
-            <div class="grid grid-cols-4 gap-3">
+            <div class="history-stats grid grid-cols-4 gap-3">
                 <div class="history-card bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3 text-center">
                     <span class="history-card-label text-[9px] uppercase font-bold text-slate-400 tracking-wider block">{{ _('Total') }}</span>
                     <span class="text-2xl font-black text-white">{{ results|length }}</span>
@@ -106,6 +107,7 @@
                     </tbody>
                 </table>
             </div>
+            {% if not results %}{% include 'user/_library_cta.html' %}{% endif %}
         </main>
         </div>
     </div>

@@ -29,3 +29,22 @@
     .history-action-text { display: inline; }
     .history-table-wrap tr:not(.history-row) td { display: table-cell; width: auto; }
 }
+
+/* History stats on phones: label above the number; two per row on an upright phone (four 14px labels do not fit in one row there), four sideways */
+@media (max-width: 767px) {
+    .history-scroll { padding-left: 16px; padding-right: 16px; }
+    .history-stats { gap: 6px; }
+    .history-stats > div { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 8px 2px; }
+    .history-stats .history-card-label { max-width: 100%; font-size: 14px; letter-spacing: 0; text-transform: none; line-height: 1.25; overflow-wrap: anywhere; }
+    .history-stats > div > span:last-child { font-size: 28px; line-height: 1.2; }
+}
+@media (max-width: 479px) {
+    .history-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* No solved test on a phone (upright or sideways): no stats and no table, only the green book (css/library-cta.css) */
+@media (max-width: 767px), (max-height: 500px) {
+    .history-scroll:has(> .history-empty) { display: flex; flex-direction: column; }
+    .history-page.history-empty { flex: 1 0 auto; display: flex; flex-direction: column; }
+    .history-empty > .history-stats, .history-empty > .history-table-wrap { display: none; }
+}

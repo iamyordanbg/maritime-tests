@@ -65,3 +65,25 @@ def test_chosen_test_opens_the_dashboard(app, world):
     r = _client(app, uid).get('/dashboard', headers=DIRECT)
     assert r.status_code == 200
     assert 'dash-no-test' not in r.get_data(as_text=True)
+
+
+def test_history_without_results_shows_the_library_book(app, world):
+    html = _client(app, world[0]).get('/history').get_data(as_text=True)
+    assert 'history-empty' in html and 'library-cta' in html
+
+
+def test_history_with_a_result_keeps_the_stats(app, world):
+    from app.models.result import TestResult
+    uid, tid = world
+    c = _client(app, uid)
+    with app.app_context():
+        db.session.add(TestResult(user_id=uid, test_id=tid, score=1, total=1, percent=100, passed=True,
+                                  test_type='test', taken_at=datetime.utcnow()))
+        db.session.commit()
+    try:
+        html = c.get('/history').get_data(as_text=True)
+        assert 'history-row' in html and 'history-empty' not in html and 'library-cta-box' not in html
+    finally:
+        with app.app_context():
+            TestResult.query.filter_by(user_id=uid).delete()
+            db.session.commit()
