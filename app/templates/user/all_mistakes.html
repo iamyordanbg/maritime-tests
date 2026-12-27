@@ -16,13 +16,7 @@
         <div class="flex-1 overflow-y-auto px-6 pb-4">
             <main class="am-main">
                 <h1 class="am-title">{{ _('All Mistakes') }}</h1>
-                <p class="am-intro">{{ _('Every question you have answered wrongly in this test since your plan started, collected in one test. New mistakes are added automatically until your subscription ends.') }}</p>
                 {% if not locked %}
-                <p class="am-intro">{{ _('It unlocks for a test after') }} {{ cfg.unlock_tests }} {{ _('Test, Mix or Simulator runs of it. Every All Mistakes run uses 1 test credit. After your subscription ends you can still review the mistakes (with the correct answers) for') }} {{ cfg.review_days }} {{ _('days.') }}</p>
-                {% endif %}
-
-                {% if locked %}
-                {% else %}
                 <div class="am-grid">
                     {% for row in rows %}
                     <div class="dash-testcard am-card">

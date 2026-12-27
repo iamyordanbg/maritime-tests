@@ -500,12 +500,12 @@ def test_result_review_label_for_all_mistakes(client, env):
     assert 'All Mistakes' in client.get(f'/result/{r.id}').get_data(as_text=True)
 
 
-def test_page_explains_rules_from_config(client, env):
+def test_page_has_no_text_above_the_cards(client, env):
     u = env.make_user('rulestext')
     env.plan_grant(u, 'plus')
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
-    assert f"after {svc.ALL_MISTAKES['unlock_tests']} Test, Mix or Simulator" in html and 'uses 1 test credit' in html
+    assert 'am-grid' in html and 'am-intro' not in html and 'uses 1 test credit' not in html
 
 
 def test_apply_promo_flags_copies_only_for_promo_grant():
