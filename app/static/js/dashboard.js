@@ -33,7 +33,7 @@ async function loadMoreHistory() {
                     <div class="dash-hist-line2">
                         <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="${r.taken_at}" title="${t('Click to copy')}" class="text-[9px] text-slate-500 dash-hist-date">${r.taken_at}</span>
                         <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="${r.display_id}" title="${t('Click to copy')}" class="text-[9px] text-slate-500 dash-hist-did">${r.display_id}</span>
-                        <span class="dash-hist-kind dash-hist-kind--${kind.toLowerCase()}">${r.test_type}</span>
+                        <span class="dash-hist-kind dash-hist-kind--${kind.toLowerCase()}">${t(kind)}</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
@@ -105,34 +105,7 @@ function showSimLimitModal() {
     }
 })();
 
-// ── Greeting ──
-(function() {
-    const name = (window.DASHBOARD_DATA && window.DASHBOARD_DATA.userName) || t('Sailor');
-    const withName = (text) => t(text).replace('%s', name);
-    const msgs = [
-        withName('Welcome, %s! ⚓ The compass is set — ready for your next test?'),
-        withName('Hello, %s! ☕ The coffee can wait — one test first.'),
-        withName('Welcome, %s! 🌊 The sea is calm — a perfect day to study.'),
-        withName('Hey, %s! 📜 A message from the captain: study every day.'),
-        t('⚓ Every question is a step toward your certificate.'),
-        t('🚢 Knowledge is an anchor — hold fast.'),
-        t('🌊 The sea does not forgive ignorance.'),
-        t('🧭 A good sailor studies while on land.'),
-    ];
-
-    const el = document.getElementById('headerGreetingText');
-    const bar = document.getElementById('headerGreeting');
-    if (!el || !bar) return;
-    el.textContent = msgs[Math.floor(Math.random() * msgs.length)];
-    // desktop greeting (the phone has no slogan)
-    setTimeout(() => { bar.style.opacity = '1'; }, 300);
-    setTimeout(() => { bar.style.opacity = '0'; }, 6300);
-})();
-
-// ── Signal / Inbox ──
-async function openInbox() {
-    if (typeof openSupportCenter === 'function') openSupportCenter();
-}
+// ── Signal ──
 async function submitSignal(e) {
     e.preventDefault();
     const form = document.getElementById('signalForm');
@@ -183,20 +156,7 @@ function hideCounterTooltip() { var b = document.getElementById('counterTooltipB
 function showPlanTooltip() { const t = document.getElementById('planTooltip'); if (t) t.style.display = 'block'; }
 function hidePlanTooltip() { const t = document.getElementById('planTooltip'); if (t) t.style.display = 'none'; }
 
-// ── Copy result ref ──
 let _inlineTimer = null;
-function copyResultRef(event, text) {
-    event.preventDefault();
-    event.stopPropagation();
-    navigator.clipboard.writeText(text).then(() => {
-        const el = event.target;
-        const original = el.textContent;
-        const originalColor = el.style.color;
-        el.textContent = t('✓ Copied');
-        el.style.color = '#34d399';
-        setTimeout(() => { el.textContent = original; el.style.color = originalColor; }, 1200);
-    }).catch(() => {});
-}
 
 // ── Inline premium toast ──
 function showInlineToast(btn) {

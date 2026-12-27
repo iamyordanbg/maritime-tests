@@ -39,27 +39,14 @@ function renderTestCard(tst) {
         <button type="button" data-on-click='[["!stop"],["toggleDD","$this"]]' style="background:#e8a020;color:#071a2e;border:none;border-radius:8px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;width:96px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px">
           ${t('Load')} <span style="font-size:9px;display:inline-block;transition:transform 0.2s">▾</span>
         </button>
-        <div class="ddm" style="display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:9999;overscroll-behavior:contain;background:rgba(10,24,47,0.98);border:1px solid rgba(232,160,32,0.3);border-radius:12px;min-width:225px;box-shadow:0 20px 60px rgba(0,0,0,0.85)">
-          <div style="padding:8px 14px 6px;border-bottom:1px solid rgba(255,255,255,0.06)"><p style="font-size:9px;color:rgba(232,160,32,0.75);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin:0">${t('Choose Mode')}</p></div>
-          <a href="/demo/test/${tst.id}?mode=test" class="dml"><span class="dmi">📝</span><div><p class="dmt">${t('Test')}</p><p class="dms">${t('All questions in order')}</p></div></a>
-          <a href="/demo/test/${tst.id}?mode=mix" class="dml"><span class="dmi">🔀</span><div><p class="dmt">${t('Mix')}</p><p class="dms">${t('Questions shuffled')}</p></div></a>
-          <div class="dml" style="opacity:0.35;cursor:pointer" data-on-click='[["showDemoMistakesNotice"]]'><span class="dmi">❌</span><div><p class="dmt">${t('Mistakes')}</p><p class="dms">${t('Not available in the demo')}</p></div></div>
-          <a href="/demo/test/${tst.id}?mode=simulator" class="dml" style="border-bottom:none"><span class="dmi">🎯</span><div><p class="dmt">${t('Simulator')}</p><p class="dms">${tSimLabel(tst.simulator_label)}</p></div></a>
+        <div class="ddm demo-ddm">
+          <a href="/demo/test/${tst.id}?mode=test" class="dml"><i class="fa-solid fa-graduation-cap dmi" aria-hidden="true"></i><span><span class="dmt">${t('Test')}</span><span class="dms">${t('All questions in order')}</span></span></a>
+          <a href="/demo/test/${tst.id}?mode=mix" class="dml"><i class="fa-solid fa-shuffle dmi" aria-hidden="true"></i><span><span class="dmt">${t('Mix')}</span><span class="dms">${t('Questions shuffled')}</span></span></a>
+          <div class="dml dml--off" aria-disabled="true"><i class="fa-solid fa-circle-xmark dmi" aria-hidden="true"></i><span><span class="dmt">${t('Mistakes')}</span><span class="dms">${t('Not available in the demo')}</span></span></div>
+          <a href="/demo/test/${tst.id}?mode=simulator" class="dml"><i class="fa-solid fa-flag-checkered dmi" aria-hidden="true"></i><span><span class="dmt">${t('Simulator')}</span><span class="dms">${tSimLabel(tst.simulator_label)}</span></span></a>
         </div>
       </div>
     </div>`;
-}
-
-// ERROR/Mistakes: тези данни се трупат с времето в акаунта — в демото няма какво да се покаже
-function showDemoMistakesNotice() {
-  var old = document.getElementById('demoMistakesNotice');
-  if (old) old.remove();
-  var el = document.createElement('div');
-  el.id = 'demoMistakesNotice';
-  el.textContent = t('Mistakes build up as you solve tests, so they cannot be tried in the demo at this stage.');
-  el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100000;background:#0d1f35;color:#fff;border:1px solid rgba(232,160,32,0.45);border-radius:12px;padding:12px 18px;font-size:13px;line-height:1.5;max-width:min(92vw,420px);box-shadow:0 20px 60px rgba(0,0,0,0.6)';
-  document.body.appendChild(el);
-  setTimeout(function(){ if (el.parentNode) el.remove(); }, 5000);
 }
 
 function renderDeckRanks(){
@@ -192,7 +179,7 @@ function toggleDD(btn) {
   _demoDD = dd;
 }
 
-document.addEventListener('click', closeDemoDD);
+document.addEventListener('click', function(e){ if (!(e.target.closest && e.target.closest('.dml--off'))) closeDemoDD(); });   // the unavailable row does nothing
 window.addEventListener('resize', closeDemoDD);
 window.addEventListener('scroll', function(e){ if (!(_demoDD && e.target instanceof Node && _demoDD.contains(e.target))) closeDemoDD(); }, true);   // scrolling inside the menu itself keeps it open
 

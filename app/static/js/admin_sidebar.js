@@ -41,11 +41,11 @@ document.getElementById('newsSearchInput')?.addEventListener('input', function()
 document.getElementById('naImage')?.addEventListener('change', function() { previewNewsImage(this); });
 
 // Same behaviour as the user menu (js/user_sidebar.js): the lighthouse (mouse) or the chevron button (touch tablets) opens/closes it,
-// the page is pushed, the state is remembered in a cookie the server renders from. Phones use the drawer (js/admin-mobile-nav.js).
+// the page is pushed, the state is remembered in a cookie the server renders from. Phones keep a fixed icon strip (css/admin-mobile.css).
 const ADMIN_SIDEBAR_MOUSE = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 function toggleAdminSidebar() {
-    if (window.matchMedia('(max-width: 767px)').matches) { closeAdminNav(); return; }
+    if (window.matchMedia('(max-width: 767px)').matches) return;     // phones: the icon strip is always there, it does not open
     const sidebar = document.getElementById('adminSidebar');
     const collapsed = sidebar.getAttribute('data-collapsed') !== 'true';
     sidebar.setAttribute('data-collapsed', collapsed);

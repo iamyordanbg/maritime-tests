@@ -42,7 +42,7 @@ def _unlocked_entitlement(user, test_id):
 def all_mistakes_page():
     user = User.query.get(session['user_id'])
     rows = svc.summary(user)
-    return render_template('user/all_mistakes.html', user=user, rows=rows, locked=not rows, cfg=ALL_MISTAKES)
+    return render_template('user/all_mistakes.html', user=user, rows=rows, locked=not rows)
 
 
 @all_mistakes_bp.route('/all-mistakes/<int:test_id>/review')
@@ -90,8 +90,10 @@ def start_all_mistakes(test_id):
             flash('No mistakes yet - questions you answer wrongly will appear here.', 'success')
         return redirect(url_for(PAGE))
     questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
-    random.shuffle(questions)
-    return render_template('user/test.html', test=test, questions=questions, shuffle=True,
+    mix = request.args.get('order') == 'mix'   # "Mix" shuffles; "Test" keeps the order of the test
+    if mix:
+        random.shuffle(questions)
+    return render_template('user/test.html', test=test, questions=questions, shuffle=mix,
                            test_type=svc.TEST_TYPE, is_demo=False)
 
 

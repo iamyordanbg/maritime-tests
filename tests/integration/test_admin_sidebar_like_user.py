@@ -18,11 +18,11 @@ def test_hover_module_is_gone():
 
 def test_layout_css_is_shared_by_both_menus():
     css = read('app/static/css/user-layout.css')
-    assert ':is(#userSidebar, #adminSidebar) { width: 132px; }' in css
+    assert ':is(#userSidebar, #adminSidebar) { width: 150px; }' in css
     assert ':is(#userSidebar, #adminSidebar)[data-collapsed="true"] { width: 34px; }' in css
     assert ':is(#userSidebar, #adminSidebar):not([data-collapsed="true"]) { width: 170px; }' in css
     admin = read('app/static/css/admin-sidebar.css')
-    assert 'width: 132px' not in admin and 'width: 34px' not in admin       # no second copy of the sizes
+    assert 'width: 150px' not in admin and 'width: 34px' not in admin       # no second copy of the sizes
 
 
 def test_admin_toggle_is_like_the_user_one():

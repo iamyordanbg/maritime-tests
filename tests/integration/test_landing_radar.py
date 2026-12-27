@@ -129,7 +129,7 @@ def test_phone_layouts_history_all_mistakes_and_library_flag():
     rm = (root / 'static' / 'css' / 'results-mobile.css').read_text(encoding='utf-8')
     assert 'tr.history-row' in rm and 'min-height: 72px' in rm and 'min-width: 36px' in rm
     am = (root / 'static' / 'css' / 'all-mistakes.css').read_text(encoding='utf-8')
-    assert 'minmax(min(380px, 100%), 1fr)' in am and 'overflow-wrap: anywhere' in am
+    assert '.am-main .dash-testrow-actions' in am and 'overflow-wrap: anywhere' in am
     lib = (root / 'templates' / 'user' / 'library.html').read_text(encoding='utf-8')
     assert "tonnage_flow('showDept', 'fi', true)" in lib and 'dept-country.css' in lib
 
@@ -213,7 +213,7 @@ def test_contact_is_a_standard_popup_without_the_support_center_note(client):
     html = client.get('/').get_data(as_text=True)
     box = html.split('id="contactModal"')[1].split('<!-- Legal Modals')[0]
     assert 'class="auth-overlay"' in html.split('id="contactModal"')[1][:80] or 'auth-overlay' in html.split('id="contactModal"')[1][:80]
-    assert 'auth-panel narrow center' in box and 'dn-icon' in box
+    assert 'auth-panel narrow center' in box and 'dn-icon' not in box
     assert 'info@maradtest.com' in box and 'support@maradtest.com' in box and 'До 24 часа' in box
     assert 'Support Center' not in box and 'mailto:' not in box and box.count('data-email="support@maradtest.com"') == 1
     assert html.count('"openContactModal"') == 3 and '"openLegalModal","contact"' not in html

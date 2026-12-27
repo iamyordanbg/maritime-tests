@@ -51,6 +51,27 @@ def test_average_is_the_mean_active_time_and_last_seen_is_the_latest_activity(db
     assert a['seen_ago'] == '1 h ago'
 
 
+def test_only_old_visits_give_an_estimate_with_a_tilde(db, free_user):
+    _event(free_user, NOW - timedelta(days=5), 20)                 # old entries: sign-in to last activity
+    _event(free_user, NOW - timedelta(days=4), 40)
+    a = activity_for([free_user.id], NOW)[free_user.id]
+    assert a['average'] == '~30 min'
+
+
+def test_measured_visits_are_never_mixed_with_estimates(db, free_user):
+    _event(free_user, NOW - timedelta(days=5), 600)                # old, estimate would be 10 h
+    _event(free_user, NOW - timedelta(hours=3), 60, active=15)
+    a = activity_for([free_user.id], NOW)[free_user.id]
+    assert a['average'] == '15 min'                                # exact, no tilde
+
+
+def test_old_visit_without_any_ping_stays_a_dash(db, free_user):
+    _db.session.add(LoginEvent(user_id=free_user.id, device_id='d', slot='computer', ip='1.1.1.1',
+                               created_at=NOW - timedelta(days=2), last_seen_at=None, active_seconds=None))
+    _db.session.commit()
+    assert activity_for([free_user.id], NOW)[free_user.id]['average'] == '—'
+
+
 def test_user_last_seen_column_wins_when_newer(db, free_user):
     _event(free_user, NOW - timedelta(days=1), 5)
     free_user.last_seen = NOW - timedelta(minutes=3)

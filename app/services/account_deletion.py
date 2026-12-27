@@ -26,6 +26,7 @@ from app.extensions import db
 from app.models.desktop_device import DesktopDevice, DesktopPairing
 from app.models.login_event import LoginEvent
 from app.models.notification import Notification
+from app.models.announcement import AnnouncementRead
 from app.models.review import Review
 from app.models.review_prompt import ReviewPrompt
 
@@ -41,6 +42,7 @@ def delete_account(user):
         DesktopPairing.query.filter_by(user_id=user.id).delete()
         DesktopDevice.query.filter_by(user_id=user.id, revoked_at=None).update({'revoked_at': datetime.utcnow()})   # the program stops working
         Notification.query.filter_by(user_id=user.id).delete()
+        AnnouncementRead.query.filter_by(user_id=user.id).delete()
         ReviewPrompt.query.filter_by(user_id=user.id).delete()
         Review.query.filter_by(user_id=user.id).update({
             'visibility': 'anonymous',

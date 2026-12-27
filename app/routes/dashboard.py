@@ -311,7 +311,10 @@ def history():
             results.append(r)
 
     from app.services.review_access import review_locked
-    return render_template('user/history.html', user=user, results=results, review_locked=review_locked(user))
+    # nothing solved yet: with a loaded test (same cards as the dashboard) the page only says so, without one it leads to the Library
+    from app.services.dashboard_stats import compute_dashboard_view_data
+    has_test = not results and bool(compute_dashboard_view_data(user)['all_cards'])
+    return render_template('user/history.html', user=user, results=results, has_test=has_test, review_locked=review_locked(user))
 
 # ============================================================
 #  TEST-TAKING ROUTES (Test/Mix/Mistakes/Simulator/Demo/Images) → app/routes/test_taking.py

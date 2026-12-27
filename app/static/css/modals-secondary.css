@@ -7,10 +7,6 @@
     display: none; align-items: center; justify-content: center;
 }
 .dc-card { background: #fff; border-radius: 16px; width: 360px; max-width: 92vw; padding: 28px 24px; text-align: center; }
-.dc-icon {
-    width: 52px; height: 52px; border-radius: 50%; background: #fef2f2;
-    display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 16px;
-}
 .dc-title { font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 10px; }
 .dc-text { font-size: 13px; color: #6b7280; line-height: 1.6; margin-bottom: 22px; }
 .dc-btns { display: flex; gap: 10px; }
@@ -146,60 +142,68 @@
 .sup-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10001; }
 .sup-panel {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-    background: #fff; border-radius: 16px; width: 33vw; min-width: min(360px, calc(100vw - 16px)); max-width: calc(100vw - 16px);
-    height: 50vh; min-height: min(400px, calc(100dvh - 16px)); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); display: flex; flex-direction: column;
+    background: #fff; border-radius: 14px; width: min(560px, calc(100vw - 24px));
+    height: min(640px, calc(100vh - 32px)); height: min(640px, calc(100dvh - 32px));
+    display: flex; flex-direction: column; overflow: hidden;
     box-shadow: 0 20px 60px rgba(0,0,0,0.3); font-family: 'Inter', sans-serif;
 }
-.sup-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid #f3f4f6; flex-shrink: 0; }
-.sup-header-left { display: flex; align-items: center; gap: 10px; }
-.sup-back-btn { display: none; background: none; border: none; cursor: pointer; color: #6b7280; padding: 4px 8px 4px 0; }
-.sup-icon-box { width: 32px; height: 32px; background: #0B132B; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.sup-icon-box i { color: #4CC9F0; font-size: 14px; }
-.sup-title { font-size: 16px; font-weight: 700; color: #111827; margin: 0; }
-.sup-subtitle { font-size: 11px; color: #9ca3af; margin: 0; }
-.sup-header-right { display: flex; align-items: center; gap: 8px; }
-.sup-close-btn { background: none; border: none; cursor: pointer; color: #9ca3af; font-size: 20px; line-height: 1; }
-.sup-content { flex: 1; overflow-y: auto; }
-.sup-list-view { padding: 16px; }
-.sup-loading { text-align: center; padding: 40px 0; color: #9ca3af; }
-.sup-loading i { font-size: 24px; margin-bottom: 12px; display: block; }
-.sup-new-ticket-view { display: none; padding: 20px; }
-.sup-new-ticket-title { font-size: 14px; font-weight: 600; color: #111827; margin: 0 0 16px; }
+.sup-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 56px; padding: 6px 6px 6px 14px; border-bottom: 1px solid #eef0f3; flex-shrink: 0; }
+.sup-header-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sup-back-btn { display: none; align-items: center; justify-content: center; width: 40px; height: 44px; flex-shrink: 0; background: none; border: none; cursor: pointer; color: #64748b; font-size: 16px; }
+.sup-title { font-size: 16px; font-weight: 700; color: #111827; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sup-close-btn { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: #f3f4f6; border: none; cursor: pointer; color: #64748b; font-size: 16px; line-height: 1; }
+.sup-close-btn:hover { background: #e5e7eb; }
+.sup-content { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.sup-list-view { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; }
+.sup-list { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.sup-empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; margin: 0; padding: 20px; color: #374151; font-size: 16px; font-weight: 600; }
+.sup-ticket { display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 56px; padding: 10px 12px; text-align: left; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; cursor: pointer; flex-shrink: 0; }
+.sup-ticket:hover { border-color: #d1d5db; }
+.sup-ticket--unread { background: #eff6ff; border-color: #bfdbfe; }
+.sup-ticket-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sup-ticket-subject { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; color: #111827; }
+.sup-ticket-last { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: #6b7280; }
+.sup-ticket-status, .sup-ticket-date { flex-shrink: 0; font-size: 14px; color: #6b7280; }
+.sup-ticket-status--open { color: #b45309; }
+.sup-ticket-status--in_progress { color: #2563eb; }
+.sup-ticket-new { flex-shrink: 0; min-width: 22px; border-radius: 11px; background: #3b82f6; color: #fff; font-size: 14px; font-weight: 700; text-align: center; }
+/* the form fills the page: the message field takes what is left */
+.sup-new-ticket-view { display: none; flex: 1 0 auto; flex-direction: column; padding: 12px 14px; }
 .sup-field { margin-bottom: 14px; }
-.sup-field-label { font-size: 12px; color: #6b7280; display: block; margin-bottom: 6px; }
+.sup-field--message { flex: 1; display: flex; flex-direction: column; margin-bottom: 0; }
+.sup-field-label { font-size: 16px; color: #374151; display: block; margin-bottom: 6px; }
 .sup-input, .sup-textarea {
     width: 100%; border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 9px 12px;
-    font-size: 13px; color: #111827; outline: none; box-sizing: border-box;
+    font-size: 16px; color: #111827; outline: none; box-sizing: border-box;          /* 16px stops iOS zooming into the field */
     transition: border-color 0.2s;
 }
-.sup-textarea { resize: none; line-height: 1.5; }
+.sup-input { min-height: 46px; }
+.sup-textarea { flex: 1; min-height: 80px; resize: none; line-height: 1.5; }
 .sup-input:focus, .sup-textarea:focus { border-color: #6366f1; }
-.sup-type-row { display: flex; gap: 8px; }
-.sup-type-btn {
-    flex: 1; width: 0; display: flex; align-items: center; justify-content: center;
-    gap: 6px; height: 36px; border-radius: 20px; font-size: 12px; font-weight: 600;
-    cursor: pointer; border: 1.5px solid #d1d5db; background: #f9fafb; color: #9ca3af;
-    transition: all 0.2s; outline: none;
-}
-.sup-type-emoji { font-size: 16px; line-height: 1; }
-.sup-char-count { font-size: 11px; color: #9ca3af; }
-.sup-status-msg { display: none; font-size: 12px; margin-bottom: 10px; }
-.sup-send-row { display: flex; justify-content: flex-end; }
-.sup-send-btn { background: #0B132B; color: #fff; border: none; border-radius: 8px; padding: 8px 22px; font-size: 13px; font-weight: 600; cursor: pointer; }
-.sup-detail-view { display: none; flex-direction: column; height: 100%; }
+.sup-char-count { font-size: 14px; color: #6b7280; text-align: right; margin-top: 4px; }
+.sup-status-msg { display: none; font-size: 14px; margin-top: 6px; }
+.sup-detail-view { display: none; flex-direction: column; flex: 1; min-height: 0; }
 .sup-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-.sup-reply-bar { padding: 12px 16px; border-top: 1px solid #f3f4f6; flex-shrink: 0; }
+.sup-msg { align-self: flex-start; max-width: 80%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: #f3f4f6; color: #111827; overflow-wrap: anywhere; }
+.sup-msg--own { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: #e8effb; color: #1e3a6e; }
+.sup-msg-body { font-size: 16px; line-height: 1.5; margin: 0 0 4px; }
+.sup-msg-time { font-size: 14px; margin: 0; opacity: 0.7; text-align: right; }
+.sup-reply-bar { padding: 8px 14px; border-top: 1px solid #eef0f3; flex-shrink: 0; }
 .sup-reply-row { display: flex; gap: 8px; align-items: flex-end; }
-.sup-reply-textarea { flex: 1; border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #111827; outline: none; resize: none; line-height: 1.5; transition: border-color 0.2s; }
+.sup-reply-textarea { flex: 1; min-width: 0; border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; font-size: 16px; color: #111827; outline: none; resize: none; line-height: 1.5; transition: border-color 0.2s; }
 .sup-reply-textarea:focus { border-color: #6366f1; }
-.sup-reply-send { background: #0B132B; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; font-size: 13px; cursor: pointer; flex-shrink: 0; }
-.sup-footer { padding: 12px 20px; border-top: 1px solid #f3f4f6; display: flex; justify-content: flex-end; flex-shrink: 0; }
-.sup-newticket-btn { background: #0B132B; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sup-reply-send { width: 48px; height: 44px; border-radius: 8px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+.sup-footer { padding: 8px 14px; border-top: 1px solid #eef0f3; flex-shrink: 0; }
+.sup-main-btn, .sm-action { width: 100%; min-height: 44px; border-radius: 7px; font-size: 16px; font-weight: 600; cursor: pointer; }
+/* the one soft colour of the main buttons in the account pop-ups (settings, support, notifications) */
+.sup-main-btn, .sm-action, .sup-reply-send { background: #e8effb; color: #1e3a6e; border: 1px solid #c3d4f2; transition: background 0.2s; }
+.sup-main-btn:hover, .sm-action:hover, .sup-reply-send:hover { background: #dbe6f9; }
 
-/* Review prompt: never taller than the screen (short phone), scrolls inside; support close button finger-sized on phones */
+/* Review prompt: never taller than the screen (short phone), scrolls inside */
 #reviewPromptModal > div { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; }
-@media (max-width: 767px), (max-height: 500px) {
-    .sup-close-btn { min-width: 40px; min-height: 40px; }
+/* phone held sideways: a lower message field, so less to scroll */
+@media (max-height: 500px) {
+    .sup-textarea { min-height: 64px; }
 }
 @media (max-width: 767px), (max-height: 500px) {
     .nc-close-btn { min-width: 40px; min-height: 40px; }

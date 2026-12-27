@@ -254,7 +254,7 @@ def test_page_locked_for_basic(client, env):
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
     assert 'AM Test' in html and 'Not included in your plan' in html and 'Locked' in html
-    assert 'View answers' not in html and '>Solve<' not in html
+    assert f'/all-mistakes/{env.test.id}/review' not in html and f'/test/{env.test.id}/all-mistakes' not in html
 
 
 def test_page_lists_test_with_count_and_two_actions(client, env):
@@ -264,7 +264,7 @@ def test_page_lists_test_with_count_and_two_actions(client, env):
     env.unlock(u)
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
-    assert 'AM Test' in html and '>2</span>' in html and 'View answers' in html and 'Solve</a>' in html
+    assert 'AM Test' in html and '>2</span>' in html and f'/all-mistakes/{env.test.id}/review' in html and f'/test/{env.test.id}/all-mistakes?order=mix' in html
 
 
 def test_page_requires_login(client):
@@ -366,7 +366,7 @@ def test_review_mode_can_view_but_solving_goes_to_offer(db, client, env):
     _login(client, u)
     assert client.get(f'/all-mistakes/{env.test.id}/review').status_code == 200
     page = client.get('/all-mistakes').get_data(as_text=True)
-    assert 'Subscription ended' in page and 'View answers' in page
+    assert 'Subscription ended' in page and f'/all-mistakes/{env.test.id}/review' in page
     resp = client.get(f'/test/{env.test.id}/all-mistakes')
     assert resp.status_code == 302 and resp.headers['Location'].endswith(f'/all-mistakes/{env.test.id}/unlock')
     assert _submit(client, env.test.id, {'1': 0}).get_json()['error'] == 'purchase_required'
@@ -395,8 +395,10 @@ def test_basic_offer_page_and_purchase_opens_without_ten_runs(db, client, env):
     _login(client, u)
     assert passes.can_buy(u, env.test.id)
     html = client.get(f'/all-mistakes/{env.test.id}/unlock').get_data(as_text=True)
-    assert 'not included in your plan' in html and 'Just view answers' not in html
-    assert f"{ALL_MISTAKES['price_offer']:.2f}" in html and ALL_MISTAKES['price_offer'] == 19.99
+    # only the warning and OK: no price, no text under the title
+    popup = html[html.index('id="amUnlockModal"'):html.index('js/all-mistakes-unlock.js')]
+    assert 'not included in this plan' in popup and '>OK</a>' in popup
+    assert 'Unlock for' not in popup and 'am-price' not in popup and 'auth-subtitle' not in popup and 'Just view answers' not in popup
     assert 'id="amUnlockModal"' in html and 'auth-panel narrow center' in html
     passes.grant_pass(u, env.test.id)
     db.session.commit()
@@ -404,7 +406,7 @@ def test_basic_offer_page_and_purchase_opens_without_ten_runs(db, client, env):
     assert ent['mode'] == 'pass' and svc.is_open(u.id, env.test.id, ent)   # платил е - без 10-те решени
     assert client.get(f'/all-mistakes/{env.test.id}/review').status_code == 200
     page = client.get('/all-mistakes').get_data(as_text=True)
-    assert 'View answers' in page and 'Solve' in page and 'left</span>' in page
+    assert f'/all-mistakes/{env.test.id}/review' in page and f'/test/{env.test.id}/all-mistakes' in page and 'left</span>' in page
     resp = _submit(client, env.test.id, {'1': 0})
     assert resp.status_code == 200
 
@@ -500,12 +502,12 @@ def test_result_review_label_for_all_mistakes(client, env):
     assert 'All Mistakes' in client.get(f'/result/{r.id}').get_data(as_text=True)
 
 
-def test_page_explains_rules_from_config(client, env):
+def test_page_has_no_text_above_the_cards(client, env):
     u = env.make_user('rulestext')
     env.plan_grant(u, 'plus')
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
-    assert f"after {svc.ALL_MISTAKES['unlock_tests']} Test, Mix or Simulator" in html and 'uses 1 test credit' in html
+    assert 'dash-testcard' in html and 'am-intro' not in html and 'uses 1 test credit' not in html
 
 
 def test_apply_promo_flags_copies_only_for_promo_grant():
@@ -693,3 +695,18 @@ def test_offer_payment_records_offer_price(db, env, monkeypatch):
     sess['metadata']['am_kind'] = 'offer'
     ok, _m = stripe_service._handle_checkout_completed(sess)
     assert ok and Payment.query.filter_by(user_id=u.id).one().amount == ALL_MISTAKES['price_offer']
+
+
+def test_cards_like_home_with_test_mix_and_mistakes(client, env):
+    """The cards of Home: subscription code, then Test (in order), Mix (shuffled) and Mistakes (the answers)."""
+    u = env.make_user('likehome')
+    env.plan_grant(u, 'plus')
+    env.add_result(u, {'1': 1, '2': 1, '3': 0})
+    env.unlock(u)
+    _login(client, u)
+    html = client.get('/all-mistakes').get_data(as_text=True)
+    assert 'dash-sub-code' in html and 'dash-plan-label' in html and 'dash-quota-bar am-bar' in html
+    ordered = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
+    mixed = client.get(f'/test/{env.test.id}/all-mistakes?order=mix').get_data(as_text=True)
+    assert 'isShuffleJs: false' in ordered and 'isShuffleJs: true' in mixed
+    assert f'/test/{env.test.id}/all-mistakes?order=mix' in ordered      # the Shuffle button of the solve page shuffles

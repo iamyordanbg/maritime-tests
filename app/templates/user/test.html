@@ -48,7 +48,7 @@
                 <span id="answeredCount" class="text-[14px] font-black text-white">0 / {{ questions|length }}</span>
             </div>
             {% if test_type == 'all_mistakes' %}
-            <a href="{{ url_for('all_mistakes.start_all_mistakes', test_id=test.id) }}" id="amShuffle" aria-label="{{ _('Shuffle') }}" title="{{ _('Shuffle the questions (available until you answer the first one)') }}"
+            <a href="{{ url_for('all_mistakes.start_all_mistakes', test_id=test.id, order='mix') }}" id="amShuffle" aria-label="{{ _('Shuffle') }}" title="{{ _('Shuffle the questions (available until you answer the first one)') }}"
                 class="am-shuffle-btn font-black py-2 px-5 rounded-lg text-[12px] uppercase tracking-wider transition shadow-md">
                 <i class="fa-solid fa-shuffle mr-1"></i><span class="am-shuffle-label">{{ _('Shuffle') }}</span>
             </a>
@@ -79,7 +79,7 @@
             <div id="simMenu" class="prefs-panel sim-menu phone-menu-only" style="display:none" role="menu">
                 <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
                 {% if test_type == 'all_mistakes' %}
-                <a href="{{ url_for('all_mistakes.start_all_mistakes', test_id=test.id) }}" class="sim-menu-item" role="menuitem"><i class="fa-solid fa-shuffle"></i> {{ _('Shuffle') }}</a>
+                <a href="{{ url_for('all_mistakes.start_all_mistakes', test_id=test.id, order='mix') }}" class="sim-menu-item" role="menuitem"><i class="fa-solid fa-shuffle"></i> {{ _('Shuffle') }}</a>
                 {% endif %}
                 <a href="{{ '/demo' if is_demo else url_for('dashboard.user_dashboard') }}" class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
             </div>
