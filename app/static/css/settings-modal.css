@@ -310,9 +310,11 @@
 @keyframes sm-slide-prev { from { transform: translateX(-40px); opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .sm-slide-next, .sm-slide-prev { animation: none; } }
 
-/* The settings window is smaller and tighter than the other two on computers and tablets; phones keep their sizes. */
+/* Computers and tablets: tighter spacing for the smaller window (its size: css/user-layout.css); phones keep their sizes. */
 @media (min-width: 768px) and (min-height: 501px) {
-    #settingsModal .sm-panel { width: 380px; height: min(510px, calc(100dvh - 16px)); }
+    /* tab icons as big as the icons of the account menu */
+    #settingsModal .sm-panel .sm-tab-btn .sm-tab-icon { width: 22px; height: 22px; }
+    #settingsModal .sm-panel .sm-tab-btn .sm-tab-icon i { font-size: 14px; }
     #settingsModal .sm-panel .sm-tab-btn { height: 46px; min-height: 46px; }
     #settingsModal .sm-panel .sm-close-btn { top: 2px; width: 40px; height: 40px; }
     #settingsModal .sm-panel .sm-tab-content, #settingsModal .sm-panel .sm-account-inner { padding: 8px 14px; }

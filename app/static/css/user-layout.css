@@ -172,9 +172,19 @@ body:has(#userSidebar[data-collapsed="true"]) { --corner-left: 42px; }
 @media (min-width: 768px) {
     body div.user-menu-popup { left: var(--corner-left); }
 }
+/* Computers and tablets: settings, support and notifications are one size, the account menu is as tall as they are,
+   and all four use one font (Inter; 16px main text, 14px small text). */
 @media (min-width: 768px) and (min-height: 501px) {
+    body { --popup-height: min(510px, calc(100dvh - 16px)); }
     body .sm-panel, #supportModal .sup-panel, #notifModal .sup-panel {
         top: auto; bottom: 8px; left: var(--corner-left); transform: none;
-        width: 440px; height: min(640px, calc(100dvh - 16px));
+        width: 380px; height: var(--popup-height);
     }
+    body div.user-menu-popup { width: 280px; height: var(--popup-height); font-family: 'Inter', sans-serif; }
+    body div.user-menu-popup:not(.hidden) { display: flex; flex-direction: column; }
+    body div.user-menu-popup > div { flex-shrink: 0; }
+    body div.user-menu-popup > div:last-child { margin-top: auto; }          /* "Log out" sits at the bottom */
+    body div.user-menu-popup .um-item, body div.user-menu-popup a, body div.user-menu-popup button, body div.user-menu-popup p { font-size: 16px; }
+    #supportModal .sup-close-btn, #notifModal .sup-close-btn { width: 40px; height: 2.5rem; }
+    #supportModal .sup-main-btn, #notifModal .sup-main-btn { min-height: 2.5rem; }
 }
