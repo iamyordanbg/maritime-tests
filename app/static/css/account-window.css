@@ -1,0 +1,64 @@
+/* ==========================================================================
+   app/static/css/account-window.css - computers and tablets only (phones keep their own layout).
+   The account menu and everything opened from it is ONE window: same corner, same size, vertical lists only.
+   Settings shows the list of its pages first (js/account-window.js), a page opens in the same window, the arrow goes back.
+   ========================================================================== */
+.sm-head, .acc-back, .um-chev { display: none; }
+
+@media (min-width: 768px) and (min-height: 501px) {
+    body { --popup-height: min(510px, calc(100dvh - 16px)); --popup-width: 320px; }
+    body .sm-panel, #supportModal .sup-panel, #notifModal .sup-panel {
+        top: auto; bottom: 8px; left: var(--corner-left); transform: none;
+        width: var(--popup-width); height: var(--popup-height);
+    }
+    body #userMenuPopup { width: var(--popup-width); height: var(--popup-height); }
+    body #userMenuPopup:not(.hidden) { display: flex; flex-direction: column; }
+    #userMenuPopup > div { flex-shrink: 0; }
+    #userMenuPopup > div:last-child { margin-top: auto; }                  /* "Log out" sits at the bottom */
+    body #userMenuPopup .um-item, body #userMenuPopup a, body #userMenuPopup button, body #userMenuPopup p { font-size: 14px; }
+    body #settingsModal, body #supportModal, body #notifModal, body #plansModal, body .dl-pop { font-family: inherit !important; }   /* plansModal has an inline font */
+    :is(#settingsModal, #supportModal, #notifModal, #plansModal, .dl-pop) :is(h1, h2, h3, p, div, span, a, button, input, textarea, label, li, strong, b):not([class*="code"]):not(.sm-pay-subcode) { font-family: inherit !important; }
+    #settingsModal :is(.sm-row-label, .sm-row-value, .sm-input, .sm-pass-input, .sm-avatar-mail, .sm-avatar-actions .sm-avatar-btn, .sm-action, .sm-btn-secondary, .sm-priv-list, .sm-priv-links a, .sm-delete-btn, .lang-code, .sm-pay-plan) { font-size: 14px; }
+    :is(#supportModal, #notifModal) :is(.sup-empty, .sup-ticket-subject, .sup-field-label, .sup-input, .sup-textarea, .sup-msg-body, .sup-reply-textarea, .sup-main-btn, .nf-item-head, .nf-message-body) { font-size: 14px; }
+
+    /* one icon style everywhere: no circle, same size */
+    #userMenuPopup .sm-tab-icon { width: 18px; height: 18px; background: transparent; }
+    #userMenuPopup .sm-tab-icon i { font-size: 15px; }
+    #userMenuPopup .um-chev { display: block; margin-left: auto; font-size: 14px; color: #9ca3af; }
+    #userMenuPopup .um-item.has-unread::after { order: 1; }
+    #userMenuPopup .um-item.has-unread .um-chev { order: 2; margin-left: 0; }
+
+    /* headers: arrow back, title, close */
+    #settingsModal .sm-head { display: flex; order: -1; flex: 0 0 auto; align-items: center; gap: 6px; height: 56px; padding: 0 56px 0 8px; border-bottom: 1px solid #eef0f3; }
+    #settingsModal .sm-head-title { margin: 0; font-size: 16px; font-weight: 700; color: #111827; }
+    .acc-back { display: flex; align-items: center; justify-content: center; width: 40px; height: 44px; flex-shrink: 0; background: none; border: 0; cursor: pointer; color: #64748b; font-size: 16px; }
+    .sup-back-btn[style*="flex"] ~ .acc-back { display: none; }             /* inside a message / ticket its own arrow is shown */
+    #supportModal .sup-header, #notifModal .sup-header { padding-left: 8px; }
+    #settingsModal .sm-panel .sm-close-btn { top: 6px; right: 6px; width: 44px; height: 44px; font-size: 16px; }   /* the same X as support and notifications */
+
+    /* settings: the list of pages */
+    #settingsModal .sm-leftnav-nav { display: none; }
+    #settingsModal.sm-list .sm-leftnav-nav { display: flex; flex: 1 1 auto; min-height: 0; overflow-y: auto; flex-direction: column; padding: 6px 8px; gap: 2px; border: 0; }
+    #settingsModal.sm-list .sm-rightcol { flex: 0 0 0; min-height: 0; }              /* the close button lives in it, so it stays */
+    #settingsModal.sm-list .sm-scrollarea, #settingsModal.sm-list .sm-panel .sm-actionbar { display: none; }
+    #settingsModal .sm-leftnav-nav .sm-tab-btn { flex: 0 0 auto; justify-content: flex-start; gap: 12px; height: 42px; min-height: 42px; padding: 0 10px; font-size: 14px; color: #374151; }
+    #settingsModal .sm-leftnav-nav .sm-tab-btn::before { inset: 0; border-radius: 10px; background: transparent; }
+    #settingsModal .sm-leftnav-nav .sm-tab-btn:hover::before { background: #eef0f3; }
+    #settingsModal .sm-leftnav-nav .um-chev { display: block; margin-left: auto; font-size: 14px; color: #9ca3af; }
+    #settingsModal .sm-leftnav-nav .sm-tab-icon { width: 18px; height: 18px; }
+    #settingsModal .sm-leftnav-nav .sm-tab-btn .sm-tab-icon i { font-size: 15px; color: #6b7280; }
+
+    /* settings: a page (its title is in the header) */
+    #settingsModal .sm-panel .sm-section-title { display: none; }
+    #settingsModal .sm-panel .sm-tab-content, #settingsModal .sm-panel .sm-account-inner { padding: 8px 14px; }
+    #settingsModal .sm-panel #stab-content-general { padding-top: 6px; }
+    #settingsModal .sm-panel .sm-row { padding: 5px 0; gap: 4px 12px; }
+    #settingsModal .sm-panel .sm-input, #settingsModal .sm-panel .sm-pass-input { min-height: 38px; }
+    #settingsModal .sm-panel .sm-avatar-big { width: 52px; height: 52px; }
+    #settingsModal .sm-panel .sm-actionbar { padding: 8px 14px; }
+    #settingsModal .sm-panel .sm-action { min-height: 40px; }
+    #settingsModal .sm-panel .sm-account-inner { padding-bottom: 0; }
+    #settingsModal .sm-panel .sm-account-inner .sm-row { padding: 3px 0; }
+    #settingsModal .sm-panel .sm-delete-bar { padding: 4px 14px; }
+    #settingsModal .sm-panel .sm-delete-btn { min-height: 36px; }
+}

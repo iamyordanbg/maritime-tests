@@ -309,24 +309,3 @@
 @keyframes sm-slide-next { from { transform: translateX(40px); opacity: 0.3; } }
 @keyframes sm-slide-prev { from { transform: translateX(-40px); opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .sm-slide-next, .sm-slide-prev { animation: none; } }
-
-/* Computers and tablets: tighter spacing for the smaller window (its size: css/user-layout.css); phones keep their sizes. */
-@media (min-width: 768px) and (min-height: 501px) {
-    /* tab icons as big as the icons of the account menu */
-    #settingsModal .sm-panel .sm-tab-btn .sm-tab-icon { width: 22px; height: 22px; }
-    #settingsModal .sm-panel .sm-tab-btn .sm-tab-icon i { font-size: 14px; }
-    #settingsModal .sm-panel .sm-tab-btn { height: 46px; min-height: 46px; }
-    #settingsModal .sm-panel .sm-close-btn { top: 2px; width: 40px; height: 40px; }
-    #settingsModal .sm-panel .sm-tab-content, #settingsModal .sm-panel .sm-account-inner { padding: 8px 14px; }
-    #settingsModal .sm-panel #stab-content-general { padding-top: 6px; }
-    #settingsModal .sm-panel .sm-section-title { font-size: 16px; margin-bottom: 4px; }
-    #settingsModal .sm-panel .sm-row { padding: 5px 0; gap: 4px 12px; }
-    #settingsModal .sm-panel .sm-input, #settingsModal .sm-panel .sm-pass-input { min-height: 38px; }
-    #settingsModal .sm-panel .sm-avatar-big { width: 52px; height: 52px; }
-    #settingsModal .sm-panel .sm-actionbar { padding: 8px 14px; }
-    #settingsModal .sm-panel .sm-action { min-height: 40px; }
-    #settingsModal .sm-panel .sm-account-inner { padding-bottom: 0; }
-    #settingsModal .sm-panel .sm-account-inner .sm-row { padding: 3px 0; }
-    #settingsModal .sm-panel .sm-delete-bar { padding: 4px 14px; }
-    #settingsModal .sm-panel .sm-delete-btn { min-height: 36px; }
-}

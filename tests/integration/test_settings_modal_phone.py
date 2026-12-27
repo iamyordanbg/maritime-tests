@@ -43,7 +43,11 @@ def test_swipe_between_pages():
 def test_one_layout_everywhere_bottom_left_on_computers():
     assert '@media (max-width: 767px), (max-height: 500px)' not in CSS
     layout = (ROOT / 'app/static/css/user-layout.css').read_text(encoding='utf-8')
-    assert 'body .sm-panel, #supportModal .sup-panel, #notifModal .sup-panel' in layout   # one corner for all of them
+    window = (ROOT / 'app/static/css/account-window.css').read_text(encoding='utf-8')
+    assert 'body .sm-panel, #supportModal .sup-panel, #notifModal .sup-panel' in window   # one corner for all of them
+    assert 'body #userMenuPopup { width: var(--popup-width); height: var(--popup-height); }' in window   # one size
+    assert '#settingsModal.sm-list .sm-leftnav-nav { display: flex;' in window and 'flex-direction: column' in window
+    assert not re.search(r'font-size: ?(9|10|11|12|13)px', window)
     assert 'body div.user-menu-popup { left: var(--corner-left); }' in layout
     assert '#gift' not in HTML and 'data-notif-dot data-on-click=\'[["openNotifications"]' in HTML
     assert not re.search(r'font-size: ?(9|10|11|12|13)px', CSS)

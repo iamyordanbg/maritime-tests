@@ -158,6 +158,7 @@ const S_TABS = ['general','account','privacy','billing','usage'];
 function openSettingsModal() {
     document.getElementById('settingsModal').style.display = 'block';
     showSTab('general');
+    showSettingsList();                 // computers: the list of pages first (account-window.js)
     _billingLoaded = false;
     _usageLoaded = false;
 
@@ -269,6 +270,7 @@ function showSTab(tab) {
             b.classList.remove('active');
         }
     });
+    settingsPageShown(tab);
     if (tab === 'billing') loadBillingCodes();
     if (tab === 'usage') loadUsageCards();
 }

@@ -136,6 +136,7 @@
         <button data-on-click='[["openSettingsModal"],["@class","#userMenuPopup","add","hidden"]]' class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
             <div class="sm-tab-icon"><i class="fa-solid fa-gear"></i></div>
             {{ _('Settings') }}
+            <i class="fa-solid fa-chevron-right um-chev"></i>
         </button>
         <a href="#" data-on-click='[["closePlansModal"],["openPlansModal"],["@class","#userMenuPopup","add","hidden"],["!prevent"]]' class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
             <div class="sm-tab-icon"><i class="fa-solid fa-bolt"></i></div>
@@ -148,10 +149,12 @@
 <button type="button" data-notif-dot data-on-click='[["openNotifications"],["@class","#userMenuPopup","add","hidden"]]' class="um-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
             <div class="sm-tab-icon"><i class="fa-solid fa-bell"></i></div>
             {{ _('Notifications') }}
+            <i class="fa-solid fa-chevron-right um-chev"></i>
         </button>
         <button data-unread-dot data-on-click='[["openSupportCenter"],["@class","#userMenuPopup","add","hidden"]]' class="um-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
             <div class="sm-tab-icon"><i class="fa-solid fa-headset"></i></div>
             {{ _('Support Center') }}
+            <i class="fa-solid fa-chevron-right um-chev"></i>
         </button>
     </div>
     <div class="border-t border-gray-100 p-1.5">
@@ -169,24 +172,28 @@
 <div id="settingsModal" class="sm-overlay"
      data-on-click='[["!ifSelf","closeSettingsModal"]]'>
     <div class="sm-panel">
+        <div class="sm-head">
+            <button type="button" class="acc-back" data-on-click='[["settingsBack"]]' aria-label="{{ _('Back') }}"><i class="fa-solid fa-arrow-left"></i></button>
+            <h2 id="smHeadTitle" class="sm-head-title" data-list="{{ _('Settings') }}">{{ _('Settings') }}</h2>
+        </div>
 
         <!-- LEFT NAV -->
         <div class="sm-leftnav">
             <nav class="sm-leftnav-nav">
                 <button data-on-click='[["showSTab","general"]]' id="stab-general" title="{{ _('General') }}" aria-label="{{ _('General') }}" class="sm-tab-btn active">
-                    <div class="sm-tab-icon"><i class="fa-solid fa-gear"></i></div> {{ _('General') }}
+                    <div class="sm-tab-icon"><i class="fa-solid fa-gear"></i></div> {{ _('General') }} <i class="fa-solid fa-chevron-right um-chev"></i>
                 </button>
                 <button data-on-click='[["showSTab","account"]]' id="stab-account" title="{{ _('Account') }}" aria-label="{{ _('Account') }}" class="sm-tab-btn">
-                    <div class="sm-tab-icon"><i class="fa-solid fa-circle-user"></i></div> {{ _('Account') }}
+                    <div class="sm-tab-icon"><i class="fa-solid fa-circle-user"></i></div> {{ _('Account') }} <i class="fa-solid fa-chevron-right um-chev"></i>
                 </button>
                 <button data-on-click='[["showSTab","privacy"]]' id="stab-privacy" title="{{ _('Privacy') }}" aria-label="{{ _('Privacy') }}" class="sm-tab-btn">
-                    <div class="sm-tab-icon"><i class="fa-solid fa-lock"></i></div> {{ _('Privacy') }}
+                    <div class="sm-tab-icon"><i class="fa-solid fa-lock"></i></div> {{ _('Privacy') }} <i class="fa-solid fa-chevron-right um-chev"></i>
                 </button>
                 <button data-on-click='[["showSTab","billing"]]' id="stab-billing" title="{{ _('Billing') }}" aria-label="{{ _('Billing') }}" class="sm-tab-btn">
-                    <div class="sm-tab-icon"><i class="fa-solid fa-credit-card"></i></div> {{ _('Billing') }}
+                    <div class="sm-tab-icon"><i class="fa-solid fa-credit-card"></i></div> {{ _('Billing') }} <i class="fa-solid fa-chevron-right um-chev"></i>
                 </button>
                 <button data-on-click='[["showSTab","usage"]]' id="stab-usage" title="{{ _('Usage') }}" aria-label="{{ _('Usage') }}" class="sm-tab-btn">
-                    <div class="sm-tab-icon"><i class="fa-solid fa-chart-bar"></i></div> {{ _('Usage') }}
+                    <div class="sm-tab-icon"><i class="fa-solid fa-chart-bar"></i></div> {{ _('Usage') }} <i class="fa-solid fa-chevron-right um-chev"></i>
                 </button>
             </nav>
         </div>
@@ -570,6 +577,7 @@
                 <button type="button" id="supportBackBtn" data-on-click='[["showTicketList"]]' class="sup-back-btn" aria-label="{{ _('Back') }}">
                     <i class="fa-solid fa-arrow-left"></i>
                 </button>
+                <button type="button" class="acc-back" data-on-click='[["supportToMenu"]]' aria-label="{{ _('Back') }}"><i class="fa-solid fa-arrow-left"></i></button>
                 <h2 id="supportTitle" class="sup-title">{{ _('Support Center') }}</h2>
             </div>
             <button type="button" data-on-click='[["closeSupportModal"]]' class="sup-close-btn" aria-label="{{ _('Close') }}">✕</button>
@@ -633,6 +641,7 @@ window.USER_FULL_NAME = '{{ (user.firstname or "")|e }} {{ (user.lastname or "")
 <script src="{{ static_url('js/login-history.js') }}"></script>
 <script src="{{ static_url('js/privacy.js') }}"></script>
 <script src="{{ static_url('js/avatar.js') }}"></script>
+<script src="{{ static_url('js/account-window.js') }}"></script>
 <script src="{{ static_url('js/sidebar.js') }}"></script>
 <script src="{{ static_url('js/settings-swipe.js') }}"></script>
 <script src="{{ static_url('js/desktop-link.js') }}"></script>
