@@ -1,0 +1,16 @@
+{% extends 'layouts/base.html' %}
+{% block title %}{{ _('Windows program') }} | MARADTEST.COM{% endblock %}
+{% block body %}
+<div class="h-screen flex overflow-hidden">
+    {% include "layouts/user_sidebar.html" %}
+
+    <div class="flex-1 flex flex-col overflow-hidden" id="mainContent" data-theme="{{ user_pref_theme }}">
+        {% include 'layouts/_mobile_header.html' %}
+        <header class="mhdr-replaced flex justify-between items-center border-b border-slate-700/30 shrink-0 px-6 bg-[#0B132B]" style="height:56px">
+        </header>
+        <div class="flex-1 overflow-y-auto px-6 pb-4">
+        {% include 'user/_desktop_body.html' %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -34,6 +34,8 @@ from app.models.promo_grant import PromoGrant
 from app.models.result import TestResult
 from app.models.test import Test
 from app.services.plans import PLANS, ALL_MISTAKES
+from app.utils.codes import get_or_create_subscription_code
+from app.utils.grants import grant_plan_label
 
 TEST_TYPE = 'all_mistakes'
 
@@ -264,6 +266,13 @@ def submit_decision(user, test_id):
     return None, '', False
 
 
+def card_head(grant):
+    """(код на абонамента, етикет на плана) за главата на картата - както на картите на "Начало"."""
+    if isinstance(grant, PlanGrant):
+        return get_or_create_subscription_code('plan', grant.id), grant.plan.capitalize()
+    return grant.promo_code or get_or_create_subscription_code('gold', grant.id), grant_plan_label(grant)
+
+
 def summary(user, now=None):
     """Редове за страницата: по един на тест с достъп (брой грешки, режим, остатък)."""
     ents = entitlements(user, now)
@@ -278,7 +287,9 @@ def summary(user, now=None):
         solved, needed = unlock_progress(user.id, tid, ent['start'])
         unlocked = is_open(user.id, tid, ent)
         p = ent['pass_']
-        rows.append({'test': test, 'mode': ent['mode'], 'unlocked': unlocked,
+        code, plan_label = card_head(ent['grant'])
+        rows.append({'code': code, 'plan_label': plan_label, 'department': (test.category or '').lower(),
+                     'test': test, 'mode': ent['mode'], 'unlocked': unlocked,
                      'tests_to_go': max(0, needed - solved), 'solved': solved, 'needed': needed,
                      'wrong_count': len(mistakes_of(user.id, test, ent)),
                      'ends_at': ent['ends_at'], 'offer': ent['mode'] == 'offer',
@@ -286,8 +297,3 @@ def summary(user, now=None):
                      'pass_quota': p.quota if p else None})
     rows.sort(key=lambda r: r['test'].title)
     return rows
-
-
-def feature_available_to_plan_card():
-    """Какви планове включват функцията (за текста на заключената страница)."""
-    return [PLANS[k]['name'] for k in ('plus', 'gold') if plan_has_all_mistakes(k)]

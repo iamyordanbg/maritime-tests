@@ -1,8 +1,9 @@
-{# Answer option body: text + (optional) the option's own picture. CSS: css/option-image.css #}
-{% macro option_body(opt, extra_class='') -%}
+{# Answer option body: text + (optional) the option's own picture. CSS: css/option-image.css.
+   zoom=true adds the magnifier that opens the picture in the image viewer (pages that load js/option-image.js, i.e. where the test is solved). #}
+{% macro option_body(opt, extra_class='', zoom=false) -%}
 {%- set text = opt if opt is string else opt.text -%}
 {%- if opt is not string and opt.image -%}
-<span class="opt-body {{ extra_class }}"><span>{{ text }}</span><img src="{{ opt.image }}" alt="Answer image" class="opt-image" loading="lazy"></span>
+<span class="opt-body {{ extra_class }}"><span>{{ text }}</span>{% if zoom %}<span class="opt-image-box"><img src="{{ opt.image }}" alt="Answer image" class="opt-image" loading="lazy"><span class="opt-zoom" role="button" tabindex="0" aria-label="{{ _('Enlarge image') }}" title="{{ _('Enlarge image') }}"><i class="fa-solid fa-magnifying-glass-plus"></i></span></span>{% else %}<img src="{{ opt.image }}" alt="Answer image" class="opt-image" loading="lazy">{% endif %}</span>
 {%- else -%}
 <span class="{{ extra_class }}">{{ text }}</span>
 {%- endif -%}

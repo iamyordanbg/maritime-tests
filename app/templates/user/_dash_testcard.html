@@ -15,7 +15,7 @@
 <div class="bg-[#0B132B]/40 rounded-lg p-2.5 hover:bg-[#0B132B]/60 transition dash-testrow{% if has_parts %} dash-testrow--parts{% endif %}">
     <div class="dash-testrow-info">
         <p class="text-[12px] font-medium text-white truncate">{{ test.title }}</p>
-        <span class="text-[11px] text-slate-500">{{ test.question_count }} <span class="dash-q-short">q</span><span class="dash-q-long">{{ _('questions') }}</span> · <span class="text-slate-400">{{ test.level }}</span></span>
+        <span class="text-[11px] text-slate-500">{{ test.question_count }} <span class="dash-q-short">{{ _('q') }}</span><span class="dash-q-long">{{ _('questions') }}</span> · <span class="text-slate-400">{{ test.level }}</span></span>
     </div>
     {# "Custom" -> choose the split (1/2 ... 1/6) -> the parts (1/3, 2/3, 3/3); they apply to Test and Mix only (the tooltip says so: hover, or one tap on a phone). The tick next to the parts switches them on (faint and inactive until ticked). With no part chosen the whole test loads. #}
     <div class="dash-testrow-ctl">

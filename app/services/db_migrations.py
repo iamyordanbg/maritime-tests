@@ -4,7 +4,7 @@ Moved out of app/__init__.py to keep that file small (CLAUDE.md rule 5).
 """
 from app.extensions import db
 from app.models import MonthlySnapshot
-from app.services.reading_defaults import DEFAULT_THEME
+from app.services.reading_defaults import DEFAULT_THEME, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS
 
 
 def migrate_db(app):
@@ -229,6 +229,8 @@ def migrate_db(app):
                     ('pref_a_font_family', "ALTER TABLE \"user\" ADD COLUMN pref_a_font_family VARCHAR(20) DEFAULT 'default'"),
                     ('pref_q_bold', "ALTER TABLE \"user\" ADD COLUMN pref_q_bold BOOLEAN DEFAULT TRUE"),
                     ('pref_a_bold', "ALTER TABLE \"user\" ADD COLUMN pref_a_bold BOOLEAN DEFAULT FALSE"),
+                    ('pref_test_layout', f"ALTER TABLE \"user\" ADD COLUMN pref_test_layout VARCHAR(10) DEFAULT '{DEFAULT_TEST_LAYOUT}'"),
+                    ('pref_reveal_answers', f"ALTER TABLE \"user\" ADD COLUMN pref_reveal_answers BOOLEAN DEFAULT {'TRUE' if DEFAULT_REVEAL_ANSWERS else 'FALSE'}"),
                 ]:
                     if col not in user_cols_prefs:
                         try:
@@ -236,6 +238,34 @@ def migrate_db(app):
                             conn.commit()
                         except Exception:
                             pass
+
+            # the sepia reading theme was replaced by the white one: users who had chosen it get the white one
+            with db.engine.connect() as conn:
+                try:
+                    conn.execute(text("UPDATE \"user\" SET pref_theme = 'white' WHERE pref_theme = 'sepia'"))
+                    conn.commit()
+                except Exception:
+                    pass
+
+            # the dark and ink reading themes were removed from the Reading settings: users who had chosen them get the default (light) one
+            with db.engine.connect() as conn:
+                try:
+                    conn.execute(text("UPDATE \"user\" SET pref_theme = :t WHERE pref_theme IN ('dark', 'ink')"), {'t': DEFAULT_THEME})
+                    conn.commit()
+                except Exception:
+                    pass
+
+            # the default reading theme became Light ('white'): every account still on the old default ('light' = Ink) or without a saved theme moves to it once;
+            # after that a theme the user chooses is kept (this runs once, tracked in _applied_migrations)
+            with db.engine.connect() as conn:
+                try:
+                    done = conn.execute(text("SELECT 1 FROM _applied_migrations WHERE name = 'pref_theme_default_white'")).fetchone()
+                    if not done:
+                        conn.execute(text("UPDATE \"user\" SET pref_theme = :t WHERE pref_theme = 'light' OR pref_theme IS NULL"), {'t': DEFAULT_THEME})
+                        conn.execute(text("INSERT INTO _applied_migrations (name) VALUES ('pref_theme_default_white') ON CONFLICT DO NOTHING"))
+                        conn.commit()
+                except Exception:
+                    pass
 
             # tests_used колона в user
             user_cols_ext = [c['name'] for c in inspector.get_columns('user')]
@@ -423,6 +453,18 @@ def migrate_db(app):
                             conn.commit()
                         except Exception:
                             pass
+
+            # active time of a sign-in (services/user_activity.py: "Avg. time" in the admin Users table)
+            if 'login_event' in inspector.get_table_names():
+                login_event_cols = [c['name'] for c in inspector.get_columns('login_event')]
+                for col, ddl in (('active_seconds', 'INTEGER'), ('active_at', 'TIMESTAMP')):
+                    if col not in login_event_cols:
+                        with db.engine.connect() as conn:
+                            try:
+                                conn.execute(text(f'ALTER TABLE login_event ADD COLUMN {col} {ddl}'))
+                                conn.commit()
+                            except Exception:
+                                pass
 
             print("✓ DB migration OK")
         except Exception as e:

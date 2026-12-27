@@ -41,10 +41,10 @@
    setReviewTheme(). Темата се превключва чрез клас на #resultReviewRoot,
    всичко останало каскадира от тук. */
 #resultReviewRoot.theme-light .review-question-card { background: #faf9f7; border-color: #e5e7eb; }
-#resultReviewRoot.theme-sepia .review-question-card { background: #f4ecd8; border-color: #d8c9a3; }
+#resultReviewRoot.theme-white .review-question-card { background: #f4f4f5; border-color: #e4e4e7; }
 #resultReviewRoot.theme-dark .review-question-text { color: #fff; }
 #resultReviewRoot.theme-light .review-question-text { color: #1f2937; }
-#resultReviewRoot.theme-sepia .review-question-text { color: #3b2f1e; }
+#resultReviewRoot.theme-white .review-question-text { color: #0a0a0a; }
 
 
 

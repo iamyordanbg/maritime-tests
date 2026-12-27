@@ -3,7 +3,8 @@ import json
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash, jsonify
 from app.extensions import db
 from app.models.user import User
-from app.services.reading_defaults import DEFAULT_THEME
+from app.services.reading_defaults import (DEFAULT_THEME, SELECTABLE_THEMES, selectable_theme,
+                                           TEST_LAYOUTS, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS)
 from app.models.test import Test
 from app.models.result import TestResult
 from app.models.snapshot import MonthlySnapshot
@@ -29,13 +30,17 @@ def api_history():
 @dashboard.route('/dashboard')
 @login_required
 def user_dashboard():
-    from app.services.dashboard_stats import compute_dashboard_view_data
+    from app.services.dashboard_stats import compute_dashboard_view_data, needs_test_selection
     user = User.query.get(session['user_id'])
     if user and user.is_admin:
         return redirect(url_for('admin.admin_dashboard'))
     data = compute_dashboard_view_data(user)
     if data['refreshed']:
         session['library_just_refreshed'] = True
+    # Entering the app straight on /dashboard (bookmark, typed address: the browser says Sec-Fetch-Site: none) with
+    # no test chosen -> Library. Links inside the app and addresses with parameters (popups, news) stay here.
+    if request.headers.get('Sec-Fetch-Site') == 'none' and not request.args and needs_test_selection(user):
+        return redirect(url_for('dashboard.library'))
     # Toast се показва само веднъж — при първото зареждане след refresh
     show_refresh_toast = session.pop('library_just_refreshed', False)
     del data['refreshed']
@@ -306,7 +311,10 @@ def history():
             results.append(r)
 
     from app.services.review_access import review_locked
-    return render_template('user/history.html', user=user, results=results, review_locked=review_locked(user))
+    # nothing solved yet: with a loaded test (same cards as the dashboard) the page only says so, without one it leads to the Library
+    from app.services.dashboard_stats import compute_dashboard_view_data
+    has_test = not results and bool(compute_dashboard_view_data(user)['all_cards'])
+    return render_template('user/history.html', user=user, results=results, has_test=has_test, review_locked=review_locked(user))
 
 # ============================================================
 #  TEST-TAKING ROUTES (Test/Mix/Mistakes/Simulator/Demo/Images) → app/routes/test_taking.py
@@ -355,7 +363,7 @@ def api_test_preferences():
             'q_font_size': user.pref_q_font_size if user.pref_q_font_size is not None else 5,
             'a_font_size': user.pref_a_font_size if user.pref_a_font_size is not None else 5,
             'highlight_intensity': user.pref_highlight_intensity if user.pref_highlight_intensity is not None else 5,
-            'theme': user.pref_theme or DEFAULT_THEME,
+            'theme': selectable_theme(user.pref_theme),
             'bg_brightness': user.pref_bg_brightness if user.pref_bg_brightness is not None else 5,
             'font_weight': user.pref_font_weight if user.pref_font_weight is not None else 5,
             'image_size': user.pref_image_size if user.pref_image_size is not None else 5,
@@ -363,6 +371,8 @@ def api_test_preferences():
             'a_font_family': user.pref_a_font_family or 'default',
             'q_bold': user.pref_q_bold if user.pref_q_bold is not None else True,
             'a_bold': user.pref_a_bold if user.pref_a_bold is not None else False,
+            'test_layout': user.pref_test_layout if user.pref_test_layout in TEST_LAYOUTS else DEFAULT_TEST_LAYOUT,
+            'reveal_answers': user.pref_reveal_answers if user.pref_reveal_answers is not None else DEFAULT_REVEAL_ANSWERS,
         })
 
     data = request.get_json(silent=True) or {}
@@ -383,6 +393,8 @@ def api_test_preferences():
         user.pref_a_font_family = 'default'
         user.pref_q_bold = True
         user.pref_a_bold = False
+        user.pref_test_layout = DEFAULT_TEST_LAYOUT
+        user.pref_reveal_answers = DEFAULT_REVEAL_ANSWERS
         db.session.commit()
         return jsonify({'success': True, 'reset': True})
 
@@ -411,7 +423,9 @@ def api_test_preferences():
                     setattr(user, attr, v)
             except (TypeError, ValueError):
                 pass
-    if 'theme' in data and data['theme'] in ('dark', 'light', 'sepia', 'ink'):
+    if data.get('theme') == 'sepia':
+        data['theme'] = 'white'                     # the sepia theme was replaced by the white one (a page opened before the update)
+    if 'theme' in data and data['theme'] in SELECTABLE_THEMES:     # dark and ink are no longer offered
         user.pref_theme = data['theme']
     if 'q_font_family' in data and data['q_font_family'] in ('default', 'georgia', 'times', 'verdana', 'arial', 'roboto', 'opensans', 'montserrat', 'poppins', 'lato', 'nunito', 'worksans', 'raleway', 'sourcesans', 'notosans', 'merriweather', 'playfair', 'ptserif', 'oswald', 'rubik', 'ubuntu'):
         user.pref_q_font_family = data['q_font_family']
@@ -421,6 +435,10 @@ def api_test_preferences():
         user.pref_q_bold = bool(data['q_bold'])
     if 'a_bold' in data:
         user.pref_a_bold = bool(data['a_bold'])
+    if data.get('test_layout') in TEST_LAYOUTS:
+        user.pref_test_layout = data['test_layout']
+    if 'reveal_answers' in data:
+        user.pref_reveal_answers = bool(data['reveal_answers'])
     db.session.commit()
     return jsonify({'success': True})
 

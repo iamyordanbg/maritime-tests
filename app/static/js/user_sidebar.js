@@ -21,7 +21,7 @@ function toggleUserSidebar() {
         sidebar.style.transition = 'width 0.2s ease';
         applySidebarState(newCollapsed);
         const btn = document.getElementById('sidebarToggleBtn');
-        if (btn) btn.style.left = newCollapsed ? '34px' : '132px';
+        if (btn) btn.style.left = newCollapsed ? '34px' : '150px';
         const icon = document.getElementById('sidebarToggleIcon');
         if (icon) { icon.className = newCollapsed ? 'fa-solid fa-chevron-right text-[9px]' : 'fa-solid fa-chevron-left text-[9px]'; }
     }
@@ -72,7 +72,7 @@ function toggleUserSidebar() {
             // Logo/Title
             if (logo) { logo.style.transition = 'opacity 0.15s'; logo.style.opacity = '0'; setTimeout(() => { logo.style.display = 'none'; logo.style.opacity = '1'; if (title) { title.style.opacity = '0'; title.style.display = 'block'; title.style.transition = 'opacity 0.2s'; requestAnimationFrame(() => title.style.opacity = '1'); } }, 150); }
             // Width first
-            sidebar.style.width = '132px';
+            sidebar.style.width = '150px';
             if (nav) { nav.style.padding = '8px 3px'; }
             if (bottomDiv) { bottomDiv.style.padding = '8px 3px'; }
             // Nav links — left

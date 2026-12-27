@@ -11,7 +11,13 @@
             <div class="lib-dept-grid lib-dept-grid-single">
                 <div class="dept-btn lib-dept-btn" data-on-click='[["showTonnages"]]'>
                     <div class="lib-dept-icon-wrap">{{ icons.ship_icon(77) }}</div>
+                    {# countries with tonnage (BG) have their own wording; the American card stays as it is #}
+                    {% if administration_has_tonnage(library_admin()) %}
+                    <div class="lib-dept-title">{{ _('Maritime tests') }}</div>
+                    <div class="lib-dept-subtitle">{{ _('Questions for seafarer exams') }}</div>
+                    {% else %}
                     <div class="lib-dept-title">{{ _('Maritime') }}</div>
+                    {% endif %}
                 </div>
             </div>
         </div>

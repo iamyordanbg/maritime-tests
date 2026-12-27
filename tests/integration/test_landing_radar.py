@@ -26,7 +26,7 @@ def test_preview_is_decorative_inert_and_not_interactive(html):
     assert 'data-radar' in block and 'aria-hidden="true" inert' in block
     for bad in (' onclick=', ' href=', '<script', '<style', '<form', '<input', '<button'):
         assert bad not in block, bad
-    for text in ('Обявени са датите на изпитната сесия', 'Завършени тестове', 'Навигация и навигационна вахта', 'Грешки', 'Тестове МА — с теб на'):
+    for text in ('Обявени са датите на изпитната сесия', 'Завършени тестове', 'Навигация и навигационна вахта', 'Грешки', 'Тестове от Морска администрация —&nbsp;с&nbsp;теб&nbsp;на'):
         assert text in block
     assert block.count('lp-nav-i') >= 5          # долна навигация като на телефонния дашборд
 
@@ -125,11 +125,11 @@ def test_phone_layouts_history_all_mistakes_and_library_flag():
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[2] / 'app'
     hist = (root / 'templates' / 'user' / 'history.html').read_text(encoding='utf-8')
-    assert hist.count('data-label=') >= 4 and 'history-action-text' in hist
+    assert 'history-card-link' in hist and "url_for('tests.view_result', result_id=r.id)" in hist
     rm = (root / 'static' / 'css' / 'results-mobile.css').read_text(encoding='utf-8')
-    assert 'tr.history-row' in rm and 'min-height: 44px' in rm and 'min-width: 36px' in rm
+    assert 'tr.history-row' in rm and 'min-height: 72px' in rm and 'min-width: 36px' in rm
     am = (root / 'static' / 'css' / 'all-mistakes.css').read_text(encoding='utf-8')
-    assert 'minmax(min(380px, 100%), 1fr)' in am and 'overflow-wrap: anywhere' in am
+    assert '.am-main .dash-testrow-actions' in am and 'overflow-wrap: anywhere' in am
     lib = (root / 'templates' / 'user' / 'library.html').read_text(encoding='utf-8')
     assert "tonnage_flow('showDept', 'fi')" in lib and 'dept-country.css' in lib
 
@@ -213,7 +213,7 @@ def test_contact_is_a_standard_popup_without_the_support_center_note(client):
     html = client.get('/').get_data(as_text=True)
     box = html.split('id="contactModal"')[1].split('<!-- Legal Modals')[0]
     assert 'class="auth-overlay"' in html.split('id="contactModal"')[1][:80] or 'auth-overlay' in html.split('id="contactModal"')[1][:80]
-    assert 'auth-panel narrow center' in box and 'dn-icon' in box
+    assert 'auth-panel narrow center' in box and 'dn-icon' not in box
     assert 'info@maradtest.com' in box and 'support@maradtest.com' in box and 'До 24 часа' in box
     assert 'Support Center' not in box and 'mailto:' not in box and box.count('data-email="support@maradtest.com"') == 1
     assert html.count('"openContactModal"') == 3 and '"openLegalModal","contact"' not in html
@@ -271,7 +271,7 @@ def test_landing_is_bulgarian_and_carries_the_search_keywords(client):
     assert hero.lstrip('>').startswith('Тестове за степени с въпроси от Морска администрация:') and 'тестове МА' not in hero and 'Самоподготовка' not in hero
     en_hero = client.get('/en').get_data(as_text=True).split('class="hero-sub"')[1].split('</p>')[0]
     assert en_hero.lstrip('>').startswith('Tests by grade with questions from the Bulgarian Maritime Administration:') and 'Self-study' not in en_hero
-    assert 'name="description"' in html and 'Тестове за степен и тестови въпроси за правоспособност на море' in html.split('name="description"')[1][:300]
+    assert 'name="description"' in html and 'Тестове от Морска администрация за палубна и машинна команда' in html.split('name="description"')[1][:300]
 
 
 def test_english_landing_is_kept_at_en_with_a_language_switch(client):
@@ -287,26 +287,6 @@ def test_english_landing_is_kept_at_en_with_a_language_switch(client):
     assert '/en</loc>' in client.get('/sitemap.xml').get_data(as_text=True)
 
 
-def test_language_menu_is_a_flag_dropdown_and_the_choice_is_remembered(client):
-    bg = client.get('/').get_data(as_text=True)
-    head = bg.split('<header')[1].split('</header>')[0]
-    assert 'id="langBtn"' in head and 'id="langMenu"' in head and 'lang-caret' not in head
-    assert head.count('class="lang-flag"') == 3                      # current flag + two in the list
-    en_head = client.get('/en').get_data(as_text=True).split('<header')[1].split('</header>')[0]
-    assert 'id="langBtn"' in en_head and en_head.count('class="lang-flag"') == 3   # the picker is on both languages
-    menu = head.split('id="langMenu"')[1]
-    assert 'href="/"' in menu and 'href="/en"' in menu and 'Български' in menu and 'English' in menu
-    assert 'js/lang-switch.js' in bg and 'css/lang-switch.css' in bg
-    assert ' onclick=' not in head and '<script' not in head and '<style' not in head
-    # choosing English is remembered: "/" then opens the English landing
-    client.set_cookie('landing_lang', 'en')
-    r = client.get('/')
-    assert r.status_code == 302 and r.headers['Location'].endswith('/en')
-    client.set_cookie('landing_lang', 'bg')
-    assert client.get('/').status_code == 200 and client.get('/en').status_code == 200
-    client.delete_cookie('landing_lang')
-
-
 def test_reviews_title_says_users_not_customers(client):
     html = client.get('/').get_data(as_text=True)
     assert 'Какво казват нашите потребители' in html and 'нашите клиенти' not in html
@@ -317,7 +297,7 @@ def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
     html = client.get('/').get_data(as_text=True)
     for alt in ('Тестове Морска администрация', 'Тестове за степен', 'Морски тестове', 'Тестове за степен МА', 'Подготовка за правоспособност на море', 'Механици ремонтират главната машина'):
         assert 'alt="%s' % alt in html, alt
-    assert '<h2 class="radar-slogan">Тестове МА' in html
+    assert '<h2 class="radar-slogan">Тестове от Морска администрация' in html
     # phones/tablets get WebP, laptops keep the original; the lighthouse is one URL (no second ?v= copy)
     assert 'media="(max-width: 600px)"' in html and 'media="(max-width: 1024px)"' in html
     assert 'lighthouse-clean-m.webp' in html and 'lighthouse-clean-t.webp' in html and 'bridge-watch-m.webp' in html
@@ -334,19 +314,6 @@ def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
 def test_bulgarian_landing_has_exactly_one_h1(client):
     bg = client.get('/').get_data(as_text=True)
     assert bg.count('<h1') == 1 and '<h2 class="cmp-h1">Избери плана' in bg
-
-
-def test_language_picker_has_initials_on_all_screens(client):
-    for path, cur, other in (('/', 'BG', 'EN'), ('/en', 'EN', 'BG')):
-        head = client.get(path).get_data(as_text=True).split('<header')[1].split('</header>')[0]
-        assert head.count('class="lang-code"') == 3 and '>%s</span>' % cur in head and '>%s</span>' % other in head
-    css = open('app/static/css/lang-switch.css').read()
-    assert '.lang-flag{display:none}' in css and '@media (max-width:900px){\n  .lang-flag' not in css
-
-
-def test_language_picker_has_no_frames_or_focus_rings():
-    css = open('app/static/css/lang-switch.css').read()
-    assert '.lang-btn:focus,.lang-btn:focus-visible' in css and 'outline:none' in css and 'outline:2px' not in css
 
 
 def test_bridge_slogans_carry_keywords_in_bulgarian_and_stay_short(client):
@@ -383,3 +350,20 @@ def test_english_landing_is_optimised_for_bulgarian_maritime_administration_exam
     alts = [_html.unescape(a) for a in alts]
     assert len(alts) >= 6 and all(len(a) <= 125 for a in alts), [len(a) for a in alts]
     assert any('exam' in a.lower() for a in alts)
+
+
+def test_language_switch_is_in_the_hamburger_menu_and_the_footer_not_in_the_header(client):
+    for url, cur, other in (('/', 'BG', 'English'), ('/en', 'EN', 'Български')):
+        html = client.get(url).get_data(as_text=True)
+        head = html.split('<header')[1].split('</header>')[0]
+        assert 'class="ll ' not in head and 'id="langBtn"' not in head and 'lang-pick' not in head      # the header has no language picker
+        menu = html.split('id="mobileMenu"')[1].split('<section class="hero">')[0]
+        assert 'class="ll ll--menu"' in menu
+        assert menu.index('openContactModal') < menu.index('ll--menu')                                    # under Contact
+        foot = html.split('<footer')[1]
+        assert 'class="ll ll--footer"' in foot and foot.index('openLegalModal","cookies"') < foot.index('ll--footer')      # under Cookies, the last link of the legal column
+        assert f'<span class="ll-code">{cur}</span>' in foot and f'>{other}</a>' in foot
+        assert ' onclick=' not in menu and '<style' not in menu
+    assert (ROOT / 'app/static/js/lang-switch.js').read_text().count('toggleLangRow') >= 1
+    css = (ROOT / 'app/static/css/mobile-menu.css').read_text()      # shared by the landing page and the free demo
+    assert '.ll .ll-opt{display:none}' in css and '.ll.open .ll-opt{display:block}' in css and 'lang-pick' not in css

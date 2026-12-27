@@ -71,18 +71,22 @@ def test_pages_follow_the_language_cookie(user_client):
         assert "{{ _(" not in html and '{{_(' not in html, url        # nothing left unrendered
 
 
-def test_language_picker_is_only_in_dashboard_header_and_more_sheet_with_initials_only(user_client):
+def test_language_picker_is_only_in_settings_with_icon_and_initials(user_client):
     user_client.set_cookie('landing_lang', 'bg')
     dash = user_client.get('/dashboard').get_data(as_text=True)
-    assert dash.count('lang-pick--header') == 1 and 'lang-pick--side' not in dash and dash.count('lang-pick--inline') == 1
+    assert 'lang-pick--header' not in dash and 'lang-pick--side' not in dash and 'lang-pick--inline' not in dash 
+    # one in General (phones) and one at the bottom of the settings list (computers); CSS shows only one of them
+    assert dash.count('lang-pick--row') == 2 and dash.count('class="app-lang-ico"') == 2
+    settings = dash.split('id="settingsModal"')[1].split('id="supportModal"')[0]
+    assert settings.count('lang-pick--row') == 2 and 'class="sm-list-lang"' in settings
     head = dash.split('class="dash-header-actions"')[1].split('id="inboxBtn"')[0]
-    assert 'lang-pick--header' in head                                # next to the envelope
+    assert 'app-lang' not in head                                     # no language picker in the header next to the envelope
     assert 'class="lang-code">BG<' in dash and 'class="lang-code">EN<' in dash
     assert 'lang-flag' not in dash.split('class="lang-pick app-lang')[1].split('</div>')[0]
     lib = user_client.get('/library').get_data(as_text=True)
-    assert 'lang-pick--header' not in lib and 'lang-pick--side' not in lib and 'lang-pick--inline' in lib
+    assert 'lang-pick--header' not in lib and 'lang-pick--side' not in lib and 'lang-pick--inline' not in lib
     css = (ROOT / 'app/static/css/lang-switch.css').read_text()
-    assert '@media (max-width:767px){.lang-pick--header{display:none}}' in css
+    assert 'lang-pick--header' not in css
     assert 'color:#94a3b8' in css
     assert 'outline:2px' not in css
 
@@ -148,22 +152,27 @@ def test_first_visit_without_a_choice_is_bulgarian_and_the_choice_wins(user_clie
     assert '<html lang="bg">' in user_client.get('/dashboard').get_data(as_text=True)
 
 
-def test_demo_page_follows_the_language_but_the_buttons_stay_english(client):
-    """Free demo: the interface texts follow the language cookie, Login / Sign Up / Load and the mode menu stay English,
-    and the language picker sits in the demo header only (not on the other public pages)."""
+def test_demo_page_follows_the_language_and_has_one_login_button_and_the_landing_menu(client):
+    """Free demo: the interface texts follow the language cookie; the header has ONE Login button (in that language) for laptops/PCs
+    and only the hamburger (the same menu as the landing page, with the language row) for phones/tablets."""
     client.set_cookie('landing_lang', 'bg')
     bg = client.get('/demo').get_data(as_text=True)
-    assert '<html lang="bg">' in bg and 'Опитай безплатното демо' in bg and 'Разгледай примерни въпроси без регистрация' in bg
+    assert '<html lang="bg">' in bg and 'Започни да решаваш' in bg and 'Разгледай примерни въпроси без регистрация' in bg
     assert 'placeholder="Търси тестове..."' in bg and 'Въпроси от Морска администрация за палубна команда' in bg
     assert 'Искаш достъп до всички тестове?' in bg
-    assert '>Login</a>' in bg and '>Sign Up</a>' in bg and 'Sign Up →' in bg      # buttons stay English
     assert "{{ _(" not in bg and 'window.I18N = {' in bg and 'window.I18N = {}' not in bg
-    hdr = bg.split('class="demo-hdr-actions"')[1].split('</header>')[0]
-    assert 'lang-pick--public' in hdr and 'class="lang-code">BG<' in hdr and 'class="lang-code">EN<' in hdr
+    hdr = bg.split('<header class="demo-hdr">')[1].split('</header>')[0]
+    assert hdr.count('openLoginModal') == 1 and 'demo-hdr-login">Вход</a>' in hdr and 'Sign Up' not in hdr   # ONE login button, in Bulgarian
+    assert 'id="hamburgerBtn"' in hdr and 'lang-pick' not in hdr
+    menu = bg.split('id="mobileMenu"')[1].split('</main>')[0]
+    assert 'href="/#how"' in menu and 'href="/#plans"' in menu and 'href="/#faq"' in menu and 'href="/#contact"' in menu
+    assert 'class="ll ll--menu"' in menu and 'href="/demo" hreflang="en"' in menu and '>Вход</button>' in menu     # language row stays on the demo
+    assert 'js/mobile-menu.js' in bg and 'js/lang-switch.js' in bg and 'css/mobile-menu.css' in bg
     client.set_cookie('landing_lang', 'en')
     en = client.get('/demo').get_data(as_text=True)
-    assert '<html lang="en">' in en and 'Try free demo' in en and 'Опитай безплатното демо' not in en
-    assert 'lang-pick--public' in en
+    assert '<html lang="en">' in en and 'Start practicing' in en and 'Започни да решаваш' not in en
+    hdr = en.split('<header class="demo-hdr">')[1].split('</header>')[0]
+    assert 'demo-hdr-login">Login</a>' in hdr and 'href="/demo" hreflang="bg"' in en.split('id="mobileMenu"')[1]
 
 
 def test_demo_javascript_texts_have_bulgarian_entries_and_buttons_do_not():
@@ -172,12 +181,12 @@ def test_demo_javascript_texts_have_bulgarian_entries_and_buttons_do_not():
     keys = re.findall(r"(?<![\w$.])t\(\s*'((?:[^'\\]|\\.)*)'\s*\)", js)
     assert {'questions', 'Available tests', 'Tests coming soon', 'No tests found'} <= set(keys)
     assert all(k in BG_JS for k in keys), [k for k in keys if k not in BG_JS]
-    assert "${t('Load')} <span" in js and "${t('Choose Mode')}" in js      # the Load button and its menu follow the chosen language
+    assert "${t('Load')} <span" in js and "${t('All questions in order')}" in js      # the Load button and its menu follow the chosen language
     assert 'renderTestCard(tst)' in js                         # the parameter must not shadow the translation function t()
 
 
-def test_language_picker_is_set_only_by_the_demo_page():
-    users = [f.name for f in (ROOT / 'app/templates').rglob('*.html') if 'public_lang_picker' in f.read_text() and f.name != '_public_header.html']
+def test_menu_header_is_set_only_by_the_demo_page():
+    users = [f.name for f in (ROOT / 'app/templates').rglob('*.html') if 'public_menu_header' in f.read_text() and f.name != '_public_header.html']
     assert users == ['demo.html']
 
 
@@ -196,3 +205,42 @@ def test_select_test_errors_follow_the_language(user_client):
     r = user_client.post('/library/select', json={'test_id': 'x', 'action': 'bad'})
     msg = r.get_json().get('message', '')
     assert r.status_code == 400 and not msg.startswith('Invalid')
+
+
+def test_maritime_card_text_is_in_the_page_html_for_search_engines(client):
+    """The Maritime card (title + subtitle) is plain HTML text on the demo page, in the page language, so it is indexed."""
+    client.set_cookie('landing_lang', 'bg')
+    bg = client.get('/demo').get_data(as_text=True)
+    assert '<div class="lib-dept-title">Морски тестове</div>' in bg and '<div class="lib-dept-subtitle">Въпроси за изпити на моряци</div>' in bg
+    client.set_cookie('landing_lang', 'en')
+    en = client.get('/demo').get_data(as_text=True)
+    assert '<div class="lib-dept-title">Maritime tests</div>' in en and '<div class="lib-dept-subtitle">Questions for seafarer exams</div>' in en
+
+
+@pytest.mark.real_first_visit_lang
+def test_demo_title_and_description_follow_the_language_and_search_engines_get_bulgarian(client):
+    """/demo: <title>, description, og:/twitter: tags are in the page language; a search engine (no cookie, no country) gets Bulgarian."""
+    client.set_cookie('landing_lang', 'bg')
+    bg = client.get('/demo').get_data(as_text=True)
+    assert '<title>Тестове от Морска администрация – демо | MARADTEST.COM</title>' in bg
+    assert 'name="description" content="Тестове за правоспособност на море от Морска администрация за палуба и машина. Провери знанията си и се подготви. Започни да решаваш сега!"' in bg
+    assert 'property="og:description" content="Тестове за правоспособност на море от Морска администрация' in bg and 'безплатно' not in bg.split('name="description"')[1].split('>')[0].lower()
+    assert 'property="og:title" content="Тестове от Морска администрация' in bg and 'name="twitter:title" content="Тестове от Морска администрация' in bg
+    assert 'Free Maritime Exam Demo Tests' not in bg
+    client.set_cookie('landing_lang', 'en')
+    en = client.get('/demo').get_data(as_text=True)
+    assert '<title>Free Maritime Exam Demo Tests | MARADTEST.COM</title>' in en and 'content="Try free maritime exam tests without registering' in en
+    client.delete_cookie('landing_lang')
+    bot = client.get('/demo', headers={'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'}).get_data(as_text=True)
+    assert '<title>Тестове от Морска администрация' in bot
+
+
+@pytest.mark.real_first_visit_lang
+def test_landing_description_is_bulgarian_on_the_main_page_and_different_from_the_demo(client):
+    """/ : the description is the training one (not the demo's); /en keeps its English one; no "free" / payment wording."""
+    bg = client.get('/').get_data(as_text=True)
+    d = 'Тестове от Морска администрация за палубна и машинна команда. Тренирай навсякъде, намали грешките до минимум и се подготви уверено.'
+    assert f'name="description" content="{d}"' in bg and f'property="og:description" content="{d}"' in bg and d in bg
+    assert 'безплатн' not in d.lower()
+    en = client.get('/en').get_data(as_text=True)
+    assert 'Practice tests for Bulgarian Maritime Administration exams' in en and d not in en

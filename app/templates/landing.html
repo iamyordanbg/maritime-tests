@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ static_url('css/landing-radar.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/landing-modes.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/landing-bridge.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/mobile-menu.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/lang-switch.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='lighthouse-beam.css') }}">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -40,7 +41,6 @@
     <a href="/demo" class="btn-top" style="text-decoration:none">Demo</a>
 {% endif %}
   </div>
-  {% include '_landing_lang.html' %}
 {% if lang == 'bg' %}
   <button class="hamburger-btn" id="hamburgerBtn" data-on-click='[["toggleMobileMenu"]]' aria-label="Меню">
 {% else %}
@@ -66,31 +66,7 @@
 {% endif %}
 </nav>
 
-<div class="mobile-menu" id="mobileMenu">
-  <div class="mobile-menu-links">
-{% if lang == 'bg' %}
-    <a href="#how" data-on-click='[["closeMobileMenu"]]'>Как работи</a>
-    <a href="#plans" data-on-click='[["closeMobileMenu"]]'>Планове</a>
-    <a href="#faq" data-on-click='[["closeMobileMenu"]]'>Въпроси</a>
-    <a href="#" data-on-click='[["closeMobileMenu"],["openContactModal"],["!prevent"]]'>Контакти</a>
-{% else %}
-    <a href="#how" data-on-click='[["closeMobileMenu"]]'>How it works</a>
-    <a href="#plans" data-on-click='[["closeMobileMenu"]]'>Plans</a>
-    <a href="#faq" data-on-click='[["closeMobileMenu"]]'>FAQ</a>
-    <a href="#" data-on-click='[["closeMobileMenu"],["openContactModal"],["!prevent"]]'>Contact</a>
-{% endif %}
-  </div>
-  <div class="mobile-menu-btns">
-{% if lang == 'bg' %}
-    <a href="/demo" class="btn-hero btn-hero-gold" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Пробвай демото безплатно</a>
-    <button class="btn-hero btn-hero-out" data-on-click='[["closeMobileMenu"],["openLoginModal"]]'>Вход</button>
-{% else %}
-    <a href="/demo" class="btn-hero btn-hero-gold" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Try free demo</a>
-    <button class="btn-hero btn-hero-out" data-on-click='[["closeMobileMenu"],["openLoginModal"]]'>Login</button>
-{% endif %}
-  </div>
-</div>
-
+{% set menu_home = '' %}{% set menu_contact_modal = true %}{% set lang_return = '' %}{% include '_landing_menu.html' %}
 
 <section class="hero">
   {% from '_responsive_img.html' import responsive_img %}{{ responsive_img('lighthouse-clean', 'jpg', 'hero-bg', '', lazy=False, tablet=True, priority=True) }}
@@ -111,10 +87,10 @@
 {% endif %}
     <div class="hero-actions">
 {% if lang == 'bg' %}
-      <a href="/demo" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" class="btn-hero btn-hero-gold">Пробвай демото безплатно</a>
+      <a href="/demo" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" class="btn-hero btn-hero-gold">Започни да решаваш</a>
       <button class="btn-hero btn-hero-out" data-on-click='[["openRegisterModal"]]'>Регистрация →</button>
 {% else %}
-      <a href="/demo" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" class="btn-hero btn-hero-gold">Try the demo free</a>
+      <a href="/demo" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" class="btn-hero btn-hero-gold">Start practicing</a>
       <button class="btn-hero btn-hero-out" data-on-click='[["openRegisterModal"]]'>Sign up →</button>
 {% endif %}
     </div>
@@ -558,11 +534,11 @@
 {% if lang == 'bg' %}
     <div class="f-col"><h4>Платформа</h4><a href="#">Как работи</a><a href="#plans">Планове</a><a href="#">Демо</a><a href="#faq">Въпроси</a></div>
     <div class="f-col"><h4>Информация</h4><a href="#" data-on-click='[["openLegalModal","about"],["!prevent"]]'>За нас</a><a href="/feed" data-on-click='[["newsClick"],["!prevent"]]'>Новини</a><a href="#" data-on-click='[["blogClick"],["!prevent"]]'>Блог</a><a href="#" data-on-click='[["openContactModal"],["!prevent"]]'>Контакти</a></div>
-    <div class="f-col"><h4>Правна информация</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Общи условия</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Поверителност и данни</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Бисквитки</a></div>
+    <div class="f-col"><h4>Правна информация</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Общи условия</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Поверителност и данни</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Бисквитки</a>{% set lang_place = 'footer' %}{% include '_landing_lang_link.html' %}</div>
 {% else %}
     <div class="f-col"><h4>Platform</h4><a href="#">How it works</a><a href="#plans">Plans</a><a href="#">Demo</a><a href="#faq">FAQ</a></div>
     <div class="f-col"><h4>Information</h4><a href="#" data-on-click='[["openLegalModal","about"],["!prevent"]]'>About us</a><a href="/feed" data-on-click='[["newsClick"],["!prevent"]]'>News</a><a href="#" data-on-click='[["blogClick"],["!prevent"]]'>Blog</a><a href="#" data-on-click='[["openContactModal"],["!prevent"]]'>Contact</a></div>
-    <div class="f-col"><h4>Legal</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Terms of Service</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Privacy &amp; Data</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Cookies</a></div>
+    <div class="f-col"><h4>Legal</h4><a href="#" data-on-click='[["openLegalModal","terms"],["!prevent"]]'>Terms of Service</a><a href="#" data-on-click='[["openLegalModal","privacy"],["!prevent"]]'>Privacy &amp; Data</a><a href="#" data-on-click='[["openLegalModal","cookies"],["!prevent"]]'>Cookies</a>{% set lang_place = 'footer' %}{% include '_landing_lang_link.html' %}</div>
 {% endif %}
   </div>
 {% if lang == 'bg' %}
@@ -580,7 +556,6 @@
 {% else %}
     <button data-on-click='[["closeLandingNotice"]]' class="auth-close-btn" aria-label="Close">✕</button>
 {% endif %}
-    <div class="dn-icon" aria-hidden="true">!</div>
     <h2 id="landingNoticeTitle" class="auth-title"></h2>
     <p id="landingNoticeText" class="auth-subtitle dn-text"></p>
 {% if lang == 'bg' %}
@@ -601,7 +576,6 @@
 {% else %}
     <button data-on-click='[["closeDemoLimitPopup"]]' class="auth-close-btn" aria-label="Close">✕</button>
 {% endif %}
-    <div class="dn-icon" aria-hidden="true">!</div>
 {% if lang == 'bg' %}
     <h2 id="demoLimitTitle" class="auth-title">Достигнат лимит на демото</h2>
     <p id="demoLimitText" class="auth-subtitle dn-text">Отговори на <span id="demoLimitCount"></span> въпроса в демото. За да продължиш с подготовката, създай акаунт и избери подходящ абонамент. Той отключва всички тестове, резултатите ти и прегледа на всеки отговор.</p>
@@ -622,7 +596,6 @@
 {% else %}
     <button data-on-click='[["closeContactModal"]]' class="auth-close-btn" aria-label="Close">✕</button>
 {% endif %}
-    <div class="dn-icon" aria-hidden="true">✉</div>
 {% if lang == 'bg' %}
     <h2 id="contactTitle" class="auth-title">Контакти</h2>
     <p class="auth-subtitle dn-text">За въпроси, предложения или техническа поддръжка — свържи се с нас.</p>
@@ -666,12 +639,11 @@
 {% else %}
     <button data-on-click='[["closeDeviceNotice"]]' class="auth-close-btn" aria-label="Close">✕</button>
 {% endif %}
-    <div class="dn-icon" aria-hidden="true">!</div>
 {% if lang == 'bg' %}
     <h2 id="deviceNoticeTitle" class="auth-title">Излезе от акаунта си</h2>
     <p id="deviceNoticeReason" class="auth-subtitle dn-text">Акаунтът ти току-що бе отворен от друго устройство<span id="deviceNoticeIp" hidden> (IP адрес <strong></strong>)</span>, затова приложението бе затворено на това устройство.</p>
     <p class="auth-subtitle dn-text">Един акаунт може да се ползва на 2 устройства, но само по едно в даден момент.</p>
-    <p class="dn-warning"><strong>Ако не си бил ти</strong>, влез, отвори Settings &rarr; Privacy и избери <strong>Sign out of all devices</strong>, след което веднага смени паролата си.</p>
+    <p class="dn-warning"><strong>Ако не си бил ти</strong>, влез, отвори Настройки &rarr; Поверителност и избери <strong>Излез от всички устройства</strong>, след което веднага смени паролата си.</p>
     <button type="button" class="auth-submit-btn" data-on-click='[["closeDeviceNotice"],["openLoginModal"]]'>Вход отново</button>
     <button type="button" class="dn-secondary-btn" data-on-click='[["closeDeviceNotice"],["openForgotModal"]]'>Смени паролата ми</button>
 {% else %}
@@ -689,6 +661,7 @@
 <script src="{{ static_url('js/landing.js') }}" defer></script>
 <script src="{{ static_url('js/landing-notice.js') }}" defer></script>
 <script src="{{ static_url('js/lang-switch.js') }}" defer></script>
+<script src="{{ static_url('js/mobile-menu.js') }}" defer></script>
 <script src="{{ static_url('js/demo-limit-popup.js') }}" defer></script>
 <script src="{{ static_url('js/landing-steps.js') }}" defer></script>
 <script src="{{ static_url('js/landing-carousel.js') }}" defer></script>

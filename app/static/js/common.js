@@ -14,10 +14,10 @@ function escapeHtml(value) {
 
 // Текстът на въпроса за показване: водещата значка (INL / INT / INT/INL или раздел ATON ..., само ако въпросът има `tag`; пълното име е в data-tip: подсказка със забавяне 0,5 сек)
 // и самият текст, екраниран. Стилът на значката е .q-tag в css/reading-theme.css.
-function qTextHtml(q) {
+function qTextHtml(q, text) {
     const title = q.tag_title ? ' data-tip="' + escapeHtml(q.tag_title) + '" aria-label="' + escapeHtml(q.tag_title) + '" tabindex="0"' : '';
     const tag = q.tag ? '<span class="q-tag"' + title + '>' + escapeHtml(q.tag) + '</span>' : '';
-    return tag + escapeHtml(q.question);
+    return tag + escapeHtml(text === undefined ? q.question : text);
 }
 
 // Показване/скриване на модален слой по id (напр. потвърждение за изтриване на акаунт)

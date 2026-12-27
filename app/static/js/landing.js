@@ -85,20 +85,6 @@ window.addEventListener('load', function () {
   }
 });
 
-// ---------- mobile menu ----------
-function toggleMobileMenu(){
-  var menu = document.getElementById('mobileMenu');
-  var btn = document.getElementById('hamburgerBtn');
-  var isOpen = menu.classList.toggle('open');
-  btn.classList.toggle('open', isOpen);
-  document.body.style.overflow = isOpen ? 'hidden' : '';
-}
-function closeMobileMenu(){
-  document.getElementById('mobileMenu').classList.remove('open');
-  document.getElementById('hamburgerBtn').classList.remove('open');
-  document.body.style.overflow = '';
-}
-
 // ---------- pricing table / slider ----------
 (function(){
   var tip = document.getElementById('cmpTooltip');

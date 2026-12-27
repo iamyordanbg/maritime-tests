@@ -26,10 +26,15 @@
 // напълно безобидни no-op правила - затова е безопасно да се генерират
 // и двата пattern-а винаги, вместо да се "гадае" в кой режим сме.
 
+function closePrefsPanel() {
+    const p = document.getElementById('prefsPanel');
+    if (p) p.style.display = 'none';
+    document.documentElement.classList.remove('prefs-open');
+}
 function togglePrefsPanel(btnId) {
     const p = document.getElementById('prefsPanel');
     const wasOpen = p.style.display === 'block';
-    if (wasOpen) { p.style.display = 'none'; return; }
+    if (wasOpen) { closePrefsPanel(); return; }
     // Панелът е единствен, споделен елемент - позиционираме го спрямо
     // РЕАЛНО кликнатия бутон (различни страници/екрани може да имат
     // повече от един бутон, отварящ същия панел - напр. симулаторовия
@@ -41,17 +46,24 @@ function togglePrefsPanel(btnId) {
     p.style.top = (r.bottom + 8) + 'px';
     p.style.right = (window.innerWidth - r.right) + 'px';
     p.style.left = 'auto';
+    // The panel is as tall as the VISIBLE screen allows (innerHeight, not 100vh: on phones 100vh is taller than what is on the screen),
+    // and scrolls inside, so its last items can always be reached.
+    p.style.maxHeight = Math.max(160, window.innerHeight - (r.bottom + 8) - 12) + 'px';
     p.style.display = 'block';
+    // While it is open the page behind does not scroll (css: html.prefs-open, reading-theme.css)
+    document.documentElement.classList.add('prefs-open');
 }
 document.addEventListener('click', function(e) {
     const panel = document.getElementById('prefsPanel');
     if (!panel || panel.style.display !== 'block') return;
     const btn1 = document.getElementById('prefsBtn');
     const btn2 = document.getElementById('frPrefsBtn');
+    const btn3 = document.getElementById('simMenuBtn');
     const onBtn = (btn1 && (e.target === btn1 || btn1.contains(e.target)))
-               || (btn2 && (e.target === btn2 || btn2.contains(e.target)));
+               || (btn2 && (e.target === btn2 || btn2.contains(e.target)))
+               || (btn3 && (e.target === btn3 || btn3.contains(e.target)));
     if (!panel.contains(e.target) && !onBtn) {
-        panel.style.display = 'none';
+        closePrefsPanel();
     }
 });
 
@@ -164,16 +176,16 @@ function applyPrefs(prefs) {
     styleEl.textContent = `
         :root { --hi-opacity: ${rowOpacity}; --q-img-scale: ${imgScale}; }
         /* Simulator pattern */
-        #simContent #qBox p, #simContent #qText { font-size: ${qPx}px !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
-        #simContent #answersContainer button span:last-child { font-size: ${aPx}px !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
+        #simContent #qBox p, #simContent #qText { font-size: calc(${qPx}px * var(--q-font-scale, 1)) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
+        #simContent #answersContainer button span:last-child { font-size: calc(${aPx}px * var(--a-font-scale, 1)) !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
         #simContent #answersContainer button span:first-child { font-family: ${aFont} !important; }
         #fullReview .qbox_review p { font-size: ${qPx}px !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
         #fullReview .opt-label .opt-text { font-size: ${aPx}px !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
         #fullReview .opt-label.is-correct { background: rgba(16,185,129,${rowOpacity}) !important; }
         #fullReview .opt-label.is-wrong { background: rgba(244,63,94,${rowOpacity}) !important; }
         /* List pattern (test.html, result_review.html) */
-        #mainContent [id^="qbox_"] > p { font-size: ${qPx}px !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
-        #mainContent .opt-label span:last-child { font-size: ${aPx}px !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
+        #mainContent [id^="qbox_"] > p { font-size: calc(${qPx}px * var(--q-font-scale, 1)) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
+        #mainContent .opt-label span:last-child { font-size: calc(${aPx}px * var(--a-font-scale, 1)) !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
         #mainContent .opt-label.is-correct { background: rgba(16,185,129,${rowOpacity}) !important; }
         #mainContent .opt-label.is-wrong { background: rgba(244,63,94,${rowOpacity}) !important; }
         ${fwOverride ? `
@@ -200,9 +212,14 @@ function applyPrefs(prefs) {
     if (qFontSelect) qFontSelect.value = prefs.q_font_family || 'default';
     if (aFontSelect) aFontSelect.value = prefs.a_font_family || 'default';
 
+    // The segmented buttons of the panel: the theme, how the questions are shown, the correct answer shown at once or hidden
+    const chosen = {
+        theme: theme,
+        test_layout: prefs.test_layout !== undefined ? prefs.test_layout : DEFAULT_PREFS.test_layout,
+        reveal_answers: String(prefs.reveal_answers !== undefined ? !!prefs.reveal_answers : DEFAULT_PREFS.reveal_answers),
+    };
     document.querySelectorAll('.pref-opt-btn').forEach(function(b) {
-        const active = b.dataset.prefBtn === 'theme' && b.dataset.prefVal === theme;
-        b.classList.toggle('is-active', active);
+        b.classList.toggle('is-active', chosen[b.dataset.prefBtn] === b.dataset.prefVal);
     });
 
     // Page-specific довършителни действия (напр. симулаторът преизчертава
@@ -214,7 +231,7 @@ function applyPrefs(prefs) {
 }
 
 // Копие на app/services/reading_defaults.py (тема по подразбиране: светла) — тест следи да съвпадат
-const DEFAULT_PREFS = {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'light', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5};
+const DEFAULT_PREFS = {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'white', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5, test_layout:'list', reveal_answers:false};
 
 // Публичното демо не праща нищо към сървъра: настройките за четене важат само в тази страница и не се пазят.
 function prefsDemoOnly() {

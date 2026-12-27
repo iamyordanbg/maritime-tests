@@ -1,26 +1,27 @@
 {% extends 'layouts/base.html' %}
 {% from 'layouts/_seo_meta.html' import seo_meta with context %}
-{% block title %}Free Maritime Exam Demo Tests | MARADTEST.COM{% endblock %}
-{% block seo %}{{ seo_meta('Free Maritime Exam Demo Tests | MARADTEST.COM', 'Try free maritime exam tests without registering: deck and engine officers and ratings, with questions from the Bulgarian Maritime Administration.', '/demo') }}{% endblock %}
+{% block title %}{{ _('Free Maritime Exam Demo Tests | MARADTEST.COM') }}{% endblock %}
+{% block seo %}{{ seo_meta(_('Free Maritime Exam Demo Tests | MARADTEST.COM'), _('Try free maritime exam tests without registering: deck and engine officers and ratings, with questions from the Bulgarian Maritime Administration.'), '/demo') }}{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="{{ static_url('css/dept-cards.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/dept-country.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/rank-badge.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/demo.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/mobile-menu.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/library-tonnage.css') }}">
 {% endblock %}
 {% block body %}
 {% import 'layouts/_tonnage_flow.html' as tonnage_flow %}
 {% from 'layouts/_library_flags.html' import library_flags %}
 
-{% set public_lang_picker = true %}
+{% set public_menu_header = true %}
 {% include 'layouts/_public_header.html' %}
 
 <main class="demo-main">
 
   <div class="demo-hero fade-in">
-    <h1 class="demo-h1">{{ _('Try free demo') }}</h1>
+    <h1 class="demo-h1">{{ _('Start practicing') }}</h1>
     <p class="demo-lead">{{ _('Browse sample questions without registering') }}</p>
   </div>
 
@@ -41,6 +42,7 @@
     <div class="dept-head">
       <div>
         <div class="dept-head-title"><span class="dept-title-full">{{ _('Questions from the Bulgarian Maritime Administration for deck command staff') }}</span><span class="dept-title-short">{{ _('Deck') }}</span></div>
+        <div class="dept-head-sub" id="deckTonnage"></div>
       </div>
     </div>
     <div id="deckRanks"></div>
@@ -79,6 +81,7 @@
     <div class="dept-head">
       <div>
         <div class="dept-head-title"><span class="dept-title-full">{{ _('Questions from the Bulgarian Maritime Administration for engine command staff') }}</span><span class="dept-title-short">{{ _('Engine') }}</span></div>
+        <div class="dept-head-sub" id="engineTonnage"></div>
       </div>
     </div>
     <div id="engineRanks"></div>
@@ -123,4 +126,6 @@ window.DEMO_DATA = { tests: {{ demo_tests | tojson | default("[]") | safe }} };
 <script src="{{ static_url('js/library-ranks.js') }}"></script>
 <script src="{{ static_url('js/dropdown-place.js') }}"></script>
 <script src="{{ static_url('js/demo.js') }}"></script>
+<script src="{{ static_url('js/mobile-menu.js') }}"></script>
+<script src="{{ static_url('js/lang-switch.js') }}"></script>
 {% endblock %}

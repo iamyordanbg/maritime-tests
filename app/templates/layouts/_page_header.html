@@ -1,0 +1,12 @@
+{# The header of the signed-in pages on computers and tablets: the envelope (Support Center) on the right.
+   One copy for Home, All Mistakes, History and Library. Phones have their own header (layouts/_mobile_header.html).
+   Pass `header_class` for a page that needs its own background. Styles: css/page-header.css #}
+<header class="mhdr-replaced flex justify-end items-center border-b border-slate-700/40 shrink-0 px-6 dash-header {{ header_class | default('bg-[#0B132B]') }}">
+    <div class="dash-header-actions">
+        <button data-on-click='[["openSupportCenter"]]' id="inboxBtn" title="{{ _('Support Center') }}" aria-label="{{ _('Support Center') }}"
+            class="bg-[#1C2541] hover:bg-[#3A506B]/40 rounded-lg border border-slate-700/60 transition flex items-center gap-1.5 justify-center">
+            <i id="inboxIcon" class="fa-regular fa-envelope text-[12px]"></i>
+            <span id="inboxBadge"></span>
+        </button>
+    </div>
+</header>

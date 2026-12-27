@@ -148,6 +148,7 @@ def _login(client, user):
 _INLINE_HANDLER = re.compile(r'<[a-zA-Z][^>]*\son(?:click|input|change|keydown|keyup|submit|focus|blur|mouseover|mouseout|mousedown|load|error)\s*=', re.S)
 
 
+PARTIAL_URLS = {'/desktop/popup'}       # content only, no page around it (injected by js/desktop-popup.js)
 _INLINE_SCRIPT = re.compile(r'<script\b([^>]*)>(.*?)</script>', re.S)
 # data injection only: window.X = ...; / var X = ...; statements (no functions, no listeners)
 _DATA_ONLY = re.compile(r'^(?:window\.\w+\s*=[^;]*;?\s*)+$', re.S)
@@ -180,7 +181,7 @@ def test_every_page_renders_without_server_error(app, client, world):
                     code = sm.group(2).strip()
                     if 'src=' not in sm.group(1) and 'application/ld+json' not in sm.group(1) and code and not _DATA_ONLY.match(code):
                         failures.append(f'{key:9} inline script logic in {url}: {code[:60]!r}')
-                if 'data-on-' in body and 'js/ui-actions.js' not in body:
+                if 'data-on-' in body and 'js/ui-actions.js' not in body and url not in PARTIAL_URLS:      # a partial is injected into a page that has it
                     failures.append(f'{key:9} data-on-* without ui-actions.js in {url}')
     print('STATUS', sorted(codes.items()))
     assert visited > 500, f'too few pages visited: {visited}'

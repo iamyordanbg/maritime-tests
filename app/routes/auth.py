@@ -615,7 +615,7 @@ def session_check():
 
 @auth.route('/ping')
 def ping():
-    note_ip_change()
+    note_ip_change(active=request.args.get('active') == '1')
     return 'ok', 200
 
 @auth.route('/demo/limit-reached', methods=['POST'])

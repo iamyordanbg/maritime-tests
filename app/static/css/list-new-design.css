@@ -1,0 +1,90 @@
+/* The new simulator look for every page that lists questions (class .nd on #mainContent): the answer reviews (result_review.html,
+   all_mistakes_review.html) and solving Test / Mix / Mistakes / All Mistakes (test.html + test.js) - the same look as the simulator:
+   header as a rounded card, question in a 16px card with the faded #N inside the text, a divider, answers as rounded cards with a plain bold letter.
+   Correct answers are green, the wrong chosen answer is red (the colours the review always used: emerald / rose, strength from the highlight slider).
+   All screen sizes; the column is as wide as the classic simulator card (807px) on tablets, laptops and desktops. Theme colours: css/reading-theme.css. */
+
+/* ---- header: a rounded card, same width as the question cards ---- */
+#mainContent.nd { --nd-bg: #0B132B; --nd-ring: 4px; }
+#mainContent.nd[data-theme="light"] { --nd-bg: #f5f4f0; }
+#mainContent.nd[data-theme="white"] { --nd-bg: #f4f4f5; }
+#mainContent.nd[data-theme="ink"] { --nd-bg: #f7f3ea; }
+/* the header sits in a sticky bar in the page colour: the question cards never show above, beside or tight under its rounded corners */
+#mainContent.nd > .nd-bar { position: sticky; top: 0; z-index: 20; background: var(--nd-bg); padding: var(--nd-ring) 0; }
+#mainContent.nd .nd-bar > header {
+  position: relative; box-sizing: border-box; width: calc(100% - 4px); max-width: 803px; margin: 0 auto; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 16px;
+}
+#mainContent.nd[data-theme="dark"] .nd-bar > header { border-color: rgba(255, 255, 255, 0.08) !important; }
+#mainContent.nd[data-theme="light"] .nd-bar > header { border-color: #e8e5dd !important; }
+#mainContent.nd[data-theme="white"] .nd-bar > header { border-color: #e4e4e7 !important; }
+#mainContent.nd[data-theme="ink"] .nd-bar > header { border-color: rgba(60, 50, 35, 0.12) !important; }
+#mainContent.nd #mistakeBtn, #mainContent.nd #prefsBtn, #mainContent.nd .nd-bar > header a[title="Close"] { border-radius: 12px; }
+
+/* ---- the notice line under the header: quiet text, no coloured band ---- */
+#mainContent.nd > .rr-notice { background: transparent !important; border-bottom: 0 !important; padding: 6px 12px 2px !important; }
+
+/* ---- question cards ---- */
+#mainContent.nd > main.solve-main { width: 100% !important; max-width: 807px; padding: 2px 2px 16px; box-sizing: border-box; }
+#mainContent.nd > main.solve-main > * + * { margin-top: 16px !important; }
+#mainContent.nd [id^="qbox_"] { border-radius: 16px; padding: 8px; }
+#mainContent.nd [id^="qbox_"] > p { padding: 0 6px; margin: 0; text-align: left; line-height: 1.35; font-size: 15px; }
+#mainContent.nd .rr-qnum { font-size: 13px; font-weight: 800; opacity: 0.55; margin-right: 4px; }
+#mainContent.nd .rr-divider { height: 1px; margin: 12px 0 10px; background: rgba(128, 128, 128, 0.22); }
+#mainContent.nd [id^="qbox_"] > .mt-3 { margin-top: 10px; }
+
+/* ---- answers: rounded cards, 8px apart, plain bold letter, the mark on the right ---- */
+#mainContent.nd .rr-answers { padding-top: 0; }
+#mainContent.nd .rr-answers > * + * { margin-top: 8px !important; }
+#mainContent.nd .opt-label { border-radius: 12px; padding: 8px; gap: 8px; align-items: center; border: 1px solid transparent; text-align: left; }
+#mainContent.nd .opt-label .rr-letter { width: 18px; font-size: 16px; font-weight: 700; text-align: left; justify-content: flex-start; }
+#mainContent.nd .opt-label .opt-body, #mainContent.nd .opt-label .opt-text { text-align: left; }
+#mainContent.nd .opt-label.is-correct { border-color: rgba(16, 185, 129, 0.45); }
+#mainContent.nd .opt-label.is-wrong { border-color: rgba(244, 63, 94, 0.45); }
+#mainContent.nd .rr-mark { order: 3; margin-left: auto; flex: 0 0 auto; font-size: 18px; }
+#mainContent.nd .opt-label > span:last-child { flex: 1 1 0; min-width: 0; }
+#mainContent.nd .rr-mark-ok { color: #34d399; }
+#mainContent.nd .rr-mark-bad { color: #fb7185; }
+#mainContent.nd[data-theme="light"] .rr-mark-ok, #mainContent.nd[data-theme="white"] .rr-mark-ok, #mainContent.nd[data-theme="ink"] .rr-mark-ok { color: #059669; }
+#mainContent.nd[data-theme="light"] .rr-mark-bad, #mainContent.nd[data-theme="white"] .rr-mark-bad, #mainContent.nd[data-theme="ink"] .rr-mark-bad { color: #e11d48; }
+
+/* answer cards, ALL screen sizes (Light and Ink themes) like in the simulator: white with an even, very light bluish shadow above and below.
+   The chosen / correct / wrong rows keep their tint (strength from the highlight slider), only the shadow is the same. */
+  #mainContent.nd[data-theme="white"] .opt-label, #mainContent.nd[data-theme="light"] .opt-label {
+    border-radius: 14px; border-color: transparent;
+    box-shadow: 0 -3px 8px -3px rgba(30, 41, 90, 0.12), 0 3px 8px -3px rgba(30, 41, 90, 0.12), 0 0 0 1px rgba(30, 41, 90, 0.06); }
+  #mainContent.nd[data-theme="white"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]),
+  #mainContent.nd[data-theme="light"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) { background: #ffffff !important; }
+  #mainContent.nd[data-theme="white"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) .rr-letter,
+  #mainContent.nd[data-theme="light"] .opt-label:not(.is-correct):not(.is-wrong):not([style*="important"]) .rr-letter { color: #3b4a8a; }
+
+/* question block, ALL screen sizes (Light and Ink themes): the question text sits in a slightly darker panel inside the white card;
+   its picture is a separate white tile with the same soft shadow as the answers, centred under the panel; no divider line any more */
+#mainContent.nd[data-theme="white"] [id^="qbox_"] > p { background: #ececef; border-radius: 14px; padding: 14px; }
+#mainContent.nd[data-theme="light"] [id^="qbox_"] > p { background: #efece4; border-radius: 14px; padding: 14px; }
+#mainContent.nd[data-theme="white"] [id^="qbox_"] > div:has(> img), #mainContent.nd[data-theme="light"] [id^="qbox_"] > div:has(> img) { display: flex; justify-content: center; margin-top: 12px; }
+#mainContent.nd[data-theme="white"] [id^="qbox_"] img:not(.opt-image), #mainContent.nd[data-theme="light"] [id^="qbox_"] img:not(.opt-image) {
+  background: #ffffff; padding: 10px; border: 0 !important; border-radius: 14px; box-sizing: border-box;
+  box-shadow: 0 -3px 8px -3px rgba(30, 41, 90, 0.12), 0 3px 8px -3px rgba(30, 41, 90, 0.12), 0 0 0 1px rgba(30, 41, 90, 0.06); }
+#mainContent.nd[data-theme="white"] [id^="qbox_"] img.q-image, #mainContent.nd[data-theme="light"] [id^="qbox_"] img.q-image { box-sizing: content-box; max-width: calc(100% - 20px); }   /* the size slider keeps the picture itself the same size */
+#mainContent.nd[data-theme="white"] [id^="qbox_"] > .rr-divider, #mainContent.nd[data-theme="light"] [id^="qbox_"] > .rr-divider { display: none; }
+#mainContent.nd[data-theme="white"] [id^="qbox_"] > .rr-answers, #mainContent.nd[data-theme="light"] [id^="qbox_"] > .rr-answers { margin-top: 8px !important; }
+
+/* ---- phones: the reading-settings sizes are scaled down like in the simulator, so a question and its answers fit the screen ---- */
+@media (max-width: 767px) {
+  #mainContent.nd { --q-font-scale: 0.78; --a-font-scale: 0.72; }
+  #mainContent.nd[data-theme="white"] .rr-answers > * + *, #mainContent.nd[data-theme="light"] .rr-answers > * + * { margin-top: 10px !important; }
+  #mainContent.nd[data-theme="white"] .rr-answers, #mainContent.nd[data-theme="light"] .rr-answers { padding-top: 4px; }
+}
+
+/* ---- tablet / laptop / desktop: more room inside the cards ---- */
+@media (min-width: 768px) {
+  #mainContent.nd { --nd-ring: 8px; }
+  #mainContent.nd > main.solve-main { padding: 2px 2px 24px; }
+  #mainContent.nd > main.solve-main > * + * { margin-top: 24px !important; }   /* laptops / desktops: the question cards stand clearly apart */
+  #mainContent.nd [id^="qbox_"] { padding: 14px; }
+  #mainContent.nd [id^="qbox_"] > p { padding: 0 8px; font-size: 17px; }
+  #mainContent.nd .opt-label { padding: 10px 12px; gap: 12px; }
+  #mainContent.nd .opt-label .rr-letter { width: 22px; font-size: 18px; }
+  #mainContent.nd[data-theme="white"] .rr-answers > * + *, #mainContent.nd[data-theme="light"] .rr-answers > * + * { margin-top: 12px !important; }
+  #mainContent.nd[data-theme="white"] .rr-answers, #mainContent.nd[data-theme="light"] .rr-answers { padding-top: 4px; }
+}

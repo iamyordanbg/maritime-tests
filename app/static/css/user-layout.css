@@ -9,7 +9,7 @@
 .sidebar-toggle-btn {
     position: fixed;
     top: 0;
-    left: 132px;
+    left: 150px;
     height: 56px;
     width: 20px;
     z-index: 50;
@@ -27,7 +27,7 @@
 .sidebar-toggle-btn[data-collapsed="true"] { left: 34px; }
 
 /* ---- Sidebar container width ---- */
-:is(#userSidebar, #adminSidebar) { width: 132px; }
+:is(#userSidebar, #adminSidebar) { width: 150px; }
 :is(#userSidebar, #adminSidebar)[data-collapsed="true"] { width: 34px; }
 
 /* ---- Sidebar header padding ---- */
@@ -130,11 +130,14 @@
 }
 .sidebar-user-menu-icon { font-size: 10px; flex-shrink: 0; }
 
-.user-menu-popup {
+div.user-menu-popup {
     position: fixed;
-    bottom: 70px;
+    bottom: 8px;
     left: 12px;
     width: 240px;
+    max-height: calc(100vh - 16px);       /* short screens: the menu scrolls instead of being cut at the top */
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
     z-index: 9999;
 }
 
@@ -154,3 +157,18 @@ html, body, * { touch-action: manipulation; }
 
 /* Menu entries that do nothing for now (Conventions): same look, no pointer cursor */
 .sidebar-nav-link--inactive, .mobile-more-item--inactive { cursor: default; }
+
+/* Account menu: readable text and the "new" dots on Notifications / Support */
+div.user-menu-popup .um-item, div.user-menu-popup a, div.user-menu-popup button, div.user-menu-popup p { font-size: 14px; }
+div.user-menu-popup .um-item.has-unread::after { content: ''; width: 9px; height: 9px; margin-left: auto; border-radius: 50%; background: #f59e0b; flex-shrink: 0; }
+
+/* One corner for the account menu and everything opened from it (settings, support, notifications):
+   bottom-left, beside the sidebar (34px closed; open 150px, with a mouse 170px). */
+body { --corner-left: 158px; }
+body:has(#userSidebar[data-collapsed="true"]) { --corner-left: 42px; }
+@media (hover: hover) and (pointer: fine) {
+    body:has(#userSidebar:not([data-collapsed="true"])) { --corner-left: 178px; }
+}
+@media (min-width: 768px) {
+    body div.user-menu-popup { left: var(--corner-left); }
+}

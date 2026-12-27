@@ -1,0 +1,31 @@
+{# Full-screen hamburger menu (phones/tablets) shared by the landing page and the free demo. css/mobile-menu.css, js/mobile-menu.js.
+   Pass before including: `lang` ('bg'/'en'), `menu_home` ('' on the landing, '/' on the demo: where the section links point),
+   `menu_contact_modal` (true where the contact popup exists = the landing; elsewhere "Contact" goes to the footer of the landing),
+   `lang_return` ('' = the landing pages, '/demo' = stay on the demo after the language is chosen). #}
+<div class="mobile-menu" id="mobileMenu">
+  <div class="mobile-menu-links">
+{% if lang == 'bg' %}
+    <a href="{{ menu_home }}#how" data-on-click='[["closeMobileMenu"]]'>Как работи</a>
+    <a href="{{ menu_home }}#plans" data-on-click='[["closeMobileMenu"]]'>Планове</a>
+    <a href="{{ menu_home }}#faq" data-on-click='[["closeMobileMenu"]]'>Въпроси</a>
+    {% if menu_contact_modal %}<a href="#" data-on-click='[["closeMobileMenu"],["openContactModal"],["!prevent"]]'>Контакти</a>{% else %}<a href="/#contact">Контакти</a>{% endif %}
+{% else %}
+    <a href="{{ menu_home }}#how" data-on-click='[["closeMobileMenu"]]'>How it works</a>
+    <a href="{{ menu_home }}#plans" data-on-click='[["closeMobileMenu"]]'>Plans</a>
+    <a href="{{ menu_home }}#faq" data-on-click='[["closeMobileMenu"]]'>FAQ</a>
+    {% if menu_contact_modal %}<a href="#" data-on-click='[["closeMobileMenu"],["openContactModal"],["!prevent"]]'>Contact</a>{% else %}<a href="/#contact">Contact</a>{% endif %}
+{% endif %}
+    {# language: under Contact, the last row of the links #}
+    {% set lang_place = 'menu' %}{% include '_landing_lang_link.html' %}
+  </div>
+  <div class="mobile-menu-btns">
+{# "Start practicing": the landing opens the demo; on the demo itself it only closes the menu #}
+{% if lang == 'bg' %}
+    {% if menu_home %}<a href="#" data-on-click='[["closeMobileMenu"],["!prevent"]]' class="btn-hero btn-hero-gold btn-menu-link">Започни да решаваш</a>{% else %}<a href="/demo" class="btn-hero btn-hero-gold btn-menu-link">Започни да решаваш</a>{% endif %}
+    <button class="btn-hero btn-hero-out" data-on-click='[["closeMobileMenu"],["openLoginModal"]]'>Вход</button>
+{% else %}
+    {% if menu_home %}<a href="#" data-on-click='[["closeMobileMenu"],["!prevent"]]' class="btn-hero btn-hero-gold btn-menu-link">Start practicing</a>{% else %}<a href="/demo" class="btn-hero btn-hero-gold btn-menu-link">Start practicing</a>{% endif %}
+    <button class="btn-hero btn-hero-out" data-on-click='[["closeMobileMenu"],["openLoginModal"]]'>Login</button>
+{% endif %}
+  </div>
+</div>

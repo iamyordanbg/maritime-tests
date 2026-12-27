@@ -2,7 +2,7 @@
 // Shared question-image viewer (test.html, simulator.html, user result_review.html, admin result_detail.html).
 // Markup: app/templates/layouts/_image_lightbox.html; styles: css/image-lightbox.css.
 // The picture opens fitted into a large window (laptops/desktops: up to ~90% of the screen width and ~86% of its height; phones: a frame
-// exactly as large as the picture, centred on the screen with the test visible around it, which grows with the picture when zoomed), framed in the page's current background colour (Dark/Light/Sepia/Ink). It can then be enlarged far beyond that:
+// exactly as large as the picture, centred on the screen with the test visible around it, which grows with the picture when zoomed), framed in the page's current background colour (Dark/Light/White/Ink). It can then be enlarged far beyond that:
 //   mouse    - wheel zooms towards the pointer, drag moves the picture;
 //   touch    - pinch zooms, one finger moves the picture;
 //   closing  - a tap / click on the picture (not a drag), the X button, or Esc. No zoom buttons.

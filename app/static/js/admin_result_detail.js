@@ -32,7 +32,7 @@ function setReviewFontSize(val) {
 
 function setReviewTheme(theme) {
     const root = document.getElementById('resultReviewRoot');
-    root.classList.remove('theme-dark', 'theme-light', 'theme-sepia');
+    root.classList.remove('theme-dark', 'theme-light', 'theme-white');
     root.classList.add('theme-' + theme);
     document.querySelectorAll('.review-theme-btn').forEach(b => {
         b.classList.toggle('review-theme-btn-active', b.dataset.reviewTheme === theme);

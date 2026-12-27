@@ -117,6 +117,11 @@ def create_app(config_name=None):
         return dict(pending_reviews_count=count)
 
     @app.context_processor
+    def inject_menu_switches():
+        return dict(menu_news_conventions=app.config.get('MENU_NEWS_AND_CONVENTIONS', False),
+                    dashboard_news_card=app.config.get('DASHBOARD_NEWS_CARD', False))
+
+    @app.context_processor
     def inject_cf_beacon_token():
         return dict(cf_beacon_token=app.config.get('CF_BEACON_TOKEN', ''))
 
@@ -204,7 +209,7 @@ def create_app(config_name=None):
         # СЛЕД като страницата вече е показала default (dark) стила -
         # видим "флаш" на грешна тема при всяко зареждане, докато fetch-ът
         # не отговори. Сега темата е налична в самия HTML отговор.
-        from app.services.reading_defaults import DEFAULT_THEME
+        from app.services.reading_defaults import DEFAULT_THEME, selectable_theme
         user_pref_theme = DEFAULT_THEME
         try:
             if session.get("user_id"):
@@ -213,7 +218,7 @@ def create_app(config_name=None):
                     secs = (u.plan_expires_at - now).total_seconds()
                     usage_days_left = max(0, math.ceil(secs / 86400))
                 if u and u.pref_theme:
-                    user_pref_theme = u.pref_theme
+                    user_pref_theme = selectable_theme(u.pref_theme)
         except Exception:
             pass
         return dict(now=now, usage_days_left=usage_days_left, user_pref_theme=user_pref_theme)

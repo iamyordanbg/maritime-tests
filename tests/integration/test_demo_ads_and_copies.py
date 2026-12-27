@@ -22,11 +22,11 @@ def test_only_the_public_demo_lost_the_ads():
 def test_ad_cards_follow_the_reading_theme():
     from pathlib import Path
     css = (Path(__file__).resolve().parents[2] / 'app/static/css/ad-theme.css').read_text(encoding='utf-8')
-    for sel in ('#simContent[data-theme="light"] #adInterstitial', '#simContent[data-theme="sepia"] #adInterstitial',
+    for sel in ('#simContent[data-theme="light"] #adInterstitial', '#simContent[data-theme="white"] #adInterstitial',
                 '#simContent[data-theme="ink"] #adInterstitial', '#simContent[data-theme="dark"] #adInterstitial',
-                '#mainContent[data-theme="sepia"] .ad-slot'):
+                '#mainContent[data-theme="white"] .ad-slot'):
         assert sel in css
-    assert '#faf3e0' in css                                # същият цвят като #qBox в Sepia
+    assert '#ffffff' in css                                # the same colour as #qBox in the White theme
 
 
 def test_pages_load_the_ad_theme_css(db, basic_user, demo_test, client):

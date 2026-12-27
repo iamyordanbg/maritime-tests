@@ -11,9 +11,11 @@
 <link rel="stylesheet" href="{{ static_url('css/ad-theme.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/upgrade-ad.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/simulator-page.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/phone-menu.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/simulator-bg.css') }}">
 {% endblock %}
 {% block body %}
-<div class="h-screen bg-[#0B132B] flex flex-col overflow-hidden no-copy" id="simContent" data-admin="{{ test.administration or '' }}" data-theme="{{ user_pref_theme }}" style="opacity:0;transition:opacity 0.3s ease">
+<div class="h-screen bg-[#0B132B] flex flex-col overflow-hidden no-copy" id="simContent" data-theme="{{ user_pref_theme }}" data-admin="{{ test.administration or '' }}" style="opacity:0;transition:opacity 0.3s ease">
 
     <!-- HEADER -->
     <header class="bg-[#1C2541] border-b border-slate-700/40 px-4 py-3 flex items-center justify-between shrink-0 sticky top-0 z-20 gap-2 overflow-hidden sim-hdr">
@@ -35,7 +37,7 @@
                 <span id="timerDisplay" class="text-[14px] font-black text-amber-400 font-mono">{{ '%02d'|format(time_limit) }}:00</span>
             </div>
             <!-- Progress -->
-            <div class="text-center sim-hdr-counter">
+            <div class="text-center sim-hdr-counter" data-on-click='[["onCounterTap"]]'>
                 <span class="text-[10px] text-slate-500 block">{{ _('Answered') }}</span>
                 <span id="questionCounter" class="text-[14px] font-black text-white">0 / {{ questions|length }}</span>
             </div>
@@ -49,14 +51,25 @@
             </div>
             <!-- Изход -->
             <a href="{{ url_for('dashboard.user_dashboard') }}" title="{{ _('Exit') }}"
-                class="w-[36px] h-[36px] bg-red-500/10 hover:bg-red-500 border border-red-500/30 rounded-lg flex items-center justify-center text-red-400 hover:text-white transition">
+                class="sim-hdr-exit w-[36px] h-[36px] bg-red-500/10 hover:bg-red-500 border border-red-500/30 rounded-lg flex items-center justify-center text-red-400 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-base"></i>
             </a>
+            {% if test.administration == 'BG' %}
+            <!-- Phone menu (BG tests, phones only - hidden by css/simulator-bg.css on wider screens): test name, Settings, Exit -->
+            <button data-on-click='[["toggleSimMenu"]]' id="simMenuBtn" title="{{ _('Menu') }}" aria-haspopup="true"
+                class="sim-menu-btn sim-bg-only bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg text-slate-400 hover:text-white transition">
+                <i class="fa-solid fa-bars text-base"></i>
+            </button>
+            <div id="simMenu" class="prefs-panel sim-menu sim-bg-only" style="display:none" role="menu">
+                <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
+                <a href="{{ url_for('dashboard.user_dashboard') }}" class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
+            </div>
+            {% endif %}
         </div>
     </header>
 
     <!-- PROGRESS BAR -->
-    <div class="w-full bg-[#1C2541] h-1">
+    <div class="w-full bg-[#1C2541] h-1 sim-progress">
         <div id="progressBar" class="bg-white h-1 transition-all duration-300" style="width: 0%"></div>
     </div>
 
@@ -126,13 +139,19 @@
     <!-- Back/Continue/End Exam - ВИНАГИ видими (shrink-0, не скролват
          заедно с въпроса), но БЕЗ отделен визуален "бар" (фон/рамка) -
          бутоните просто стоят фиксирани на мястото си, както преди. -->
-    <div class="shrink-0 px-4 py-4">
+    <div class="shrink-0 px-4 py-4 sim-foot">
         <div class="w-full mx-auto" id="footerNavWrap" style="max-width:807px">
             <!-- Навигация -->
             <div class="flex justify-between items-center" id="navRow">
                 <button data-on-click='[["prevQuestion"]]' id="btnBack"
                     class="flex items-center justify-center gap-2 text-slate-300 hover:text-white font-bold py-2.5 px-6 rounded-xl text-[12px] uppercase tracking-wider transition border border-slate-700/60" style="width:150px">
                     <i class="fa-solid fa-arrow-left"></i> {{ _('Back') }}
+                </button>
+
+                <!-- Third button between the arrows: only after "Go back to the test" in the all-answered popup (js/simulator.js); it ends the test. -->
+                <button data-on-click='[["finishExam"]]' id="btnFinishReview" style="display:none"
+                    class="items-center justify-center font-black py-2.5 px-5 rounded-xl text-[12px] uppercase tracking-wider transition border cursor-pointer">
+                    {{ _('Finish test') }}
                 </button>
 
                 <div class="flex gap-2">
@@ -153,12 +172,24 @@
             <div id="finishWrap" style="display:block" class="text-center pt-3">
                 <button id="finishExamBtn" data-on-click='[["finishExam"]]'
                     class="font-black py-3 px-10 rounded-xl text-[13px] uppercase tracking-wider transition shadow-md">
-                    {{ _('End Exam') }}
+                    <span class="fin-long">{{ _('End Exam') }}</span><span class="fin-short">{{ _('Finish') }}</span>
                 </button>
             </div>
         </div>
     </div>
 
+</div>
+
+<!-- All questions answered (every layout): compact popup, Go back / Finish; going back leaves the test open for checking the answers (then a Finish button appears between the arrows).
+     Opens by itself after the last answer and again from the green counter on phones; js/simulator.js. Shared popup design, text in the interface language. -->
+<div id="finishConfirmModal" class="auth-overlay" data-on-click='[["!ifSelf","backToReview"]]'>
+  <div class="auth-panel narrow center fin-compact" role="alertdialog" aria-modal="true" aria-labelledby="finishConfirmTitle">
+    <h2 id="finishConfirmTitle" class="auth-title">{{ _('Do you want to finish the test?') }}</h2>
+    <div class="fin-compact-btns">
+      <button type="button" class="auth-submit-btn fin-back" data-on-click='[["backToReview"]]'>{{ _('Go back') }}</button>
+      <button type="button" class="auth-submit-btn" data-on-click='[["confirmFinish"]]'>{{ _('Finish test') }}</button>
+    </div>
+  </div>
 </div>
 
 <!-- FULL REVIEW SECTION -->
@@ -194,21 +225,15 @@
 </div>
 
 <!-- RESULT MODAL -->
-<div id="resultModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
-    <div class="bg-[#1C2541] border border-slate-700/60 w-[460px] rounded-2xl p-7 shadow-2xl text-center space-y-4">
-        <div id="resultIcon" class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mx-auto"></div>
-        <h2 id="resultTitle" class="text-xl font-black"></h2>
-        <p id="resultScore" class="text-4xl font-black"></p>
-        <div id="resultStats" class="text-[12px] text-slate-400 space-y-1.5"></div>
-        <div class="flex gap-2 justify-center pt-2" id="resultActions">
-            <a href="{{ url_for('dashboard.user_dashboard') }}"
-                class="bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-2.5 px-5 rounded-xl text-[11px] uppercase tracking-wider transition">
-                <i class="fa-solid fa-arrow-left mr-1"></i> {{ _('Back') }}
-            </a>
-            <a href="#" id="simViewResultBtn"
-                class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 px-5 rounded-xl text-[11px] uppercase tracking-wider transition">
-                <i class="fa-solid fa-eye mr-1"></i> {{ _('Review') }}
-            </a>
+<div id="resultModal" class="auth-overlay soft hidden">
+    <div class="auth-panel narrow center">
+        <div id="resultIcon" class="dn-icon"></div>
+        <h2 id="resultTitle" class="rs-title"></h2>
+        <p id="resultScore" class="rs-score"></p>
+        <div id="resultStats" class="rs-stats"></div>
+        <div class="rs-actions" id="resultActions">
+            <a href="{{ url_for('dashboard.user_dashboard') }}" class="rs-btn">&larr; {{ _('Back') }}</a>
+            <a href="#" id="simViewResultBtn" class="rs-btn primary">{{ _('Review') }}</a>
         </div>
     </div>
 </div>
@@ -234,6 +259,7 @@ window.SIMULATOR_DATA = {
 <script src="{{ static_url('js/option-image.js') }}"></script>
 <script src="{{ static_url('js/upgrade-ad.js') }}"></script>
 <script src="{{ static_url('js/simulator.js') }}"></script>
+{% if test.administration == 'BG' %}<script src="{{ static_url('js/phone-menu.js') }}"></script><script src="{{ static_url('js/simulator-menu.js') }}"></script>{% endif %}
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 {% endblock %}

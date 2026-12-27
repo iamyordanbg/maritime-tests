@@ -46,7 +46,9 @@ def test_reply_creates_notification_for_comment_author(app, world):
 def test_notifications_entry_in_every_layout(app, world):
     a = _login(app, 'author@test.bg')
     html = a.get('/dashboard').get_data(as_text=True)
-    assert 'sidebar-notif-link' in html and 'data-notif-dot' in html       # desktop / tablet sidebar
+    assert 'sidebar-notif-link' not in html                               # computers: no icon in the side menu,
+    menu = html.split('id="userMenuPopup"')[1].split('id="settingsModal"')[0]
+    assert 'data-notif-dot' in menu and 'openNotifications' in menu       # only the entry in the account menu
     assert 'mobile-more-item' in html and 'openNotifications' in html      # phone account menu
 
 

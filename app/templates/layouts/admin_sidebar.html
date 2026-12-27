@@ -2,11 +2,7 @@
 <link rel="stylesheet" href="{{ static_url('css/admin-sidebar.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/admin-mobile.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/dash-news-reader.css') }}">
-{# Phones: the menu is a slide-in drawer opened by this button (css/admin-mobile.css, js/admin-mobile-nav.js) #}
-<button type="button" id="adminNavBtn" class="adm-nav-btn" data-on-click='[["toggleAdminNav"]]' aria-label="Menu" aria-controls="adminSidebar" aria-expanded="false">
-    <i class="fa-solid fa-bars"></i>
-</button>
-<div id="adminNavOverlay" class="adm-nav-overlay" data-on-click='[["closeAdminNav"]]'></div>
+{# Phones (<768px): the menu is a fixed narrow strip with the icons only; it does not open or close (css/admin-mobile.css) #}
 <button type="button" data-on-click='[["toggleAdminSidebar"]]'
         id="sidebarToggleBtn"
         class="sidebar-toggle-btn"
@@ -68,6 +64,12 @@
                title="Ads">
                 <i class="fa-solid fa-rectangle-ad"></i>
                 <span class="sidebar-label">Ads</span>
+            </a>
+            <a href="{{ url_for('admin_announcements.page') }}"
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'announcements' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
+               title="Notifications">
+                <i class="fa-solid fa-bell"></i>
+                <span class="sidebar-label">Notifications</span>
             </a>
             <a href="#" id="admin-support-link"
                class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'support' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
