@@ -575,25 +575,17 @@
 <!-- Support Center Modal -->
 
 <div id="supportModal" class="sup-overlay">
-    <div class="sup-panel">
+    <div class="sup-panel" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
 
         <!-- Header -->
         <div class="sup-header">
             <div class="sup-header-left">
-                <button id="supportBackBtn" data-on-click='[["showTicketList"]]' class="sup-back-btn">
+                <button type="button" id="supportBackBtn" data-on-click='[["showTicketList"]]' class="sup-back-btn" aria-label="{{ _('Back') }}">
                     <i class="fa-solid fa-arrow-left"></i>
                 </button>
-                <div class="sup-icon-box">
-                    <i class="fa-solid fa-headset"></i>
-                </div>
-                <div>
-                    <h2 id="supportTitle" class="sup-title">{{ _('Support Center') }}</h2>
-                    <p class="sup-subtitle">{{ _('maradtest.com') }}</p>
-                </div>
+                <h2 id="supportTitle" class="sup-title">{{ _('Support Center') }}</h2>
             </div>
-            <div class="sup-header-right">
-                <button data-on-click='[["closeSupportModal"]]' class="sup-close-btn">✕</button>
-            </div>
+            <button type="button" data-on-click='[["closeSupportModal"]]' class="sup-close-btn" aria-label="{{ _('Close') }}">✕</button>
         </div>
 
         <!-- Content -->
@@ -601,46 +593,23 @@
 
             <!-- Ticket List -->
             <div id="ticketListView" class="sup-list-view">
-                <div id="ticketListContent">
-                    <div class="sup-loading">
-                        <i class="fa-solid fa-spinner fa-spin"></i>
-                        {{ _('Loading...') }}
-                    </div>
-                </div>
+                <div id="ticketListContent" class="sup-list"></div>
             </div>
 
             <!-- New Ticket -->
             <div id="newTicketView" class="sup-new-ticket-view">
-                <h3 class="sup-new-ticket-title">{{ _('New ticket') }}</h3>
                 <div class="sup-field">
-                    <label class="sup-field-label">{{ _('Subject') }}</label>
-                    <input id="ticketSubject" type="text" maxlength="200" placeholder="{{ _('Short description of the problem or question') }}" class="sup-input">
+                    <label class="sup-field-label" for="ticketSubject">{{ _('Subject') }}</label>
+                    <input id="ticketSubject" type="text" maxlength="200" placeholder="{{ _('Short description') }}" class="sup-input">
                 </div>
-                <div class="sup-field">
-                    <label class="sup-field-label">{{ _('Type') }}</label>
-                    <div class="sup-type-row">
-                        <button data-on-click='[["setTicketType","bug"]]' id="ttype-bug" class="sup-type-btn">
-                            <span class="sup-type-emoji">🐞</span>
-                            {{ _('Bug') }}</button>
-                        <button data-on-click='[["setTicketType","suggestion"]]' id="ttype-suggestion" class="sup-type-btn">
-                            <span class="sup-type-emoji">💡</span>
-                            {{ _('Suggestion') }}</button>
-                        <button data-on-click='[["setTicketType","question"]]' id="ttype-question" class="sup-type-btn">
-                            <span class="sup-type-emoji">❓</span>
-                            {{ _('Question') }}</button>
-                    </div>
-                </div>
-                <div class="sup-field">
-                    <label class="sup-field-label">{{ _('Message') }}</label>
-                    <textarea id="ticketBody" maxlength="500" rows="5"
+                <div class="sup-field sup-field--message">
+                    <label class="sup-field-label" for="ticketBody">{{ _('Message') }}</label>
+                    <textarea id="ticketBody" maxlength="500"
                         placeholder="{{ _('Describe in detail...') }}" class="sup-textarea"
                         data-on-input='[["updateTicketBodyCount","$this"]]'></textarea>
                     <span id="ticketBodyCount" class="sup-char-count">0/500</span>
                 </div>
-                <div id="newTicketStatus" class="sup-status-msg"></div>
-                <div class="sup-send-row">
-                    <button data-on-click='[["submitNewTicket"]]' class="sup-send-btn">{{ _('Send') }}</button>
-                </div>
+                <div id="newTicketStatus" class="sup-status-msg" aria-live="polite"></div>
             </div>
 
             <!-- Ticket Detail -->
@@ -658,11 +627,10 @@
             </div>
 
         </div>
-        <!-- Support Footer -->
+        <!-- Support Footer: the main button of the open page -->
         <div id="supportFooter" class="sup-footer">
-            <button data-on-click='[["showNewTicket"]]' id="newTicketBtn" class="sup-newticket-btn">
-                {{ _('+ New ticket') }}
-            </button>
+            <button type="button" data-on-click='[["showNewTicket"]]' id="newTicketBtn" class="sup-main-btn">{{ _('+ New ticket') }}</button>
+            <button type="button" data-on-click='[["submitNewTicket"]]' id="sendTicketBtn" class="sup-main-btn">{{ _('Send') }}</button>
         </div>
     </div>
 </div>

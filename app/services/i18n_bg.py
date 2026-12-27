@@ -263,7 +263,7 @@ BG = {
     'White': 'Бяла',
     'Settings': 'Настройки',
     'Share': 'Сподели',
-    'Short description of the problem or question': 'Кратко описание на проблема или въпроса',
+    'Short description': 'Кратко описание',
     'Show': 'Покажи',
     'Show all questions': 'Покажи всички въпроси',
     'Show motivational messages on each page': 'Показвай мотивиращи съобщения на всяка страница',

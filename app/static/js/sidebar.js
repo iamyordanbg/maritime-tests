@@ -12,100 +12,57 @@ function closeSupportModal() {
     document.getElementById('supportModal').style.display = 'none';
 }
 
+// one main button in the footer: "+ New ticket" on the list, "Send" on the form, none in an open ticket
+function setSupportPage(page, title) {
+    document.getElementById('ticketListView').style.display = page === 'list' ? 'flex' : 'none';
+    document.getElementById('newTicketView').style.display = page === 'new' ? 'flex' : 'none';
+    document.getElementById('ticketDetailView').style.display = page === 'ticket' ? 'flex' : 'none';
+    document.getElementById('supportTitle').textContent = title;
+    document.getElementById('supportBackBtn').style.display = page === 'list' ? 'none' : 'flex';
+    document.getElementById('supportFooter').style.display = page === 'ticket' ? 'none' : 'block';
+    document.getElementById('newTicketBtn').style.display = page === 'list' ? 'block' : 'none';
+    document.getElementById('sendTicketBtn').style.display = page === 'new' ? 'block' : 'none';
+}
+
 function showTicketList() {
-    document.getElementById('ticketListView').style.display = 'block';
-    document.getElementById('newTicketView').style.display = 'none';
-    document.getElementById('ticketDetailView').style.display = 'none';
-    document.getElementById('supportTitle').textContent = t('Support Center');
-    document.getElementById('supportBackBtn').style.display = 'none';
-    document.getElementById('newTicketBtn').style.display = 'block';
-    document.getElementById('supportFooter').style.display = 'flex';
+    setSupportPage('list', t('Support Center'));
 }
 
 function showNewTicket() {
-    document.getElementById('ticketListView').style.display = 'none';
-    document.getElementById('newTicketView').style.display = 'block';
-    document.getElementById('ticketDetailView').style.display = 'none';
-    document.getElementById('supportTitle').textContent = t('New ticket');
-    document.getElementById('supportBackBtn').style.display = 'block';
-    document.getElementById('supportFooter').style.display = 'none';
+    setSupportPage('new', t('New ticket'));
     document.getElementById('ticketSubject').value = '';
     document.getElementById('ticketBody').value = '';
     document.getElementById('ticketBodyCount').textContent = '0/500';
     document.getElementById('newTicketStatus').style.display = 'none';
-    setTicketType('question');
-}
-
-function setTicketType(type) {
-    currentTicketType = type;
-    const cfg = {
-        bug:        { border:'#fca5a5', bg:'#fef2f2', color:'#dc2626' },
-        suggestion: { border:'#93c5fd', bg:'#eff6ff', color:'#2563eb' },
-        question:   { border:'#a5b4fc', bg:'#eef2ff', color:'#6366f1' }
-    };
-    ['bug','suggestion','question'].forEach(t => {
-        const btn = document.getElementById('ttype-' + t);
-        if (!btn) return;
-        if (t === type) {
-            const s = cfg[t];
-            btn.style.background  = s.bg;
-            btn.style.color       = s.color;
-            btn.style.borderColor = s.border;
-            btn.style.boxShadow   = 'none';
-        } else {
-            btn.style.background  = '#f9fafb';
-            btn.style.color       = '#9ca3af';
-            btn.style.borderColor = '#d1d5db';
-            btn.style.boxShadow   = 'none';
-        }
-    });
 }
 
 async function loadTickets() {
     const el = document.getElementById('ticketListContent');
-    el.innerHTML = '<div style="text-align:center;padding:40px 0;color:#9ca3af"><i class="fa-solid fa-spinner fa-spin" style="font-size:24px;margin-bottom:12px;display:block"></i>' + t('Loading...') + '</div>';
+    el.innerHTML = '<p class="sup-empty">' + t('Loading...') + '</p>';
     const tickets = await (await fetch('/support/tickets')).json();
     if (!tickets.length) {
-        el.innerHTML = '<div style="text-align:center;padding:48px 0"><i class="fa-solid fa-inbox" style="font-size:36px;color:#d1d5db;display:block;margin-bottom:12px"></i><p style="color:#9ca3af;font-size:13px;margin:0">' + t('No tickets yet') + '</p><p style="color:#c4c9d0;font-size:11px;margin:6px 0 0">' + t('Press "+ New ticket" to contact us') + '</p></div>';
+        el.innerHTML = '<p class="sup-empty">' + t('No tickets yet') + '</p>';
         return;
     }
-    const typeIcons = { bug:'🐞', suggestion:'💡', question:'❓' };
-    const statusColors = {open:'#f59e0b',in_progress:'#3b82f6',closed:'#9ca3af'};
-    const statusLabels = {open:t('Open'),in_progress:t('In progress'),closed:t('Closed')};
-    el.innerHTML = tickets.map(t => `
-        <div data-id="${t.id}" data-subject="${escapeHtml(t.subject)}" data-on-click='[["openTicket","$num:id","$data:subject"]]'
-            style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;border:1px solid ${t.unread > 0 ? '#bfdbfe' : '#f3f4f6'};background:${t.unread > 0 ? '#eff6ff' : '#fff'};cursor:pointer;margin-bottom:8px;transition:all 0.2s"
-            onmouseover="this.style.borderColor='#d1d5db'" onmouseout="this.style.borderColor='${t.unread > 0 ? '#bfdbfe' : '#f3f4f6'}'">
-            <div style="width:36px;height:36px;border-radius:8px;background:#f9fafb;border:1px solid #e5e7eb;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">
-                ${typeIcons[t.type] || typeIcons['question']}
-            </div>
-            <div style="flex:1;min-width:0">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
-                    <span style="font-size:13px;font-weight:${t.unread > 0 ? '700' : '500'};color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px">${escapeHtml(t.subject)}</span>
-                    <span style="font-size:10px;color:${statusColors[t.status]};flex-shrink:0;margin-left:8px">${statusLabels[t.status]}</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                    <span style="font-size:11px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px">${escapeHtml(t.last_message || '')}</span>
-                    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:8px">
-                        ${t.unread > 0 ? '<span style="background:#3b82f6;color:#fff;font-size:9px;font-weight:700;border-radius:10px;padding:1px 6px">' + t.unread + ' new</span>' : ''}
-                        <span style="font-size:10px;color:#d1d5db">${t.updated_at}</span>
-                    </div>
-                </div>
-            </div>
-            <i class="fa-solid fa-chevron-right" style="color:#d1d5db;font-size:11px;flex-shrink:0"></i>
-        </div>
+    const statusLabels = {open: t('Opened'), in_progress: t('In progress'), closed: t('Closed')};
+    el.innerHTML = tickets.map(item => `
+        <button type="button" class="sup-ticket${item.unread > 0 ? ' sup-ticket--unread' : ''}" data-id="${item.id}" data-subject="${escapeHtml(item.subject)}" data-on-click='[["openTicket","$num:id","$data:subject"]]'>
+            <span class="sup-ticket-line">
+                <span class="sup-ticket-subject">${escapeHtml(item.subject)}</span>
+                <span class="sup-ticket-status sup-ticket-status--${item.status}">${statusLabels[item.status]}</span>
+            </span>
+            <span class="sup-ticket-line">
+                <span class="sup-ticket-last">${escapeHtml(item.last_message || '')}</span>
+                ${item.unread > 0 ? '<span class="sup-ticket-new">' + item.unread + '</span>' : ''}
+                <span class="sup-ticket-date">${item.updated_at}</span>
+            </span>
+        </button>
     `).join('');
 }
 
 async function openTicket(id, subject) {
     currentTicketId = id;
-    document.getElementById('ticketListView').style.display = 'none';
-    document.getElementById('newTicketView').style.display = 'none';
-    const detailView = document.getElementById('ticketDetailView');
-    detailView.style.display = 'flex';
-    document.getElementById('supportTitle').textContent = subject;
-    document.getElementById('supportBackBtn').style.display = 'block';
-    document.getElementById('newTicketBtn').style.display = 'none';
+    setSupportPage('ticket', subject);
     document.getElementById('ticketReplyBody').value = '';
     await loadTicketMessages();
     updateSupportBadge();
@@ -113,16 +70,12 @@ async function openTicket(id, subject) {
 
 async function loadTicketMessages() {
     const el = document.getElementById('ticketMessages');
-    el.innerHTML = '<div style="text-align:center;padding:20px;color:#9ca3af"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+    el.innerHTML = '<p class="sup-empty">' + t('Loading...') + '</p>';
     const data = await (await fetch('/support/tickets/' + currentTicketId + '/messages')).json();
     el.innerHTML = data.messages.map(m => `
-        <div style="display:flex;${m.sender === 'user' ? 'justify-content:flex-end' : 'justify-content:flex-start'}">
-            <div style="max-width:75%;padding:10px 14px;border-radius:${m.sender === 'user' ? '16px 16px 4px 16px' : '16px 16px 16px 4px'};
-                background:${m.sender === 'user' ? '#0B132B' : '#f3f4f6'};
-                color:${m.sender === 'user' ? '#fff' : '#111827'}">
-                <p style="font-size:13px;margin:0 0 4px;line-height:1.5">${escapeHtml(m.body)}</p>
-                <p style="font-size:10px;margin:0;opacity:0.6;text-align:right">${m.created_at}</p>
-            </div>
+        <div class="sup-msg${m.sender === 'user' ? ' sup-msg--own' : ''}">
+            <p class="sup-msg-body">${escapeHtml(m.body)}</p>
+            <p class="sup-msg-time">${m.created_at}</p>
         </div>
     `).join('');
     el.scrollTop = el.scrollHeight;
@@ -141,7 +94,6 @@ async function submitNewTicket() {
     const fd = new FormData();
     fd.append('subject', subject);
     fd.append('body', body);
-    fd.append('type', currentTicketType);
     const d = await (await fetch('/support/tickets', {method:'POST', body:fd})).json();
     if (d.success) {
         showTicketList();
@@ -258,7 +210,6 @@ function openSettingsModal() {
 }
 
 
-let currentTicketType = 'question';
 let currentTicketId = null;
 
 // Support center → support_center.js
