@@ -355,6 +355,11 @@
     .sm-panel:has(#stab-content-account:not(.hidden)) .sm-action--account { display: block; }
     .sm-action { width: 100%; min-height: 44px; border: 0; border-radius: 7px; background: #111827; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
 
+    /* swiping between pages (js/settings-swipe.js): up / down stays with the browser */
+    .sm-scrollarea { touch-action: pan-y pinch-zoom; overflow-x: hidden; }
+    .sm-slide-next { animation: sm-slide-next 0.2s ease-out; }
+    .sm-slide-prev { animation: sm-slide-prev 0.2s ease-out; }
+
     .sm-account-tab { padding: 0; }                                     /* its inner block already has the page padding */
     .sm-delete-bar { position: static; padding: 14px; }
     .sm-delete-btn { font-size: 16px; min-height: 40px; }
@@ -370,3 +375,7 @@
 @media (max-height: 500px) {
     .sm-theme-btn { min-height: 36px; }
 }
+
+@keyframes sm-slide-next { from { transform: translateX(40px); opacity: 0.3; } }
+@keyframes sm-slide-prev { from { transform: translateX(-40px); opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .sm-slide-next, .sm-slide-prev { animation: none; } }

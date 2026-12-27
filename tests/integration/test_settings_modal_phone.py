@@ -31,3 +31,9 @@ def test_main_buttons_are_a_bottom_bar_instead_of_log_out():
     assert '.sm-leftnav-footer { display: none; }' in CSS
     assert 'sm-action--general" data-on-click=\'[["smSaveProfile"]]\'' in HTML
     assert 'sm-action--account" data-on-click=\'[["smChangePassword"]]\'' in HTML
+
+
+def test_swipe_between_pages():
+    js = (ROOT / 'app/static/js/settings-swipe.js').read_text(encoding='utf-8')
+    assert 'showSTab(next)' in js
+    assert "js/settings-swipe.js" in HTML
