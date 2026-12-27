@@ -129,7 +129,7 @@ def test_phone_layouts_history_all_mistakes_and_library_flag():
     rm = (root / 'static' / 'css' / 'results-mobile.css').read_text(encoding='utf-8')
     assert 'tr.history-row' in rm and 'min-height: 72px' in rm and 'min-width: 36px' in rm
     am = (root / 'static' / 'css' / 'all-mistakes.css').read_text(encoding='utf-8')
-    assert 'minmax(min(380px, 100%), 1fr)' in am and 'overflow-wrap: anywhere' in am
+    assert '.am-main .dash-testrow-actions' in am and 'overflow-wrap: anywhere' in am
     lib = (root / 'templates' / 'user' / 'library.html').read_text(encoding='utf-8')
     assert "tonnage_flow('showDept', 'fi', true)" in lib and 'dept-country.css' in lib
 

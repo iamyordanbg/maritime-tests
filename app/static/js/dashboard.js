@@ -156,20 +156,7 @@ function hideCounterTooltip() { var b = document.getElementById('counterTooltipB
 function showPlanTooltip() { const t = document.getElementById('planTooltip'); if (t) t.style.display = 'block'; }
 function hidePlanTooltip() { const t = document.getElementById('planTooltip'); if (t) t.style.display = 'none'; }
 
-// ── Copy result ref ──
 let _inlineTimer = null;
-function copyResultRef(event, text) {
-    event.preventDefault();
-    event.stopPropagation();
-    navigator.clipboard.writeText(text).then(() => {
-        const el = event.target;
-        const original = el.textContent;
-        const originalColor = el.style.color;
-        el.textContent = t('✓ Copied');
-        el.style.color = '#34d399';
-        setTimeout(() => { el.textContent = original; el.style.color = originalColor; }, 1200);
-    }).catch(() => {});
-}
 
 // ── Inline premium toast ──
 function showInlineToast(btn) {
