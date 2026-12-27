@@ -66,7 +66,7 @@ def test_library_has_no_demo_cards_or_links_and_shows_the_free_plan_days(client,
 def test_demo_limit_popup_uses_the_shared_popup_design_and_is_landing_only(client):
     html = client.get('/').get_data(as_text=True)
     box = html.split('id="demoLimitModal"')[1].split('<!-- Contact popup')[0]
-    assert 'auth-overlay' in html.split('id="demoLimitModal"')[1][:60] and 'auth-panel narrow center' in box and 'dn-icon' in box
+    assert 'auth-overlay' in html.split('id="demoLimitModal"')[1][:60] and 'auth-panel narrow center' in box and 'dn-icon' not in box
     assert 'openRegisterModal' in box and '/register' not in box
     js = (ROOT / 'app/static/js/demo-limit-popup.js').read_text(encoding='utf-8')
     assert 'cssText' not in js and 'innerHTML' not in js and 'createElement' not in js

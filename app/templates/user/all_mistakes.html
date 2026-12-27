@@ -36,7 +36,6 @@
 <div class="auth-overlay" id="amNotActiveModal" data-home="{{ url_for('dashboard.user_dashboard') }}" data-plans="{{ url_for('billing.plans') }}">
   <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="amNotActiveTitle">
     <button type="button" class="auth-close-btn" id="amNotActiveX" aria-label="{{ _('Close') }}">&#10005;</button>
-    <div class="dn-icon" aria-hidden="true">!</div>
     <h2 class="auth-title" id="amNotActiveTitle">{{ _('Not active on this plan') }}</h2>
     <button type="button" class="auth-submit-btn" id="amNotActivePlans">{{ _('View plans') }}</button>
   </div>
@@ -45,7 +44,6 @@
 <div class="auth-overlay" id="amLockedModal">
   <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="amLockedTitle">
     <button type="button" class="auth-close-btn" id="amLockedX" aria-label="{{ _('Close') }}">&#10005;</button>
-    <div class="dn-icon" aria-hidden="true">!</div>
     <h2 class="auth-title" id="amLockedTitle">{{ _('All Mistakes is locked') }}</h2>
     <p class="auth-subtitle dn-text">{{ _('Solve') }} <strong id="amNeeded"></strong> {{ _('Test, Mix or Simulator runs of this test to unlock it.') }}</p>
     <p class="auth-subtitle dn-text">{{ _('You have solved:') }} <strong id="amSolved"></strong> {{ _('of') }} <strong id="amNeededOf"></strong></p>

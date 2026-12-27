@@ -50,7 +50,7 @@ def test_history_has_the_shared_popup_in_english(client, db, free_user):
     client.post('/login', data={'email': 'free@test.bg', 'password': 'Test123'}, headers=AJAX)
     html = client.get('/history').get_data(as_text=True)
     box = html.split('id="reviewLockedModal"')[1].split('</div>\n</div>')[0]
-    assert 'auth-overlay' in html.split('id="reviewLockedModal"')[1][:60] and 'auth-panel narrow center' in box and 'dn-icon' in box
+    assert 'auth-overlay' in html.split('id="reviewLockedModal"')[1][:60] and 'auth-panel narrow center' in box and 'dn-icon' not in box
     assert 'subscription higher than Free' in box and 'View plans' in box
 
 

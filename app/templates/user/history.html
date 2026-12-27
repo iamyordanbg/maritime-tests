@@ -132,7 +132,6 @@
 <div id="reviewLockedModal" class="auth-overlay" data-on-click='[["!ifSelf","closeReviewLocked"]]'>
   <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="reviewLockedTitle" aria-describedby="reviewLockedText">
     <button data-on-click='[["closeReviewLocked"]]' class="auth-close-btn" aria-label="{{ _('Close') }}">✕</button>
-    <div class="dn-icon" aria-hidden="true">!</div>
     <h2 id="reviewLockedTitle" class="auth-title">{{ _('Subscription required') }}</h2>
     <p id="reviewLockedText" class="auth-subtitle dn-text">{{ _('Reviewing a solved test is available to users with a subscription higher than Free. Choose a plan to unlock the review of every answer.') }}</p>
     <button type="button" id="reviewLockedPlans" class="auth-submit-btn" data-on-click='[["closeReviewLocked"],["openPlansModal"]]'>{{ _('View plans') }}</button>
