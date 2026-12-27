@@ -57,9 +57,6 @@
                 <span class="sidebar-label">{{ _('History') }}</span>
             </a>
 
-            <!-- divider -->
-            <div class="sidebar-divider"></div>
-
             <a href="{{ url_for('dashboard.library') }}"
                class="sidebar-link sidebar-nav-link group flex items-center text-[12px] font-medium transition-all
                       {{ 'text-white active' if request.endpoint == 'dashboard.library' else 'text-slate-400 hover:text-slate-200' }}"

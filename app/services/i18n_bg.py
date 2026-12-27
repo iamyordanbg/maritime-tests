@@ -245,7 +245,6 @@ BG = {
     'Roboto': 'Roboto',
     'Rubik': 'Rubik',
     'SIM': 'СИМ',
-    'Sailor': 'Моряк',
     'Save changes': 'Запази промените',
     'Score': 'Резултат',
     'Questions for seafarer exams': 'Въпроси за изпити на моряци',
