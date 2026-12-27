@@ -42,3 +42,12 @@ function settingsBack() {
 
 function supportToMenu() { closeSupportModal(); showAccountMenu(); }
 function notificationsToMenu() { closeNotifications(); showAccountMenu(); }
+
+// Computers: without dimming, a click beside support / notifications closes them, as it does the menu and settings.
+// A text that is being written is never thrown away by such a click.
+document.addEventListener('click', e => {
+    const close = { supportModal: 'closeSupportModal', notifModal: 'closeNotifications' }[e.target.id];
+    if (!close || !isAccountWindow()) return;
+    if ([...e.target.querySelectorAll('input, textarea')].some(f => f.offsetParent && f.value.trim())) return;
+    window[close]();
+});

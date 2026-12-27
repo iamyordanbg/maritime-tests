@@ -35,12 +35,18 @@
 
     /* the language: at the bottom of the settings list instead of on the General page */
     #settingsModal #stab-content-general .sm-lang-row { display: none; }
-    #settingsModal .sm-list-lang { display: flex; margin-top: auto; padding-top: 6px; border-top: 1px solid #eef0f3; }
+    #settingsModal .sm-list-lang { display: flex; flex-shrink: 0; }           /* right under "Privacy", one more row of the list */
     #settingsModal .sm-list-lang .lang-pick--row { flex-direction: row; align-items: center; margin: 0; }
     #settingsModal .sm-list-lang .lang-btn { justify-content: flex-start; min-height: 42px; height: 42px; padding: 0 10px; }
     #settingsModal .sm-list-lang .lang-opt { justify-content: center; height: 42px; }
     #settingsModal .sm-list-lang .app-lang-ico { width: 18px; height: 18px; margin-right: 12px; color: #6b7280; }
     #settingsModal .sm-list-lang .lang-code { font-size: 14px; }
+
+    /* the page stays as it is behind everything opened from the account menu: no dimming, no blur */
+    body #settingsModal, body #supportModal, body #notifModal, body #plansModal, body .auth-overlay.dl-pop {
+        background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;   /* plansModal has them inline */
+    }
+    #supportModal .sup-panel, #notifModal .sup-panel, #settingsModal .sm-panel { box-shadow: 0 12px 48px rgba(0,0,0,0.45); }
 
     /* headers: arrow back, title, close */
     #settingsModal .sm-head { display: flex; order: -1; flex: 0 0 auto; align-items: center; gap: 6px; height: 56px; padding: 0 56px 0 8px; border-bottom: 1px solid #eef0f3; }
