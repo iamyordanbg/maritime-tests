@@ -1,4 +1,4 @@
-"""Admin panel on phones: bottom bar with the 4 main pages + a menu that drops down from the top bar (button at its right end), tables carry labels for the card layout, and nothing is inline."""
+"""Admin panel on phones: the side menu is a fixed icon strip (nothing opens), tables carry labels for the card layout, and nothing is inline."""
 import re
 from pathlib import Path
 import pytest
@@ -24,13 +24,14 @@ def admin_client(app):
         User.query.filter_by(id=uid).delete(synchronize_session=False); db.session.commit()
 
 
-def test_every_admin_page_has_the_menu_button_overlay_and_assets(admin_client):
+def test_every_admin_page_has_the_icon_strip_without_any_open_button(admin_client):
     for url in PAGES:
         html = admin_client.get(url).get_data(as_text=True)
-        assert 'id="adminNavBtn"' in html and 'id="adminNavOverlay"' in html, url
+        assert 'id="adminNavBtn"' not in html and 'id="adminNavOverlay"' not in html and 'class="mobile-nav"' not in html and 'css/mobile-nav.css' not in html, url
         assert 'css/admin-mobile.css' in html and 'js/admin-mobile-nav.js' in html, url
-        assert 'data-on-click=\'[["toggleAdminNav"]]\'' in html and 'data-on-click=\'[["closeAdminNav"]]\'' in html, url
-        assert ' onclick=' not in html.split('id="adminNavBtn"')[1][:400], url
+        side = html.split('id="adminSidebar"')[1].split('<!-- Admin Profile Popup -->')[0]
+        assert side.count('sidebar-nav-link') >= 9 and 'id="adminMenuBtn"' in side, url          # every entry is there as an icon, plus the account button
+        assert ' onclick=' not in side, url
 
 
 def test_tables_are_card_ready_with_labels(admin_client):
@@ -48,38 +49,20 @@ def test_tables_are_card_ready_with_labels(admin_client):
 def test_mobile_css_rules_exist_and_desktop_is_untouched():
     css = (ROOT / 'app/static/css/admin-mobile.css').read_text()
     assert '@media (max-width: 767px)' in css
-    for rule in ('top: 56px', 'html.admin-nav-open #adminSidebar', '.admin-sl--bottom', '.h-screen:has(> #adminSidebar)', 'right: 8px', '.adm-cards td[data-label]::before', '.adm-stack', '#spBackBtn'):
+    for rule in ('width: 48px', '#adminSidebar .sidebar-label { display: none', '.adm-cards td[data-label]::before', '.adm-stack', '#spBackBtn'):
         assert rule in css, rule
-    # the button/overlay/phone-only items are hidden by default (desktop), only the phone media query shows them
+    for gone in ('translateX(-102%)', 'admin-nav-open', 'adm-nav-btn', '.mobile-nav'):
+        assert gone not in css, gone                       # no drawer, button or bottom bar any more
+    # nothing above the phone media query: the wide-screen menu is not touched by this file
     head = css.split('@media (max-width: 767px)')[0]
-    assert '.adm-nav-btn, .adm-nav-overlay, .admin-phone-only { display: none; }' in head
+    assert '{' not in head.split('*/')[-1]
 
 
-def test_mobile_js_is_a_shared_file_with_the_menu_functions():
+def test_mobile_js_is_a_shared_file_and_the_strip_never_toggles_on_phones():
     js = (ROOT / 'app/static/js/admin-mobile-nav.js').read_text()
-    for fn in ('function toggleAdminNav', 'function closeAdminNav', 'function spBackToList'):
-        assert fn in js
-
-
-def test_bottom_bar_has_the_four_main_pages_and_marks_the_current_one(admin_client):
-    expected = {'/admin': 'Dashboard', '/admin/tests': 'Tests', '/admin/users': 'Sailors', '/admin/promos': 'Plans &amp; Promo'}
-    for url, label in expected.items():
-        html = admin_client.get(url).get_data(as_text=True)
-        bar = html.split('<nav class="mobile-nav"')[1].split('</nav>')[0]
-        assert bar.count('class="mobile-nav-item') == 4, url
-        assert 'css/mobile-nav.css' in html, url
-        current = [m for m in re.findall(r'<a [^>]*class="mobile-nav-item( active)?"[^>]*aria-label="([^"]+)"', bar) if m[0]]
-        assert [m[1] for m in current] == [label], url            # exactly the page we are on is highlighted
-
-
-def test_dropdown_keeps_the_other_entries_and_adds_settings_and_logout_for_phones(admin_client):
-    html = admin_client.get('/admin/demo').get_data(as_text=True)
-    side = html.split('id="adminSidebar"')[1].split('<!-- Admin Profile Popup -->')[0]
-    assert side.count('admin-sl--bottom') == 4                      # hidden in the drop-down, they are in the bottom bar
-    for needle in ('id="adminReviewsLink"', 'id="admin-support-link"', 'id="admin-news-btn"', 'id="admin-phone-settings"', 'admin-phone-logout'):
-        assert needle in side, needle
-    assert 'data-on-click=\'[["openAdminSettingsModal"]]\'' in side
-    assert ' onclick=' not in side
+    assert 'function spBackToList' in js and 'toggleAdminNav' not in js
+    side = (ROOT / 'app/static/js/admin_sidebar.js').read_text()
+    assert "max-width: 767px" in side.split('function toggleAdminSidebar')[1][:200]        # no change of the saved menu state from a phone
 
 
 def test_header_clock_never_sits_on_the_envelope_on_phones():

@@ -1,13 +1,8 @@
 {% set collapsed = request.cookies.get('adminSidebarCollapsed', 'false') == 'true' %}
 <link rel="stylesheet" href="{{ static_url('css/admin-sidebar.css') }}">
-<link rel="stylesheet" href="{{ static_url('css/mobile-nav.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/admin-mobile.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/dash-news-reader.css') }}">
-{# Phones: 4 main pages in the bottom bar (layouts/_admin_mobile_nav.html), the rest of the menu drops down from the top bar when this button is pressed (css/admin-mobile.css, js/admin-mobile-nav.js) #}
-<button type="button" id="adminNavBtn" class="adm-nav-btn" data-on-click='[["toggleAdminNav"]]' aria-label="Menu" aria-controls="adminSidebar" aria-expanded="false">
-    <i class="fa-solid fa-bars"></i>
-</button>
-<div id="adminNavOverlay" class="adm-nav-overlay" data-on-click='[["closeAdminNav"]]'></div>
+{# Phones (<768px): the menu is a fixed narrow strip with the icons only; it does not open or close (css/admin-mobile.css) #}
 <button type="button" data-on-click='[["toggleAdminSidebar"]]'
         id="sidebarToggleBtn"
         class="sidebar-toggle-btn"
@@ -28,19 +23,19 @@
         </div>
         <nav id="adminSidebarNav" class="sidebar-nav">
             <a href="{{ url_for('admin.admin_dashboard') }}"
-               class="sidebar-link sidebar-nav-link admin-sl admin-sl--bottom group flex items-center font-medium transition-all {% if active == 'dashboard' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'dashboard' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="Dashboard">
                 <i class="fa-solid fa-gauge"></i>
                 <span class="sidebar-label">Dashboard</span>
             </a>
             <a href="{{ url_for('admin.admin_tests') }}"
-               class="sidebar-link sidebar-nav-link admin-sl admin-sl--bottom group flex items-center font-medium transition-all {% if active == 'tests' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'tests' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="Tests">
                 <i class="fa-solid fa-file-pen"></i>
                 <span class="sidebar-label">Tests</span>
             </a>
             <a href="{{ url_for('admin_users_mgmt.admin_users') }}"
-               class="sidebar-link sidebar-nav-link admin-sl admin-sl--bottom group flex items-center font-medium transition-all {% if active == 'users' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'users' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="Sailors">
                 <i class="fa-solid fa-users"></i>
                 <span class="sidebar-label">Sailors</span>
@@ -52,7 +47,7 @@
                 <span class="sidebar-label">Demo</span>
             </a>
             <a href="{{ url_for('admin_promos_mgmt.admin_promos') }}"
-               class="sidebar-link sidebar-nav-link admin-sl admin-sl--bottom group flex items-center font-medium transition-all {% if active == 'promos' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
+               class="sidebar-link sidebar-nav-link admin-sl group flex items-center font-medium transition-all {% if active == 'promos' %}text-white active{% else %}text-slate-400 hover:text-slate-200{% endif %}"
                title="Plans &amp; Promo">
                 <i class="fa-solid fa-ticket"></i>
                 <span class="sidebar-label">Plans &amp; Promo</span>
@@ -88,16 +83,6 @@
                 <i class="fa-solid fa-newspaper"></i>
                 <span class="sidebar-label">News</span>
             </button>
-            {# Phones only: Settings and Log out sit in the drop-down menu (the account button of the wide menu is hidden there) #}
-            <button type="button" id="admin-phone-settings" class="sidebar-link sidebar-nav-link admin-sl admin-phone-only group flex items-center font-medium transition-all text-slate-400"
-                    data-on-click='[["openAdminSettingsModal"]]' title="Settings">
-                <i class="fa-solid fa-gear"></i>
-                <span class="sidebar-label">Settings</span>
-            </button>
-            <a href="{{ url_for('auth.logout') }}" class="sidebar-link sidebar-nav-link admin-sl admin-phone-only admin-phone-logout group flex items-center font-medium transition-all" title="Log out">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                <span class="sidebar-label">Log out</span>
-            </a>
         </nav>
     </div>
     <div id="adminSidebarAccountWrap" class="border-t border-slate-700/30 shrink-0 sidebar-bottom">
@@ -390,4 +375,3 @@
 <script src="{{ static_url('js/admin_sidebar.js') }}"></script>
 <script src="{{ static_url('js/lighthouse-logo.js') }}"></script>
 <script src="{{ static_url('js/admin-mobile-nav.js') }}"></script>
-{% include 'layouts/_admin_mobile_nav.html' %}
