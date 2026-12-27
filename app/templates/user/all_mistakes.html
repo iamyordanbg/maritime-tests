@@ -68,12 +68,11 @@
     </div>
 </div>
 {% if locked %}
-<div class="auth-overlay" id="amNotActiveModal" data-home="{{ url_for('dashboard.user_dashboard') }}" data-plans="{{ url_for('dashboard.user_dashboard') }}#upgrade">
+<div class="auth-overlay" id="amNotActiveModal" data-home="{{ url_for('dashboard.user_dashboard') }}" data-plans="{{ url_for('billing.plans') }}">
   <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="amNotActiveTitle">
     <button type="button" class="auth-close-btn" id="amNotActiveX" aria-label="{{ _('Close') }}">&#10005;</button>
     <div class="dn-icon" aria-hidden="true">!</div>
-    <h2 class="auth-title" id="amNotActiveTitle">{{ _('All Mistakes is not active on your account') }}</h2>
-    <p class="auth-subtitle dn-text">{{ _('It is included in the') }} {{ plan_names|join(' ' ~ _('and') ~ ' ') }} {{ _('plans, and in promo codes that include this feature.') }}</p>
+    <h2 class="auth-title" id="amNotActiveTitle">{{ _('Not active on this plan') }}</h2>
     <button type="button" class="auth-submit-btn" id="amNotActivePlans">{{ _('View plans') }}</button>
   </div>
 </div>
