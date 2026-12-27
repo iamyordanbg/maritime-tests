@@ -96,5 +96,5 @@ button.am-btn--off { cursor: pointer; }
 #amLockedModal .auth-close-btn, #amNotActiveModal .auth-close-btn { min-width: 36px; min-height: 36px; }
 @media (max-width: 480px) { #amLockedModal .auth-panel, #amNotActiveModal .auth-panel { padding: 28px 20px 22px; } }
 
-/* "Not active on this plan": only the title and the button - room between them */
-#amNotActiveModal .auth-title { margin-bottom: 20px; }
+/* "Not active / not included on this plan": only the title and the button - room between them */
+#amUnlockModal .auth-title:has(+ .am-unlock-link), #amNotActiveModal .auth-title { margin-bottom: 20px; }
