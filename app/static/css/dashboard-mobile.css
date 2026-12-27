@@ -13,15 +13,13 @@
     #inboxBtn { display: none; }                      /* messages: avatar menu > Support Center */
     .dash-scroll-area { flex: none; overflow: visible; padding: 0 16px 16px; }
 
-    /* ---- Stats: one row each (label left, number right), so no label can leave its box on any phone width ---- */
-    .dash-stats { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .dash-stats > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; min-width: 0; }
-    .dash-stat-label { min-width: 0; font-size: 14px; letter-spacing: 0.04em; line-height: 1.25; }
-    .dash-stat-value { flex-shrink: 0; margin-top: 0; font-size: 28px; line-height: 1.2; }
-
-    /* "No test selected" block */
-    .dash-empty-tests p { font-size: 14px; }
-    .dash-empty-tests a { min-height: 44px; font-size: 16px; }
+    /* ---- Stats: three boxes in one row (label above the number), short labels so they fit from 320px ---- */
+    .dash-stats { gap: 8px; }
+    .dash-stats > div { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px 2px; min-width: 0; }
+    .dash-stat-label { max-width: 100%; font-size: 14px; letter-spacing: 0; text-transform: none; line-height: 1.25; overflow-wrap: anywhere; }
+    .dash-stat-value { margin-top: 2px; font-size: 28px; line-height: 1.2; }
+    .dash-stat-label .dash-wide { display: none; }
+    .dash-stat-label .dash-narrow { display: inline; }
 
     /* ---- News: first block under the header; with news it takes about half of the screen ---- */
     #newsWidget {
@@ -210,7 +208,7 @@
     .dash-news-item-title { font-size: 18px; }
     .dash-news-item-meta { padding: 6px 12px 4px; }
     .dash-stats { gap: 6px; }
-    .dash-stats > div { padding: 4px 14px; }
+    .dash-stats > div { padding: 4px 2px; }
     .dash-testcard { padding: 10px; margin-bottom: 0; }
     .dash-testcard-head { row-gap: 6px; margin-bottom: 8px; padding-bottom: 8px; }
     .dash-sub-code { min-height: 32px; }
@@ -222,11 +220,15 @@
     .dash-action-btn, .dash-grey-btn { min-height: 40px; }
 }
 
-/* No test chosen on a phone (upright or sideways): only the "Open Library" block / the empty plan cards are shown */
+/* No test chosen on a phone (upright or sideways): the stats and, in the middle of the free space, the green book with "To the Library" */
 @media (max-width: 767px), (max-height: 500px) {
-    .dash-no-test > .dash-stats,
     .dash-no-test > .dash-results-label,
     .dash-no-test > .dash-history-card,
-    .dash-no-test .dash-tests-head { display: none; }
-    .dash-no-test > #tests { margin-top: 0; }
+    .dash-no-test .dash-tests-head,
+    .dash-no-test .dash-empty-tests .dash-wide { display: none; }
+    .dash-no-test > #tests { flex: 1 0 auto; display: flex; flex-direction: column; }
+    .dash-no-test .dash-empty-tests { flex: 1 0 auto; justify-content: center; align-content: center; background: none; border: none; padding: 16px 0; }
+    .dash-no-test .dash-empty-tests a { flex-direction: column; justify-content: center; gap: 14px; min-width: 200px; min-height: 120px; font-size: 16px; font-weight: 700; }
+    .dash-no-test .dash-empty-tests a svg { display: block; width: 72px; height: 72px; stroke-width: 1.4; }
+    .dash-no-test .dash-empty-tests a .dash-narrow { display: inline; }
 }

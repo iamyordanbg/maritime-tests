@@ -44,7 +44,7 @@
             <!-- Статистики -->
             <div class="grid grid-cols-3 gap-3 dash-stats">
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3">
-                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label">{{ _('Tests Completed') }}</span>
+                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label"><span class="dash-wide">{{ _('Tests Completed') }}</span><span class="dash-narrow">{{ _('Tests') }}</span></span>
                     <span class="dash-stat-value">{{ total_tests }}</span>
                 </div>
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3">
@@ -52,7 +52,7 @@
                     <span class="dash-stat-value">{{ passed_tests }}</span>
                 </div>
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3">
-                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label">{{ _('Success Rate') }}</span>
+                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label"><span class="dash-wide">{{ _('Success Rate') }}</span><span class="dash-narrow">{{ _('Success') }}</span></span>
                     <span class="dash-stat-value">
                         {% if total_tests > 0 %}{{ ((passed_tests / total_tests) * 100)|round|int }}%{% else %}—{% endif %}
                     </span>
@@ -73,8 +73,12 @@
 
                 {% if not has_deck and not has_engine and not empty_cards %}
                 <div class="dash-empty-tests">
-                    <p>{{ _('No test selected yet. Choose one in the Library whenever you are ready.') }}</p>
-                    <a href="{{ url_for('dashboard.library') }}">{{ _('Open Library →') }}</a>
+                    <p class="dash-wide">{{ _('No test selected yet. Choose one in the Library whenever you are ready.') }}</p>
+                    <a href="{{ url_for('dashboard.library') }}">
+                        {% include 'layouts/_icon_library.html' %}
+                        <span class="dash-wide">{{ _('Open Library →') }}</span>
+                        <span class="dash-narrow">{{ _('To the Library →') }}</span>
+                    </a>
                 </div>
                 {% endif %}
 

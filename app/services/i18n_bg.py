@@ -292,6 +292,8 @@ BG = {
     'Subscription ended · review until': 'Абонаментът е приключил · преглед до',
     'Subscription required': 'Нужен е абонамент',
     'Success Rate': 'Успеваемост',
+    'Success': 'Успех',
+    'To the Library →': 'Към Библиотеката →',
     'Suggestion': 'Предложение',
     'Support Center': 'Център за поддръжка',
     'System': 'Системна',
