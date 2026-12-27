@@ -153,9 +153,9 @@
 }
 .sup-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 56px; padding: 6px 6px 6px 14px; border-bottom: 1px solid #eef0f3; flex-shrink: 0; }
 .sup-header-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.sup-back-btn { display: none; align-items: center; justify-content: center; width: 40px; height: 44px; flex-shrink: 0; background: none; border: none; cursor: pointer; color: #111827; font-size: 16px; }
+.sup-back-btn { display: none; align-items: center; justify-content: center; width: 40px; height: 44px; flex-shrink: 0; background: none; border: none; cursor: pointer; color: #64748b; font-size: 16px; }
 .sup-title { font-size: 16px; font-weight: 700; color: #111827; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sup-close-btn { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: #f3f4f6; border: none; cursor: pointer; color: #111827; font-size: 16px; line-height: 1; }
+.sup-close-btn { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: #f3f4f6; border: none; cursor: pointer; color: #64748b; font-size: 16px; line-height: 1; }
 .sup-close-btn:hover { background: #e5e7eb; }
 .sup-content { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .sup-list-view { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; }
@@ -189,16 +189,19 @@
 .sup-detail-view { display: none; flex-direction: column; flex: 1; min-height: 0; }
 .sup-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .sup-msg { align-self: flex-start; max-width: 80%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: #f3f4f6; color: #111827; overflow-wrap: anywhere; }
-.sup-msg--own { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: #111827; color: #fff; }
+.sup-msg--own { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: #e8effb; color: #1e3a6e; }
 .sup-msg-body { font-size: 16px; line-height: 1.5; margin: 0 0 4px; }
 .sup-msg-time { font-size: 14px; margin: 0; opacity: 0.7; text-align: right; }
 .sup-reply-bar { padding: 8px 14px; border-top: 1px solid #eef0f3; flex-shrink: 0; }
 .sup-reply-row { display: flex; gap: 8px; align-items: flex-end; }
 .sup-reply-textarea { flex: 1; min-width: 0; border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; font-size: 16px; color: #111827; outline: none; resize: none; line-height: 1.5; transition: border-color 0.2s; }
 .sup-reply-textarea:focus { border-color: #6366f1; }
-.sup-reply-send { width: 48px; height: 44px; background: #111827; color: #fff; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+.sup-reply-send { width: 48px; height: 44px; border-radius: 8px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
 .sup-footer { padding: 8px 14px; border-top: 1px solid #eef0f3; flex-shrink: 0; }
-.sup-main-btn { width: 100%; min-height: 44px; background: #111827; color: #fff; border: none; border-radius: 7px; font-size: 16px; font-weight: 600; cursor: pointer; }
+.sup-main-btn, .sm-action { width: 100%; min-height: 44px; border-radius: 7px; font-size: 16px; font-weight: 600; cursor: pointer; }
+/* the one soft colour of the main buttons in the account pop-ups (settings, support, notifications) */
+.sup-main-btn, .sm-action, .sup-reply-send { background: #e8effb; color: #1e3a6e; border: 1px solid #c3d4f2; transition: background 0.2s; }
+.sup-main-btn:hover, .sm-action:hover, .sup-reply-send:hover { background: #dbe6f9; }
 
 /* Review prompt: never taller than the screen (short phone), scrolls inside */
 #reviewPromptModal > div { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; }

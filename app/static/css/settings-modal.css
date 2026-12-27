@@ -63,7 +63,7 @@
 /* Tips toggle */
 .sm-toggle-label { position: relative; display: inline-block; width: 40px; height: 22px; cursor: pointer; }
 .sm-toggle-input { opacity: 0; width: 0; height: 0; position: absolute; }
-.sm-toggle-track { position: absolute; inset: 0; border-radius: 22px; transition: 0.2s; background: #111827; }
+.sm-toggle-track { position: absolute; inset: 0; border-radius: 22px; transition: 0.2s; background: #2f5586; }
 .sm-toggle-thumb {
     position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
     border-radius: 50%; background: #fff; transition: 0.2s; transform: translateX(18px);
@@ -182,7 +182,7 @@
 .sm-priv-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .sm-priv-links a { font-size: 14px; color: #4f46e5; text-decoration: underline; padding: 6px 0; }
 .sm-toggle-input--live + .sm-toggle-track--live { background: #e5e7eb; }
-.sm-toggle-input--live:checked + .sm-toggle-track--live { background: #111827; }
+.sm-toggle-input--live:checked + .sm-toggle-track--live { background: #2f5586; }
 .sm-toggle-thumb--live { transform: translateX(0); }
 .sm-toggle-input--live:checked ~ .sm-toggle-thumb--live { transform: translateX(18px); }
 
@@ -201,13 +201,16 @@
 .sm-rightcol { order: 1; position: static; min-height: 0; }          /* the close button is placed against the panel */
 .sm-tab-btn {
     flex: 1 1 0; min-width: 0; justify-content: center; height: 52px; min-height: 52px; margin: 0; padding: 0; gap: 0;
-    font-size: 0; border-radius: 0; background: transparent; border-bottom: 2px solid transparent;
+    font-size: 0; border-radius: 0; background: transparent; position: relative; z-index: 0;
 }
-.sm-tab-btn.active { background: transparent; border-bottom-color: #111827; }
+/* a soft rounded shade behind the icon, as on the rows of the account menu: darker on the open page, lighter under the mouse */
+.sm-tab-btn::before { content: ''; position: absolute; z-index: -1; inset: 5px 4px; border-radius: 12px; background: transparent; transition: background 0.2s; }
+@media (hover: hover) { .sm-tab-btn:hover::before { background: #eef0f3; } }
+.sm-tab-btn.active::before { background: #e4e7ec; }
 .sm-tab-btn .sm-tab-icon { width: 28px; height: 28px; background: transparent; }
 .sm-tab-btn .sm-tab-icon i { font-size: 18px; }
-.sm-tab-btn:not(.active) .sm-tab-icon i { color: #848c9a; }
-.sm-tab-btn.active .sm-tab-icon i { color: #111827; }
+.sm-tab-btn:not(.active) .sm-tab-icon i { color: #848c9a; transition: color 0.2s; }
+.sm-tab-btn.active .sm-tab-icon i { color: #2f5586; }
 .sm-rightcol { min-width: 0; }
 .sm-scrollarea { -webkit-overflow-scrolling: touch; }
 .sm-close-btn { top: 4px; right: 4px; width: 44px; height: 44px; font-size: 22px; z-index: 2; }
@@ -281,7 +284,7 @@
 .sm-panel:has(#stab-content-account:not(.hidden)) .sm-actionbar { display: block; order: 2; flex: 0 0 auto; padding: 8px 14px; border-top: 1px solid #eef0f3; }
 .sm-panel:has(#stab-content-general:not(.hidden)) .sm-action--general,
 .sm-panel:has(#stab-content-account:not(.hidden)) .sm-action--account { display: block; }
-.sm-action { width: 100%; min-height: 44px; border: 0; border-radius: 7px; background: #111827; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+/* .sm-action look: css/modals-secondary.css (shared with .sup-main-btn) */
 
 /* swiping between pages (js/settings-swipe.js): up / down stays with the browser */
 .sm-scrollarea { touch-action: pan-y pinch-zoom; overflow-x: hidden; }
@@ -294,7 +297,7 @@
 
 /* the close button clearly visible at the end of the tab row */
 .sm-leftnav-nav { padding-right: 56px; }
-.sm-close-btn { top: 4px; right: 6px; width: 44px; height: 44px; border-radius: 50%; background: #f3f4f6; color: #111827; }
+.sm-close-btn { top: 4px; right: 6px; width: 44px; height: 44px; border-radius: 50%; background: #f3f4f6; color: #64748b; }
 .sm-priv-btn { min-height: 36px; }
 .sm-priv-history { margin: 4px 0 8px; color: #374151; max-height: 320px; overflow-y: auto; }
 

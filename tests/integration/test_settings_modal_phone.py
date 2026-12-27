@@ -47,3 +47,10 @@ def test_one_layout_everywhere_bottom_left_on_computers():
     assert 'body div.user-menu-popup { left: var(--corner-left); }' in layout
     assert '#gift' not in HTML and 'data-notif-dot data-on-click=\'[["openNotifications"]' in HTML
     assert not re.search(r'font-size: ?(9|10|11|12|13)px', CSS)
+
+
+def test_soft_colour_for_the_main_buttons_of_the_account_pop_ups():
+    shared = (ROOT / 'app/static/css/modals-secondary.css').read_text(encoding='utf-8')
+    assert '.sup-main-btn, .sm-action, .sup-reply-send { background: #e8effb; color: #1e3a6e;' in shared
+    assert '.sm-tab-btn.active::before { background: #e4e7ec; }' in CSS
+    assert 'background: #111827' not in CSS
