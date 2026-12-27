@@ -121,7 +121,15 @@
                     </tbody>
                 </table>
             </div>
-            {% if not results %}{% include 'user/_library_cta.html' %}{% endif %}
+            {% if not results %}
+            {% if has_test %}
+            {# phones only (css/results-mobile.css); desktop shows the empty table above #}
+            <div class="history-none">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                <p>{{ _('You have no solved tests yet') }}</p>
+            </div>
+            {% else %}{% include 'user/_library_cta.html' %}{% endif %}
+            {% endif %}
         </main>
         </div>
     </div>

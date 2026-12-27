@@ -184,6 +184,7 @@ BG = {
     'No requests': 'Няма заявки',
     'No test selected yet. Choose one in the Library whenever you are ready.': 'Още не е избран тест. Избери от Библиотеката, когато си готов.',
     'No tests completed yet.': 'Още няма завършени тестове.',
+    'You have no solved tests yet': 'Още нямаш решени тестове',
     'No thanks': 'Не, благодаря',
     'Not included in your plan': 'Не е включен в плана ти',
     'Not now': 'Не сега',

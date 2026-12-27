@@ -91,3 +91,10 @@ def test_history_with_a_result_keeps_the_stats(app, world):
         with app.app_context():
             TestResult.query.filter_by(user_id=uid).delete()
             db.session.commit()
+
+
+def test_history_without_results_but_with_a_test_only_says_so(app, world):
+    uid, tid = world
+    _set(app, uid, library_test_id=tid, library_selected_at=datetime.utcnow() - timedelta(hours=1))
+    html = _client(app, uid).get('/history').get_data(as_text=True)
+    assert 'class="history-none"' in html and 'library-cta-box' not in html
