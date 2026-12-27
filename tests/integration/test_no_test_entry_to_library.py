@@ -83,6 +83,10 @@ def test_history_with_a_result_keeps_the_stats(app, world):
     try:
         html = c.get('/history').get_data(as_text=True)
         assert 'history-row' in html and 'history-empty' not in html and 'library-cta-box' not in html
+        card = html.split('class="history-card-link"')[1].split('</a>')[0]
+        assert 'openReviewLocked' in card.split('>')[0]          # Free plan: the card opens the subscription popup
+        assert '100%' in card and '1/1' in card and 'history-mark--pass' in card
+        assert 'class="history-card-link"' in html and '/result/' in html
     finally:
         with app.app_context():
             TestResult.query.filter_by(user_id=uid).delete()
