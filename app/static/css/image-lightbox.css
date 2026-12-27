@@ -25,10 +25,16 @@
 /* The picture sits at the top-left of the view; js sets its fitted size and moves/zooms it with transform. */
 .img-lightbox-img { display: block; position: absolute; top: 0; left: 0; transform-origin: 0 0; max-width: none; height: auto; will-change: transform; -webkit-user-drag: none; user-select: none; }
 
-/* Every question image has the same box (the size of the smallest one); the full picture opens in the lightbox.
-   Box = full size x --q-img-scale (default 0.7; the 'Image Size' slider in Reading settings sets it, js/reading-prefs.js). */
-.q-image { display: block; width: calc(180px * var(--q-img-scale, 0.7)); height: calc(180px * var(--q-img-scale, 0.7)); max-width: 100%; object-fit: contain; cursor: zoom-in; }
+/* Every question image has the same box; the full picture opens in the lightbox. Box = base size x --q-img-scale (default 0.7;
+   the 'Image Size' slider in Reading settings sets it, js/reading-prefs.js). Large enough for the labels of a diagram to be readable on the page. */
+.q-image { display: block; width: calc(430px * var(--q-img-scale, 0.7)); height: calc(345px * var(--q-img-scale, 0.7)); max-width: 100%; object-fit: contain; cursor: zoom-in; }
 
 /* Laptops and desktop monitors: a larger (still identical) box for every question image */
-@media (min-width: 1024px) { .q-image { width: calc(300px * var(--q-img-scale, 0.7)); height: calc(220px * var(--q-img-scale, 0.7)); } }
-@media (min-width: 1440px) and (min-height: 850px) { .q-image { width: calc(360px * var(--q-img-scale, 0.7)); height: calc(260px * var(--q-img-scale, 0.7)); } }
+@media (min-width: 1024px) { .q-image { width: calc(690px * var(--q-img-scale, 0.7)); height: calc(552px * var(--q-img-scale, 0.7)); } }
+@media (min-width: 1440px) and (min-height: 850px) { .q-image { width: calc(800px * var(--q-img-scale, 0.7)); height: calc(640px * var(--q-img-scale, 0.7)); } }
+
+/* Bulgarian (BG) tests keep the original, smaller question-image box (the same sizes as before the larger one); other administrations use the larger box above.
+   data-admin is set on the page container from test.administration (user/test.html, user/simulator.html, admin/result_detail.html). */
+[data-admin="BG"] .q-image { width: calc(180px * var(--q-img-scale, 0.7)); height: calc(180px * var(--q-img-scale, 0.7)); }
+@media (min-width: 1024px) { [data-admin="BG"] .q-image { width: calc(300px * var(--q-img-scale, 0.7)); height: calc(220px * var(--q-img-scale, 0.7)); } }
+@media (min-width: 1440px) and (min-height: 850px) { [data-admin="BG"] .q-image { width: calc(360px * var(--q-img-scale, 0.7)); height: calc(260px * var(--q-img-scale, 0.7)); } }

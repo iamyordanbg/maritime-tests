@@ -153,7 +153,7 @@ function renderQuestion(idx, keepScroll) {
     // въпроси на теста (q.id), не поредната позиция в текущата сесия -
     // важно за Mix/Simulator, където въпросите се подават разбъркано.
     document.getElementById('qNumber').textContent = isBgSim() ? `#${q.id}` : `#${q.id}.`;
-    document.getElementById('qText').textContent = shownText(q.question);
+    document.getElementById('qText').innerHTML = qTextHtml(q, shownText(q.question));
     document.getElementById('qText').lang = textLang(q.question);
     // Брояч в хедъра (questionCounter): колко въпроса са ОТГОВОРЕНИ от колко (както "Answered" в Test/Mix/Mistakes),
     // не на кой по ред въпрос си в момента. END EXAM не се променя.
@@ -541,7 +541,7 @@ function reviewAnswers() {
             <div class="flex items-start justify-between gap-2">
                 <p class="text-[13px] font-bold text-white leading-relaxed flex-1">
                     <span class="mr-1">#${q.id}.</span>
-                    ${plainText(q.question)}
+                    ${qTextHtml(q, plainText(q.question))}
                 </p>
                 ${!isAnswered
                     ? '<span class="bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase shrink-0">' + t('Skipped') + '</span>'

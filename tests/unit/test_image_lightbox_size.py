@@ -6,11 +6,10 @@ CSS = (ROOT / 'static' / 'css' / 'image-lightbox.css').read_text()
 JS = (ROOT / 'static' / 'js' / 'image-lightbox.js').read_text()
 
 
-def test_question_image_box_keeps_the_original_sizes():
-    assert 'width: calc(180px * var(--q-img-scale, 0.7))' in CSS          # phones
-    assert 'width: calc(300px * var(--q-img-scale, 0.7))' in CSS          # laptops
-    assert 'width: calc(360px * var(--q-img-scale, 0.7))' in CSS          # large monitors
-    assert 'data-admin' not in CSS                                         # no per-administration sizes in this environment
+def test_question_image_box_is_large_enough_to_read_labels():
+    assert 'width: calc(430px * var(--q-img-scale, 0.7))' in CSS          # phones: ~300px at the default scale
+    assert 'width: calc(690px * var(--q-img-scale, 0.7))' in CSS          # laptops: ~480px
+    assert 'width: calc(800px * var(--q-img-scale, 0.7))' in CSS          # large monitors: ~560px
 
 
 def test_lightbox_is_a_large_window_on_desktop_and_a_picture_sized_frame_on_phones():

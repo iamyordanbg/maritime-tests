@@ -179,23 +179,14 @@ function renderCard(t){
   } else {
     // Избран тест (free) → бутон с dropdown
     var label = window.t('Open');
-    // Заредения (sel) тест, чийто дневен лимит на симулатора вече е
-    // изчерпан - кликването на "Open" вече НЕ отваря dropdown-а изобщо,
-    // а директно показва известие за дневния лимит + препратка към избор
-    // на план, вместо потребителят да трябва да влиза в Choose Mode и чак
-    // после да научи от Simulator опцията.
-    var simLimitReachedForCard = sel && LIB.simulator_available_today === false;
-    if (simLimitReachedForCard) {
-      btn = '<button onclick="showLibInlineToast(event,\'' + libArg(window.t('Daily Limit Reached')) + '\',\'' + libArg(window.t('Your Free plan allows 1 simulator test per day. If you want full access, please choose a suitable plan for your needs.')) + '\')" class="lib-btn lib-btn--load">'
-        + label + '</button>';
-    } else {
-      btn = '<div class="lib-dd-wrap">'
-        + '<button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">'
-        + label
-        + '</button>'
-        + buildLibDD(t.id, t.simulator_label)
-        + '</div>';
-    }
+    // "Open" always opens the Choose Mode menu. When today's Free simulator is already used, only the Simulator row of the menu says so
+    // (buildLibDD shows the "Daily Limit Reached" note when it is tapped).
+    btn = '<div class="lib-dd-wrap">'
+      + '<button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">'
+      + label
+      + '</button>'
+      + buildLibDD(t.id, t.simulator_label)
+      + '</div>';
   }
 
   return '<div class="tcard '+cardClass+'" id="tc'+t.id+'"><div class="lib-card-info">'
@@ -208,7 +199,7 @@ function renderCard(t){
 function renderRanks(ranks, cat, el){
   var html='';
   ranks.forEach(function(r,i){
-    var tests = libTestsFor(cat, r.level);
+    var tests = libTestsForRank(cat, r);
     var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">'+window.t('Coming soon')+'</div>';
     // animation-delay е динамично изчислена стойност по индекс (стъпаловиден
     // fade-in ефект) - не може да е статичен CSS клас, затова остава inline.
@@ -216,7 +207,7 @@ function renderRanks(ranks, cat, el){
       +'<div class="rank-header" onclick="tog(\''+r.id+'\')">'
       +'<div class="lib-rank-header-row"><div class="epaulette">'+stripes(r.stripes)+'</div>'
       +'<div><div class="lib-rank-title">'+window.t(r.label)+'</div>'
-      +'<div class="lib-rank-subtitle">'+libCount(tests.length,'test','tests')+'</div></div></div>'
+      +'<div class="lib-rank-subtitle">'+(r.code ? r.code+' · ' : '')+libCount(tests.length,'test','tests')+'</div></div></div>'
       +'<div class="chevron">▾</div></div>'
       +'<div class="rank-body"><div class="rank-inner">'+inner+'</div></div></div>';
   });
@@ -236,7 +227,7 @@ function renderDeckRatings(){
     + '<span>' + window.t('Deck Ratings') + '</span>'
     + '<div class="lib-ratings-divider-line"></div>'
     + '</div>';
-  DECK_RATINGS.forEach(function(r, i){
+  libRanks('deckRatings', DECK_RATINGS).forEach(function(r, i){
     var tests = libTestsFor('deck', r.level);
     var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">'+window.t('Coming soon')+'</div>';
     html += '<div class="rank-card" id="rc'+r.id+'" style="animation:fi 0.3s '+(i*60)+'ms ease both">'
@@ -263,7 +254,7 @@ function renderEngineRatings(){
     + '<span>' + window.t('Engine Ratings') + '</span>'
     + '<div class="lib-ratings-divider-line"></div>'
     + '</div>';
-  ENGINE_RATINGS.forEach(function(r, i){
+  libRanks('engineRatings', ENGINE_RATINGS).forEach(function(r, i){
     var tests = libTestsFor('engine', r.level);
     var inner = tests.length ? tests.map(renderCard).join('') : '<div class="lib-empty-slot">'+window.t('Coming soon')+'</div>';
     html += '<div class="rank-card" id="rc'+r.id+'" style="animation:fi 0.3s '+(i*60)+'ms ease both">'
@@ -292,10 +283,10 @@ function showDept(d){
   document.getElementById('deckDept').style.display=d==='deck'?'block':'none';
   document.getElementById('engineDept').style.display=d==='engine'?'block':'none';
   if(d==='deck') {
-    renderRanks(RANKS,'deck','deckRanks');
+    renderRanks(libRanks('deck', RANKS),'deck','deckRanks');
     renderDeckRatings();
   } else {
-    renderRanks(ENGINE,'engine','engineRanks');
+    renderRanks(libRanks('engine', ENGINE),'engine','engineRanks');
     renderEngineRatings();
   }
 }
@@ -496,11 +487,12 @@ function searchSelectTest(id, category) {
   if (!test) return;
 
   libSetTonnage(test.tonnage);
+  if (dept === 'deck' && libHasAreas()) libArea = libAreaOfTest(test) || libArea;    // US: open the area the test belongs to
   showDept(dept);
 
   setTimeout(function(){
-    var ranks = dept === 'deck' ? RANKS : ENGINE;
-    var rank = ranks.find(function(r){ return r.level === test.level_key; });
+    var ranks = dept === 'deck' ? libRanks('deck', RANKS) : libRanks('engine', ENGINE);
+    var rank = ranks.find(function(r){ return r.code ? (test.exam_codes || []).indexOf(r.code) >= 0 : r.level === test.level_key; });
     if (rank) {
       var rankCard = document.getElementById('rc' + rank.id);
       if (rankCard && !rankCard.classList.contains('open')) tog(rank.id);

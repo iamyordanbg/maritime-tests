@@ -16,7 +16,7 @@
 import io
 import re
 
-from app.services.pdf_correct_column import HEADER_SCAN_ROWS, find_header, reconcile
+from app.services.pdf_correct_column import HEADER_SCAN_ROWS, category_column, find_header, reconcile
 from app.services.pdf_graphics import GRAPHIC_MODE_MIN, page_pictures, tiny_image_count
 from app.services.test_import_images import OPT_LETTERS, ParsedQuestions, attach_pictures, mark_correct_by_bold
 
@@ -147,6 +147,7 @@ def parse_pdf(filepath, sheet=None):
     questions, q_rows, skipped_rows = ParsedQuestions(), [], set()
     pictures, answer_cols, row_base, in_file, text_seen = [], [], 0, 0, False
     correct_col = None                      # колона „Correct answer“ (от заглавния ред; важи и за страниците без заглавие)
+    category_col = None                     # колона „Category“ от заглавния ред (текстът ѝ отива в question['category'])
     question_col = QUESTION_COL             # колона на въпроса (от заглавния ред: преди нея може да има колона с категория)
     pdf_plumber, pdf_render = pdfplumber.open(filepath), pdfium.PdfDocument(filepath)
     # файл с хиляди дребни картинки (векторна рисунка, разбита на парчета) се чете в „графичен режим“ (виж pdf_graphics); иначе — както винаги
@@ -164,13 +165,15 @@ def parse_pdf(filepath, sheet=None):
                 continue
             text_seen = text_seen or bool(page.chars)
             cells = _page_cells(page, xs, ys)
-            header = find_header([[_text_and_mark(cells.get((r, c), []))[0] for c in range(len(xs) - 1)]
-                                  for r in range(min(HEADER_SCAN_ROWS, len(ys) - 1))])
+            head_rows = [[_text_and_mark(cells.get((r, c), []))[0] for c in range(len(xs) - 1)]
+                         for r in range(min(HEADER_SCAN_ROWS, len(ys) - 1))]
+            header = find_header(head_rows)
             first_row = 0 if header is None else header[0] + 1       # заглавните редове не са въпроси
             if header:
                 question_col = header[2]                             # колоните преди въпроса (категория) не са въпрос и не са отговор
                 if header[1] is not None:
                     correct_col = header[1]
+                category_col = category_column(head_rows, header[0], question_col)      # само за четене; решава се при записа (apply_category_tags)
                 if len(xs) < question_col + 3:                       # заглавие, но без отговори: не е таблица с въпроси
                     continue
             page_correct = correct_col if correct_col is not None and correct_col < len(xs) - 1 else None
@@ -204,7 +207,8 @@ def parse_pdf(filepath, sheet=None):
                 if page_correct is not None:                               # сверяване с колоната „Correct answer“
                     conflict = reconcile(options, _text_and_mark(cells.get((r, page_correct), []))[0], q_id, row_no)
                 q_rows.append(row_no)
-                questions.append({'id': q_id, 'question': q_text, 'options': options})
+                category = _text_and_mark(cells.get((r, category_col), []))[0] if category_col is not None else ''
+                questions.append({'id': q_id, 'question': q_text, 'options': options, **({'category': category} if category else {})})
                 if page_correct is not None and conflict:
                     questions.add_conflict(questions[-1], conflict)
                 if not any(o['isCorrect'] for o in options):

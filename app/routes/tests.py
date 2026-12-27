@@ -18,6 +18,7 @@ from app.models.user import User
 from app.models.test import Test
 from app.models.result import TestResult
 from app.utils.decorators import login_required
+from app.services.test_parts import parse_part, PART_TYPES
 import json
 from datetime import datetime, timedelta
 
@@ -59,6 +60,8 @@ def view_result(result_id):
         review_questions.append({
             'id': q['id'],
             'question': q['question'],
+            'tag': q.get('tag'),
+            'tag_title': q.get('tag_title'),
             'options': q['options'],
             'selected_idx': selected_idx,
             'has_image': q.get('has_image', False)
@@ -111,6 +114,8 @@ def _submit_test_impl(test_id):
     answers = request.json.get('answers', {})
     test_type = request.json.get('test_type', 'test')
     question_ids = request.json.get('question_ids', [])
+    # Solved part (2 of 3) of a very large test - saved on the result; only for Test / Mix
+    part, part_of = parse_part(request.json.get('part'), request.json.get('part_of'), len(all_questions)) if test_type in PART_TYPES else (None, None)
 
     answers_normalized = {str(k): int(v) for k, v in answers.items()}
 
@@ -183,7 +188,8 @@ def _submit_test_impl(test_id):
     # преизчислява от оцелелите редове по-късно, за да не се разбърква при триене на стари резултати.
     from app.services.results import save_result
     result = save_result(user, test_id, answers_normalized, test_type, question_ids, duration, score, total, percent,
-                         passed, owning_grant=owning_grant, skip_quota=skip_quota)
+                         passed, owning_grant=owning_grant, skip_quota=skip_quota,
+                         part=part, part_of=part_of)
 
     db.session.commit()
 

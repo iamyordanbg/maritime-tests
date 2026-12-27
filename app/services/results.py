@@ -33,7 +33,7 @@ def score_answers(questions, answers, test_type):
 
 
 def save_result(user, test_id, answers, test_type, question_ids, duration, score, total, percent, passed,
-                owning_grant=None, skip_quota=False, taken_at=None):
+                owning_grant=None, skip_quota=False, taken_at=None, part=None, part_of=None):
     """Adds the TestResult (not committed) with the permanent per-user number, and moves the right counter."""
     user.lifetime_test_count = (user.lifetime_test_count or 0) + 1
     result = TestResult(
@@ -41,6 +41,7 @@ def save_result(user, test_id, answers, test_type, question_ids, duration, score
         score=score, total=total, percent=percent, passed=passed,
         answers_json=json.dumps(answers), test_type=test_type, duration=duration,
         question_ids_json=json.dumps(question_ids), user_seq=user.lifetime_test_count,
+        part=part, part_of=part_of,
     )
     if taken_at is not None:
         result.taken_at = taken_at

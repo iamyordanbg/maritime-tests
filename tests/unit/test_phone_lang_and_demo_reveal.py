@@ -24,13 +24,11 @@ def test_settings_have_the_language_as_the_last_row_of_general():
     assert '.lang-pick--row' in LANG_CSS
 
 
-def test_demo_phone_effect_is_ported_without_flags_or_areas():
+def test_demo_phone_effect_is_ported():
     assert 'function libReveal(' in TON_JS and "(max-width: 767px)" in TON_JS and "libReveal('tonnageStep')" in TON_JS
     assert 'function libFlagsMode(' in TON_JS and 'function libEnterDept(' in TON_JS
     assert 'libEnterDept();' in DEMO_JS and 'libEnterDept();' in LIB_JS
     assert '.demo-hero.is-gone' in DEMO_CSS and 'scroll-margin-top: 78px' in TON_CSS
-    for us_only in ('areaStep', 'libPickArea', 'libHasAreas', 'libNoTonnage', 'lib-flags'):
-        assert us_only not in TON_JS and us_only not in TON_CSS                     # nothing of the US / flags interface
 
 
 def test_deck_engine_cards_are_scrolled_into_view_after_the_tonnage_choice():

@@ -35,6 +35,8 @@ function openUploadModal(cat) {
         etoOpt.classList.add('hidden');
         if (levelSelect.value === 'ETO') levelSelect.value = 'Operational Level';
     }
+    examCodesSet('uploadExams', []);                  // every upload chooses its exams again
+    syncUploadExams();
     document.getElementById('uploadModal').classList.add('tt-modal-open');
 }
 function closeUploadModal() {
@@ -175,10 +177,33 @@ document.addEventListener('click', function(e) {
     }
 });
 
+// An administration without tonnage (US) hides the Tonnage field of the upload popup: its tests have no tonnage.
+function uploadUsesTonnage() {
+    const sel = document.getElementById('uploadAdministration');
+    return !(sel && sel.selectedOptions[0] && sel.selectedOptions[0].dataset.noTonnage);
+}
+function syncUploadTonnage() {
+    const wrap = document.getElementById('uploadTonnageWrap');
+    if (wrap) wrap.classList.toggle('hidden', !uploadUsesTonnage());
+}
+document.getElementById('uploadAdministration')?.addEventListener('change', syncUploadTonnage);
+syncUploadTonnage();
+
+// A US Deck test is placed under USCG exams (services/us_deck.py): the exam picker shows only for the USCG administration and the Deck department.
+function uploadUsesExams() {
+    return document.getElementById('uploadAdministration').value === 'US' && uploadCategory === 'deck';
+}
+function syncUploadExams() {
+    const wrap = document.getElementById('uploadExamsWrap');
+    if (wrap) wrap.classList.toggle('hidden', !uploadUsesExams());
+}
+document.getElementById('uploadAdministration')?.addEventListener('change', syncUploadExams);
+
 async function submitUpload(onlySheets) {
     if (!selectedFile) { alert('Select file!'); return; }
-    if (!document.getElementById('uploadTonnage').value) { alert('Choose the vessel tonnage first.'); return; }
+    if (uploadUsesTonnage() && !document.getElementById('uploadTonnage').value) { alert('Choose the vessel tonnage first.'); return; }
     if (!document.getElementById('uploadAdministration').value) { alert('Choose the administration first.'); return; }
+    if (uploadUsesExams() && !examCodesChecked('uploadExams').length) { alert('Choose where the test appears (at least one USCG exam).'); return; }
 
     const titleVal = document.getElementById('uploadTitle').value;
     const filename = selectedFile.name.replace(/\.(xlsx|xls|pdf)$/i, '');
@@ -220,8 +245,9 @@ async function continueUpload(finalTitle, onlySheets) {
     fd.append('title', finalTitle);
     fd.append('category', uploadCategory);
     fd.append('level', document.getElementById('uploadLevel').value);
-    fd.append('tonnage', document.getElementById('uploadTonnage').value);
+    if (uploadUsesTonnage()) fd.append('tonnage', document.getElementById('uploadTonnage').value);
     fd.append('administration', document.getElementById('uploadAdministration').value);
+    if (uploadUsesExams()) fd.append('exam_codes', JSON.stringify(examCodesChecked('uploadExams')));
     if (sheetData.length) {
         fd.append('sheets', JSON.stringify(onlySheets || sheetsWithQuestions().map(sh => sh.index)));
     }

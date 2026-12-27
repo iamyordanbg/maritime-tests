@@ -92,7 +92,7 @@ function buildQuestionHtml(q, i) {
     html += `
         <div class="bg-[#1C2541]/60 border border-slate-700/40 rounded-2xl p-8 space-y-3" id="qbox_${i}">
             <p class="text-white text-[17px] font-bold leading-relaxed">
-                <span class="rr-qnum">#${qLabel}</span> ${escapeHtml(q.question)}
+                <span class="rr-qnum">#${qLabel}</span> ${qTextHtml(q)}
             </p>${imgHtml}
             <div class="rr-divider" aria-hidden="true"></div>
             <div class="space-y-2 rr-answers" style="margin-top:20px">${optsHtml}
@@ -427,6 +427,8 @@ async function submitTest() {
                 answers: payload,
                 question_ids: questionIds,
                 test_type: window.TEST_DATA.testType,
+                part: window.TEST_DATA.part,
+                part_of: window.TEST_DATA.partOf,
                 duration: duration
             })
         });

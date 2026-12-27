@@ -193,7 +193,7 @@
 </div>
 
 <!-- FULL REVIEW SECTION -->
-<div id="fullReview" data-theme="{{ user_pref_theme }}" style="display:none" class="min-h-screen bg-[#0B132B]">
+<div id="fullReview" data-admin="{{ test.administration or '' }}" data-theme="{{ user_pref_theme }}" style="display:none" class="min-h-screen bg-[#0B132B]">
     <header class="bg-[#1C2541] border-b border-slate-700/40 px-6 py-3 flex items-center justify-between sticky top-0 z-20">
         <div class="flex items-center gap-3">
             <a href="{{ url_for('dashboard.user_dashboard') }}" class="text-slate-400 hover:text-white transition">
