@@ -202,10 +202,11 @@
 
         <!-- RIGHT CONTENT -->
         <div class="sm-rightcol">
+        {# the close button stays outside the scrolling area: inside it iOS Safari hides it behind the tabs #}
+        <button type="button" data-on-click='[["closeSettingsModal"]]' class="sm-close-btn" aria-label="{{ _('Close') }}">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
         <div id="rightScrollArea" class="sm-scrollarea">
-            <button data-on-click='[["closeSettingsModal"]]' class="sm-close-btn">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
 
             <!-- GENERAL -->
             <div id="stab-content-general" class="sm-tab-content">
@@ -351,6 +352,12 @@
                 </div>
 
                 </div>
+                <!-- Delete account: the end of the Account page -->
+                <div class="sm-delete-bar">
+                    <button type="button" class="sm-delete-btn" data-on-click='[["showOverlay","smDeleteOverlay"]]'>
+                        {{ _('🗑 Delete Account') }}
+                    </button>
+                </div>
             </div>
 
 
@@ -445,16 +452,6 @@
             </div>
 
         </div><!-- end rightScrollArea -->
-
-        <!-- ACCOUNT FOOTER — видим само в Account таб -->
-        <div id="accountFooter" style="display:none;padding:14px 28px;border-top:1px solid #f3f4f6;background:#fff;flex-shrink:0;align-items:center;justify-content:flex-end">
-            <button data-on-click='[["showOverlay","smDeleteOverlay"]]'
-                    style="background:transparent;color:#ef4444;border:1.5px solid #fca5a5;border-radius:7px;padding:7px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s"
-                    data-on-mouseover='[["@style","$this","background","#fef2f2"],["@style","$this","borderColor","#ef4444"]]'
-                    data-on-mouseout='[["@style","$this","background","transparent"],["@style","$this","borderColor","#fca5a5"]]'>
-                {{ _('🗑 Delete Account') }}
-            </button>
-        </div>
 
         </div><!-- end right column -->
     </div>

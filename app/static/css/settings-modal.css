@@ -137,6 +137,14 @@
 /* Account tab */
 .sm-account-tab { padding: 0; flex-direction: column; }
 .sm-account-inner { padding: 24px 28px; flex: 1; }
+.sm-account-tab:not(.hidden) { display: flex; min-height: 100%; }
+/* desktop / tablet: stays in view at the bottom of the pop-up; phones: simply the end of the page (below) */
+.sm-delete-bar { position: sticky; bottom: 0; display: flex; justify-content: flex-end; padding: 14px 28px; border-top: 1px solid #f3f4f6; background: #fff; }
+.sm-delete-btn {
+    background: transparent; color: #ef4444; border: 1.5px solid #fca5a5; border-radius: 7px;
+    padding: 7px 18px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.sm-delete-btn:hover { background: #fef2f2; border-color: #ef4444; }
 .sm-row-stack { flex-direction: column; align-items: stretch; }
 .sm-row-line { display: flex; align-items: center; justify-content: space-between; }
 .sm-row-sub {
@@ -265,7 +273,7 @@
     .sm-tab-btn.active { background: transparent; border-bottom-color: #111827; }
     .sm-tab-icon { width: 28px; height: 28px; background: transparent; }
     .sm-tab-icon i { font-size: 18px; }
-    .sm-tab-btn:not(.active) .sm-tab-icon i { color: #9ca3af; }
+    .sm-tab-btn:not(.active) .sm-tab-icon i { color: #848c9a; }
     .sm-tab-btn.active .sm-tab-icon i { color: #111827; }
     .sm-logout-link { justify-content: center; gap: 10px; min-height: 52px; padding: 0; border-radius: 0; font-size: 16px; font-weight: 600; }
     .sm-logout-link .sm-tab-icon { width: 22px; height: 22px; }
@@ -344,11 +352,12 @@
     #stab-content-general .sm-footer-bar { border-top: 0; padding-top: 6px; }
     #stab-content-general .sm-footer-bar .sm-btn-secondary { width: 100%; min-height: 44px; background: #111827; border-color: #111827; color: #fff; }
 
-    /* tabs: darker icons, a thick line under the open one; the close button clearly visible at the end of the row */
+    .sm-account-tab { padding: 0; }                                     /* its inner block already has the page padding */
+    .sm-delete-bar { position: static; padding: 14px; }
+    .sm-delete-btn { font-size: 16px; min-height: 40px; }
+
+    /* the close button clearly visible at the end of the tab row */
     .sm-leftnav-nav { padding-right: 56px; }
-    .sm-tab-btn { border-bottom-width: 4px; }
-    .sm-tab-icon i { font-size: 22px; }
-    .sm-tab-btn:not(.active) .sm-tab-icon i { color: #374151; }
     .sm-close-btn { top: 4px; right: 6px; width: 44px; height: 44px; border-radius: 50%; background: #f3f4f6; color: #111827; }
 }
 .sm-priv-btn { min-height: 36px; }

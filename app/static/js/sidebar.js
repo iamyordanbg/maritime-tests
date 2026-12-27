@@ -324,8 +324,6 @@ function closeSettingsModal() {
 document.addEventListener('keydown', e => { if(e.key==='Escape') closeSettingsModal(); });
 
 function showSTab(tab) {
-    const af = document.getElementById('accountFooter');
-    if (af) af.style.display = tab==='account' ? 'flex' : 'none';
     S_TABS.forEach(t => {
         const c = document.getElementById('stab-content-'+t);
         const b = document.getElementById('stab-'+t);

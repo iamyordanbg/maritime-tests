@@ -15,3 +15,13 @@ def test_language_order_and_open_direction_on_phones():
     assert '#stab-content-general .sm-lang-row { order: 1;' in CSS
     assert '#stab-content-general .sm-footer-bar { order: 2; }' in CSS
     assert '#stab-content-general .lang-pick--row { flex-direction: row;' in CSS
+
+
+def test_close_button_is_outside_the_scrolling_area():
+    assert HTML.index('class="sm-close-btn"') < HTML.index('id="rightScrollArea"')
+
+
+def test_delete_account_ends_the_account_page():
+    start = HTML.index('id="stab-content-account"')
+    assert start < HTML.index('class="sm-delete-bar"') < HTML.index('id="stab-content-privacy"')
+    assert 'accountFooter' not in HTML
