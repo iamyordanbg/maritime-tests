@@ -27,7 +27,12 @@ setInterval(refreshSupportBadge, 30000);
         var pad = function(n) { return String(n).padStart(2, '0'); };
         var dateStr = pad(now.getUTCDate()) + ' ' + months[now.getUTCMonth()] + ' ' + now.getUTCFullYear();
         var timeStr = pad(now.getUTCHours()) + ':' + pad(now.getUTCMinutes()) + ':' + pad(now.getUTCSeconds());
-        el.textContent = dateStr + ' \u00b7 UTC ' + timeStr;
+        el.textContent = '';
+        var date = document.createElement('span');
+        date.className = 'ah-date';                                      // phones under 380px show the time only (css/admin-mobile.css)
+        date.textContent = dateStr + ' \u00b7 ';
+        el.appendChild(date);
+        el.appendChild(document.createTextNode('UTC ' + timeStr));
     }
     tick();
     setInterval(tick, 1000);

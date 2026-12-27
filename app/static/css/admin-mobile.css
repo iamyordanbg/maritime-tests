@@ -1,42 +1,53 @@
 /* app/static/css/admin-mobile.css
-   Admin panel on phones (<768px): the side menu becomes a slide-in drawer (button top-left, dark overlay), the page uses the whole
-   screen width. Desktop/tablet-landscape: the button and the overlay do not exist. js/admin-mobile-nav.js toggles html.admin-nav-open. */
-.adm-nav-btn, .adm-nav-overlay { display: none; }
+   Admin panel on phones (<768px): the 4 main pages are in a bottom bar (layouts/_admin_mobile_nav.html, styles shared with the user menu in
+   css/mobile-nav.css); the rest of the menu (+ Settings, Log out) drops down from the top bar, opened by the button at its right end
+   (same pattern as the user menu). The page uses the whole screen width. Desktop/tablet-landscape: the button, overlay and bottom bar do not
+   exist. js/admin-mobile-nav.js toggles html.admin-nav-open. */
+.adm-nav-btn, .adm-nav-overlay, .admin-phone-only { display: none; }
 
 @media (max-width: 767px) {
-    /* ---- drawer (the menu always shows labels here; the collapsed/open state of wide screens is ignored) ---- */
+    /* ---- the side menu becomes a sheet under the top bar (labels always shown; the collapsed/open state of wide screens is ignored) ---- */
     #adminSidebar, #adminSidebar[data-collapsed="true"] {
-        position: fixed; top: 0; left: 0; bottom: 0; height: 100dvh; width: 270px; max-width: 82vw;
-        z-index: 200; overflow-y: auto; transform: translateX(-102%); transition: transform .22s ease; box-shadow: none;
+        position: fixed; top: 56px; left: 0; right: 0; bottom: auto; width: auto; max-width: none; height: auto;
+        max-height: calc(100dvh - 56px - 68px - env(safe-area-inset-bottom, 0px));
+        z-index: 200; overflow-y: auto; box-shadow: none;
+        border-right: 0; border-bottom: 1px solid rgba(51, 65, 85, .6); border-radius: 0 0 18px 18px;
+        visibility: hidden; opacity: 0; transform: translateY(-12px);
+        transition: transform .18s ease, opacity .18s ease, visibility .18s;
     }
-    html.admin-nav-open #adminSidebar { transform: none; box-shadow: 10px 0 30px rgba(0,0,0,.5); }
+    html.admin-nav-open #adminSidebar { visibility: visible; opacity: 1; transform: none; }
     #sidebarToggleBtn { display: none !important; }                       /* the collapse button is for wide screens */
-    #adminSidebar #sidebarLogo { display: block; cursor: default; }
-    #adminSidebar #sidebarHeader, #adminSidebar[data-collapsed="true"] #sidebarHeader { justify-content: flex-start; padding: 0 14px; gap: 8px; }
-    #adminSidebar[data-collapsed="true"] #sidebarTitle { display: inline; }
+    #adminSidebar #sidebarHeader, #adminSidebar #adminSidebarAccountWrap { display: none; }   /* Settings and Log out are items of the list here */
+    #adminSidebar .admin-sl--bottom { display: none; }                    /* those four are in the bottom bar */
+    #adminSidebar .admin-phone-only { display: flex; }
     #adminSidebar[data-collapsed="true"] .sidebar-label { display: block; }
-    #adminSidebar nav.sidebar-nav, #adminSidebar[data-collapsed="true"] nav.sidebar-nav { padding: 8px; }
-    #adminSidebar .sidebar-nav-link, #adminSidebar[data-collapsed="true"] .sidebar-nav-link { justify-content: flex-start; gap: 12px; min-height: 46px; padding: 0 12px; font-size: 15px; }
+    #adminSidebar nav.sidebar-nav, #adminSidebar[data-collapsed="true"] nav.sidebar-nav { padding: 8px 12px 12px; }
+    #adminSidebar .sidebar-nav-link, #adminSidebar[data-collapsed="true"] .sidebar-nav-link { justify-content: flex-start; gap: 14px; min-height: 48px; padding: 0 8px; font-size: 16px; }
     #adminSidebar .admin-sl > i { width: 22px; font-size: 16px; }
-    #adminSidebar .sidebar-user-btn, #adminSidebar[data-collapsed="true"] .sidebar-user-btn { justify-content: flex-start; gap: 12px; min-height: 46px; padding: 8px 12px; }
-    #adminSidebar .sidebar-bottom, #adminSidebar[data-collapsed="true"] .sidebar-bottom { padding: 8px; }
+    #adminSidebar .admin-phone-logout { margin-top: 4px; border-top: 1px solid rgba(51, 65, 85, .5); border-radius: 0 0 10px 10px; color: #f87171; }
+    #adminSidebar .admin-phone-logout > i { color: #f87171; }
     #adminSidebar[data-collapsed="true"] .admin-sl--attention .admin-pending-pill { display: inline-block; }
-    #adminMenuPopup { left: 12px; right: 12px; width: auto; max-width: 270px; z-index: 300; }
+    #adminMenuPopup { display: none !important; }
 
-    .adm-nav-overlay { position: fixed; inset: 0; z-index: 190; background: rgba(0, 0, 0, .55); }
+    /* the page shell keeps room for the bottom bar */
+    .h-screen:has(> #adminSidebar) { height: 100vh; height: 100dvh; padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+    .mobile-nav-item i { font-size: 22px; }
+
+    .adm-nav-overlay { position: fixed; top: 56px; left: 0; right: 0; bottom: 0; z-index: 190; background: rgba(0, 0, 0, .55); }
     html.admin-nav-open .adm-nav-overlay { display: block; }
     html.admin-nav-open body { overflow: hidden; }
 
-    /* ---- menu button (fixed, top-left; the page header leaves room for it) ---- */
+    /* ---- menu button (fixed, at the right end of the top bar; the page header leaves room for it) ---- */
     .adm-nav-btn {
-        position: fixed; top: 8px; left: 8px; z-index: 150; display: flex; align-items: center; justify-content: center;
+        position: fixed; top: 7px; right: 8px; z-index: 210; display: flex; align-items: center; justify-content: center;
         width: 42px; height: 42px; border-radius: 10px; border: 1px solid rgba(100, 116, 139, .5);
         background: #1C2541; color: #e2e8f0; font-size: 16px; cursor: pointer; -webkit-tap-highlight-color: transparent;
     }
-    html.admin-nav-open .adm-nav-btn { display: none; }
-    .ud-header { padding-left: 58px !important; padding-right: 12px !important; }
+    .adm-nav-btn[aria-expanded="true"] .fa-bars::before { content: "\f00d"; }        /* burger turns into a cross while the menu is open */
+    .ud-header { padding-left: 12px !important; padding-right: 58px !important; }
+    .ah-clock { position: static; transform: none; margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* left of the envelope, never on top of it */
     html.admin-no-header body > .h-screen.flex:not(.flex-col) > div:not(#adminSidebar) { padding-top: 56px; }
-    #resultReviewRoot > header { padding-left: 58px !important; padding-right: 12px !important; flex-wrap: wrap; gap: 8px; }
+    #resultReviewRoot > header { padding-left: 12px !important; padding-right: 58px !important; flex-wrap: wrap; gap: 8px; }
 }
 
 /* ==== Page content on phones: tighter side padding, grids stack, tables become cards ==== */
@@ -46,6 +57,8 @@
     .adm-stack { grid-template-columns: minmax(0, 1fr) !important; }
     .adm-stack > * { grid-column: auto !important; }
     .adm-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .adm-head-wrap { flex-wrap: wrap; }
+    .adm-head-wrap .promo-search-form { flex: 1 1 100%; order: 3; }       /* the search field gets its own full-width row */
     .adm-wrap { flex-wrap: wrap; gap: 10px; }
     .adm-tscroll { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
     .adm-tscroll table:not(.adm-cards) { min-width: 520px; }
@@ -80,6 +93,13 @@
     .dash-sp-header { flex-wrap: wrap; gap: 8px; }
     .dash-chart-modal-box { width: calc(100vw - 20px) !important; max-width: none; padding: 14px; max-height: 92dvh; overflow-y: auto; }
     .dash-chart-canvas-wrap { height: 220px; }
+}
+
+@media (max-width: 379px) { .ah-date { display: none; } }
+
+/* Create-forms (promo code, ad): one column on narrow phones, so labels and placeholders are readable */
+@media (max-width: 479px) {
+    .adm-form-narrow { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
 /* ==== Pop-ups opened from the admin menu ==== */

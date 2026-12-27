@@ -1,0 +1,9 @@
+{# Phone-only bottom bar of the admin panel (<768px): the 4 main pages, icons only (each item has an aria-label).
+   The other entries, Settings and Log out are in the menu that drops down from the top bar (layouts/admin_sidebar.html).
+   Styles: css/mobile-nav.css (shared with the user menu) + css/admin-mobile.css. #}
+<nav class="mobile-nav" aria-label="Main">
+    <a href="{{ url_for('admin.admin_dashboard') }}" class="mobile-nav-item{{ ' active' if active == 'dashboard' }}" aria-label="Dashboard"><i class="fa-solid fa-gauge"></i></a>
+    <a href="{{ url_for('admin.admin_tests') }}" class="mobile-nav-item{{ ' active' if active == 'tests' }}" aria-label="Tests"><i class="fa-solid fa-file-pen"></i></a>
+    <a href="{{ url_for('admin_users_mgmt.admin_users') }}" class="mobile-nav-item{{ ' active' if active == 'users' }}" aria-label="Sailors"><i class="fa-solid fa-users"></i></a>
+    <a href="{{ url_for('admin_promos_mgmt.admin_promos') }}" class="mobile-nav-item{{ ' active' if active == 'promos' }}" aria-label="Plans &amp; Promo"><i class="fa-solid fa-ticket"></i></a>
+</nav>
