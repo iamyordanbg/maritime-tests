@@ -217,6 +217,7 @@
                             {% set avatar_cls = 'avatar-initials' %}{% include 'layouts/_user_avatar.html' %}
                         </div>
                         <div class="sm-avatar-actions">
+                            <span class="sm-avatar-mail">{{ user.email }}</span>
                             <button type="button" class="sm-btn-secondary sm-avatar-btn" data-on-click='[["pickAvatar"]]'>{{ _('Change photo') }}</button>
                             <button type="button" id="avatarRemoveBtn" class="sm-link-btn sm-avatar-remove" data-on-click='[["removeAvatar"]]'{% if not user.avatar_version %} hidden{% endif %}>{{ _('Remove photo') }}</button>
                         </div>
