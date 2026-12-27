@@ -1,0 +1,7 @@
+{# Phones only: the green book with "To the Library" (dashboard without a chosen test, History without solved tests). css/library-cta.css #}
+<div class="library-cta-box">
+    <a href="{{ url_for('dashboard.library') }}" class="library-cta">
+        {% include 'layouts/_icon_library.html' %}
+        <span>{{ _('To the Library →') }}</span>
+    </a>
+</div>

@@ -42,8 +42,7 @@ def _unlocked_entitlement(user, test_id):
 def all_mistakes_page():
     user = User.query.get(session['user_id'])
     rows = svc.summary(user)
-    return render_template('user/all_mistakes.html', user=user, rows=rows, locked=not rows,
-                           plan_names=svc.feature_available_to_plan_card(), cfg=ALL_MISTAKES)
+    return render_template('user/all_mistakes.html', user=user, rows=rows, locked=not rows, cfg=ALL_MISTAKES)
 
 
 @all_mistakes_bp.route('/all-mistakes/<int:test_id>/review')

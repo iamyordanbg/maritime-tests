@@ -286,8 +286,3 @@ def summary(user, now=None):
                      'pass_quota': p.quota if p else None})
     rows.sort(key=lambda r: r['test'].title)
     return rows
-
-
-def feature_available_to_plan_card():
-    """Какви планове включват функцията (за текста на заключената страница)."""
-    return [PLANS[k]['name'] for k in ('plus', 'gold') if plan_has_all_mistakes(k)]

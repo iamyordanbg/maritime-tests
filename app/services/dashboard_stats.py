@@ -6,7 +6,7 @@ app/routes/dashboard.py::user_dashboard (Правило 4: CLAUDE.md).
 compute_dashboard_view_data() връща template context за
 render_template('user/dashboard.html'). Таблото се показва винаги - изборът на
 тест в Library не е задължителен. needs_test_selection() казва само дали
-потребителят да бъде заведен веднъж в Library при влизане.
+потребителят да бъде заведен в Library при влизане.
 """
 import math
 from datetime import datetime
@@ -22,14 +22,17 @@ from app.utils.grants import code_picks_left, grant_test_usage
 
 
 def needs_test_selection(user):
-    """True when, right after login, the user should be taken to the Library once to choose a test:
+    """True when the user, on entering the app, should be taken to the Library to choose a test:
     - active Basic/Plus plan(s) where none of them has a chosen test yet, or
-    - no subscription of any kind and no active free test.
-    Never used to block the dashboard."""
+    - no test chosen by any plan / code and no active free test.
+    The old is_active flag is not looked at: it stays True after the access has expired.
+    Never used to block in-app navigation to the dashboard."""
     plan_grants = user.active_plan_grants()
     if plan_grants and all(g.library_test_id is None for g in plan_grants):
         return True
-    if user.is_active or user.has_active_plan():
+    if any(g.library_test_id for g in plan_grants):
+        return False
+    if any(g.test_id_list() for g in user.active_gold_grants() + user.active_promo_grants()):
         return False
     return not user.library_window_active()
 
@@ -91,8 +94,8 @@ def compute_dashboard_view_data(user):
     }
 
     active_plan_grants_qs = sorted([g for g in _all_plan_grants if g.expires_at > _now], key=lambda g: g.activated_at)
-    # The dashboard NEVER redirects to the library: choosing a test is optional. Only the login
-    # (routes/auth.py::post_login_redirect_url -> needs_test_selection) sends the user there once.
+    # Choosing a test is optional: only ENTERING the app (login, "/", opening /dashboard directly) sends the user
+    # to the Library (needs_test_selection); moving to Home inside the app never does.
     has_active_gold = any(g.expires_at > _now for g in _all_gold_grants) or any(g.expires_at > _now for g in _all_promo_grants)
 
     if user.library_window_active() and user.library_test_id:

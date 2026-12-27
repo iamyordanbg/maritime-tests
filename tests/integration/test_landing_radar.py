@@ -125,9 +125,9 @@ def test_phone_layouts_history_all_mistakes_and_library_flag():
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[2] / 'app'
     hist = (root / 'templates' / 'user' / 'history.html').read_text(encoding='utf-8')
-    assert hist.count('data-label=') >= 4 and 'history-action-text' in hist
+    assert 'history-card-link' in hist and "url_for('tests.view_result', result_id=r.id)" in hist
     rm = (root / 'static' / 'css' / 'results-mobile.css').read_text(encoding='utf-8')
-    assert 'tr.history-row' in rm and 'min-height: 44px' in rm and 'min-width: 36px' in rm
+    assert 'tr.history-row' in rm and 'min-height: 72px' in rm and 'min-width: 36px' in rm
     am = (root / 'static' / 'css' / 'all-mistakes.css').read_text(encoding='utf-8')
     assert 'minmax(min(380px, 100%), 1fr)' in am and 'overflow-wrap: anywhere' in am
     lib = (root / 'templates' / 'user' / 'library.html').read_text(encoding='utf-8')

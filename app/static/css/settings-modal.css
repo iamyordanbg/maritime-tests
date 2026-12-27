@@ -137,6 +137,14 @@
 /* Account tab */
 .sm-account-tab { padding: 0; flex-direction: column; }
 .sm-account-inner { padding: 24px 28px; flex: 1; }
+.sm-account-tab:not(.hidden) { display: flex; min-height: 100%; }
+/* desktop / tablet: stays in view at the bottom of the pop-up; phones: simply the end of the page (below) */
+.sm-delete-bar { position: sticky; bottom: 0; display: flex; justify-content: flex-end; padding: 14px 28px; border-top: 1px solid #f3f4f6; background: #fff; }
+.sm-delete-btn {
+    background: transparent; color: #ef4444; border: 1.5px solid #fca5a5; border-radius: 7px;
+    padding: 7px 18px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.sm-delete-btn:hover { background: #fef2f2; border-color: #ef4444; }
 .sm-row-stack { flex-direction: column; align-items: stretch; }
 .sm-row-line { display: flex; align-items: center; justify-content: space-between; }
 .sm-row-sub {
@@ -246,9 +254,9 @@
 /* ==========================================================================
    Phones: still a pop-up (small margin round it). Slim icon rail on the left, the whole content on the right.
    ========================================================================== */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 500px) {
     .sm-panel { width: calc(100vw - 24px); max-width: 560px; height: min(640px, calc(100vh - 32px)); height: min(640px, calc(100dvh - 32px)); max-height: none; }
-    /* icon tabs in one row along the top (the close button at its end), the page under it, "Log out" as a bar at the bottom */
+    /* icon tabs in one row along the top (the close button at its end), the page under it, its main button as a bar at the bottom */
     .sm-panel { flex-direction: column; }
     .sm-leftnav { display: contents; }                                  /* its header / tabs / footer become rows of the panel */
     .sm-leftnav-header { display: none; }
@@ -256,7 +264,7 @@
         order: 0; flex: 0 0 auto; display: flex; align-items: stretch; padding: 0 52px 0 4px; overflow: visible;
         border-bottom: 1px solid #eef0f3; background: #fff;
     }
-    .sm-leftnav-footer { order: 2; padding: 0; border-top: 1px solid #eef0f3; }
+    .sm-leftnav-footer { display: none; }                               /* "Log out" is in the phone menu */
     .sm-rightcol { order: 1; position: static; min-height: 0; }                        /* the close button is placed against the panel */
     .sm-tab-btn {
         flex: 1 1 0; min-width: 0; justify-content: center; height: 52px; min-height: 52px; margin: 0; padding: 0; gap: 0;
@@ -265,11 +273,8 @@
     .sm-tab-btn.active { background: transparent; border-bottom-color: #111827; }
     .sm-tab-icon { width: 28px; height: 28px; background: transparent; }
     .sm-tab-icon i { font-size: 18px; }
-    .sm-tab-btn:not(.active) .sm-tab-icon i { color: #9ca3af; }
+    .sm-tab-btn:not(.active) .sm-tab-icon i { color: #848c9a; }
     .sm-tab-btn.active .sm-tab-icon i { color: #111827; }
-    .sm-logout-link { justify-content: center; gap: 10px; min-height: 52px; padding: 0; border-radius: 0; font-size: 16px; font-weight: 600; }
-    .sm-logout-link .sm-tab-icon { width: 22px; height: 22px; }
-    .sm-logout-link .sm-tab-icon i { font-size: 16px; color: #374151; }
     .sm-rightcol { min-width: 0; }
     .sm-scrollarea { -webkit-overflow-scrolling: touch; }
     .sm-close-btn { top: 4px; right: 4px; width: 44px; height: 44px; font-size: 22px; z-index: 2; }
@@ -298,7 +303,7 @@
 }
 
 /* Phones: bigger text, icons and touch targets inside the settings pop-up */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 500px) {
     .sm-section-title { font-size: 28px; line-height: 1.15; margin-bottom: 12px; }
     .sm-row-label { font-size: 16px; }
     .sm-row-value { font-size: 16px; }
@@ -320,24 +325,57 @@
     .sm-link-btn { font-size: 14px; padding: 6px 0; }
     .sm-bill-card .sm-pay-meta, .sm-pay-test, .sm-code-sub { font-size: 14px; }
 }
-@media (max-width: 380px) {
-    .sm-avatar-edit { flex-direction: column; align-items: flex-end; gap: 8px; }
-    .sm-avatar-actions { align-items: flex-end; }
-}
-/* Phones, General page: the e-mail is the heading (bigger and bold) in place of "Profile"; Appearance / Tips are off for now (no alternative theme yet) */
-@media (max-width: 767px) {
-    #stab-content-general { display: flex; flex-direction: column; }
+/* Phones (upright and sideways), General page: photo with the e-mail beside it, the fields, the language picker (icon + initials,
+   no word) and "Save changes". The other language opens beside the current one, so nothing below moves.
+   Appearance / Tips are off for now (no alternative theme yet). */
+.sm-avatar-mail, .sm-actionbar, .sm-action { display: none; }
+@media (max-width: 767px), (max-height: 500px) {
+    #stab-content-general { display: flex; flex-direction: column; padding-top: 6px; }
     #stab-content-general.hidden { display: none; }
-    .sm-profile-title, .sm-prefs-only { display: none; }
-    .sm-email-row { order: -1; border-top: 0; padding: 4px 0 8px; }
-    .sm-email-row .sm-row-label { display: none; }
-    .sm-email-row .sm-row-value { font-size: 16px; font-weight: 600; color: #111827; overflow-wrap: anywhere; }
+    #stab-content-general .sm-row { padding: 6px 0; }
+    .sm-profile-title, .sm-prefs-only, .sm-email-row, #avatarMsg:empty { display: none; }
+    #stab-content-general .sm-avatar-row { justify-content: flex-start; flex-wrap: nowrap; border-top: 0; }
+    .sm-avatar-row > .sm-row-label { display: none; }
+    .sm-avatar-actions { min-width: 0; gap: 0; }
+    .sm-avatar-mail { display: block; font-size: 16px; font-weight: 600; color: #111827; overflow-wrap: anywhere; }
+    .sm-avatar-actions .sm-avatar-btn { background: none; border: 0; padding: 0; color: #4f46e5; font-size: 16px; }
+
+    #stab-content-general .sm-lang-row { order: 1; justify-content: flex-start; border-top: 0; padding: 2px 0; }
+    #stab-content-general .sm-lang-row .sm-row-label { display: none; }
+    #stab-content-general .lang-pick--row { flex-direction: row; align-items: center; margin: 0; }
+    #stab-content-general .lang-pick--row .lang-btn { justify-content: flex-start; }
+    #stab-content-general .lang-pick--row .lang-opt { justify-content: center; }
+    #sm-profileMsg { order: 2; }
+    #stab-content-general .sm-footer-bar, .sm-account-inner .sm-footer-bar { display: none; }
+
+    /* "Save changes" / "Change password": outside the scrolling area, so nothing pushes them */
+    .sm-panel:has(#stab-content-general:not(.hidden)) .sm-actionbar,
+    .sm-panel:has(#stab-content-account:not(.hidden)) .sm-actionbar { display: block; order: 2; flex: 0 0 auto; padding: 8px 14px; border-top: 1px solid #eef0f3; }
+    .sm-panel:has(#stab-content-general:not(.hidden)) .sm-action--general,
+    .sm-panel:has(#stab-content-account:not(.hidden)) .sm-action--account { display: block; }
+    .sm-action { width: 100%; min-height: 44px; border: 0; border-radius: 7px; background: #111827; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+
+    /* swiping between pages (js/settings-swipe.js): up / down stays with the browser */
+    .sm-scrollarea { touch-action: pan-y pinch-zoom; overflow-x: hidden; }
+    .sm-slide-next { animation: sm-slide-next 0.2s ease-out; }
+    .sm-slide-prev { animation: sm-slide-prev 0.2s ease-out; }
+
+    .sm-account-tab { padding: 0; }                                     /* its inner block already has the page padding */
+    .sm-delete-bar { position: static; padding: 14px; }
+    .sm-delete-btn { font-size: 16px; min-height: 40px; }
+
+    /* the close button clearly visible at the end of the tab row */
+    .sm-leftnav-nav { padding-right: 56px; }
+    .sm-close-btn { top: 4px; right: 6px; width: 44px; height: 44px; border-radius: 50%; background: #f3f4f6; color: #111827; }
 }
 .sm-priv-btn { min-height: 36px; }
 .sm-priv-history { margin: 4px 0 8px; color: #374151; max-height: 320px; overflow-y: auto; }
 
-/* Phone held sideways (short and wide): finger-sized close and theme buttons, as on the narrow phone layout above */
+/* Phone held sideways (short and wide): finger-sized theme buttons, as on the narrow phone layout above */
 @media (max-height: 500px) {
-    .sm-close-btn { width: 40px; height: 40px; }
     .sm-theme-btn { min-height: 36px; }
 }
+
+@keyframes sm-slide-next { from { transform: translateX(40px); opacity: 0.3; } }
+@keyframes sm-slide-prev { from { transform: translateX(-40px); opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .sm-slide-next, .sm-slide-prev { animation: none; } }

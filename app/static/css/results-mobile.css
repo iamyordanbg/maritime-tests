@@ -7,25 +7,43 @@
     .history-page .bg-rose-500:not([class*="bg-rose-500/"]) { background-color: #F87171; }
 }
 
-/* History on phones: every result becomes a card (no sideways scroll) with the title on top, labelled rows, and a full-width Review button */
-.history-action-text { display: none; }
+/* History: on desktop a table; the phone card (one link to the solved test) is hidden there */
+.history-cell-mobile { display: none; }
 .history-action-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; }   /* tap target >= 36px on every screen */
 .history-action-btn i { font-size: 13px !important; }
-@media (max-width: 767px) {
-    .history-table-wrap table, .history-table-wrap tbody, .history-table-wrap tr, .history-table-wrap td { display: block; width: 100%; box-sizing: border-box; }
+
+/* History on phones (upright or sideways): every result is one card - ✓ / ✕, title and date, percent and score. The whole card opens the solved test. */
+@media (max-width: 767px), (max-height: 500px) {
+    .history-table-wrap { background: transparent; border: none; border-radius: 0; flex-shrink: 0; }
+    .history-table-wrap table, .history-table-wrap tbody, .history-table-wrap tr { display: block; width: 100%; box-sizing: border-box; }
     .history-table-wrap thead { display: none; }
-    .history-table-wrap tbody.divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 0; }
-    .history-table-wrap tr.history-row { margin: 10px; width: auto; padding: 10px 12px; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 12px; background: rgba(11, 19, 43, 0.35); }
-    .history-table-wrap tr.history-row td { padding: 4px 0; text-align: right; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .history-table-wrap tr.history-row td[data-label]::before { content: attr(data-label); flex: 0 0 auto; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; }
-    .history-table-wrap tr.history-row td[data-label="Progress"] > div { flex: 1 1 auto; max-width: 70%; }
-    .history-table-wrap tr.history-row td.history-cell-test { display: block; text-align: left; padding-bottom: 8px; }
-    .history-table-wrap tr.history-row td.history-cell-test .history-row-title { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
-    .history-table-wrap tr.history-row td.history-cell-test .history-row-muted { font-size: 11px; }
-    .history-table-wrap tr.history-row td.history-cell-action { display: block; padding-top: 10px; }
-    .history-table-wrap tr.history-row td.history-cell-action > div { display: block; }
-    .history-table-wrap tr.history-row .history-action-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; width: 100%; font-size: 12px; border-radius: 10px; }
-    .history-table-wrap tr.history-row .history-action-btn i { font-size: 13px; }
-    .history-action-text { display: inline; }
-    .history-table-wrap tr:not(.history-row) td { display: table-cell; width: auto; }
+    .history-page > .history-table-wrap { margin-top: 0; }
+    .history-table-wrap tbody.divide-y > :not([hidden]) ~ :not([hidden]) { border-width: 1px; border-color: rgba(100, 116, 139, 0.35); }   /* the same frame on every card */
+    .history-table-wrap tr.history-row { margin-bottom: 10px; border: 1px solid rgba(100, 116, 139, 0.35); border-radius: 14px; background: rgba(28, 37, 65, 0.4); }
+    .history-table-wrap tr.history-row td { display: none; }
+    .history-table-wrap tr.history-row td.history-cell-mobile { display: block; padding: 0; }
+    .history-card-link { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px; }
+    .history-mark { flex: 0 0 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; line-height: 1; }
+    .history-mark--pass { color: #34D399; background: rgba(52, 211, 153, 0.14); }
+    .history-mark--fail { color: #F87171; background: rgba(248, 113, 113, 0.14); }
+    .history-card-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .history-card-score { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .history-card-link .history-row-title { font-size: 16px; font-weight: 700; line-height: 1.3; color: #fff; overflow-wrap: anywhere; }
+    .history-card-link .history-row-muted { font-size: 14px; color: #94A3B8; }
+    .history-card-pct { font-size: 16px; font-weight: 800; }
+}
+
+/* History on phones (upright or sideways): no summary stats, the results come first */
+@media (max-width: 767px), (max-height: 500px) {
+    .history-stats { display: none !important; }      /* over Tailwind's .grid */
+}
+@media (max-width: 767px) {
+    .history-scroll { padding-left: 16px; padding-right: 16px; }
+}
+
+/* No solved test on a phone (upright or sideways): no table, only the green book (css/library-cta.css) */
+@media (max-width: 767px), (max-height: 500px) {
+    .history-scroll:has(> .history-empty) { display: flex; flex-direction: column; }
+    .history-page.history-empty { flex: 1 0 auto; display: flex; flex-direction: column; }
+    .history-empty > .history-table-wrap { display: none; }
 }
