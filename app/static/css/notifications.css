@@ -15,7 +15,3 @@
 .nf-message-title { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: #111827; }
 .nf-message-date { margin: 0 0 14px; font-size: 14px; color: #6b7280; }
 .nf-message-body { margin: 0; font-size: 16px; line-height: 1.6; color: #111827; white-space: pre-line; }
-
-/* Desktop / tablet sidebar: unread dot on the Notifications entry */
-.sidebar-notif-link { position: relative; }
-.sidebar-notif-link.has-unread::after { content: ''; position: absolute; top: 8px; left: 26px; width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 2px #060e1a; }
