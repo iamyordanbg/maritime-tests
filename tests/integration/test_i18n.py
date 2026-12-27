@@ -74,7 +74,11 @@ def test_pages_follow_the_language_cookie(user_client):
 def test_language_picker_is_only_in_settings_with_icon_and_initials(user_client):
     user_client.set_cookie('landing_lang', 'bg')
     dash = user_client.get('/dashboard').get_data(as_text=True)
-    assert 'lang-pick--header' not in dash and 'lang-pick--side' not in dash and 'lang-pick--inline' not in dash and dash.count('lang-pick--row') == 1 and dash.count('class="app-lang-ico"') == 1
+    assert 'lang-pick--header' not in dash and 'lang-pick--side' not in dash and 'lang-pick--inline' not in dash 
+    # one in General (phones) and one at the bottom of the settings list (computers); CSS shows only one of them
+    assert dash.count('lang-pick--row') == 2 and dash.count('class="app-lang-ico"') == 2
+    settings = dash.split('id="settingsModal"')[1].split('id="supportModal"')[0]
+    assert settings.count('lang-pick--row') == 2 and 'class="sm-list-lang"' in settings
     head = dash.split('class="dash-header-actions"')[1].split('id="inboxBtn"')[0]
     assert 'app-lang' not in head                                     # no language picker in the header next to the envelope
     assert 'class="lang-code">BG<' in dash and 'class="lang-code">EN<' in dash

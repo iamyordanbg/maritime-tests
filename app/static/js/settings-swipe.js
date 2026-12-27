@@ -23,7 +23,7 @@
         if (Math.abs(dx) < MIN_X || Math.abs(dx) < Math.abs(dy) * 1.5) return;
         const current = S_TABS.findIndex(t => document.getElementById('stab-' + t).classList.contains('active'));
         const next = S_TABS[current + (dx < 0 ? 1 : -1)];       // no wrap-around at the two ends
-        if (!next) return;
+        if (!next || !swipeAllowed(S_TABS[current], next)) return;
         showSTab(next);
         document.getElementById('rightScrollArea').scrollTop = 0;
         const page = document.getElementById('stab-content-' + next);

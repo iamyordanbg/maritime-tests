@@ -18,8 +18,24 @@ function showAccountMenu() {
     setTimeout(() => document.getElementById('userMenuBtn').click(), 0);
 }
 
+// Computers: these two are opened from the account menu, so their arrow goes back there.
+const MENU_PAGES = ['billing', 'usage'];
+const isAccountWindow = () => window.matchMedia('(min-width: 768px) and (min-height: 501px)').matches;
+
+function openAccountPage(tab) {
+    openSettingsModal();
+    showSTab(tab);
+}
+
+// swiping (settings-swipe.js) on a touch computer / tablet stays among the pages of the settings list
+function swipeAllowed(from, to) {
+    return !isAccountWindow() || (!MENU_PAGES.includes(from) && !MENU_PAGES.includes(to));
+}
+
 function settingsBack() {
-    if (!document.getElementById('settingsModal').classList.contains('sm-list')) { showSettingsList(); return; }
+    const list = document.getElementById('settingsModal').classList.contains('sm-list');
+    const fromMenu = MENU_PAGES.some(t => !document.getElementById('stab-content-' + t).classList.contains('hidden'));
+    if (!list && !fromMenu) { showSettingsList(); return; }
     closeSettingsModal();
     showAccountMenu();
 }

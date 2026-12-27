@@ -3,7 +3,8 @@
    The account menu and everything opened from it is ONE window: same corner, same size, vertical lists only.
    Settings shows the list of its pages first (js/account-window.js), a page opens in the same window, the arrow goes back.
    ========================================================================== */
-.sm-head, .acc-back, .um-chev { display: none; }
+.sm-head, .acc-back, .um-chev, .sm-list-lang { display: none; }
+#userMenuPopup .um-window { display: none; }                              /* Billing and Usage in the menu: computers only */
 
 @media (min-width: 768px) and (min-height: 501px) {
     body { --popup-height: min(510px, calc(100dvh - 16px)); --popup-width: 320px; }
@@ -27,6 +28,19 @@
     #userMenuPopup .um-chev { display: block; margin-left: auto; font-size: 14px; color: #9ca3af; }
     #userMenuPopup .um-item.has-unread::after { order: 1; }
     #userMenuPopup .um-item.has-unread .um-chev { order: 2; margin-left: 0; }
+
+    /* Billing and Usage are entries of the account menu, not pages of the settings list */
+    #userMenuPopup .um-window { display: flex; }
+    #settingsModal .sm-leftnav-nav #stab-billing, #settingsModal .sm-leftnav-nav #stab-usage { display: none; }
+
+    /* the language: at the bottom of the settings list instead of on the General page */
+    #settingsModal #stab-content-general .sm-lang-row { display: none; }
+    #settingsModal .sm-list-lang { display: flex; margin-top: auto; padding-top: 6px; border-top: 1px solid #eef0f3; }
+    #settingsModal .sm-list-lang .lang-pick--row { flex-direction: row; align-items: center; margin: 0; }
+    #settingsModal .sm-list-lang .lang-btn { justify-content: flex-start; min-height: 42px; height: 42px; padding: 0 10px; }
+    #settingsModal .sm-list-lang .lang-opt { justify-content: center; height: 42px; }
+    #settingsModal .sm-list-lang .app-lang-ico { width: 18px; height: 18px; margin-right: 12px; color: #6b7280; }
+    #settingsModal .sm-list-lang .lang-code { font-size: 14px; }
 
     /* headers: arrow back, title, close */
     #settingsModal .sm-head { display: flex; order: -1; flex: 0 0 auto; align-items: center; gap: 6px; height: 56px; padding: 0 56px 0 8px; border-bottom: 1px solid #eef0f3; }

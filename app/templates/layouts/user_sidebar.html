@@ -138,6 +138,16 @@
             {{ _('Settings') }}
             <i class="fa-solid fa-chevron-right um-chev"></i>
         </button>
+        <button data-on-click='[["openAccountPage","billing"],["@class","#userMenuPopup","add","hidden"]]' class="um-window w-full items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
+            <div class="sm-tab-icon"><i class="fa-solid fa-credit-card"></i></div>
+            {{ _('Billing') }}
+            <i class="fa-solid fa-chevron-right um-chev"></i>
+        </button>
+        <button data-on-click='[["openAccountPage","usage"],["@class","#userMenuPopup","add","hidden"]]' class="um-window w-full items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
+            <div class="sm-tab-icon"><i class="fa-solid fa-chart-bar"></i></div>
+            {{ _('Usage') }}
+            <i class="fa-solid fa-chevron-right um-chev"></i>
+        </button>
         <a href="#" data-on-click='[["closePlansModal"],["openPlansModal"],["@class","#userMenuPopup","add","hidden"],["!prevent"]]' class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
             <div class="sm-tab-icon"><i class="fa-solid fa-bolt"></i></div>
             {{ _('Upgrade plan') }}
@@ -195,6 +205,8 @@
                 <button data-on-click='[["showSTab","usage"]]' id="stab-usage" title="{{ _('Usage') }}" aria-label="{{ _('Usage') }}" class="sm-tab-btn">
                     <div class="sm-tab-icon"><i class="fa-solid fa-chart-bar"></i></div> {{ _('Usage') }} <i class="fa-solid fa-chevron-right um-chev"></i>
                 </button>
+                {# computers: the language picker is at the bottom of the list of pages (phones keep it in General) #}
+                <div class="sm-list-lang">{% set lang_variant = 'row' %}{% include '_app_lang.html' %}</div>
             </nav>
         </div>
 
