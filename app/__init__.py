@@ -112,6 +112,11 @@ def create_app(config_name=None):
                     dashboard_news_card=app.config.get('DASHBOARD_NEWS_CARD', False))
 
     @app.context_processor
+    def inject_in_program():
+        from flask import session      # True in the window of the Windows program (services/desktop_site.py), False in a browser
+        return dict(in_program=bool(session.get('desktop_device')))
+
+    @app.context_processor
     def inject_cf_beacon_token():
         return dict(cf_beacon_token=app.config.get('CF_BEACON_TOKEN', ''))
 
@@ -175,6 +180,8 @@ def create_app(config_name=None):
     from app.services.device_signals import set_device_cookie
     app.after_request(set_device_cookie)          # 'did' cookie: id of this browser (admin security signals)
     app.before_request(enforce_single_session)   # one active session per account
+    from app.services.desktop_site import website_only
+    app.before_request(website_only)             # no payments / account pages in the Windows program
 
     @app.context_processor
     def inject_plans():

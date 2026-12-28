@@ -16,9 +16,9 @@ const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; char
 
 /** Answers kept from the last connection: shown as they were. key = path + query. */
 const SNAPSHOTS = [
-  '/library', '/settings', '/billing/plans', '/billing/my-codes', '/activate', '/conventions', '/desktop', '/desktop/popup',
-  '/terms', '/privacy', '/cookies', '/about', '/settings/avatar', '/settings/login-history', '/api/my-usage', '/api/my-billing',
-  '/api/test-preferences', '/notifications', '/notifications/unread', '/support/tickets', '/support/unread',
+  '/library', '/settings', '/conventions',
+  '/terms', '/privacy', '/cookies', '/about', '/settings/avatar', '/settings/login-history', '/api/my-usage',
+  '/api/test-preferences', '/notifications', '/notifications/unread',
   '/feed/latest?limit=50',
 ];
 const snapshotKey = (url) => { const u = new URL(url); u.searchParams.delete('v'); return u.pathname + (u.search || ''); };
@@ -114,6 +114,10 @@ class OfflineSite {
     }
     if (req.method === 'POST') {
       if ((m = p.match(/^\/test\/(\d+)\/submit$/))) return this._submit(Number(m[1]), JSON.parse(req.body.toString('utf8')));
+      if (p === '/set-language') {
+        const lang = (req.body.toString('utf8').match(/name="lang"\s+(bg|en)\b/) || [])[1];
+        return lang ? { ...json({ success: true, lang }), cookie: { name: 'landing_lang', value: lang } } : json({ success: false }, 400);
+      }
       if (p === '/api/test-preferences') return this._savePrefs(JSON.parse(req.body.toString('utf8')));
       if ((m = p.match(/^\/all-mistakes\/(\d+)\/exclude$/))) return this._exclude(ctx, pending, Number(m[1]), JSON.parse(req.body.toString('utf8')));
       if (p === '/notifications/read' || /^\/notifications\/.*\/read$/.test(p)) return json({ success: true });

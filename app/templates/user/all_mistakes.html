@@ -15,6 +15,7 @@
                 {% if not locked %}
                 {% for dept, dept_name in [('deck', _('Deck')), ('engine', _('Engine')), ('', '')] %}
                 {% set dept_rows = rows|selectattr('department', 'equalto', dept)|list %}
+                {% if in_program %}{% set dept_rows = dept_rows|rejectattr('offer')|list %}{% endif %}{# nothing is sold in the program #}
                 {% if dept_rows %}
                 <div class="{% if dept %}bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-4 {% endif %}space-y-2 dash-dept">
                     {% if dept %}
@@ -32,12 +33,13 @@
         </div>
     </div>
 </div>
-{% if locked %}
-<div class="auth-overlay" id="amNotActiveModal" data-home="{{ url_for('dashboard.user_dashboard') }}" data-plans="{{ url_for('billing.plans') }}">
+{# the program sells nothing: a plan without All Mistakes gets this window instead of the offer #}
+{% if locked or (in_program and not rows|rejectattr('offer')|list) %}
+<div class="auth-overlay" id="amNotActiveModal" data-home="{{ url_for('dashboard.user_dashboard') }}" data-plans="{{ url_for('dashboard.user_dashboard') if in_program else url_for('billing.plans') }}">
   <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="amNotActiveTitle">
     <button type="button" class="auth-close-btn" id="amNotActiveX" aria-label="{{ _('Close') }}">&#10005;</button>
     <h2 class="auth-title" id="amNotActiveTitle">{{ _('Not active on this plan') }}</h2>
-    <button type="button" class="auth-submit-btn" id="amNotActivePlans">{{ _('View plans') }}</button>
+    <button type="button" class="auth-submit-btn" id="amNotActivePlans">{{ _('OK') if in_program else _('View plans') }}</button>
   </div>
 </div>
 {% endif %}

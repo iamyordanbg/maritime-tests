@@ -3,8 +3,9 @@
    Pass `header_class` for a page that needs its own background. Styles: css/page-header.css #}
 <header class="mhdr-replaced flex justify-end items-center border-b border-slate-700/40 shrink-0 px-6 dash-header {{ header_class | default('bg-[#0B132B]') }}">
     <div class="dash-header-actions">
+        {% include 'layouts/_program_refresh.html' %}
         <button data-on-click='[["openSupportCenter"]]' id="inboxBtn" title="{{ _('Support Center') }}" aria-label="{{ _('Support Center') }}"
-            class="bg-[#1C2541] hover:bg-[#3A506B]/40 rounded-lg border border-slate-700/60 transition flex items-center gap-1.5 justify-center">
+            class="not-in-program bg-[#1C2541] hover:bg-[#3A506B]/40 rounded-lg border border-slate-700/60 transition flex items-center gap-1.5 justify-center">
             <i id="inboxIcon" class="fa-regular fa-envelope text-[12px]"></i>
             <span id="inboxBadge"></span>
         </button>

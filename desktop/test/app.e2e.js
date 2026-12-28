@@ -37,10 +37,10 @@ const describe = () => {
   const clock = document.getElementById('smUsageUtcClock'); if (clock) clock.style.display = 'none';       // its width changes with the seconds and moves the row
   const walk = (n) => {
     for (const c of n.children) {
-      if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
+      if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || c.matches('.dash-header-actions, .mhdr, .program-help') || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
       const r = c.getBoundingClientRect();
       const s = getComputedStyle(c);
-      const own = [...c.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).join('|');
+      const own = [...c.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).filter(Boolean).join('|');
       if (r.width && s.visibility !== 'hidden') out.push([c.tagName, c.id, c.getAttribute('class') || '', own, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.fontFamily, s.borderRadius, c.getAttribute('data-on-click') || '', c.getAttribute('href') || ''].join(' ~ '));
       walk(c);
     }
@@ -92,11 +92,15 @@ const describe = () => {
   await win.click('.btn.ghost');
   await win.waitForURL(`${ORIGIN}/dashboard`, { timeout: 40000 });
   ok(true, 'linked with a key; the window opens the website');
+  const lighthouse = (p) => p.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage.includes('lighthouse-program'));
+  await win.waitForTimeout(500);
+  ok(await lighthouse(win) && !(await (async () => { await site.goto(`${ORIGIN}/dashboard`); return lighthouse(site); })()), 'the faded lighthouse is behind the pages of the program and not on the website');
   ok(await win.evaluate(() => window.maradtest === undefined), 'the pages of the website have no door to the program');
 
   const settle = async (p) => { await p.waitForLoadState('load'); await p.waitForTimeout(900); };
   const both = async (url, name, act) => {
-    for (const p of [site, win]) { await p.goto(ORIGIN + url).catch((e) => { throw new Error(`${name}: ${e.message}`); }); await settle(p); if (act) { await act(p); await p.waitForTimeout(600); } }
+    for (const p of [site, win]) { await p.goto(ORIGIN + url).catch((e) => { throw new Error(`${name}: ${e.message}`); }); await settle(p); if (p === site) { await p.addStyleTag({ content: '.not-in-program { display: none !important; }' }); await p.waitForTimeout(200); }          // compared without the parts the program does not have
+      if (act) { await act(p); await p.waitForTimeout(600); } }
     const [a, b] = [await site.evaluate(describe), await win.evaluate(describe)];
     const diff = []; for (let i = 0; i < Math.max(a.length, b.length) && diff.length < 3; i++) if (a[i] !== b[i]) diff.push(`   site: ${a[i]}\n   app : ${b[i]}`);
     await site.screenshot({ path: path.join(OUT, `${name}-site.png`) }); await win.screenshot({ path: path.join(OUT, `${name}-app.png`) });
@@ -111,12 +115,9 @@ const describe = () => {
   const settings = (tab) => call(['openSettingsModal'], ['showSTab', tab]);
   const PAGES = [
     ['/dashboard', 'dashboard'], ['/dashboard', 'account-menu', menu()], ['/library', 'library'], ['/all-mistakes', 'all-mistakes'], ['/history', 'history'],
-    ['/settings', 'settings'], ['/billing/plans', 'plans'], ['/desktop', 'desktop-page'], [`/test/${T}`, 'test'],
+    [`/test/${T}`, 'test'],
     [`/test/${T}`, 'test-settings', async (p) => { await p.evaluate(() => (document.getElementById('prefsBtn').offsetParent ? document.getElementById('prefsBtn').click() : window.openSimSettings())); }],
-    ['/dashboard', 'popup-settings', settings('account')], ['/dashboard', 'popup-general', settings('general')], ['/dashboard', 'popup-usage', settings('usage')],
-    ['/dashboard', 'popup-billing', settings('billing')], ['/dashboard', 'popup-privacy', settings('privacy')],
-    ['/dashboard', 'popup-plans', call(['openPlansModal'])], ['/dashboard', 'popup-support', call(['openSupportCenter'])], ['/dashboard', 'popup-notifications', call(['openNotifications'])],
-    ['/dashboard', 'popup-program', call(['openDesktopPopup'])],
+    ['/dashboard', 'popup-usage', settings('usage')],
   ];
   const size = async (w, h) => { await site.setViewportSize({ width: w, height: h }); await app.evaluate(({ BrowserWindow }, x) => { BrowserWindow.getAllWindows()[0].setContentSize(x[0], x[1]); }, [w, h]); await pause(300); };
   // two runs first, so History, Mistakes and the numbers have something to show
@@ -124,11 +125,13 @@ const describe = () => {
   const firstResult = win.url();
   await solve(win, `/test/${T}?shuffle=true`, 0);
   await pause(3500);
-  for (const [url, name, act] of PAGES) await both(url, `online-${name}`, act);
+  for (const [url, name, act] of PAGES) if (name !== 'all-mistakes') await both(url, `online-${name}`, act);
+  await win.goto(`${ORIGIN}/all-mistakes`); await settle(win); await win.screenshot({ path: path.join(OUT, 'program-all-mistakes.png') });
+  ok(await win.isVisible('#amNotActiveModal') && !(await win.$('.am-offer-btn')), 'All Mistakes that is not in the plan: a window says so, nothing is offered for money');
   await both(firstResult.slice(ORIGIN.length), 'online-review');
   for (const [w, h] of [[390, 844], [768, 1000], [1580, 960]]) {
     await size(w, h);
-    for (const i of [0, 2, 4, 9, 10]) await both(PAGES[i][0], `online-${w}-${PAGES[i][1]}`, PAGES[i][2]);
+    for (const i of [0, 2, 4, 5, 6]) await both(PAGES[i][0], `online-${w}-${PAGES[i][1]}`, PAGES[i][2]);
   }
   await size(W, H);
   // the simulator picks random questions: compare the page without them
@@ -136,6 +139,24 @@ const describe = () => {
   await win.screenshot({ path: path.join(OUT, 'online-simulator-app.png') }); await site.screenshot({ path: path.join(OUT, 'online-simulator-site.png') });
   ok(await win.evaluate(() => document.getElementById('simContent').dataset.admin) === 'BG', 'simulator of a BG test has the BG style');
 
+  await win.goto(`${ORIGIN}/dashboard`); await settle(win); await menu()(win);
+  ok(await win.evaluate(() => ![...document.querySelectorAll('.not-in-program')].some((n) => n.offsetParent)) && await win.evaluate(() => !document.querySelector('form[action*="checkout"], #plansModal')), 'no payments, support or account in the program');
+  await win.screenshot({ path: path.join(OUT, 'program-menu.png') });
+  await win.evaluate(() => { document.getElementById('userMenuPopup').classList.add('hidden'); window.openSettingsModal(); }); await pause(700);
+  await win.screenshot({ path: path.join(OUT, 'program-settings.png') });
+  ok(await win.evaluate(() => [...document.querySelectorAll('.sm-tab-btn')].filter((b) => b.offsetParent).length === 0 && !!document.querySelector('.sm-list-lang .lang-btn').offsetParent), 'settings of the program: only the language');
+  await win.goto(`${ORIGIN}/billing/plans`); await settle(win);
+  ok(win.url() === `${ORIGIN}/dashboard`, 'an address of the payments leads back to Home');
+  // a change of the website while the program is open: with the button at once, and by itself at the next check
+  const css = path.join(ROOT, '..', 'app/static/css/program.css'), before0 = fs.readFileSync(css);
+  try {
+    fs.appendFileSync(css, '\n:root { --e2e: 1; }\n'); await win.click('.program-refresh:visible'); await pause(2500);
+    ok(await win.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--e2e').trim()) === '1', 'the refresh button brings the change of the website');
+    fs.appendFileSync(css, '\n:root { --e2e: 2; }\n'); await pause(1500);
+    await app.evaluate(({ app: a, BrowserWindow }) => a.emit('browser-window-focus', {}, BrowserWindow.getAllWindows()[0])); await pause(6000);
+    ok(await win.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--e2e').trim()) === '2', 'the change comes by itself when the window is used again');
+  } finally { fs.writeFileSync(css, before0); }
+  await pause(500);
   // pictures
   await win.goto(`${ORIGIN}/test/${T}`); await settle(win);
   await win.click('#qbox_0 img.q-image'); await pause(400);
@@ -157,8 +178,8 @@ const describe = () => {
   await win.evaluate(() => { window.open('https://example.com/x', '_blank'); });
   await win.evaluate(() => { const a = document.createElement('a'); a.href = 'https://example.com/y'; document.body.appendChild(a); a.click(); }); await pause(600);
   ok(JSON.stringify(await app.evaluate(() => global.opened)) === '["https://example.com/x","https://example.com/y"]' && win.url().startsWith(ORIGIN), 'addresses of other sites open in the browser of the user');
-  const second = app.waitForEvent('window'); await win.evaluate(() => { window.open('/billing/plans', '_blank'); }); const w2 = await second; await settle(w2);
-  ok(w2.url() === `${ORIGIN}/billing/plans` && await w2.evaluate(() => document.body.textContent.includes('Basic')), 'plans open in a second window of the program, signed in'); await w2.close();
+  const second = app.waitForEvent('window'); await win.evaluate(() => { window.open('/history', '_blank'); }); const w2 = await second; await settle(w2);
+  ok(w2.url() === `${ORIGIN}/history`, 'a second window of the program is signed in too'); await w2.close();
   await win.evaluate(() => { window.location.href = '/logout'; }); await pause(1200);
   ok(/Да изляза/.test(await app.evaluate(() => global.asked)) && win.url().startsWith(ORIGIN), 'Log out asks first; Cancel leaves everything');
   await win.goto(`${ORIGIN}/dashboard`); await pause(6000);
@@ -181,6 +202,10 @@ const describe = () => {
   await same(firstResult, 'review');
   ok(await win.evaluate(() => { const i = document.querySelector('#qbox_0 img'); return i.complete && i.naturalWidth > 0; }), 'pictures of the questions are there without internet');
 
+  await win.goto(`${ORIGIN}/dashboard`); await settle(win); ok(await lighthouse(win), 'the lighthouse is there without internet too');
+  const speak = (l) => win.evaluate(async (x) => { const f = new FormData(); f.append('lang', x); return (await fetch('/set-language', { method: 'POST', body: f })).status; }, l);
+  await speak('en'); await win.goto(`${ORIGIN}/history`); await settle(win);
+  ok((await win.textContent('.history-thead')).includes('Score'), 'the language can be changed without internet'); await speak('bg'); await win.goto(`${ORIGIN}/dashboard`); await settle(win);
   const left = () => win.evaluate(() => document.querySelector('.dash-tests-count').textContent.trim());
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); const before = await left();
   await solve(win, `/test/${T}?shuffle=true`, 1); await win.click('#viewMistakesBtn'); await win.waitForURL(/\/result\/9\d{12}$/); await settle(win);

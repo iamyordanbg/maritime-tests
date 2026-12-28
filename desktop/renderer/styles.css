@@ -75,3 +75,4 @@ select.field { letter-spacing: 0; text-transform: none; max-width: 260px; }
   .table .tr > :first-child { grid-column: 1 / -1; }
   .btn { flex: 1 1 auto; }
 }
+.build { position: fixed; right: 10px; bottom: 6px; z-index: 5; font-size: 14px; color: rgba(148, 163, 184, 0.7); }

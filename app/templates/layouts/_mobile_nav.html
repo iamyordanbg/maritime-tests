@@ -25,11 +25,11 @@
                 data-on-click='[["@class","#mobileMore","remove","is-open"],["openSettingsModal"]]'>
             <i class="fa-solid fa-gear"></i> {{ _('Settings') }}
         </button>
-        <button type="button" class="mobile-more-item" role="menuitem"
+        <button type="button" class="not-in-program mobile-more-item" role="menuitem"
                 data-on-click='[["@class","#mobileMore","remove","is-open"],["closePlansModal"],["openPlansModal"]]'>
             <i class="fa-solid fa-bolt"></i> {{ _('Upgrade plan') }}
         </button>
-        <a href="{{ url_for('desktop_web.desktop_page') }}" class="mobile-more-item" role="menuitem">
+        <a href="{{ url_for('desktop_web.desktop_page') }}" class="not-in-program mobile-more-item" role="menuitem">
             <i class="fa-solid fa-mobile-screen"></i> {{ _('Get the app') }}
         </a>
         {% if menu_news_conventions %}
@@ -42,14 +42,15 @@
             <i class="fa-solid fa-newspaper"></i> {{ _('News') }}
         </button>
         {% endif %}
-        <button type="button" class="mobile-more-item" role="menuitem" data-notif-dot
+        <button type="button" class="not-in-program mobile-more-item" role="menuitem" data-notif-dot
                 data-on-click='[["@class","#mobileMore","remove","is-open"],["openNotifications"]]'>
             <i class="fa-solid fa-bell"></i> {{ _('Notifications') }}
         </button>
-        <button type="button" class="mobile-more-item" role="menuitem" data-unread-dot
+        <button type="button" class="not-in-program mobile-more-item" role="menuitem" data-unread-dot
                 data-on-click='[["@class","#mobileMore","remove","is-open"],["openSupportCenter"]]'>
             <i class="fa-solid fa-headset"></i> {{ _('Support Center') }}
         </button>
+        {% if in_program %}<p class="program-help">{{ _('Subscription, account and help: on the website') }}</p>{% endif %}
         <a href="{{ url_for('auth.logout') }}" class="mobile-more-item mobile-more-logout" role="menuitem">
             <i class="fa-solid fa-right-from-bracket"></i> {{ _('Log out') }}
         </a>

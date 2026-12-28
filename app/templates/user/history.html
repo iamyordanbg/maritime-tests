@@ -134,7 +134,7 @@
     <button data-on-click='[["closeReviewLocked"]]' class="auth-close-btn" aria-label="{{ _('Close') }}">✕</button>
     <h2 id="reviewLockedTitle" class="auth-title">{{ _('Subscription required') }}</h2>
     <p id="reviewLockedText" class="auth-subtitle dn-text">{{ _('Reviewing a solved test is available to users with a subscription higher than Free. Choose a plan to unlock the review of every answer.') }}</p>
-    <button type="button" id="reviewLockedPlans" class="auth-submit-btn" data-on-click='[["closeReviewLocked"],["openPlansModal"]]'>{{ _('View plans') }}</button>
+    <button type="button" id="reviewLockedPlans" class="not-in-program auth-submit-btn" data-on-click='[["closeReviewLocked"],["openPlansModal"]]'>{{ _('View plans') }}</button>
   </div>
 </div>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>

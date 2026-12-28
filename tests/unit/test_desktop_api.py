@@ -438,7 +438,8 @@ def test_admin_account_gets_no_window_session(client, world, db):
 
 def test_sign_out_of_all_devices_unlinks_the_program(client, world):
     _, headers = world['link']()
-    client.post('/api/desktop/session', headers=headers)
+    with client.session_transaction() as s:          # a browser: the program itself has no account settings
+        s['user_id'] = world['user'].id
     assert client.post('/settings/sign-out-all').get_json() == {'success': True}
     assert client.get('/api/desktop/manifest', headers=headers).status_code == 401
 
@@ -494,3 +495,31 @@ def test_all_mistakes_solved_offline_follow_the_rules_of_the_website(client, wor
     out = client.post('/api/desktop/results', headers=headers, json={'results': [_item(world, test_type='all_mistakes')]}).get_json()['results']
     assert out[0]['status'] == 'no_access'          # Basic does not include All Mistakes and nothing extra was bought
     assert TestResult.query.count() == 0
+
+
+def test_the_program_has_no_payments_and_shows_only_its_own_tests(client, world, db):
+    _, headers = world['link']()
+    client.post('/api/desktop/session', headers=headers)
+    for path in ('/billing/plans', '/billing/checkout/plus', '/activate', '/desktop', f"/all-mistakes/{world['test'].id}/unlock"):
+        assert client.get(path).headers['Location'].endswith('/dashboard'), path
+    assert client.post('/settings/password', headers={'X-Requested-With': 'XMLHttpRequest'}).status_code == 403
+    page = client.get('/dashboard').get_data(as_text=True)
+    assert 'css/program.css' in page and 'program-refresh' in page and 'plansModal' not in page
+    other = Test(title='Deck other', level='Operational Level', category='deck', is_demo=False, questions_json=world['test'].questions_json)
+    db.session.add(other)
+    db.session.commit()
+    assert [t['title'] for t in client.get('/library/search?q=Deck').get_json()] == ['Deck 1']
+    assert 'Deck other' not in client.get('/library').get_data(as_text=True)
+    world['grant'].library_test_id = None            # the plan waits for its test: then everything can be chosen
+    db.session.commit()
+    assert 'Deck other' in client.get('/library').get_data(as_text=True)
+    _forget_session(client)
+
+
+def test_a_browser_keeps_payments_and_never_loads_the_look_of_the_program(client, world):
+    with client.session_transaction() as s:
+        s.clear()
+        s['user_id'] = world['user'].id
+    page = client.get('/dashboard').get_data(as_text=True)
+    assert 'css/program.css' not in page and 'program-refresh' not in page and 'plansModal' in page
+    _forget_session(client)

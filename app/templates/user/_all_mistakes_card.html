@@ -38,7 +38,7 @@
             <a href="{{ url_for('all_mistakes.unlock_page', test_id=row.test.id) }}" class="dash-action-btn {{ colour }} disabled am-offer-btn"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
             {% elif not row.unlocked %}
             <button type="button" class="dash-action-btn {{ colour }} disabled js-am-locked" data-solved="{{ row.solved }}" data-needed="{{ row.needed }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</button>
-            {% elif row.wrong_count %}
+            {% elif row.wrong_count and not (in_program and row.mode == 'review' and colour != 'red') %}
             <a href="{{ href }}" class="dash-action-btn {{ colour }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
             {% else %}
             <span class="dash-action-btn {{ colour }} disabled am-none" title="{{ _('No mistakes yet') }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</span>

@@ -12,6 +12,7 @@ const { LOCAL_ID } = require('../site/pages');
 
 const RETRY_AFTER_MS = 8000;              // after a failed request the offline pages answer at once for this long, then the network is tried again
 const NAV_TIMEOUT_MS = 15000;
+const COOKIE_LIFE_S = 365 * 24 * 3600;
 const SERVER_DOWN = new Set([502, 503, 504]);
 const CDN = new Set(['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com']);      // styles and fonts of the pages: kept for offline
 const NO_BODY = new Set([101, 204, 205, 304]);
@@ -40,8 +41,8 @@ function send(ses, { method, url, headers, body, timeoutMs }) {
 }
 
 class Gateway {
-  constructor({ ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onExternal, onSolved }) {
-    Object.assign(this, { ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onExternal, onSolved });
+  constructor({ ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onReload, onExternal, onSolved }) {
+    Object.assign(this, { ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onReload, onExternal, onSolved });
     this.offlineUntil = 0;
     this.signingIn = null;
     this.entry = false;
@@ -64,6 +65,7 @@ class Gateway {
     if (url.origin !== this.origin) return this._external(req, url);
     const body = req.body ? Buffer.from(await req.arrayBuffer()) : null;
     const navigate = req.headers.has('upgrade-insecure-requests');
+    if (navigate && req.headers.has('cache-control')) this.onReload();          // F5 or the refresh button: the offline copy is brought up to date too
     if (url.pathname === '/logout') { this.onLogout(); return new Response(null, { status: 204 }); }
     if (url.pathname.startsWith('/qimage/local/')) return this._local(req, body, navigate);
     const local = url.pathname.match(/^\/result\/(\d+)$/);
@@ -166,6 +168,7 @@ class Gateway {
       console.error('offline page', req.url, err);
       out = { status: 500, type: 'text/plain; charset=utf-8', body: String((err && err.message) || err) };
     }
+    if (out.cookie) await this.ses.cookies.set({ url: this.origin, ...out.cookie, sameSite: 'lax', expirationDate: Date.now() / 1000 + COOKIE_LIFE_S });
     if (out.location) return new Response(null, { status: out.status, headers: { Location: out.location } });
     return new Response(out.body, { status: out.status, headers: { 'Content-Type': out.type, 'Cache-Control': out.cache ? 'max-age=86400' : 'no-store' } });
   }

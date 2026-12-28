@@ -77,15 +77,23 @@ function syncSite() {
   if (!siteSync) {
     siteSync = (async () => {
       await gateway.sendChoices();
-      await syncMirror({ api, dir: siteDir() });
+      const changed = await syncMirror({ api, dir: siteDir() });
       const lang = (await gateway.cookies()).landing_lang;
       service.saveContext(await api.siteContext(lang));
       offline.reset();
       gateway.saveSnapshots().then(() => gateway.saveFonts(offline.fontSheets(), win.webContents.getUserAgent())).catch(() => {});
+      if (changed) showNewVersion();
       return true;
     })().finally(() => { siteSync = null; });
   }
   return siteSync;
+}
+
+/** The website was changed: the open page is loaded again at once, except while a test is being solved or something is being typed. */
+async function showNewVersion() {
+  if (!onSite() || new URL(win.webContents.getURL()).pathname.startsWith('/test/')) return;
+  const typing = await win.webContents.executeJavaScript("!!document.querySelector('input:focus, textarea:focus')").catch(() => true);
+  if (!typing) win.webContents.reload();
 }
 
 /** Opens the website in the window. When neither the server nor the copy on this computer can show it, the reason goes to the lighthouse screen. */
@@ -145,7 +153,7 @@ function guardWindow(w) {
   wc.on('did-create-window', (child) => guardWindow(child));
   wc.on('before-input-event', (e, input) => {
     if (input.type !== 'keyDown') return;
-    if (input.key === 'F5' || ((input.control || input.meta) && input.code === 'KeyR')) { e.preventDefault(); wc.reload(); if (onSite()) backgroundRefresh(); }
+    if (input.key === 'F5' || ((input.control || input.meta) && input.code === 'KeyR')) { e.preventDefault(); wc.reload(); }
     else if (input.alt && input.key === 'ArrowLeft' && wc.navigationHistory.canGoBack()) { e.preventDefault(); wc.navigationHistory.goBack(); }
   });
 }
@@ -244,7 +252,7 @@ if (!app.requestSingleInstanceLock()) {
       offline = new OfflineSite({ service, dir: siteDir() });
       gateway = new Gateway({
         ses: session.defaultSession, origin: origin(), getToken: () => service.state.token, offline, service, cacheDir: path.join(app.getPath('userData'), 'web-cache'),
-        onLogout: (gone) => { logout(gone); }, onNoPages: openLinkPage, onExternal: (url) => shell.openExternal(url), onSolved: refreshSoon,
+        onLogout: (gone) => { logout(gone); }, onNoPages: openLinkPage, onReload: backgroundRefresh, onExternal: (url) => shell.openExternal(url), onSolved: refreshSoon,
       });
       gateway.install();
     } catch (err) {

@@ -34,6 +34,7 @@
     {% if turnstile_site_key %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>{% endif %}
     {% block seo %}{% endblock %}
     {% block head %}{% endblock %}
+    {% if in_program %}<link rel="stylesheet" href="{{ static_url('css/program.css') }}"><script src="{{ static_url('js/program.js') }}"></script>{% endif %}
 
 
 </head>

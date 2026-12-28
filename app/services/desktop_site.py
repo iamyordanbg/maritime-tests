@@ -15,7 +15,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from flask import current_app, session
+from flask import current_app, flash, jsonify, redirect, request, session, url_for
 from werkzeug.utils import safe_join
 
 from app.extensions import db
@@ -42,6 +42,31 @@ def open_web_session(user, device):
     session['desktop_device'] = device.id
     session.permanent = True
     return True
+
+
+# Parts of the website that the program does not have: payments, choosing a plan or a code, account and support
+WEBSITE_ONLY = ('/billing', '/activate', '/promo', '/desktop', '/settings/password', '/settings/delete', '/settings/export', '/settings/sign-out-all', '/settings/profile')
+WEBSITE_ONLY_END = ('/unlock', '/checkout')
+
+
+def website_only():
+    """before_request: these addresses do not open in the window of the program (they are also hidden: css/program.css)."""
+    if not session.get('desktop_device') or not (request.path.startswith(WEBSITE_ONLY) or request.path.endswith(WEBSITE_ONLY_END)):
+        return None
+    if request.headers.get('Sec-Fetch-Mode') == 'cors' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return jsonify({'error': 'website_only'}), 403
+    from app.services.i18n import translate
+    flash(translate('Subscriptions and account settings are on the website.'), 'warning')
+    return redirect(url_for('dashboard.user_dashboard'))
+
+
+def library_ids(user):
+    """The Library in the program: the ids of the tests of the account, or None (all) while a plan waits for its test to be chosen."""
+    from app.services.desktop import covered_test_ids
+    from app.utils.grants import waiting_code_grants
+    if any(g.library_test_id is None for g in user.active_plan_grants()) or waiting_code_grants(user.id, datetime.utcnow()):
+        return None
+    return set(covered_test_ids(user))
 
 
 # ---------------------------------------------------------------------------
@@ -168,7 +193,7 @@ def _globals(user):
             'free_plan_days', 'turnstile_site_key', 'recaptcha_site_key', 'plans', 'free_plan', 'simulator_summary',
             'simulator_summary_bg', 'user_pref_theme')
     env = current_app.jinja_env.globals
-    return {**{k: ctx[k] for k in keep}, 'maintenance_title': env['maintenance_title'], 'maintenance_text': env['maintenance_text'],
+    return {**{k: ctx[k] for k in keep}, 'in_program': True, 'maintenance_title': env['maintenance_title'], 'maintenance_text': env['maintenance_text'],
             'registrations_paused': env['registrations_paused'](), 'administrations': env['administrations'],
             'administration_codes': env['administration_codes'](),
             'config': {'INACTIVITY_TIMEOUT_MINUTES': current_app.config['INACTIVITY_TIMEOUT_MINUTES'],

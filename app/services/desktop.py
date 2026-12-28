@@ -235,7 +235,7 @@ def grant_offline(grant):
     return plan_offline(_plan_key(grant))
 
 
-def _covered_test_ids(user):
+def covered_test_ids(user):
     ids = []
     for g in user.active_plan_grants():
         if g.library_test_id:
@@ -255,7 +255,7 @@ def offline_entries(user, now=None):
     """One entry per test that this user may take offline now (read-only: nothing is claimed or changed)."""
     now = now or _utcnow()
     entries = []
-    for test_id in _covered_test_ids(user):
+    for test_id in covered_test_ids(user):
         test = db.session.get(Test, test_id)
         grant = find_active_grant_for_test(user, test_id, now, accept=grant_offline) if test else None
         if not grant:
