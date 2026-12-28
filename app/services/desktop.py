@@ -32,7 +32,8 @@ from app.models.promo_grant import PromoGrant
 from app.models.result import TestResult
 from app.models.test import Test, TestImage
 from app.models.user import User
-from app.services.plans import plan_offline, simulator_for
+from app.services import desktop_devices as devices
+from app.services.plans import DESKTOP_RULES, plan_offline, simulator_for
 from app.services.results import save_result, score_answers
 from app.utils.grants import find_active_grant_for_test, find_result_grant, grant_real_used
 
@@ -129,8 +130,17 @@ def exchange_blocked(key, now=None):
     return False
 
 
-def pair_device(code, label, now=None):
-    """(device, token) for a valid unused code, else None. The token is returned once and only its hash is stored."""
+class PairRefused(Exception):
+    """The key is right but this computer may not be linked: reason + what the program tells the user."""
+
+    def __init__(self, reason, **info):
+        super().__init__(reason)
+        self.reason, self.info = reason, info
+
+
+def pair_device(code, label, hw_hash, confirm=False, now=None):
+    """(device, token) for a valid unused code, else None. The token is returned once and only its hash is stored.
+    PairRefused: another computer is in place (the key stays usable, so the user can confirm)."""
     now = now or _utcnow()
     row = DesktopPairing.query.filter_by(code_hash=_code_hash(code), used_at=None).first()
     if not row or row.expires_at <= now:
@@ -138,13 +148,28 @@ def pair_device(code, label, now=None):
     user = db.session.get(User, row.user_id)
     if not user or user.deleted_at:
         return None
+    what, last = devices.judge(user, hw_hash)
+    if what in ('device_blocked', 'move_limit'):
+        raise PairRefused(what)
+    if what == 'move' and not confirm:
+        raise PairRefused('confirm_move', label=last.label, left=devices.moves(user)['left'])
     row.used_at = now
-    DesktopDevice.query.filter_by(user_id=user.id, revoked_at=None).update({'revoked_at': now})
+    devices.replace_all(user, now, block=what == 'move')
     token = secrets.token_urlsafe(32)
-    device = DesktopDevice(user_id=user.id, token_hash=_token_hash(token), label=label[:80], created_at=now, last_seen_at=now)
+    device = DesktopDevice(user_id=user.id, token_hash=_token_hash(token), label=label[:80], created_at=now, last_seen_at=now,
+                           hw_hash=hw_hash, moved_in=what == 'move')
     db.session.add(device)
     db.session.commit()
     return device, token
+
+
+def is_blocked_token(token, now=None):
+    """True for the token of a computer whose place was taken by another one (the use is reported to the admin)."""
+    device = DesktopDevice.query.filter_by(token_hash=_token_hash(token)).first() if token else None
+    if device is None or device.blocked_at is None:
+        return False
+    devices.report_blocked(device, now or _utcnow())
+    return True
 
 
 def authenticate(token, now=None):
@@ -204,6 +229,7 @@ def sign_licence(user, device, entries, now=None):
     now = now or _utcnow()
     payload = json.dumps({
         'v': PROTOCOL, 'user_id': user.id, 'device_id': device.id, 'issued_at': iso(now),
+        'check_by': iso(now + timedelta(days=DESKTOP_RULES['check_days'])), 'check_days': DESKTOP_RULES['check_days'], 'warn_days': DESKTOP_RULES['warn_days'],
         'tests': [{k: e[k] for k in ('id', 'version', 'valid_until', 'attempts_left', 'plan')} for e in entries],
     }, sort_keys=True, separators=(',', ':'))
     return {'payload': payload, 'signature': base64.b64encode(_private_key().sign(payload.encode())).decode()}

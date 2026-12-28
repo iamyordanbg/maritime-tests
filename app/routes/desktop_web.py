@@ -11,7 +11,8 @@ from flask import Blueprint, current_app, jsonify, redirect, render_template, re
 from app.extensions import db
 from app.models.user import User
 from app.services import desktop as svc
-from app.services.plans import PLANS
+from app.services import desktop_devices as rules
+from app.services.plans import DESKTOP_RULES, PLANS
 from app.utils.decorators import login_required
 
 desktop_web = Blueprint('desktop_web', __name__)
@@ -34,7 +35,8 @@ def _page_context(user):
         download_url_mac=current_app.config.get('DESKTOP_DOWNLOAD_URL_MAC') or '',
         offline_plans=[p['name'] for p in PLANS.values() if p['offline']],
         has_offline=bool(svc.offline_entries(user)),
-        devices=svc.active_devices(user), code_minutes=svc.PAIRING_MINUTES)
+        devices=svc.active_devices(user), code_minutes=svc.PAIRING_MINUTES,
+        moves=rules.moves(user), check_days=DESKTOP_RULES['check_days'])
 
 
 @desktop_web.route('/desktop')
@@ -70,3 +72,14 @@ def desktop_code():
 @login_required
 def desktop_unlink(device_id):
     return jsonify({'ok': svc.revoke_device(_user(), device_id)})
+
+
+@desktop_web.route('/desktop/renew', methods=['POST'])
+@login_required
+def desktop_renew():
+    """The program without internet shows a code; the user types it here on a phone and gets the reply for the program."""
+    body = request.get_json(silent=True) or {}
+    reply, why = rules.renew_reply(_user(), body.get('code'))
+    if why:
+        return jsonify({'error': why}), 400
+    return jsonify({'reply': reply})

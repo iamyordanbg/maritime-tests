@@ -9,8 +9,8 @@ const { createRenderer } = require('./templates');
 const { mirrorFile, readMirror } = require('./mirror');
 
 const TEXT = {
-  bg: { offline: 'Няма връзка с интернет. Това работи само онлайн.', missing: 'Този тест още не е изтеглен на компютъра. Свържи се с интернет.', clock: 'Часовникът на компютъра е върнат назад. Оправи датата и часа.', expired: 'Достъпът до този тест е изтекъл.' },
-  en: { offline: 'No internet connection. This works only online.', missing: 'This test is not on this computer yet. Connect to the internet.', clock: 'The computer clock was set back. Fix the date and time.', expired: 'Access to this test has ended.' },
+  bg: { offline: 'Няма връзка с интернет. Това работи само онлайн.', missing: 'Този тест още не е изтеглен на компютъра. Свържи се с интернет.', clock: 'Часовникът на компютъра е върнат назад. Оправи датата и часа.', expired: 'Достъпът до този тест е изтекъл.', check: 'Свържи се с интернет до {date}, за да продължиш да решаваш.', check_now: 'Свържи се с интернет, за да продължиш да решаваш.' },
+  en: { offline: 'No internet connection. This works only online.', missing: 'This test is not on this computer yet. Connect to the internet.', clock: 'The computer clock was set back. Fix the date and time.', expired: 'Access to this test has ended.', check: 'Connect to the internet by {date} to keep solving.', check_now: 'Connect to the internet to keep solving.' },
 };
 const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2' };
 
@@ -24,12 +24,15 @@ const SNAPSHOTS = [
 const snapshotKey = (url) => { const u = new URL(url); u.searchParams.delete('v'); return u.pathname + (u.search || ''); };
 const isSnapshot = (key) => SNAPSHOTS.includes(key);
 
+const RENEW = { renew: true };          // the lighthouse screen for renewing opens instead of a page
+
 class OfflineSite {
   constructor({ service, dir, rng = Math.random }) {
     this.service = service;
     this.dir = dir;
     this.rng = rng;
     this.flashes = [];
+    this.warned = false;
     this.renderer = null;
   }
 
@@ -72,6 +75,16 @@ class OfflineSite {
     return { status: 302, location };
   }
 
+  /** Close to the last day without a connection: said once each time the program is started. */
+  _warnCheck(req) {
+    const until = this.service.checkWarning();
+    if (until === null || this.warned) return;
+    this.warned = true;
+    const d = new Date(until);
+    const date = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((n) => String(n).padStart(2, '0')).join('.');
+    this.flashes.push(['warning', TEXT[this._lang(req)][this.service.checkPassed() ? 'check_now' : 'check'].replace('{date}', date)]);
+  }
+
   _prefs() {
     const snap = this.service.snapshot('/api/test-preferences');
     return snap ? JSON.parse(Buffer.from(snap.body, 'base64').toString('utf8')) : null;
@@ -100,7 +113,7 @@ class OfflineSite {
     const pending = this.service.pendingRuns();
     if (req.method === 'GET') {
       if (p === '/' || p === '/login') return { status: 302, location: '/dashboard' };
-      if (p === '/dashboard') return this._page(P.dashboard(ctx, pending), req);
+      if (p === '/dashboard') { this._warnCheck(req); return this._page(P.dashboard(ctx, pending), req); }
       if (p === '/history') return this._page(P.history(ctx, pending), req);
       if (p === '/api/history') return json(P.historyApi(ctx, pending, Number(url.searchParams.get('offset') || 0), Number(url.searchParams.get('limit') || 5)));
       if (p === '/ping' || p === '/session-check') return json({ ok: true });
@@ -145,6 +158,7 @@ class OfflineSite {
   _solve(ctx, id, type, req) {
     const why = this.service.accessProblem(id);
     if (why === 'no_attempts') return { status: 302, location: '/dashboard?quota_exceeded=1' };
+    if (why === 'check_needed') return RENEW;
     if (why === 'clock' || why === 'expired') return this._go('/dashboard', why, req);
     if (why) return this._go('/library', 'This test is not available in your plan. Choose it in the Library or upgrade.', req);
     const t = this.service.test(id);
@@ -179,6 +193,7 @@ class OfflineSite {
     if (row.mode === 'pass' && row.pass_left <= 0) return back('You have used all solves of your All Mistakes access.');
     const why = this.service.accessProblem(id);
     if (why === 'no_attempts' && row.mode !== 'pass') return { status: 302, location: '/dashboard?quota_exceeded=1' };
+    if (why === 'check_needed') return RENEW;
     if (why && why !== 'no_attempts') return this._go('/all-mistakes', TEXT.en[why] ? why : 'offline', req);
     const use = new Set(row.wrong_ids.filter((q) => !row.excluded.includes(q)));
     if (!use.size) return row.wrong_ids.length ? back('All your mistakes are removed from solving - add some back in "View answers".') : back('No mistakes yet - questions you answer wrongly will appear here.', 'success');

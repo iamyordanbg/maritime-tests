@@ -4,7 +4,8 @@
  * for the time without internet and sending the results. main.js only connects it to the window. All files go through the encrypted Vault.
  */
 const crypto = require('node:crypto');
-const { verifyLicence, advanceClock, testAccess } = require('./licence');
+const { verifyLicence, advanceClock, testAccess, CLOCK_TOLERANCE_MS } = require('./licence');
+const { newCode, isReply } = require('./renew');
 
 const STATE_FILE = 'state.bin';
 const CONTEXT_FILE = 'site-context.bin';
@@ -14,14 +15,16 @@ const IMAGE_REF_RE = /^[a-f0-9]{32}$/;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const MAX_SAVED_RESULTS = 500;      // finished results kept for the History screen (unsent ones are never dropped)
 const DOWNLOAD_PARALLEL = 4;
+const DAY_MS = 24 * 3600 * 1000;
 
-const emptyState = () => ({ token: null, publicKey: null, label: null, licence: null, manifest: [], account: null, tests: {}, maxSeen: 0, results: [], lang: null, lastLocalId: 0, prefsToSend: null });
+const emptyState = () => ({ token: null, publicKey: null, label: null, licence: null, manifest: [], account: null, tests: {}, maxSeen: 0, results: [], lang: null, lastLocalId: 0, prefsToSend: null, renewSecret: null, renewCode: null, renewedUntil: 0, endReason: null });
 
 class AppService {
-  constructor({ vault, apiFactory, clock = () => Date.now(), hostLabel }) {
+  constructor({ vault, apiFactory, clock = () => Date.now(), hostLabel, machineHash }) {
     this.vault = vault;
     this.clock = clock;
     this.hostLabel = hostLabel;
+    this.machineHash = machineHash;
     this.state = Object.assign(emptyState(), vault.readJson(STATE_FILE) || {});
     for (const r of this.state.results) if (!r.local_id) { this.state.lastLocalId += 1; r.local_id = this.state.lastLocalId; }      // results of an older version of the program
     this.api = apiFactory(() => this.state.token);
@@ -46,7 +49,40 @@ class AppService {
   }
 
   _access(testId) {
-    return testAccess(this._parsedLicence(), testId, this.clock(), this.state.maxSeen, this._pending(testId));
+    return testAccess(this._parsedLicence(), testId, this.clock(), this.state.maxSeen, this._pending(testId), this._checkUntil());
+  }
+
+  /** Until when the program works without asking the server: the date in the signed licence or a later one from the phone. */
+  _checkUntil() {
+    const parsed = this._parsedLicence();
+    return Math.max((parsed && Date.parse(parsed.check_by)) || 0, this.state.renewedUntil || 0);
+  }
+
+  /** The date to warn about (ms), or null while there is enough time. */
+  checkWarning() {
+    const parsed = this._parsedLicence();
+    const until = this._checkUntil();
+    return parsed && until - this.clock() <= parsed.warn_days * DAY_MS ? until : null;
+  }
+
+  checkPassed() { return this.clock() > this._checkUntil(); }
+
+  // ---- renewing through the phone (renew.js) ----------------------------
+  renewInfo() {
+    if (!this.state.renewCode) { this.state.renewCode = newCode(); this._save(); }
+    return { code: this.state.renewCode, until: this._checkUntil(), possible: !!this.state.renewSecret };
+  }
+
+  renew(reply) {
+    const parsed = this._parsedLicence();
+    if (!parsed || !this.state.renewSecret || !this.state.renewCode) throw new Error('no_licence');
+    this._touchClock();
+    if (this.state.maxSeen - this.clock() > CLOCK_TOLERANCE_MS) throw new Error('clock');
+    if (!isReply(this.state.renewSecret, this.state.renewCode, reply)) throw new Error('bad_reply');
+    this.state.renewedUntil = this.clock() + parsed.check_days * DAY_MS;
+    this.state.renewCode = null;                        // every code works once
+    this._save();
+    return { until: this.state.renewedUntil };
   }
 
   _purgeTest(id) {
@@ -59,13 +95,13 @@ class AppService {
     for (const id of Object.keys(this.state.tests)) this._purgeTest(id);
     this.vault.remove(CONTEXT_FILE);
     for (const name of this.vault.list(SNAPSHOT_PREFIX)) this.vault.remove(name);
-    Object.assign(this.state, { token: null, publicKey: null, label: null, licence: null, manifest: [], account: null, tests: {}, prefsToSend: null, exclusions: [] });
+    Object.assign(this.state, { token: null, publicKey: null, label: null, licence: null, manifest: [], account: null, tests: {}, prefsToSend: null, exclusions: [], renewSecret: null, renewCode: null, renewedUntil: 0 });
     this._save();
   }
 
   async _guard(promise) {
     try { return await promise; } catch (err) {
-      if (err && err.status === 401) { this._wipeLink(); }      // unlinked on the website, or the account was deleted
+      if (err && err.status === 401) { this.state.endReason = err.code; this._wipeLink(); }      // unlinked on the website, or the account was deleted
       throw err;
     }
   }
@@ -84,25 +120,27 @@ class AppService {
     });
     return {
       linked, label: this.state.label, accountName: this.state.account ? this.state.account.name : null, accountEmail: this.state.account ? this.state.account.email || '' : '', lang: this.state.lang, licenceOk: !!parsed, issuedAt: parsed ? parsed.issued_at : null,
-      clockProblem: !!parsed && this.state.maxSeen - this.clock() > 10 * 60 * 1000, tests, pending: this._pending(),
+      clockProblem: !!parsed && this.state.maxSeen - this.clock() > CLOCK_TOLERANCE_MS, tests, pending: this._pending(), endReason: this.state.endReason,
     };
   }
 
   setLang(lang) { this.state.lang = lang === 'bg' || lang === 'en' ? lang : null; this._save(); }
 
   // ---- linking ---------------------------------------------------------
-  async link(code) {
-    const res = await this.api.pair(String(code || '').trim(), this.hostLabel);
+  /** confirmed = the user agreed that the other computer of the account loses its access (error confirm_move, err.info = {label, left}). */
+  async link(code, confirmed = false) {
+    const res = await this.api.pair(String(code || '').trim(), this.hostLabel, await this.machineHash(), confirmed);
     this.state.token = res.token;
     this.state.publicKey = res.licence_public_key;
     this.state.label = this.hostLabel;
+    Object.assign(this.state, { endReason: null, renewSecret: null, renewCode: null, renewedUntil: 0 });
     this._save();
     try { await this.refresh(); } catch (err) { /* linked; the list loads when the computer is online */ }
     return this.status();
   }
 
   async unlink() {
-    if (this.state.token) { try { await this.api.unlink(); } catch (err) { /* the server may be unreachable */ } }
+    if (this.state.token) { try { await this.api.unlink(); } catch (err) { if (err && err.status === 401) this.state.endReason = err.code; } }
     this._wipeLink();
     return this.status();
   }
@@ -112,6 +150,7 @@ class AppService {
     const parsed = verifyLicence(data.licence, this.state.publicKey);          // throws when it is not signed by the server
     const listed = new Set(parsed.tests.map((t) => t.id));
     this.state.licence = data.licence;
+    this.state.renewSecret = data.renew_secret;
     this.state.manifest = data.tests.filter((t) => listed.has(t.id));
     this.state.account = data.account && typeof data.account.name === 'string' && data.account.name ? { name: data.account.name.slice(0, 100), email: typeof data.account.email === 'string' ? data.account.email.slice(0, 120) : '' } : null;
     this.state.maxSeen = advanceClock(this.state.maxSeen, this.clock(), parsed);
@@ -140,7 +179,7 @@ class AppService {
   async download(testId, onProgress = () => {}) {
     const access = this._access(testId);
     if (!access.entry) throw new Error('not_licensed');
-    if (['no_licence', 'clock', 'expired'].includes(access.reason)) throw new Error(access.reason);
+    if (['no_licence', 'clock', 'expired', 'check_needed'].includes(access.reason)) throw new Error(access.reason);
     const payload = await this._guard(this.api.downloadTest(testId));
     const urls = [];
     for (const q of payload.questions) {

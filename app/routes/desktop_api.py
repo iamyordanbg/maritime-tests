@@ -10,6 +10,7 @@ from functools import wraps
 from flask import Blueprint, g, jsonify, request, send_file
 
 from app.services import desktop as svc
+from app.services import desktop_devices as devices
 from app.services import desktop_site as site
 
 desktop_api = Blueprint('desktop_api', __name__, url_prefix='/api/desktop')
@@ -29,7 +30,7 @@ def token_required(f):
         token = header[7:].strip() if header.lower().startswith('bearer ') else ''
         found = svc.authenticate(token)
         if not found:
-            return _json({'error': 'unauthorized'}, 401)
+            return _json({'error': 'blocked' if svc.is_blocked_token(token) else 'unauthorized'}, 401)
         g.desktop_user, g.desktop_device = found
         return f(*args, **kwargs)
     return wrapper
@@ -44,11 +45,16 @@ def pair():
     code, label = body.get('code'), (body.get('label') or '').strip()
     if not code or not label:
         return _json({'error': 'invalid_request'}, 400)
+    if not devices.HW_RE.match(str(body.get('hw') or '')):
+        return _json({'error': 'update_required'}, 400)          # a version of the program from before the "one computer" rule
     try:
         public_key = svc.public_key_b64()
     except svc.NotConfigured:
         return _json({'error': 'not_configured'}, 503)
-    paired = svc.pair_device(code, label)
+    try:
+        paired = svc.pair_device(code, label, body['hw'], confirm=body.get('confirm') is True)
+    except svc.PairRefused as refused:
+        return _json({'error': refused.reason, **refused.info}, 409)
     if not paired:
         return _json({'error': 'invalid_code'}, 400)
     device, token = paired
@@ -65,7 +71,7 @@ def manifest():
     except svc.NotConfigured:
         return _json({'error': 'not_configured'}, 503)
     account = {'name': (g.desktop_user.firstname or g.desktop_user.name or '').strip(), 'email': (g.desktop_user.email or '').strip()}     # only for the greeting; not part of the signed licence
-    return _json({'protocol': svc.PROTOCOL, 'tests': entries, 'licence': licence, 'account': account})
+    return _json({'protocol': svc.PROTOCOL, 'tests': entries, 'licence': licence, 'account': account, 'renew_secret': devices.renew_secret(g.desktop_device)})
 
 
 @desktop_api.route('/tests/<int:test_id>', methods=['GET'])

@@ -83,4 +83,27 @@
             })
             .catch(function () { showError(p.dataset.errGeneric); });
     };
+
+    // No internet on the computer: the code of the program -> the answer to type in the program.
+    window.desktopRenew = function () {
+        var err = document.getElementById('dlRenewError');
+        var out = document.getElementById('dlReply');
+        err.textContent = '';
+        out.hidden = true;
+        fetch('/desktop/renew', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify({ code: document.getElementById('dlRenewCode').value })
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+                if (j.reply) {
+                    out.textContent = j.reply.replace(/(.{5})(?=.)/g, '$1 ');
+                    out.hidden = false;
+                } else {
+                    err.textContent = err.getAttribute('data-' + j.error) || page().dataset.errGeneric;
+                }
+            })
+            .catch(function () { err.textContent = page().dataset.errGeneric; });
+    };
 }());

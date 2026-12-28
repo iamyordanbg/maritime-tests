@@ -76,6 +76,25 @@
     </section>
     {% endif %}
 
+    {% if devices %}
+    <section class="dl-linked" id="dlRules">
+        <p class="dl-rule">{{ _('One account works on one computer. If you link another one, this computer loses access for good. Moves left in this plan:') }} <b id="dlMovesLeft">{{ moves.left }}</b></p>
+        <div class="dl-renew">
+            <h2 class="dl-step">{{ _('The computer has no internet?') }}</h2>
+            <p class="dl-rule">{{ _('The program needs a connection once in {n} days. Without internet type here the code it shows, and type the answer in the program.').format(n=check_days) }}</p>
+            <div class="dl-renew-row">
+                <input class="dl-input" id="dlRenewCode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX" aria-label="{{ _('Code from the program') }}">
+                <button type="button" class="dl-btn" data-on-click='[["desktopRenew"]]'>{{ _('Get the answer') }}</button>
+            </div>
+            <p class="dl-reply" id="dlReply" aria-live="polite" hidden></p>
+            <p class="dl-error" id="dlRenewError" role="alert"
+               data-bad_code="{{ _('The code has 8 letters and numbers. Check it.') }}"
+               data-no_device="{{ _('No computer is linked to this account.') }}"
+               data-no_plan="{{ _('There is no active plan with offline tests.') }}"></p>
+        </div>
+    </section>
+    {% endif %}
+
     {% if not has_offline %}
     <div class="dl-note" id="dlNoPlan"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ _('Offline tests are included in {plans} and with a promo code. Choose your test in the Library after you activate a plan or a promo code, then download it in the program.').format(plans=offline_plans|join(', ')) }}</div>
     {% endif %}

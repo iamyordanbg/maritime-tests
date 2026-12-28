@@ -39,7 +39,7 @@ with app.app_context():
         s,to,p,ok=score_answers(t,a,typ)
         db.session.add(TestResult(user_id=u.id,test_id=tid,score=s,total=to,percent=p,passed=ok,answers_json=json.dumps(a),test_type=typ,question_ids_json=json.dumps([q['id'] for q in t]),taken_at=now-timedelta(hours=20-n),user_seq=n+1))
     u.lifetime_test_count=len(runs); db.session.commit()
-    dev,tok=svc.pair_device(svc.create_pairing(u),'PC')
+    dev,tok=svc.pair_device(svc.create_pairing(u),'PC','a'*64)
 H={'Authorization':'Bearer '+tok}
 seen=[]
 def rec(sender,template,context,**k): seen.append((template.name,context))

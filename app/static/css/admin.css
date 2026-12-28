@@ -392,3 +392,8 @@
     #nc-box { width: 100vw; }
     #nc-form-actions .ns-btn, #nc-form-actions button { min-height: 40px; }
 }
+
+/* Admin > user: Windows program */
+.ud-move-btn { min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(76, 201, 240, 0.4); background: rgba(76, 201, 240, 0.12); color: #4CC9F0; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ud-move-btn:hover { background: rgba(76, 201, 240, 0.22); }
+.ud-move-btn:disabled { opacity: 0.5; cursor: default; }

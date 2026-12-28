@@ -65,6 +65,41 @@
                 </div>
             </div>
 
+            <!-- Windows program: the computers of the account (services/desktop_devices.py) -->
+            <div id="desktop-section" class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden adm-tscroll">
+                <div class="flex items-center justify-between gap-2 p-4 border-b border-slate-700/30 adm-wrap">
+                    <h5 class="text-[14px] font-bold uppercase tracking-wider text-white">Windows program</h5>
+                    <div class="flex items-center gap-3 adm-wrap">
+                        <span class="text-[14px] text-slate-400">Moves left: <b id="udMovesLeft" class="text-white">{{ desktop.moves.left }}</b> of {{ desktop.moves.allowed }}</span>
+                        {% if desktop.devices %}<button type="button" class="ud-move-btn" data-user="{{ user.id }}" data-on-click='[["allowDesktopMove","$this","$num:user"]]'>Allow one more move</button>{% endif %}
+                    </div>
+                </div>
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-[#0B132B]/50 text-slate-400 text-[14px] font-bold uppercase tracking-wider border-b border-slate-700/50">
+                            <th class="p-3 pl-4">Computer</th><th class="p-3">Linked</th><th class="p-3">Last seen</th><th class="p-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/30 text-[14px]">
+                        {% for d in desktop.devices %}
+                        <tr>
+                            <td class="p-3 pl-4 font-medium text-white">{{ d.label }}</td>
+                            <td class="p-3 text-slate-400">{{ d.created_at.strftime('%d.%m.%Y %H:%M') }}{% if d.moved_in %} · move{% endif %}</td>
+                            <td class="p-3 text-slate-400">{{ d.last_seen_at.strftime('%d.%m.%Y %H:%M') if d.last_seen_at else '—' }}</td>
+                            <td class="p-3">
+                                {% if d.is_active() %}<span class="text-emerald-400 font-bold">Active</span>
+                                {% elif d.blocked_at %}<span class="text-slate-400">Replaced {{ d.blocked_at.strftime('%d.%m.%Y') }}</span>
+                                {% else %}<span class="text-slate-400">Disconnected</span>{% endif %}
+                                {% if d.seen_after_block_at %}<span class="text-rose-400 font-bold"> · used again {{ d.seen_after_block_at.strftime('%d.%m.%Y %H:%M') }}</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="p-6 text-center text-slate-500 text-[14px]">Not used</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
             <!-- Test history -->
             <div id="tests-section" class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden adm-tscroll">
                 <div class="flex items-center gap-2 p-4 border-b border-slate-700/30">
@@ -124,4 +159,5 @@
     </div>
     </div>
 </div>
+<script src="{{ static_url('js/admin_user_detail.js') }}"></script>
 {% endblock %}

@@ -37,16 +37,18 @@ function advanceClock(maxSeenMs, nowMs, parsedLicence) {
 
 /**
  * May this test be used now?  -> { ok, reason, entry, attemptsLeft }
- * reason: no_licence | clock | not_licensed | expired | no_attempts
+ * reason: no_licence | clock | not_licensed | expired | check_needed | no_attempts
+ * checkUntilMs = until when the program may work without asking the server (0 = it must ask now).
  * pendingForTest = finished offline tests not yet confirmed by the server (they already used attempts).
  */
-function testAccess(parsedLicence, testId, nowMs, maxSeenMs, pendingForTest) {
+function testAccess(parsedLicence, testId, nowMs, maxSeenMs, pendingForTest, checkUntilMs) {
   if (!parsedLicence) return { ok: false, reason: 'no_licence', entry: null, attemptsLeft: 0 };
   const entry = parsedLicence.tests.find((t) => t.id === testId) || null;
   if (!entry) return { ok: false, reason: 'not_licensed', entry: null, attemptsLeft: 0 };
   const attemptsLeft = Math.max(0, entry.attempts_left - (pendingForTest || 0));
   if ((maxSeenMs || 0) - nowMs > CLOCK_TOLERANCE_MS) return { ok: false, reason: 'clock', entry, attemptsLeft };
   if (nowMs > Date.parse(entry.valid_until)) return { ok: false, reason: 'expired', entry, attemptsLeft };
+  if (nowMs > checkUntilMs) return { ok: false, reason: 'check_needed', entry, attemptsLeft };
   if (attemptsLeft <= 0) return { ok: false, reason: 'no_attempts', entry, attemptsLeft };
   return { ok: true, reason: '', entry, attemptsLeft };
 }

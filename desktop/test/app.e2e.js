@@ -37,7 +37,7 @@ const describe = () => {
   const clock = document.getElementById('smUsageUtcClock'); if (clock) clock.style.display = 'none';       // its width changes with the seconds and moves the row
   const walk = (n) => {
     for (const c of n.children) {
-      if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || c.matches('.dash-header-actions, .mhdr, .program-help') || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
+      if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || c.matches('.program-scene, .lib-bg-image, .lib-bg-overlay, .dash-header-actions, .mhdr, .program-help') || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
       const r = c.getBoundingClientRect();
       const s = getComputedStyle(c);
       const own = [...c.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).filter(Boolean).join('|');
@@ -64,9 +64,10 @@ const describe = () => {
   }
   const env = { ...process.env, MARADTEST_SERVER_URL: ORIGIN };
   delete env.NODE_OPTIONS;
-  const app = await electron.launch({ executablePath: path.join(ROOT, 'node_modules/electron/dist/electron'), args: ['--no-sandbox', '--password-store=basic', `--user-data-dir=${ud}`, ROOT], env });
+  const launch = (data, machine) => electron.launch({ executablePath: path.join(ROOT, 'node_modules/electron/dist/electron'), args: ['--no-sandbox', '--password-store=basic', `--user-data-dir=${data}`, ROOT], env: { ...env, MARADTEST_TEST_MACHINE: machine.repeat(64) } });
+  let app = await launch(ud, 'a');
   app.process().stderr.on('data', (d) => { const s = String(d); if (/offline page|Error:/.test(s) && !/dbus|ERROR:/.test(s)) console.log('MAIN', s.trim().slice(0, 600)); });
-  const win = await app.firstWindow();
+  let win = await app.firstWindow();
   const errors = [];
   win.on('pageerror', (e) => errors.push(`${win.url()} ${e.message}`));
   await app.evaluate(({ BrowserWindow }, s) => { BrowserWindow.getAllWindows()[0].setContentSize(s[0], s[1]); }, [W, H]);
@@ -92,9 +93,9 @@ const describe = () => {
   await win.click('.btn.ghost');
   await win.waitForURL(`${ORIGIN}/dashboard`, { timeout: 40000 });
   ok(true, 'linked with a key; the window opens the website');
-  const lighthouse = (p) => p.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage.includes('lighthouse-program'));
+  const lighthouse = (p) => p.evaluate(() => { const b = document.querySelector('.program-scene .beam'), i = document.querySelector('.program-scene .lh-photo'); return !!b && getComputedStyle(b).animationName === 'beamSweep' && b.naturalWidth > 0 && i.naturalWidth > 0; });
   await win.waitForTimeout(500);
-  ok(await lighthouse(win) && !(await (async () => { await site.goto(`${ORIGIN}/dashboard`); return lighthouse(site); })()), 'the faded lighthouse is behind the pages of the program and not on the website');
+  ok(await lighthouse(win) && !(await (async () => { await site.goto(`${ORIGIN}/dashboard`); return lighthouse(site); })()), 'the lighthouse with its turning beam is behind the pages of the program and not on the website');
   ok(await win.evaluate(() => window.maradtest === undefined), 'the pages of the website have no door to the program');
 
   const settle = async (p) => { await p.waitForLoadState('load'); await p.waitForTimeout(900); };
@@ -249,10 +250,52 @@ const describe = () => {
   await win.goto(`${ORIGIN}/dashboard`); await settle(win);
   ok(await win.evaluate(() => !!document.querySelector('.dash-tests-count')), 'no session from the server: the kept pages are shown');
   fs.unlinkSync(`${db}.old`);
+
+  // the next start of a linked computer: straight to the website
+  await app.close();
+  app = await launch(ud, 'a'); win = await app.firstWindow(); win.on('pageerror', (e) => errors.push(`${win.url()} ${e.message}`));
+  const seen = []; win.on('framenavigated', (f) => seen.push(f.url()));
+  await win.waitForSelector('.dash-tests-count', { timeout: 30000 });
+  ok(!seen.some((u) => u.startsWith('file:')), 'started again: straight to Home, no lighthouse screen');
+  await pause(5000);
+
+  // too long without internet: a warning, then the screen for renewing, with the reply from the phone
+  await stop(srv);
+  const later = (days) => app.evaluate((_e, d) => { global.realNow = global.realNow || Date.now; Date.now = () => global.realNow() + d * 86400e3; }, days);
+  await later(22); await win.goto(`${ORIGIN}/dashboard`); await settle(win);
+  ok(/Свържи се с интернет до \d\d\.\d\d\.\d{4}/.test(await win.textContent('#flash-container')), '22 days without internet: a warning with the last day');
+  await win.screenshot({ path: path.join(OUT, 'check-warning.png') });
+  await win.goto(`${ORIGIN}/test/${T}`); await settle(win); ok(win.url().includes('/test/'), 'solving still works on day 22');
+  await later(31); await win.goto(`${ORIGIN}/test/${T}`).catch(() => {}); await win.waitForSelector('.renew-code', { timeout: 15000 });
+  await win.screenshot({ path: path.join(OUT, 'renew.png') });
+  ok(true, '31 days without internet: solving opens the screen for renewing');
+  const shown = (await win.textContent('.renew-code')).trim();
+  await win.fill('input.field', 'AAAAAAAAAA'); await win.keyboard.press('Enter'); await win.waitForSelector('p.error');
+  ok(/не е верен|not right/.test(await win.textContent('p.error')), 'a wrong reply is refused');
+  srv = await serve(db, 'keep');
+  await site.goto(`${ORIGIN}/desktop`); await settle(site); await site.fill('#dlRenewCode', shown.toLowerCase()); await site.click('#dlRules button'); await site.waitForSelector('#dlReply:not([hidden])');
+  const reply = await site.textContent('#dlReply'); await site.screenshot({ path: path.join(OUT, 'renew-site.png'), fullPage: true });
+  await stop(srv);
+  await win.fill('input.field', reply); await win.keyboard.press('Enter'); await win.waitForSelector('.dash-tests-count', { timeout: 30000 });
+  await win.goto(`${ORIGIN}/test/${T}`); await settle(win); ok(win.url().includes('/test/') && await win.evaluate(() => !!window.TEST_DATA), 'the reply from the website: solving works again without internet');
+  srv = await serve(db, 'keep'); await later(0); await pause(8500);
+
+  // another computer: asks first, then this one is locked
+  const other = await launch(path.join(dir, 'ud2'), 'b'); const w3 = await other.firstWindow();
+  await w3.waitForSelector('input.field');
+  await w3.fill('input.field', JSON.parse(await (await fetch(`${ORIGIN}/_e2e/code`)).text()).code); await w3.keyboard.press('Enter');
+  await w3.waitForFunction(() => document.querySelectorAll('.card .btn').length === 2 && !document.querySelector('input.field'), null, { timeout: 20000 });
+  await w3.screenshot({ path: path.join(OUT, 'move.png') });
+  await win.goto(`${ORIGIN}/dashboard`); await settle(win); ok(win.url().startsWith(ORIGIN), 'another computer: nothing changes before the user agrees');
+  await w3.click('.btn.solid'); await w3.waitForURL(`${ORIGIN}/dashboard`, { timeout: 40000 }); ok(true, 'the account works on the new computer at once');
+  await app.evaluate(({ app: a, BrowserWindow }) => a.emit('browser-window-focus', {}, BrowserWindow.getAllWindows()[0]));
+  await win.waitForSelector('p.error', { timeout: 20000 }); await win.screenshot({ path: path.join(OUT, 'blocked.png') });
+  ok(/преместен|moved/.test(await win.textContent('p.error')) && !fs.readdirSync(path.join(ud, 'data')).some((f) => /^(test|img|page|site)-/.test(f)), 'the old computer is locked, says why, and its tests are gone');
+  await app.close(); app = other; win = w3; const ud2 = path.join(dir, 'ud2');
   // log out for good
   await app.evaluate(({ dialog }) => { dialog.showMessageBox = async () => ({ response: 0 }); });
   await win.goto(`${ORIGIN}/history`).catch(() => {}); await win.evaluate(() => { window.location.href = '/logout'; }); await win.waitForSelector('input.field', { timeout: 20000 });
-  ok(!fs.readdirSync(path.join(ud, 'data')).some((f) => /^(test|img|page|site)-/.test(f)), 'Log out: the computer is disconnected and the downloaded tests are gone');
+  ok(!fs.readdirSync(path.join(ud2, 'data')).some((f) => /^(test|img|page|site)-/.test(f)), 'Log out: the computer is disconnected and the downloaded tests are gone');
 
   ok(!errors.length, `no JavaScript errors${errors.length ? `: ${errors.slice(0, 5).join(' | ')}` : ''}`);
   await app.close(); await browser.close(); srv.p.kill('SIGKILL');

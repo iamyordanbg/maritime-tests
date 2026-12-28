@@ -17,6 +17,9 @@ from app.services import desktop as svc
 SEED = base64.b64encode(bytes(range(32))).decode()
 
 
+HW = 'a' * 64          # the same computer in every link of this file; other computers: test_desktop_devices.py
+
+
 def _questions():
     return [{'id': i, 'question': f'Q{i}', 'options': [
         {'letter': 'A', 'text': 'right', 'isCorrect': True},
@@ -41,7 +44,7 @@ def world(app, db):
 
     def link():
         code = svc.create_pairing(user)
-        device, token = svc.pair_device(code, 'PC')
+        device, token = svc.pair_device(code, 'PC', HW)
         return device, {'Authorization': f'Bearer {token}'}
 
     yield dict(user=user, test=test, other=other, grant=grant, link=link, now=now)
@@ -69,11 +72,11 @@ def _item(world, client_id='c1', answers=None, **extra):
 
 def test_pair_swaps_code_for_token_once(client, world):
     code = svc.create_pairing(world['user'])
-    r = client.post('/api/desktop/pair', json={'code': code, 'label': 'CAPTAIN-PC'})
+    r = client.post('/api/desktop/pair', json={'code': code, 'label': 'CAPTAIN-PC', 'hw': HW})
     assert r.status_code == 200
     body = r.get_json()
     assert len(body['token']) >= 40 and body['licence_public_key']
-    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'CAPTAIN-PC'}).status_code == 400   # works once
+    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'CAPTAIN-PC', 'hw': HW}).status_code == 400   # works once
 
 
 def test_code_is_stored_hashed_and_token_is_stored_hashed(client, world):
@@ -85,12 +88,12 @@ def test_code_is_stored_hashed_and_token_is_stored_hashed(client, world):
 
 
 def test_wrong_and_expired_codes_are_refused(client, world, db):
-    assert client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC'}).status_code == 400
+    assert client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC', 'hw': HW}).status_code == 400
     code = svc.create_pairing(world['user'])
     DesktopPairing.query.update({'expires_at': datetime.utcnow() - timedelta(seconds=1)})
     db.session.commit()
-    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'PC'}).status_code == 400
-    assert client.post('/api/desktop/pair', json={'label': 'PC'}).status_code == 400
+    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'PC', 'hw': HW}).status_code == 400
+    assert client.post('/api/desktop/pair', json={'label': 'PC', 'hw': HW}).status_code == 400
     assert client.post('/api/desktop/pair', json={'code': code}).status_code == 400
 
 
@@ -104,8 +107,8 @@ def test_linking_a_new_computer_ends_the_old_one(client, world):
 
 def test_too_many_attempts_are_braked(client, world):
     for _ in range(svc.EXCHANGE_MAX_TRIES):
-        client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC'})
-    assert client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC'}).status_code == 429
+        client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC', 'hw': HW})
+    assert client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC', 'hw': HW}).status_code == 429
 
 
 def test_codes_per_hour_are_limited(world):
@@ -118,7 +121,7 @@ def test_codes_per_hour_are_limited(world):
 def test_a_new_code_cancels_the_previous_unused_one(client, world):
     first = svc.create_pairing(world['user'])
     svc.create_pairing(world['user'])
-    assert client.post('/api/desktop/pair', json={'code': first, 'label': 'PC'}).status_code == 400
+    assert client.post('/api/desktop/pair', json={'code': first, 'label': 'PC', 'hw': HW}).status_code == 400
 
 
 def test_api_needs_a_valid_token(client, world):
@@ -146,7 +149,7 @@ def test_without_a_licence_key_the_api_says_not_configured(client, world, app):
     code = svc.create_pairing(world['user'])
     app.config['DESKTOP_LICENSE_PRIVATE_KEY'] = ''
     assert client.get('/api/desktop/manifest', headers=h).status_code == 503
-    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'PC'}).status_code == 503
+    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'PC', 'hw': HW}).status_code == 503
     app.config['DESKTOP_LICENSE_PRIVATE_KEY'] = 'not-base64!'
     assert client.get('/api/desktop/manifest', headers=h).status_code == 503
 
@@ -162,7 +165,7 @@ def test_manifest_lists_the_chosen_test_with_a_valid_signature(client, world):
     assert t['simulator'] == {'questions': 60, 'minutes': 60}
     assert body['account'] == {'name': (world['user'].firstname or world['user'].name).strip(), 'email': (world['user'].email or '').strip()}      # for the greeting and the settings window only
     lic = body['licence']
-    pub = Ed25519PublicKey.from_public_bytes(base64.b64decode(client.post('/api/desktop/pair', json={'code': svc.create_pairing(world['user']), 'label': 'PC2'}).get_json()['licence_public_key']))
+    pub = Ed25519PublicKey.from_public_bytes(base64.b64decode(client.post('/api/desktop/pair', json={'code': svc.create_pairing(world['user']), 'label': 'PC2', 'hw': HW}).get_json()['licence_public_key']))
     pub.verify(base64.b64decode(lic['signature']), lic['payload'].encode())       # raises when wrong
     signed = json.loads(lic['payload'])
     assert signed['tests'][0]['valid_until'] == t['valid_until'] and signed['user_id'] == world['user'].id

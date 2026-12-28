@@ -52,6 +52,13 @@
 .dl-device { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 10px; }
 .dl-device-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
 .dl-device-info span { font-size: 14px; color: #C7D2E2; }
+.dl-rule { margin: 0; font-size: 14px; line-height: 1.55; color: #C7D2E2; overflow-wrap: anywhere; }
+.dl-rule b { color: #fff; }
+.dl-renew { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 14px; }
+.dl-renew-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.dl-input { flex: 1 1 180px; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(11, 19, 43, 0.6); color: #fff; font: 700 16px 'Inter', sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+.dl-reply { margin: 0; padding: 12px; border-radius: 12px; background: rgba(6, 214, 160, 0.14); color: #fff; font: 700 28px 'Inter', sans-serif; letter-spacing: 3px; text-align: center; }
+.dl-reply[hidden] { display: none; }
 .dl-note { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.55; color: #C7D2E2; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 14px 18px; }
 .dl-note i { margin-top: 3px; }
 

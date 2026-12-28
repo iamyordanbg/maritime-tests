@@ -13,6 +13,7 @@ const { loadOrCreateKey } = require('./src/main/keystore');
 const { syncMirror } = require('./src/site/mirror');
 const { OfflineSite } = require('./src/site/offline');
 const { Gateway } = require('./src/main/gateway');
+const { machineHash } = require('./src/main/machine');
 const { PROTOCOL, parseLinkUrl, findLinkArg } = require('./src/core/linkurl');
 
 const RENDERER_DIR = path.join(__dirname, 'renderer');          // the lighthouse screen (linking and starting); everything else is the website
@@ -26,6 +27,9 @@ let api = null;
 let gateway = null;
 let offline = null;
 
+// tests can pretend to be another computer, an installed program cannot
+const machineId = async () => (!app.isPackaged && process.env.MARADTEST_TEST_MACHINE) || machineHash();
+
 function serverUrl() {
   // a test server can be chosen only by a program that is NOT installed (npm start), never by an installed one
   return (!app.isPackaged && process.env.MARADTEST_SERVER_URL) || config.serverUrl;
@@ -33,7 +37,7 @@ function serverUrl() {
 
 function senderAllowed(event) {
   const url = event.senderFrame ? event.senderFrame.url : '';
-  return url === LINK_PAGE;            // only the program's own screen may use the bridge, never a page of the website
+  return url.split('?')[0] === LINK_PAGE;            // only the program's own screen may use the bridge, never a page of the website
 }
 
 function handle(channel, fn) {
@@ -42,7 +46,7 @@ function handle(channel, fn) {
     try {
       return { ok: true, data: await fn(event, ...args) };
     } catch (err) {
-      return { ok: false, error: (err && (err.code || err.message)) || 'error', status: err && err.status };
+      return { ok: false, error: (err && (err.code || err.message)) || 'error', status: err && err.status, info: err && err.info };
     }
   });
 }
@@ -53,9 +57,12 @@ function notifyStatus() {
 
 function registerIpc() {
   handle('status', () => service.status());
-  handle('locale', () => app.getLocale());
+  handle('locale', async () => (await gateway.cookies()).landing_lang || app.getLocale());          // the language chosen on the website, else the one of Windows
   handle('version', () => app.getVersion());
-  handle('link', (_e, code) => service.link(code));
+  handle('link', (_e, code, confirmed) => service.link(code, confirmed === true));
+  handle('take-key', () => { const k = keyToLink; keyToLink = null; return k; });
+  handle('renew-info', () => ({ ...service.renewInfo(), host: new URL(serverUrl()).host }));
+  handle('renew', (_e, reply) => service.renew(reply));
   handle('refresh', () => service.refresh());
   // The key the user just copied on the website (only a well-formed key leaves here, never other clipboard text).
   handle('clipboard-key', () => {
@@ -107,7 +114,16 @@ async function openSite() {
   return win.loadURL(`${origin()}/dashboard`).catch(() => {});
 }
 
-function openLinkPage() { if (win && !win.isDestroyed()) win.loadFile(path.join(RENDERER_DIR, 'index.html')); }
+/** The lighthouse screen. view: 'start' = bring everything up to date and open the website; 'link' = link with keyToLink; 'renew'; none = wait for the user. */
+function openLinkPage(view) { if (win && !win.isDestroyed()) win.loadFile(path.join(RENDERER_DIR, 'index.html'), view ? { query: { view } } : {}); }
+
+/** A linked computer goes straight to the website; the lighthouse screen is for the first time and for what cannot be shown. */
+async function start() {
+  if (!service.status().linked) { openLinkPage(); return; }
+  if (!offline.ready) { openLinkPage('start'); return; }
+  await openSite();
+  backgroundRefresh();
+}
 
 /** "Log out" of the website = this computer is disconnected from the account. gone = the server already ended the link. */
 let leaving = false;
@@ -165,7 +181,6 @@ function createWindow() {
   });
   win.once('ready-to-show', () => win.show());
   guardWindow(win);
-  openLinkPage();
 }
 
 function startUpdater() {
@@ -206,6 +221,7 @@ function refreshSoon() { clearTimeout(solvedTimer); solvedTimer = setTimeout(bac
 // ---- link from the website: maradtest://link?key=XXXX (the "Open in the program" button) -------------------------
 // Only a well-formed key is accepted, and the user is always asked first: a web page could otherwise tie this program to someone else's account.
 let pendingLinkKey = null;
+let keyToLink = null;                          // the key the lighthouse screen links with next
 const KEY_RE = /^[A-HJ-NP-Z2-9]{20}$/;          // the alphabet and length the server generates
 
 async function handleLinkUrl(raw) {
@@ -220,11 +236,8 @@ async function handleLinkUrl(raw) {
     detail: service.status().linked ? 'It is linked to an account now; that link will be replaced.' : undefined,
   });
   if (ask.response !== 0) return;
-  try { await service.link(key); openLinkPage(); } catch (err) {
-    const why = err && err.code === 'offline' ? 'no connection to ' + new URL(serverUrl()).host : err && err.code === 'invalid_code' ? 'the key is used, expired or from another server (' + new URL(serverUrl()).host + ')' : String((err && err.code) || err) + (err && err.status ? ' (HTTP ' + err.status + ')' : '');
-    dialog.showErrorBox('MARADTEST', 'Linking failed: ' + why + '. Get a new link on the website and try again.');
-  }
-  notifyStatus();
+  keyToLink = key;
+  openLinkPage('link');
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -246,13 +259,13 @@ if (!app.requestSingleInstanceLock()) {
       const key = await loadOrCreateKey(app.getPath('userData'), safeStorage);
       const vault = new Vault(dataDir, key);
       service = new AppService({
-        vault, hostLabel: os.hostname().slice(0, 80),
+        vault, hostLabel: os.hostname().slice(0, 80), machineHash: machineId,
         apiFactory: (getToken) => { api = createApi({ baseUrl: serverUrl(), getToken, timeoutMs: 30000 }); return api; },
       });
       offline = new OfflineSite({ service, dir: siteDir() });
       gateway = new Gateway({
         ses: session.defaultSession, origin: origin(), getToken: () => service.state.token, offline, service, cacheDir: path.join(app.getPath('userData'), 'web-cache'),
-        onLogout: (gone) => { logout(gone); }, onNoPages: openLinkPage, onReload: backgroundRefresh, onExternal: (url) => shell.openExternal(url), onSolved: refreshSoon,
+        onLogout: (gone) => { logout(gone); }, onNoPages: () => openLinkPage(), onRenew: () => openLinkPage('renew'), onReload: backgroundRefresh, onExternal: (url) => shell.openExternal(url), onSolved: refreshSoon,
       });
       gateway.install();
     } catch (err) {
@@ -266,6 +279,7 @@ if (!app.requestSingleInstanceLock()) {
     createWindow();
     if (app.isPackaged) app.setAsDefaultProtocolClient(PROTOCOL);
     if (pendingLinkKey) { const k = pendingLinkKey; pendingLinkKey = null; win.webContents.once('did-finish-load', () => handleLinkUrl(PROTOCOL + '://link?key=' + k)); }
+    start();
     startUpdater();
     setInterval(() => { if (onSite()) backgroundRefresh(); }, REFRESH_EVERY_MS);
     app.on('browser-window-focus', () => { if (onSite()) backgroundRefresh(); });

@@ -32,7 +32,7 @@ with app.app_context():
     db.session.add_all([user, test, other]); db.session.commit()
     db.session.add(TestImage(test_id=test.id, question_id=1, image_data=PNG, format='png', storage='db'))
     now = datetime.utcnow()
-    db.session.add(PlanGrant(user_id=user.id, plan='basic', quota=quota, tests_used=0, library_test_id=test.id, activated_at=now - timedelta(hours=1), expires_at=now + timedelta(days=7)))
+    db.session.add(PlanGrant(user_id=user.id, plan='basic', quota=quota, tests_used=0, library_test_id=test.id, activated_at=now - timedelta(hours=1), expires_at=now + timedelta(days=50)))
     db.session.commit()
     ids = dict(test_id=test.id, other_id=other.id, user_id=user.id)
     first_code = svc.create_pairing(user)
@@ -41,6 +41,12 @@ with app.app_context():
 def e2e_code():
     with app.app_context():
         return json.dumps({'code': svc.create_pairing(db.session.get(User, ids['user_id']))})
+
+@app.route('/_e2e/renew/<code>')
+def e2e_renew(code):
+    from app.services.desktop_devices import renew_reply
+    with app.app_context():
+        return json.dumps({'reply': renew_reply(db.session.get(User, ids['user_id']), code)[0]})
 
 @app.route('/_e2e/reset/<int:quota>')
 def e2e_reset(quota):

@@ -11,6 +11,7 @@ const path = require('node:path');
 
 const ENTRY = { id: 5, version: 'v1', valid_until: '2026-12-31T00:00:00Z', attempts_left: 2, plan: 'basic' };
 const NOW = Date.parse('2026-12-24T12:00:00Z');
+const UNTIL = NOW + 30 * 86400e3;
 
 test('licence: a signed licence verifies and a changed one does not', () => {
   const keys = keyPair();
@@ -25,14 +26,16 @@ test('licence: a signed licence verifies and a changed one does not', () => {
 
 test('licence: expiry, attempts, unknown test, clock set back', () => {
   const parsed = { tests: [ENTRY], issued_at: '2026-12-24T10:00:00Z' };
-  assert.equal(testAccess(parsed, 5, NOW, NOW, 0).ok, true);
-  assert.equal(testAccess(parsed, 6, NOW, NOW, 0).reason, 'not_licensed');
-  assert.equal(testAccess(null, 5, NOW, NOW, 0).reason, 'no_licence');
-  assert.equal(testAccess(parsed, 5, Date.parse('2027-01-01T00:00:00Z'), NOW, 0).reason, 'expired');
-  assert.equal(testAccess(parsed, 5, NOW, NOW, 2).reason, 'no_attempts');
-  assert.equal(testAccess(parsed, 5, NOW, NOW, 1).attemptsLeft, 1);
-  assert.equal(testAccess(parsed, 5, NOW - 3 * 3600e3, NOW, 0).reason, 'clock');          // set back 3 hours
-  assert.equal(testAccess(parsed, 5, NOW - 60e3, NOW, 0).ok, true);                         // a minute of drift is fine
+  assert.equal(testAccess(parsed, 5, NOW, NOW, 0, UNTIL).ok, true);
+  assert.equal(testAccess(parsed, 6, NOW, NOW, 0, UNTIL).reason, 'not_licensed');
+  assert.equal(testAccess(null, 5, NOW, NOW, 0, UNTIL).reason, 'no_licence');
+  assert.equal(testAccess(parsed, 5, Date.parse('2027-01-01T00:00:00Z'), NOW, 0, UNTIL).reason, 'expired');
+  assert.equal(testAccess(parsed, 5, NOW, NOW, 2, UNTIL).reason, 'no_attempts');
+  assert.equal(testAccess(parsed, 5, NOW, NOW, 1, UNTIL).attemptsLeft, 1);
+  assert.equal(testAccess(parsed, 5, NOW - 3 * 3600e3, NOW, 0, UNTIL).reason, 'clock');          // set back 3 hours
+  assert.equal(testAccess(parsed, 5, NOW - 60e3, NOW, 0, UNTIL).ok, true);                         // a minute of drift is fine
+  assert.equal(testAccess(parsed, 5, NOW, NOW, 0, NOW - 1).reason, 'check_needed');
+  assert.equal(testAccess(parsed, 5, NOW, NOW, 0, 0).reason, 'check_needed');               // a licence without a date has to be asked for again
   assert.equal(advanceClock(NOW, NOW - 1000, parsed), NOW);
   assert.equal(advanceClock(0, 0, { issued_at: '2026-12-24T10:00:00Z' }), Date.parse('2026-12-24T10:00:00Z'));
 });
@@ -109,4 +112,14 @@ test('link url: only a well-formed maradtest://link?key=... is accepted', () => 
   }
   assert.equal(findLinkArg(['C:\\app.exe', '--flag', 'maradtest://link?key=' + key]), 'maradtest://link?key=' + key);
   assert.equal(findLinkArg(['C:\\app.exe']), null);
+});
+
+test('machine: the id of the maker is read from the raw SMBIOS table', () => {
+  const { uuidFromSmbios } = require('../src/main/machine');
+  const bios = Buffer.concat([Buffer.from([0, 0x18, 0, 0]), Buffer.alloc(0x14), Buffer.from('Vendor\0V1\0\0', 'latin1')]);
+  const id = Buffer.from('33221100554477668899aabbccddeeff', 'hex');
+  const system = Buffer.concat([Buffer.from([1, 0x1b, 1, 0, 1, 2, 3, 4]), id, Buffer.from([6, 0, 0]), Buffer.from('Maker\0\0', 'latin1')]);
+  assert.equal(uuidFromSmbios(Buffer.concat([Buffer.alloc(8), bios, system])), '00112233-4455-6677-8899-aabbccddeeff');
+  assert.equal(uuidFromSmbios(Buffer.concat([Buffer.alloc(8), bios])), null);
+  assert.equal(uuidFromSmbios(Buffer.alloc(0)), null);
 });

@@ -2,7 +2,7 @@
 /* HTTP client of the server API (routes/desktop_api.py). Only https (http only for a local test server). */
 
 class ApiError extends Error {
-  constructor(code, status) { super(code); this.code = code; this.status = status || 0; }
+  constructor(code, status, info) { super(code); this.code = code; this.status = status || 0; this.info = info || null; }
 }
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -30,12 +30,12 @@ function createApi({ baseUrl, getToken, fetchImpl = fetch, timeoutMs = 30000 }) 
     }
     let json = null;
     try { json = await res.json(); } catch (err) { /* not JSON */ }
-    if (!res.ok) throw new ApiError((json && json.error) || 'server_error', res.status);
+    if (!res.ok) throw new ApiError((json && json.error) || 'server_error', res.status, json);
     return json;
   }
 
   return {
-    pair: (code, label) => call('/api/desktop/pair', { method: 'POST', body: { code, label }, auth: false }),
+    pair: (code, label, hw, confirm) => call('/api/desktop/pair', { method: 'POST', body: { code, label, hw, confirm: !!confirm }, auth: false }),
     manifest: () => call('/api/desktop/manifest'),
     downloadTest: (id) => call(`/api/desktop/tests/${encodeURIComponent(id)}`),
     sendResults: (results) => call('/api/desktop/results', { method: 'POST', body: { results } }),

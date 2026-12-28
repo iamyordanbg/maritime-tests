@@ -1,6 +1,6 @@
 {
   "name": "maradtest-desktop",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "MARADTEST - program for Windows: maritime exam tests that work without internet",
   "main": "main.js",
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test \"test/*.test.js\"",
-    "check": "node --check main.js && node --check preload.js && node --check renderer/app.js && node --check src/main/gateway.js && node --check src/site/offline.js",
+    "check": "node --check main.js && node --check preload.js && node --check renderer/app.js && node --check src/main/gateway.js && node --check src/site/offline.js && node --check src/main/machine.js && node --check src/core/renew.js",
     "dist": "electron-builder --win nsis"
   },
   "dependencies": {

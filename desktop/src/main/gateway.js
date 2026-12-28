@@ -41,8 +41,8 @@ function send(ses, { method, url, headers, body, timeoutMs }) {
 }
 
 class Gateway {
-  constructor({ ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onReload, onExternal, onSolved }) {
-    Object.assign(this, { ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onReload, onExternal, onSolved });
+  constructor({ ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onRenew, onReload, onExternal, onSolved }) {
+    Object.assign(this, { ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onRenew, onReload, onExternal, onSolved });
     this.offlineUntil = 0;
     this.signingIn = null;
     this.entry = false;
@@ -168,6 +168,7 @@ class Gateway {
       console.error('offline page', req.url, err);
       out = { status: 500, type: 'text/plain; charset=utf-8', body: String((err && err.message) || err) };
     }
+    if (out.renew) { this.onRenew(); return new Response(null, { status: 204 }); }
     if (out.cookie) await this.ses.cookies.set({ url: this.origin, ...out.cookie, sameSite: 'lax', expirationDate: Date.now() / 1000 + COOKIE_LIFE_S });
     if (out.location) return new Response(null, { status: out.status, headers: { Location: out.location } });
     return new Response(out.body, { status: out.status, headers: { 'Content-Type': out.type, 'Cache-Control': out.cache ? 'max-age=86400' : 'no-store' } });

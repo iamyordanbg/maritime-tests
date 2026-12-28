@@ -32,11 +32,11 @@ function startServer() {
   });
 }
 
-function makeService(net) {
+function makeService(net, machine = 'a') {
   const { vault } = tmpVault();
   const clock = { t: Date.now() };
   const fetchImpl = (...a) => (net.online ? fetch(...a) : Promise.reject(new TypeError('network down')));
-  const svc = new AppService({ vault, hostLabel: 'E2E-PC', clock: () => clock.t, apiFactory: (getToken) => createApi({ baseUrl: BASE, getToken, fetchImpl, timeoutMs: 15000 }) });
+  const svc = new AppService({ vault, hostLabel: `E2E-${machine}`, machineHash: async () => machine.repeat(64), clock: () => clock.t, apiFactory: (getToken) => createApi({ baseUrl: BASE, getToken, fetchImpl, timeoutMs: 15000 }) });
   return { svc, vault, clock };
 }
 
@@ -104,16 +104,19 @@ test('end to end: link, download, solve offline, sync, quota, unlink', async () 
   clock.t -= 3 * 3600e3;
   assert.equal(svc.status().clockProblem, true);
   clock.t += 3 * 3600e3;
-  clock.t += 30 * 86400e3;
+  clock.t += 60 * 86400e3;
   assert.equal(svc.status().tests[0].access, 'expired');
-  clock.t -= 30 * 86400e3;
+  clock.t -= 60 * 86400e3;
 
-  // linking a second computer ends this one: the next refresh wipes the downloaded tests
-  const second = makeService(net);
+  // linking a second computer ends this one, after the user agreed: the next refresh wipes the downloaded tests
+  const second = makeService(net, 'b');
   const code2 = JSON.parse(await (await fetch(`${BASE}/_e2e/code`)).text()).code;
-  await second.svc.link(code2);
+  await assert.rejects(second.svc.link(code2), (e) => e.code === 'confirm_move' && e.info.label === 'E2E-a' && e.info.left === 1);
+  assert.equal((await svc.refresh()).linked, true);                                        // nothing changed until the user agrees
+  await second.svc.link(code2, true);
   await assert.rejects(svc.refresh(), (e) => e instanceof ApiError && e.status === 401);
   assert.equal(svc.status().linked, false);
+  assert.equal(svc.status().endReason, 'blocked');
   assert.equal(svc.status().tests.length, 0);
   assert.ok(!fs.readdirSync(vault.dir).some((f) => f.startsWith('test-') || f.startsWith('img-')));
   assert.equal(svc.state.results.length, 2);                                              // the history stays
@@ -121,12 +124,18 @@ test('end to end: link, download, solve offline, sync, quota, unlink', async () 
   // unlink from this side
   st = await second.svc.unlink();
   assert.equal(st.linked, false);
+
+  // the replaced computer cannot come back, a third one is one move too many; the same one may return
+  const key = async () => JSON.parse(await (await fetch(`${BASE}/_e2e/code`)).text()).code;
+  await assert.rejects(svc.link(await key(), true), (e) => e.code === 'device_blocked');
+  await assert.rejects(makeService(net, 'c').svc.link(await key(), true), (e) => e.code === 'move_limit');
+  assert.equal((await second.svc.link(await key())).linked, true);
 });
 
-test('end to end: wrong code, offline link, simulator', async () => {
+test('end to end: wrong code, offline link, simulator, 30 days without a connection', async () => {
   await fetch(`${BASE}/_e2e/reset/10`);
   const net = { online: true };
-  const { svc } = makeService(net);
+  const { svc, clock } = makeService(net, 'b');
   await assert.rejects(svc.link('AAAA-AAAA'), (e) => e instanceof ApiError && e.code === 'invalid_code');
   net.online = false;
   const code = JSON.parse(await (await fetch(`${BASE}/_e2e/code`)).text()).code;
@@ -139,4 +148,23 @@ test('end to end: wrong code, offline link, simulator', async () => {
   assert.equal(svc.state.results[0].status, 'saved');
   assert.ok(svc.state.results[0].server_result_id > 0);
   assert.equal(run.percent, 100);
+
+  // 30 days: a warning in the last 10, then solving stops; the reply from the phone gives 30 more
+  net.online = false;
+  assert.equal(svc.checkWarning(), null);
+  clock.t += 21 * 86400e3;
+  assert.ok(svc.checkWarning() > clock.t);
+  assert.equal(svc.accessProblem(info.test_id), '');
+  clock.t += 10 * 86400e3;
+  assert.equal(svc.accessProblem(info.test_id), 'check_needed');
+  const { code: shown } = svc.renewInfo();
+  assert.equal(svc.renewInfo().code, shown);
+  const { reply } = JSON.parse(await (await fetch(`${BASE}/_e2e/renew/${shown}`)).text());
+  assert.throws(() => svc.renew('AAAAA AAAAA'), /bad_reply/);
+  svc.renew(` ${reply.slice(0, 5).toLowerCase()} ${reply.slice(5)} `);
+  assert.equal(svc.accessProblem(info.test_id), '');
+  assert.notEqual(svc.renewInfo().code, shown);                                            // a reply works once
+  assert.throws(() => svc.renew(reply), /bad_reply/);
+  clock.t += 31 * 86400e3 - 12 * 86400e3;
+  assert.equal(svc.accessProblem(info.test_id), 'expired');                                // the end of the plan is never moved
 });

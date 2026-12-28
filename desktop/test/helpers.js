@@ -18,7 +18,7 @@ function keyPair() {
 }
 
 function licenceFor(keys, tests, userId = 7, issuedAt = '2026-12-24T10:00:00Z') {
-  const payload = JSON.stringify({ v: 1, user_id: userId, device_id: 1, issued_at: issuedAt, tests });
+  const payload = JSON.stringify({ v: 1, user_id: userId, device_id: 1, issued_at: issuedAt, check_by: '2027-01-23T10:00:00Z', check_days: 30, warn_days: 10, tests });
   return { payload, signature: keys.sign(payload) };
 }
 
