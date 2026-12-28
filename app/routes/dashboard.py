@@ -481,7 +481,7 @@ def api_ad_click(ad_id):
 def api_my_usage():
     from app.services.usage import build_usage_cards
     user = User.query.get(session['user_id'])
-    return jsonify({'cards': build_usage_cards(user, scope_for_request(user))})
+    return jsonify({'cards': build_usage_cards(user)})
 
 
 @dashboard.route('/api/my-billing')

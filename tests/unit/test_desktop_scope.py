@@ -109,19 +109,17 @@ def test_library_of_the_website_is_the_same_as_before(client, two_codes):
 
 
 @pytest.mark.parametrize('program', [True, False])
-def test_usage(client, two_codes, program):
-    world, a, b = two_codes
-    _open(client, world, program)
-    cards = client.get('/api/my-usage').get_json()['cards']
-    assert len(cards) == (1 if program else 2)
-    assert [c['test_names'] for c in cards] == ([[]] if program else [['OFFLINE-A'], ['ONLINE-B']])
-    assert all(c['quota'] and c['expires_at'] and c['subscription_code'] for c in cards)
-
-
-@pytest.mark.parametrize('program', [True, False])
 def test_name_of_the_test_on_its_kind_while_solving(client, two_codes, program):
     world, a, b = two_codes
     _open(client, world, program)
     for path in (f'/test/{a.id}', f'/test/{a.id}?shuffle=true', f'/test/{a.id}/simulator'):
         page = client.get(path, headers={'X-Maradtest-Nav': 'inside'}).get_data(as_text=True)
         assert ('data-test-name="OFFLINE-A"' in page) is program, path
+
+
+@pytest.mark.parametrize('program', [True, False])
+def test_the_icon_of_the_menu_carries_the_email_only_in_the_program(client, two_codes, program):
+    world, a, b = two_codes
+    _open(client, world, program)
+    page = client.get('/history', headers={'X-Maradtest-Nav': 'inside'}).get_data(as_text=True)
+    assert ('data-tip="dsk@test.bg"' in page) is program

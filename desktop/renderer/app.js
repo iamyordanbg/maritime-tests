@@ -7,7 +7,7 @@
   var t = I18N.t;
   var root = document.getElementById('app');
 
-  var state = { status: null, errors: {}, error: '', busy: false, boot: null, version: '', move: null, renew: null, setup: null };
+  var state = { status: null, errors: {}, error: '', busy: false, boot: null, version: '', move: null, renew: null };
 
   // ---- helpers -----------------------------------------------------------
   function el(tag, props) {
@@ -73,7 +73,7 @@
   // While the lighthouse screen waits for a key, a key copied on the website is taken from the clipboard and linked at once.
   var clipTimer = null, lastClip = '', clipSeen = false;
   async function pollClipboard() {
-    if (state.busy || state.boot || state.move || state.renew || state.setup) return;
+    if (state.busy || state.boot || state.move || state.renew) return;
     var res = await bridge.clipboardKey();
     if (!clipSeen) { clipSeen = true; lastClip = res.ok && res.data ? res.data : ''; return; }       // a key that was already there when the program opened is not taken
     if (!res.ok || !res.data || res.data === lastClip) return;
@@ -90,8 +90,7 @@
     var submit = function () { linkWith(input.value); };
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
     var card = el('section', { cls: 'card' }, el('h1', { text: t('linkTitle') }), el('p', { text: t('linkSteps') }), input,
-      el('button', { cls: 'btn solid', text: state.busy ? t('linking') : t('linkButton'), attrs: state.busy ? { disabled: 'disabled' } : {}, on: { click: submit } }),
-      langButtons(function (lang) { call(bridge.setLang, lang); }));
+      el('button', { cls: 'btn solid', text: state.busy ? t('linking') : t('linkButton'), attrs: state.busy ? { disabled: 'disabled' } : {}, on: { click: submit } }));
     if (state.status.linked) {
       card.appendChild(el('button', { cls: 'btn ghost', text: state.error ? t('retry') : state.status.accountName ? t('continueAs', { name: state.status.accountName }) : t('continueLinked'), on: { click: continueLinked } }));
     }
@@ -109,39 +108,6 @@
     return screen(el('section', { cls: 'card' }, el('h1', { text: t('moveTitle') }), el('p', { text: t('moveText', { label: m.label, left: m.left }) }),
       el('button', { cls: 'btn solid', text: t('moveButton'), on: { click: function () { linkWith(m.code, true); } } }),
       el('button', { cls: 'btn ghost', text: t('cancel'), on: { click: function () { state.move = null; render(); } } })));
-  }
-
-  // ---- first start: language and icon on the desktop -----------------------------------------------------
-  function langButtons(onPick) {
-    var row = el('div', { cls: 'langs', attrs: { role: 'group', 'aria-label': 'Language' } });
-    [['bg', 'Български'], ['en', 'English']].forEach(function (l) {
-      row.appendChild(el('button', { cls: 'lang' + (I18N.current() === l[0] ? ' on' : ''), text: l[1], attrs: { type: 'button', 'aria-pressed': String(I18N.current() === l[0]) },
-        on: { click: function () { I18N.setLang(l[0]); if (onPick) onPick(l[0]); render(); } } }));
-    });
-    return row;
-  }
-
-  function setupView() {
-    var box = el('input', { attrs: { type: 'checkbox', id: 'deskIcon' }, on: { change: function () { state.setup.icon = box.checked; } } });
-    box.checked = state.setup.icon;
-    return screen(el('section', { cls: 'card' }, el('h1', { text: t('setupTitle') }), langButtons(),
-      el('label', { cls: 'check', attrs: { 'for': 'deskIcon' } }, box, el('span', { text: t('setupIcon') })),
-      el('button', { cls: 'btn solid', text: t('setupDone'), on: { click: state.setup.done } })));
-  }
-
-  /** Shown once on a computer; everything else waits for it. */
-  function firstSetup() {
-    return new Promise(function (resolve) {
-      state.setup = { icon: true, done: async function () {
-        await guarded(function () { return call(bridge.setup, { lang: I18N.current(), icon: state.setup.icon }); });
-        await loadStatus();
-        if (!state.status.setupDone) return;
-        state.setup = null;
-        render();
-        resolve();
-      } };
-      render();
-    });
   }
 
   // ---- too long without a connection: internet, or the phone ---------------------------------------------
@@ -208,8 +174,8 @@
     var booting = !!state.boot;
     root.textContent = '';
     document.body.classList.add('on-link');
-    watchClipboard(!booting && !state.renew && !state.setup);
-    root.appendChild(booting ? bootView() : state.setup ? setupView() : state.move ? moveView() : state.renew ? renewView() : linkView());
+    watchClipboard(!booting && !state.renew);
+    root.appendChild(booting ? bootView() : state.move ? moveView() : state.renew ? renewView() : linkView());
     root.appendChild(el('div', { cls: 'build', text: 'v' + state.version }));
   }
 
@@ -222,7 +188,6 @@
     var view = new URLSearchParams(window.location.search).get('view');
     if (!state.status.linked && state.status.endReason) state.error = errText(state.status.endReason);          // why the account is not here any more
     if (view === 'renew') state.renew = await call(bridge.renewInfo);
-    if (!state.status.setupDone) await firstSetup();
     render();
     if (view === 'start') await syncAll();
     if (view === 'link') { var key = await call(bridge.takeKey); if (key) await linkWith(key); }

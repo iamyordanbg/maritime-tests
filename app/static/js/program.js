@@ -47,9 +47,10 @@ function refreshProgram(btn) {
     });
 }());
 
-// The name of the test when the pointer rests on TEST / MIX / MISTAKES / SIM at the top while solving ([data-test-name]).
+// A label next to what the pointer rests on: the name of the test on TEST / MIX / MISTAKES / SIM while solving (data-test-name, under it,
+// a little later) and the e-mail of the account on the icon in the side menu (data-tip, beside it).
 (function () {
-    const DELAY_MS = 600;
+    const NAME_DELAY_MS = 600, TIP_DELAY_MS = 100, GAP = 8;
     let timer = null, tip = null;
 
     function hide() {
@@ -60,21 +61,23 @@ function refreshProgram(btn) {
 
     function show(target) {
         hide();
+        const beside = target.hasAttribute('data-tip');
         tip = document.createElement('div');
         tip.className = 'program-tip';
         tip.setAttribute('role', 'tooltip');
-        tip.textContent = target.dataset.testName;
+        tip.textContent = beside ? target.dataset.tip : target.dataset.testName;
         document.body.appendChild(tip);
         const r = target.getBoundingClientRect();
-        tip.style.top = `${r.bottom + 8}px`;
-        tip.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - tip.offsetWidth - 8))}px`;
+        const left = beside ? r.right + GAP : r.left, top = beside ? r.top + (r.height - tip.offsetHeight) / 2 : r.bottom + GAP;
+        tip.style.left = `${Math.max(GAP, Math.min(left, window.innerWidth - tip.offsetWidth - GAP))}px`;
+        tip.style.top = `${Math.max(GAP, Math.min(top, window.innerHeight - tip.offsetHeight - GAP))}px`;
     }
 
     document.addEventListener('mouseover', function (e) {
-        const target = e.target.closest && e.target.closest('[data-test-name]');
-        if (!target) return;
+        const target = e.target.closest && e.target.closest('[data-test-name], [data-tip]');
+        if (!target || tip) return;
         clearTimeout(timer);
-        if (!tip) timer = setTimeout(() => show(target), DELAY_MS);
+        timer = setTimeout(() => show(target), target.hasAttribute('data-tip') ? TIP_DELAY_MS : NAME_DELAY_MS);
         target.addEventListener('mouseleave', hide, { once: true });
     });
     window.addEventListener('scroll', hide, true);

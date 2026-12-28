@@ -17,7 +17,7 @@ const MAX_SAVED_RESULTS = 500;      // finished results kept for the History scr
 const DOWNLOAD_PARALLEL = 4;
 const DAY_MS = 24 * 3600 * 1000;
 
-const emptyState = () => ({ token: null, publicKey: null, label: null, licence: null, manifest: [], account: null, tests: {}, maxSeen: 0, results: [], lang: null, lastLocalId: 0, prefsToSend: null, renewSecret: null, renewCode: null, renewedUntil: 0, endReason: null, setupDone: false });
+const emptyState = () => ({ token: null, publicKey: null, label: null, licence: null, manifest: [], account: null, tests: {}, maxSeen: 0, results: [], lang: null, lastLocalId: 0, prefsToSend: null, renewSecret: null, renewCode: null, renewedUntil: 0, endReason: null });
 
 class AppService {
   constructor({ vault, apiFactory, clock = () => Date.now(), hostLabel, machineHash }) {
@@ -120,14 +120,11 @@ class AppService {
     });
     return {
       linked, label: this.state.label, accountName: this.state.account ? this.state.account.name : null, accountEmail: this.state.account ? this.state.account.email || '' : '', lang: this.state.lang, licenceOk: !!parsed, issuedAt: parsed ? parsed.issued_at : null,
-      clockProblem: !!parsed && this.state.maxSeen - this.clock() > CLOCK_TOLERANCE_MS, tests, pending: this._pending(), setupDone: this.state.setupDone, endReason: this.state.endReason,
+      clockProblem: !!parsed && this.state.maxSeen - this.clock() > CLOCK_TOLERANCE_MS, tests, pending: this._pending(), endReason: this.state.endReason,
     };
   }
 
   setLang(lang) { this.state.lang = lang === 'bg' || lang === 'en' ? lang : null; this._save(); }
-
-  /** The first screen (language, icon on the desktop) was answered. */
-  finishSetup(lang) { this.state.setupDone = true; this.setLang(lang); }
 
   // ---- linking ---------------------------------------------------------
   /** confirmed = the user agreed that the other computer of the account loses its access (error confirm_move, err.info = {label, left}). */

@@ -89,11 +89,6 @@ const describe = () => {
   const site = await bctx.newPage();
   await bctx.request.post(`${ORIGIN}/login`, { form: { email: 'e2e@test.bg', password: 'x' }, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
 
-  // the first screen of the program: language and icon on the desktop
-  const setup = async (w, lang) => { await w.waitForSelector('#deskIcon'); await w.click(`.langs button >> text=${lang}`); await w.screenshot({ path: path.join(OUT, `setup-${lang}.png`) }); await w.click('.btn.solid'); };
-  await setup(win, 'Български'); await win.waitForSelector('input.field');
-  ok((await win.textContent('h1')).includes('Свържи') && (await app.evaluate(({ session }, o) => session.defaultSession.cookies.get({ url: o, name: 'landing_lang' }), ORIGIN))[0].value === 'bg', 'first start: the language is chosen before anything else');
-
   // ---- linking ----------------------------------------------------------------------------------------------
   await win.waitForSelector('input.field');
   await app.evaluate(({ session }, o) => session.defaultSession.cookies.set({ url: o, name: 'landing_lang', value: 'bg', expirationDate: Date.now() / 1000 + 1e6 }), ORIGIN);
@@ -124,10 +119,7 @@ const describe = () => {
   };
   const answerAll = async (p, option) => p.evaluate((o) => { document.querySelectorAll('[id^=lbl_]').forEach((l) => { if (l.id.endsWith(`_${o}`)) l.click(); }); }, option);
   const solve = async (p, url, option) => { await p.goto(ORIGIN + url); await settle(p); await answerAll(p, option); await p.click('.js-submit-btn:visible'); await p.waitForSelector('#resultModal:not(.hidden)'); };
-  const menu = (id) => async (p) => { await p.evaluate(() => { const m = document.getElementById('userMenuPopup'); if (m) m.classList.remove('hidden'); }); if (id) await p.evaluate((i) => { const f = document.querySelector(i); if (f) f.click(); }, id); };
 
-  const call = (...steps) => async (p) => { for (const [fn, ...args] of steps) { await p.evaluate(([f, a]) => { window[f](...a); }, [fn, args]); await p.waitForTimeout(700); } };
-  const settings = (tab) => call(['openSettingsModal'], ['showSTab', tab]);
   /** The Library: every name; an own test opens the four ways to solve, another one says it is not chosen. */
   const checkLibrary = async (when) => {
     await win.goto(`${ORIGIN}/library`); await settle(win); await win.evaluate(() => { libSetTonnage(TESTS[0].tonnage); showDept('deck'); });
@@ -137,15 +129,21 @@ const describe = () => {
     await win.click(`${card(info.other_id)} .lib-btn`); await pause(300); await win.screenshot({ path: path.join(OUT, `program-library-popup-${when}.png`) });
     ok(/не фигурира|not among/.test(await win.textContent('#notChosenModal .auth-panel')) && await win.isVisible('#notChosenModal') && !(await win.$('#notChosenModal i, #notChosenModal svg, #notChosenModal img')), `${when}: a test that is not chosen says so, without icons`);
     await win.click('#notChosenModal .auth-submit-btn'); await win.click(`${card(T)} .lib-btn`); await pause(300); await win.screenshot({ path: path.join(OUT, `program-library-${when}.png`) });
-    ok(await win.evaluate(() => [...document.querySelectorAll('body > .lib-ddm a')].map((a) => a.getAttribute('href')).join()) === ['', '?shuffle=true', '/mistakes', '/simulator'].map((x) => `/test/${T}${x}`).join(), `${when}: a chosen test opens the four ways to solve`);
-    ok(await win.evaluate(() => document.querySelector('body > .lib-ddm').offsetWidth) < 420, `${when}: the menu is as wide as its text`);
-    await win.click('body > .lib-ddm a >> nth=1'); await win.waitForURL(/shuffle=true/); await settle(win); ok(await win.evaluate(() => window.TEST_DATA.testType) === 'mix', `${when}: and Mix starts from there`);
+    ok(await win.evaluate(() => [...document.querySelectorAll('body > .demo-ddm a')].map((a) => a.getAttribute('href')).join()) === ['', '?shuffle=true', '/mistakes', '/simulator'].map((x) => `/test/${T}${x}`).join(), `${when}: a chosen test opens the four ways to solve`);
+    ok(await win.evaluate(() => document.querySelector('body > .demo-ddm').offsetWidth) === 288, `${when}: the menu is as wide as its text`);
+    await win.click('body > .demo-ddm a >> nth=1'); await win.waitForURL(/shuffle=true/); await settle(win); ok(await win.evaluate(() => window.TEST_DATA.testType) === 'mix', `${when}: and Mix starts from there`);
+  };
+  const checkIcon = async (when) => {
+    await win.goto(`${ORIGIN}/dashboard`); await settle(win); await win.mouse.move(640, 1); await win.hover('#userMenuBtn'); await pause(400);
+    ok((await win.textContent('.program-tip')) === 'e2e@test.bg', `${when}: the icon shows the e-mail of the account`); await win.screenshot({ path: path.join(OUT, `program-icon-${when}.png`) });
+    await win.click('#userMenuBtn'); await pause(300); ok(!(await win.isVisible('#userMenuPopup')) && !(await win.isVisible('#settingsModal')), `${when}: a click opens nothing`);
+    ok(await win.evaluate(() => { const i = document.querySelector('#userMenuBtn img.avatar-img'); return !!i && i.naturalWidth > 0; }), `${when}: the photo of the account is there`);
+    await win.mouse.move(640, 1); await pause(200);
   };
   const PAGES = [
-    ['/dashboard', 'dashboard'], ['/dashboard', 'account-menu', menu()], ['/library', 'library'], ['/all-mistakes', 'all-mistakes'], ['/history', 'history'],
+    ['/dashboard', 'dashboard'], ['/library', 'library'], ['/all-mistakes', 'all-mistakes'], ['/history', 'history'],
     [`/test/${T}`, 'test'],
     [`/test/${T}`, 'test-settings', async (p) => { await p.evaluate(() => (document.getElementById('prefsBtn').offsetParent ? document.getElementById('prefsBtn').click() : window.openSimSettings())); }],
-    ['/dashboard', 'popup-usage', settings('usage')],
   ];
   const size = async (w, h) => { await site.setViewportSize({ width: w, height: h }); await app.evaluate(({ BrowserWindow }, x) => { BrowserWindow.getAllWindows()[0].setContentSize(x[0], x[1]); }, [w, h]); await pause(300); };
   // two runs first, so History, Mistakes and the numbers have something to show
@@ -153,13 +151,13 @@ const describe = () => {
   const firstResult = win.url();
   await solve(win, `/test/${T}?shuffle=true`, 0);
   await pause(3500);
-  for (const [url, name, act] of PAGES) if (!['all-mistakes', 'library', 'popup-usage'].includes(name)) await both(url, `online-${name}`, act);
+  for (const [url, name, act] of PAGES) if (!['all-mistakes', 'library'].includes(name)) await both(url, `online-${name}`, act);
   await win.goto(`${ORIGIN}/all-mistakes`); await settle(win); await win.screenshot({ path: path.join(OUT, 'program-all-mistakes.png') });
   ok(await win.isVisible('#amNotActiveModal') && !(await win.$('.am-offer-btn')), 'All Mistakes that is not in the plan: a window says so, nothing is offered for money');
   await both(firstResult.slice(ORIGIN.length), 'online-review');
   for (const [w, h] of [[390, 844], [768, 1000], [1580, 960]]) {
     await size(w, h);
-    for (const i of [0, 4, 5, 6]) await both(PAGES[i][0], `online-${w}-${PAGES[i][1]}`, PAGES[i][2]);
+    for (const i of [0, 3, 4, 5]) await both(PAGES[i][0], `online-${w}-${PAGES[i][1]}`, PAGES[i][2]);
   }
   await size(W, H);
   // the simulator picks random questions: compare the page without them
@@ -167,12 +165,11 @@ const describe = () => {
   await win.screenshot({ path: path.join(OUT, 'online-simulator-app.png') }); await site.screenshot({ path: path.join(OUT, 'online-simulator-site.png') });
   ok(await win.evaluate(() => document.getElementById('simContent').dataset.admin) === 'BG', 'simulator of a BG test has the BG style');
 
-  await win.goto(`${ORIGIN}/dashboard`); await settle(win); await menu()(win);
+  // the icon of the side menu: no menu, only the e-mail (and the photo of the account)
+  const photo = await win.screenshot({ clip: { x: 0, y: 0, width: 64, height: 64 } });
+  const up = await bctx.request.post(`${ORIGIN}/settings/avatar`, { multipart: { avatar: { name: 'a.png', mimeType: 'image/png', buffer: photo } }, headers: { 'X-Requested-With': 'XMLHttpRequest' } }); ok(up.ok(), 'a photo is added on the website');
+  await checkIcon('online');
   ok(await win.evaluate(() => ![...document.querySelectorAll('.not-in-program')].some((n) => n.offsetParent)) && await win.evaluate(() => !document.querySelector('form[action*="checkout"], #plansModal')), 'no payments, support or account in the program');
-  await win.screenshot({ path: path.join(OUT, 'program-menu.png') });
-  ok(await win.evaluate(() => [...document.querySelectorAll('#userMenuPopup button, #userMenuPopup a')].filter((b) => b.offsetParent).length) === 2, 'the menu has only Usage and Log out');
-  await win.click('#userMenuPopup .um-window:visible'); await win.waitForSelector('#sm-usage-cards >> text=/40/'); await win.screenshot({ path: path.join(OUT, 'program-usage.png') });
-  ok(!(await win.textContent('#sm-usage-cards')).includes('Deck E2E') && (await win.textContent('#sm-usage-cards')).includes('38/40'), 'Usage: the numbers of the plan, no names of tests');
   await checkLibrary('online');
   await win.goto(`${ORIGIN}/test/${T}`); await settle(win); await win.hover('.test-hdr-type'); await pause(250);
   ok(!(await win.$('.program-tip')), 'the name of the test does not jump out at once'); await pause(700);
@@ -196,6 +193,11 @@ const describe = () => {
   await win.click('#qbox_0 img.q-image'); await pause(400);
   ok(await win.evaluate(() => document.getElementById('imgModal').classList.contains('open')), 'click on a picture opens it');
   await win.keyboard.press('Escape');
+  // the colour of the answer with the pointer still over it
+  await win.evaluate(() => { window._testPrefs = { ...window._testPrefs, reveal_answers: true }; });
+  const colour = (id) => win.evaluate((x) => getComputedStyle(document.getElementById(x)).backgroundColor, id);
+  await win.click('#lbl_2_0'); await pause(350); const over = await colour('lbl_2_0'); await win.screenshot({ path: path.join(OUT, 'program-answer.png') }); await win.click('#lbl_3_1'); await pause(350); const wrong = await colour('lbl_3_1'); await win.mouse.move(640, 1); await pause(350);
+  ok(/^rgba\(16, 185, 129/.test(over) && over === await colour('lbl_2_0') && /^rgba\(244, 63, 94/.test(wrong), 'the colour of the answer shows at once, also under the pointer');
 
   // reading settings are saved in the account
   await win.evaluate(() => fetch('/api/test-preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: 'light', q_font_size: 8 }) }));
@@ -258,7 +260,7 @@ const describe = () => {
   await win.goto(`${ORIGIN}/history`); await settle(win);
   ok(await win.evaluate(() => document.querySelectorAll('.history-row').length) === 3, 'History page has it too, with the Review button');
   await win.screenshot({ path: path.join(OUT, 'offline-history3-app.png') });
-  await checkLibrary('offline');
+  await checkLibrary('offline'); await checkIcon('offline');
   await win.goto(`${ORIGIN}/activate/department`).catch(() => {}); await settle(win);
   ok((await win.textContent('#flash-container')).includes('Няма връзка'), 'a page that needs the server says so with the message card of the website');
   await win.screenshot({ path: path.join(OUT, 'offline-message-app.png') });
@@ -344,7 +346,7 @@ const describe = () => {
 
   // another computer: asks first, then this one is locked
   const other = await launch(path.join(dir, 'ud2'), 'b'); const w3 = await other.firstWindow();
-  await setup(w3, 'English'); await w3.waitForSelector('input.field');
+  await w3.waitForSelector('input.field');
   await w3.fill('input.field', JSON.parse(await (await fetch(`${ORIGIN}/_e2e/code`)).text()).code); await w3.keyboard.press('Enter');
   await w3.waitForFunction(() => document.querySelectorAll('.card .btn').length === 2 && !document.querySelector('input.field'), null, { timeout: 20000 });
   await w3.screenshot({ path: path.join(OUT, 'move.png') });

@@ -43,8 +43,13 @@
     .history-thead th:first-child { width: 32%; }
     .history-thead th:nth-child(2), .history-row > td:nth-child(2) { display: none; }
 }
-/* the name of the test on TEST / MIX / MISTAKES / SIM while solving (js/program.js) */
-[data-test-name] { cursor: default; }
-.program-tip { position: fixed; z-index: 10000; max-width: min(520px, calc(100vw - 16px)); padding: 10px 14px; border-radius: 10px; background: #0B132B; color: #fff; font-size: 14px; font-weight: 600; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); pointer-events: none; animation: programTip 0.15s ease; }
+/* labels: the name of the test on TEST / MIX / MISTAKES / SIM while solving, the e-mail on the icon of the side menu (js/program.js) */
+[data-test-name], #userMenuBtn { cursor: default; }
+.program-tip { position: fixed; z-index: 10000; max-width: min(520px, calc(100vw - 16px)); padding: 10px 14px; border-radius: 10px; background: #0B1830; border: 1px solid rgba(232, 160, 32, 0.4); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); pointer-events: none; animation: programTip 0.15s ease; }
 @keyframes programTip { from { opacity: 0; } }
-@media (min-width: 768px) and (min-height: 501px) { body { --popup-width: 400px; } }          /* Usage: the dates on one line with the larger text */
+/* the menu of the Library: the arrow turns when it is open */
+.lib-dd-arrow { display: inline-block; margin-left: 4px; font-size: 12px; transition: transform 0.2s; }
+.is-open .lib-dd-arrow { transform: rotate(180deg); }
+/* the colour of a right / wrong answer shows at once: the light of the pointer over it must not cover it */
+#mainContent .opt-label.is-correct:hover { background: rgba(16, 185, 129, var(--hi-opacity, 0.16)) !important; }
+#mainContent .opt-label.is-wrong:hover { background: rgba(244, 63, 94, var(--hi-opacity, 0.16)) !important; }

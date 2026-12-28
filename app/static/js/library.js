@@ -79,25 +79,23 @@ function buildLibDD(tid, simLabel) {
     + rows + '</div>';
 }
 
-// The dropdown of a test of the account in the Windows program: the same four ways to solve as the dashboard card.
+// The menu of a test of the account in the Windows program: the four ways to solve, the same menu as the free demo (css/mode-menu.css).
 function buildProgramDD(test) {
   var url = '/test/' + test.id;
-  var rows = [
-    [url, '📝', t('Test'), t('All questions in order')],
-    [url + '?shuffle=true', '🔀', t('Mix'), t('Questions shuffled')],
-    [url + '/mistakes', '❌', t('Mistakes'), t('Only questions you got wrong')],
-    [url + '/simulator', '🎯', t('Simulator'), tSimLabel(test.simulator_label)]
-  ];
-  return '<div class="ddm lib-ddm"><div class="lib-ddm-header"><p class="lib-ddm-header-title">' + t('Choose Mode') + '</p></div>'
-    + rows.map(function (r) {
-      return '<a href="' + r[0] + '" class="lib-dml"><span class="lib-dmi">' + r[1] + '</span><div><p class="lib-dmt">' + r[2] + '</p><p class="lib-dms">' + r[3] + '</p></div></a>';
-    }).join('') + '</div>';
+  return '<div class="ddm demo-ddm">' + [
+    [url, 'graduation-cap', t('Test'), t('All questions in order')],
+    [url + '?shuffle=true', 'shuffle', t('Mix'), t('Questions shuffled')],
+    [url + '/mistakes', 'circle-xmark', t('Mistakes'), t('Only questions you got wrong')],
+    [url + '/simulator', 'flag-checkered', t('Simulator'), tSimLabel(test.simulator_label)]
+  ].map(function (r) {
+    return '<a href="' + r[0] + '" class="dml"><i class="fa-solid fa-' + r[1] + ' dmi" aria-hidden="true"></i><span><span class="dmt">' + r[2] + '</span><span class="dms">' + r[3] + '</span></span></a>';
+  }).join('') + '</div>';
 }
 
 // The Windows program: a test of the account opens the four ways to solve; any other one is only a name.
 function programCard(test, own) {
   var btn = own
-    ? '<div class="lib-dd-wrap"><button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">' + t('Open') + '</button>' + buildProgramDD(test) + '</div>'
+    ? '<div class="lib-dd-wrap"><button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">' + t('Open') + ' <span class="lib-dd-arrow" aria-hidden="true">▾</span></button>' + buildProgramDD(test) + '</div>'
     : '<button type="button" class="lib-btn lib-btn--locked" data-on-click=\'[["openNotChosen"]]\'>' + t('Load') + '</button>';
   return '<div class="tcard ' + (own ? 'lib-card--selected' : 'lib-card--locked') + '" id="tc' + test.id + '"><div class="lib-card-info">'
     + libTitleHTML(test, !own)
@@ -555,6 +553,7 @@ var _activeDDOrigin = null;
 function closeActiveLibDD() {
   if (_activeDD) {
     _activeDDOrigin.appendChild(_activeDD);
+    _activeDDOrigin.classList.remove('is-open');
     resetDropdown(_activeDD);
     _activeDD = null;
     _activeDDOrigin = null;
@@ -566,13 +565,14 @@ window.addEventListener('scroll', function(e){ if (!(_activeDD && e.target insta
 
 function libToggleDD(btn) {
   var dd = btn.nextElementSibling;
-  if (!dd || !dd.classList.contains('lib-ddm')) return;
+  if (!dd || !dd.classList.contains('ddm')) return;
   var wasOpen = (dd === _activeDD);
   closeActiveLibDD();
   if (wasOpen) return;
 
   // Позиционираме спрямо btn в body (общата логика е в dropdown-place.js: винаги вътре в екрана)
   _activeDDOrigin = btn.parentElement;
+  _activeDDOrigin.classList.add('is-open');
   placeDropdown(dd, btn);
   _activeDD = dd;
 }

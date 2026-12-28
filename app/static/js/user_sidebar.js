@@ -89,6 +89,7 @@ function toggleUserSidebar() {
     }
 
     function toggleUserMenu(e) {
+        if (window.IN_PROGRAM) return;          // the Windows program: no menu, the icon only shows the e-mail (js/program.js)
         e.stopPropagation();
         const popup = document.getElementById('userMenuPopup');
         if (popup.classList.contains('hidden')) {

@@ -1,0 +1,12 @@
+/* app/static/css/mode-menu.css - the menu Test / Mix / Mistakes / Simulator next to a test: the free demo and the Library of the Windows program */
+/* "Load" menu of a demo test: glass with a gold edge; placed on the screen by js/dropdown-place.js */
+.demo-ddm{display:none;position:absolute;z-index:9999;width:288px;box-sizing:border-box;padding:8px;text-align:left;overscroll-behavior:contain;background:rgba(11,24,48,0.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(232,160,32,0.4);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,0.7)}
+.dml{display:flex;align-items:center;gap:14px;min-height:56px;box-sizing:border-box;padding:8px 12px;border-radius:10px;text-decoration:none;cursor:pointer;transition:background 0.15s}
+.dml + .dml{border-top:1px solid rgba(255,255,255,0.06)}
+.dml:hover,.dml:focus-visible{background:rgba(255,255,255,0.08)}
+.dmi{width:24px;text-align:center;flex-shrink:0;font-size:16px;color:#e8a020}
+.dmt{display:block;font-size:16px;font-weight:600;line-height:1.3;color:#fff}
+.dms{display:block;font-size:14px;line-height:1.35;color:#94a3b8}
+.dml--off{cursor:default}
+.dml--off:hover{background:none}   /* not available: nothing happens */
+.dml--off > *{opacity:0.45}

@@ -14,7 +14,6 @@ const { syncMirror } = require('./src/site/mirror');
 const { OfflineSite } = require('./src/site/offline');
 const { Gateway } = require('./src/main/gateway');
 const { machineHash } = require('./src/main/machine');
-const { setDesktopIcon } = require('./src/main/shortcut');
 const { PROTOCOL, parseLinkUrl, findLinkArg } = require('./src/core/linkurl');
 
 const RENDERER_DIR = path.join(__dirname, 'renderer');          // the lighthouse screen (linking and starting); everything else is the website
@@ -62,14 +61,6 @@ function registerIpc() {
   handle('locale', async () => (await gateway.cookies()).landing_lang || app.getLocale());          // the language chosen on the website, else the one of Windows
   handle('version', () => version);
   handle('link', (_e, code, confirmed) => service.link(code, confirmed === true));
-  handle('set-lang', (_e, lang) => setLang(lang));
-  handle('setup', async (_e, { lang, icon }) => {
-    await setLang(lang);
-    // a program that is not installed runs from the tools of the developer: no icon for it
-    const made = app.isPackaged && setDesktopIcon({ wanted: icon === true, desktopDir: app.getPath('desktop'), target: process.execPath, shell });
-    service.finishSetup(lang);
-    return { linked: service.status().linked, ready: offline.ready, icon: made };
-  });
   handle('take-key', () => { const k = keyToLink; keyToLink = null; return k; });
   handle('renew-info', () => ({ ...service.renewInfo(), host: new URL(serverUrl()).host }));
   handle('renew', (_e, reply) => service.renew(reply));
@@ -82,13 +73,6 @@ function registerIpc() {
   handle('download', (_e, id) => service.download(Number(id)));
   handle('sync-site', () => syncSite());
   handle('open-site', () => openSite());
-}
-
-/** The language of the program and of the pages of the website in it. */
-async function setLang(lang) {
-  if (lang !== 'bg' && lang !== 'en') throw new Error('bad_language');
-  await gateway.setCookie('landing_lang', lang);
-  service.setLang(lang);
 }
 
 const siteDir = () => path.join(app.getPath('userData'), 'site');
@@ -137,7 +121,7 @@ function openLinkPage(view) { if (win && !win.isDestroyed()) win.loadFile(path.j
 /** A linked computer goes straight to the website; the lighthouse screen is for the first time and for what cannot be shown. */
 async function start() {
   if (!service.status().linked) { openLinkPage(); return; }
-  if (!offline.ready || !service.status().setupDone) { openLinkPage('start'); return; }
+  if (!offline.ready) { openLinkPage('start'); return; }
   await openSite(pageArg());
   backgroundRefresh();
 }

@@ -90,7 +90,7 @@ def _build_free_card(user, now):
     }
 
 
-def build_usage_cards(user, scope=None):
+def build_usage_cards(user):
     """Връща сортиран списък от usage карти (Gold/Custom/Basic/Plus/Free)
     за 'My Usage' таба. Единствената логика, извикана от
     dashboard.py::api_my_usage (route-ът остава чист HTTP handler)."""
@@ -102,8 +102,6 @@ def build_usage_cards(user, scope=None):
     cards = []
 
     for g in GoldGrant.query.filter(GoldGrant.user_id == user.id, GoldGrant.expires_at > now).order_by(GoldGrant.activated_at.asc()).all():
-        if scope and not scope.accepts(g):
-            continue
         cards.append(_build_gold_or_promo_card(g, 'gold', user, now))
 
     # PromoGrant - ОТДЕЛЕН от GoldGrant (по изрично искане - Promo и Gold
@@ -111,18 +109,14 @@ def build_usage_cards(user, scope=None):
     # логика (_build_gold_or_promo_card) - структурата на картите е
     # идентична, само таблицата-източник е различна.
     for g in PromoGrant.query.filter(PromoGrant.user_id == user.id, PromoGrant.expires_at > now).order_by(PromoGrant.activated_at.asc()).all():
-        if scope and not scope.accepts(g):
-            continue
         cards.append(_build_gold_or_promo_card(g, 'promo', user, now))
 
     for g in PlanGrant.query.filter(PlanGrant.user_id == user.id, PlanGrant.expires_at > now).order_by(PlanGrant.activated_at.asc()).all():
-        if scope and not scope.accepts(g):
-            continue
         cards.append(_build_plan_card(g, user, now))
 
     if user.library_refresh_if_expired():
         db.session.commit()
-    free_card = _build_free_card(user, now) if not scope else None
+    free_card = _build_free_card(user, now)
     if free_card:
         cards.append(free_card)
 
@@ -134,8 +128,6 @@ def build_usage_cards(user, scope=None):
     cards.sort(key=lambda c: c['_activated_raw'])
     for c in cards:
         del c['_activated_raw']
-        if scope:          # the program: the plan and its numbers, without the names of the tests
-            c['test_names'] = []
 
     return cards
 
