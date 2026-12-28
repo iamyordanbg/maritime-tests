@@ -47,7 +47,8 @@ def admin_result_detail(result_id):
     duration_str = f"{duration // 60:02d}:{duration % 60:02d}"
 
     # Тип на теста
-    type_labels = {'test': 'Regular Test', 'mix': 'Mix', 'simulator': 'Simulator', 'mistakes': 'Mistakes', 'all_mistakes': 'All Mistakes'}
+    from app.services.all_mistakes import TEST_TYPE_LABELS
+    type_labels = {**TEST_TYPE_LABELS, 'test': 'Regular Test'}
     type_label = type_labels.get(result.test_type or 'test', 'Test')
 
     return render_template('admin/result_detail.html',

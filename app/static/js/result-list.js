@@ -19,7 +19,10 @@ async function loadMoreHistory() {
             const div = document.createElement('a');
             div.href = `/result/${r.result_id}`;
             div.className = 'flex items-center justify-between p-3 hover:bg-[#1C2541]/20 transition dash-hist-row';
-            const kind = HISTORY_KINDS.includes(r.test_type) ? r.test_type : 'Test';
+            // "All Mistakes · Mix": a run of All Mistakes and how it was solved
+            const [base, way] = r.test_type.split(' · ');
+            const kind = base === 'All Mistakes' ? 'Mistakes' : HISTORY_KINDS.includes(base) ? base : 'Test';
+            const kindText = base === 'All Mistakes' ? t(base) + (way ? ' · ' + t(way) : '') : t(kind);
             div.innerHTML = `
                 <div class="dash-hist-main">
                 <div class="dash-hist-line1">
@@ -29,7 +32,7 @@ async function loadMoreHistory() {
                     <div class="dash-hist-line2">
                         <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="${r.taken_at}" title="${t('Click to copy')}" class="text-[9px] text-slate-500 dash-hist-date">${r.taken_at}</span>
                         <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="${r.display_id}" title="${t('Click to copy')}" class="text-[9px] text-slate-500 dash-hist-did">${r.display_id}</span>
-                        <span class="dash-hist-kind dash-hist-kind--${kind.toLowerCase()}">${t(kind)}</span>
+                        <span class="dash-hist-kind dash-hist-kind--${kind.toLowerCase()}${base === 'All Mistakes' ? ' dash-hist-kind--long' : ''}">${kindText}</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">

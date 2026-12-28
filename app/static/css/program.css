@@ -59,3 +59,13 @@
 .history-page .dash-history-footer:has(#historyLoadMoreBtn[style*="none"]) { display: none; }          /* everything is loaded */
 /* a test that was not finished (js/unfinished-tests.js) */
 .program-resume { padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); color: #fbbf24; font-size: 12px; font-weight: 700; }
+
+/* One question at a time: Check is pale while questions are left (it leads to them) and turns green when everything is answered (js/test.js) */
+#singleNav #singleFinish:not(.is-ready) { background: rgba(16, 185, 129, 0.06) !important; color: rgba(5, 150, 105, 0.45) !important; border-color: rgba(16, 185, 129, 0.16); }
+#singleNav #singleFinish.is-ready { background: rgba(16, 185, 129, 0.34) !important; color: #047857 !important; border-color: #10b981; }
+/* All Mistakes has four buttons here: under the title in a smaller window, the last two on rows of their own on a phone */
+@media (min-width: 768px) and (max-width: 1099px) {
+    .am-main .dash-testrow { flex-direction: column; align-items: stretch; gap: 12px; }
+    .am-main .dash-testrow-actions > * { flex: 1 1 auto; }
+}
+@media (max-width: 767px) { .am-main .dash-testrow-actions > :nth-child(4) { grid-column: 1 / -1; } }

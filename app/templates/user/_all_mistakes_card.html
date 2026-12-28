@@ -30,18 +30,33 @@
             <span class="text-[11px] text-slate-500">{{ row.test.question_count }} <span class="dash-q-short">{{ _('q') }}</span><span class="dash-q-long">{{ _('questions') }}</span> · <span class="text-slate-400">{{ row.test.level }}</span></span>
         </div>
         <div class="dash-testrow-actions">
-            {% set buttons = [('blue', 'graduation-cap', _('Test'), url_for('all_mistakes.start_all_mistakes', test_id=row.test.id)),
-                              ('purple', 'shuffle', _('Mix'), url_for('all_mistakes.start_all_mistakes', test_id=row.test.id, order='mix')),
-                              ('red', 'circle-xmark', _('Mistakes'), url_for('all_mistakes.review_all_mistakes', test_id=row.test.id))] %}
-            {% for colour, icon, label, href in buttons %}
+            {# colour, icon, text, address, can be opened now, why not #}
+            {% set solve = url_for('all_mistakes.start_all_mistakes', test_id=row.test.id) %}
+            {% set solve_open = row.wrong_count and not (in_program and row.mode == 'review') %}
+            {% set answers = url_for('all_mistakes.review_all_mistakes', test_id=row.test.id) %}
+            {% set none_yet = _('No mistakes yet') %}
+            {# in the program Mistakes = what was wrong again in the last runs of All Mistakes; the answers and the choice of questions have a button of their own #}
+            {% set again = answers %}{% set again_open = row.wrong_count %}{% set again_why = none_yet %}
+            {% if in_program %}
+            {% set again = url_for('all_mistakes.start_all_mistakes', test_id=row.test.id, order='mistakes') %}
+            {% set again_open = solve_open and row.again_count %}
+            {% set again_why = _('No mistakes in your last All Mistakes runs') if row.again_runs else _('First solve All Mistakes once with Test or Mix') %}
+            {% endif %}
+            {% set buttons = [('blue', 'graduation-cap', _('Test'), solve, solve_open, none_yet),
+                              ('purple', 'shuffle', _('Mix'), url_for('all_mistakes.start_all_mistakes', test_id=row.test.id, order='mix'), solve_open, none_yet),
+                              ('red', 'circle-xmark', _('Mistakes'), again, again_open, again_why),
+                              ('slate', 'list-check', _('Choose questions'), answers, row.wrong_count, none_yet)] %}
+            {% for colour, icon, label, href, is_open, why in buttons %}
+            {% if in_program or colour != 'slate' %}
             {% if row.offer %}
             <a href="{{ url_for('all_mistakes.unlock_page', test_id=row.test.id) }}" class="dash-action-btn {{ colour }} disabled am-offer-btn"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
             {% elif not row.unlocked %}
             <button type="button" class="dash-action-btn {{ colour }} disabled js-am-locked" data-solved="{{ row.solved }}" data-needed="{{ row.needed }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</button>
-            {% elif row.wrong_count and not (in_program and row.mode == 'review' and colour != 'red') %}
+            {% elif is_open %}
             <a href="{{ href }}" class="dash-action-btn {{ colour }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
             {% else %}
-            <span class="dash-action-btn {{ colour }} disabled am-none" title="{{ _('No mistakes yet') }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</span>
+            <span class="dash-action-btn {{ colour }} disabled am-none" title="{{ why }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</span>
+            {% endif %}
             {% endif %}
             {% endfor %}
         </div>

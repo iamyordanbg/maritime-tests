@@ -352,7 +352,12 @@ const describe = () => {
   ok(/2 от 4/.test(await win.textContent('#resumeCount')), 'without internet: opened again, it asks whether to go on');
   await win.click('#resumeModal .auth-submit-btn'); await win.waitForURL(/resume=1/); await settle(win); ok(await given() === was, 'and goes on');
   srv = await serve(db, 'keep'); await pause(9000);
-  await win.click(`#lbl_${order[2]}_0`); await win.click(`#lbl_${order[3]}_0`); await pause(300); await win.click('.js-submit-btn:visible'); await win.waitForSelector('#resultModal:not(.hidden)');
+  await win.evaluate(() => { window._testPrefs = { ...window._testPrefs, test_layout: 'single' }; applyLayout(); });          // Check: pale until everything is answered
+  const check = () => win.evaluate(() => ({ ready: document.getElementById('singleFinish').classList.contains('is-ready'), back: getComputedStyle(document.getElementById('singleFinish')).backgroundColor, at: singleIdx }));
+  let chk = await check(); ok(!chk.ready && /0\.06\)$/.test(chk.back), 'Check is pale while questions are left ' + JSON.stringify(chk));
+  await win.click('#singleFinish'); await pause(300); ok((await check()).at === 2 && !(await win.isVisible('#resultModal')), 'and leads to the first one without an answer');
+  await win.click(`#lbl_${order[2]}_0`); await win.click('#singleNext'); await win.click(`#lbl_${order[3]}_0`); await pause(500); chk = await check(); ok(chk.ready && /0\.34\)$/.test(chk.back), 'all answered: it is green');
+  await win.evaluate(() => { window._testPrefs = { ...window._testPrefs, test_layout: 'list' }; applyLayout(); }); await pause(300); await win.click('.js-submit-btn:visible'); await win.waitForSelector('#resultModal:not(.hidden)');
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); ok(!(await win.isVisible('#unfinishedTests')), 'finished: it is not in the list any more');
   await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); const simOrder = await win.evaluate(() => questions.map((q) => q.id)); await win.click('#answersContainer button'); await pause(300);
   await win.evaluate(() => { secondsLeft = 1234; }); await pause(11000); await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); await win.waitForSelector('#resumeModal', { state: 'visible' });

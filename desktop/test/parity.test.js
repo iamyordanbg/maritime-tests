@@ -46,7 +46,7 @@ function build(ctx, url, qids) {
   if (url.startsWith('/result/')) { const row = P.allResults(ctx, []).find((r) => r.id === Number(m[1])); return P.review(ctx, data.tests[row.test_id], row); }
   const t = data.tests[m[1]];
   if (url.endsWith('/simulator')) return P.simulator(t, pick(t));
-  return P.test(t, url.includes('/all-mistakes') ? 'all_mistakes' : url.endsWith('/mistakes') ? 'mistakes' : url.includes('shuffle') ? 'mix' : 'test', pick(t).map(P.clean), url.includes('all-mistakes') ? url.includes('order=mix') : undefined);
+  return P.test(t, url.includes('/all-mistakes') ? `all_mistakes_${{ mix: 'mix', mistakes: 'wrong' }[url.split('order=')[1]] || 'test'}` : url.endsWith('/mistakes') ? 'mistakes' : url.includes('shuffle') ? 'mix' : 'test', pick(t).map(P.clean), url.includes('all-mistakes') ? url.includes('order=') : undefined);
 }
 
 test('every page is the same, in both languages, with the menu open and closed', () => {
@@ -102,6 +102,19 @@ test('the offline site: addresses, All Mistakes, submit, access and messages', (
   assert.deepEqual([out.success, out.included, out.total], [true, mine.length - 1, mine.length]);
   assert.equal(queued.length, 1);
   assert.ok(!JSON.parse(get('/test/1/all-mistakes').body.match(/allQuestions: (.*),\n/)[1]).some((q) => q.id === mine[0]));
+  // Mistakes of All Mistakes: only what was wrong in the last runs of All Mistakes, without the question left out
+  const again = () => JSON.parse(get('/test/1/all-mistakes?order=mistakes').body.match(/allQuestions: (.*),\n/)[1]).map((q) => q.id).sort((a, b) => a - b);
+  const first = again();
+  assert.ok(first.length && !first.includes(mine[0]) && first.length < mine.length);
+  const right = Object.fromEntries(data.tests[1].questions.map((q) => [q.id, q.id % 4])), gone = first[0];
+  for (const wrong of [first[1], first[2]]) post('/test/1/submit', { answers: { ...right, [wrong]: (wrong + 1) % 4 }, question_ids: mine, test_type: wrong === first[1] ? 'all_mistakes_test' : 'all_mistakes_mix', duration: 5 });
+  assert.deepEqual(again(), [first[1], first[2]]);
+  service.progress = { question_ids: [gone, mine[0]], answers: {}, shuffled: true };
+  const resumed = get('/test/1/all-mistakes?order=mix&resume=1').body;
+  assert.deepEqual(JSON.parse(resumed.match(/allQuestions: (.*),\n/)[1]).map((q) => q.id), [gone]);
+  assert.match(resumed, /testType: 'all_mistakes_mix'/);
+  assert.match(get('/result/' + (P.LOCAL_ID + 2)).body, /All Mistakes · Mix/);
+  runs.length = 0; service.progress = null;
 
   const answers = Object.fromEntries(data.tests[1].questions.map((q) => [q.id, q.id % 4]));
   const res = post('/test/1/submit', { answers, question_ids: data.tests[1].questions.map((q) => q.id), test_type: 'test', duration: 9 });

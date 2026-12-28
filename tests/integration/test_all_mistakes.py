@@ -278,7 +278,65 @@ def test_start_renders_only_wrong_questions(client, env):
     env.unlock(u)
     _login(client, u)
     html = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
-    assert "testType: 'all_mistakes'" in html and 'ALL MISTAKES' in html and 'totalQuestions: 2' in html
+    assert "testType: 'all_mistakes_test'" in html and 'ALL MISTAKES' in html and 'totalQuestions: 2' in html
+
+
+def test_way_of_solving_is_kept_and_shown_in_the_results(client, env):
+    u = env.make_user('amways')
+    g = env.plan_grant(u, 'plus')
+    env.add_result(u, {'1': 1, '2': 1, '3': 1})
+    env.unlock(u)
+    _login(client, u)
+    before = _used_credits(u, env, g)
+    for n, (order, kind, label) in enumerate((('', 'all_mistakes_test', 'All Mistakes · Test'), ('?order=mix', 'all_mistakes_mix', 'All Mistakes · Mix'),
+                                              ('?order=mistakes', 'all_mistakes_wrong', 'All Mistakes · Mistakes'))):
+        html = client.get(f'/test/{env.test.id}/all-mistakes{order}').get_data(as_text=True)
+        assert f"testType: '{kind}'" in html and 'ALL MISTAKES' in html
+        r = client.post(f'/test/{env.test.id}/submit', json={'answers': {'1': 1, '2': 0, '3': n}, 'test_type': kind, 'question_ids': [1, 2, 3], 'duration': 5})
+        assert r.status_code == 200
+        assert client.get('/api/history?offset=0&limit=1').get_json()['items'][0]['test_type'] == label
+        assert label in client.get(f"/result/{r.get_json()['result_id']}").get_data(as_text=True)
+    assert _used_credits(u, env, g) == before + 3          # each one costs one attempt
+
+
+def test_mistakes_of_all_mistakes(client, env):
+    u = env.make_user('amagain')
+    env.plan_grant(u, 'plus')
+    env.add_result(u, {'1': 1, '2': 1, '3': 1})
+    env.unlock(u)
+    _login(client, u)
+    url = f'/test/{env.test.id}/all-mistakes?order=mistakes'
+    ent = lambda: svc.entitlements(u)[env.test.id]
+    assert svc.again(u.id, env.test, ent()) == (0, set()) and client.get(url).status_code == 302
+    now = datetime.utcnow()
+    env.add_result(u, {'1': 1, '2': 1, '3': 0}, when=now - timedelta(minutes=9), test_type='all_mistakes_test')
+    assert svc.again(u.id, env.test, ent()) == (1, {'1', '2'}) and 'totalQuestions: 2' in client.get(url).get_data(as_text=True)
+    env.add_result(u, {'1': 0, '2': 0, '3': 0}, when=now - timedelta(minutes=8), test_type='all_mistakes_wrong')          # does not count as one of the last runs
+    env.add_result(u, {'1': 0, '2': 1, '3': 0}, when=now - timedelta(minutes=7), test_type='all_mistakes_mix')
+    env.add_result(u, {'1': 0, '2': 1, '3': 0}, when=now - timedelta(minutes=6), test_type='all_mistakes_mix')          # the last two: only question 2
+    assert svc.again(u.id, env.test, ent()) == (2, {'2'})
+    svc.set_excluded(u.id, env.test, ent(), 2, True)
+    assert svc.again(u.id, env.test, ent()) == (2, set()) and client.get(url).status_code == 302
+    svc.set_excluded(u.id, env.test, ent(), 2, False)
+
+
+def test_card_and_menu_in_the_program(app, client, env, monkeypatch):
+    u = env.make_user('amprog')
+    env.plan_grant(u, 'plus')
+    env.add_result(u, {'1': 1})
+    env.unlock(u)
+    _login(client, u)
+    review, again = f'/all-mistakes/{env.test.id}/review', f'/test/{env.test.id}/all-mistakes?order=mistakes'
+    site = client.get('/all-mistakes').get_data(as_text=True)
+    assert review in site and 'Choose questions' not in site and 'order=mistakes' not in site
+    assert 'id="amShuffle"' in client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
+    monkeypatch.setitem(app.template_context_processors, None, app.template_context_processors[None] + [lambda: {'in_program': True}])
+    card = client.get('/all-mistakes').get_data(as_text=True)
+    assert review in card and 'Choose questions' in card and again not in card and 'First solve All Mistakes once' in card
+    page = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
+    assert 'order=mix' not in page and 'Choose questions' in page.split('id="simMenu"')[1].split('</div>')[0]
+    env.add_result(u, {'1': 1}, test_type='all_mistakes_test')
+    assert again in client.get('/all-mistakes').get_data(as_text=True)
 
 
 def test_start_without_mistakes_redirects_to_page(client, env):

@@ -32,12 +32,12 @@ with app.app_context():
     db.session.add(PlanGrant(user_id=u.id,plan='plus',quota=60,tests_used=0,activated_at=now-timedelta(days=1),expires_at=now+timedelta(days=20)))
     db.session.add(GoldGrant(user_id=u.id,promo_code='GOLDX1',quota=40,test_ids='[1, 2]',department='deck',level='Operational Level',activated_at=now-timedelta(days=5),expires_at=now+timedelta(days=100)))
     rnd=random.Random(3)
-    runs=[(1,'test'),(1,'mix'),(2,'simulator'),(1,'mistakes'),(1,'simulator'),(2,'test')]+[(1,'mix')]*8+[(2,'mix')]*3
+    runs=[(1,'test'),(1,'mix'),(2,'simulator'),(1,'mistakes'),(1,'simulator'),(2,'test')]+[(1,'mix')]*8+[(2,'mix')]*3+[(1,'all_mistakes'),(1,'all_mistakes_test'),(1,'all_mistakes_mix'),(1,'all_mistakes_wrong')]
     for n,(tid,typ) in enumerate(runs):
         t=tests[tid-1].get_playable_questions(); a={str(q['id']):(q['id']%4 if (n%2 or rnd.random()<.6) else 0) for q in t}
         from app.services.results import score_answers
         s,to,p,ok=score_answers(t,a,typ)
-        db.session.add(TestResult(user_id=u.id,test_id=tid,score=s,total=to,percent=p,passed=ok,answers_json=json.dumps(a),test_type=typ,question_ids_json=json.dumps([q['id'] for q in t]),taken_at=now-timedelta(hours=20-n),user_seq=n+1))
+        db.session.add(TestResult(user_id=u.id,test_id=tid,score=s,total=to,percent=p,passed=ok,answers_json=json.dumps(a),test_type=typ,question_ids_json=json.dumps([q['id'] for q in t]),taken_at=now-timedelta(hours=24-n),user_seq=n+1))
     u.lifetime_test_count=len(runs); db.session.commit()
     dev,tok=svc.pair_device(svc.create_pairing(u),'PC','a'*64)
 H={'Authorization':'Bearer '+tok}
@@ -51,7 +51,7 @@ for lang in ('bg','en'):
     c.post('/api/desktop/session',headers=H)
     ctx=c.get('/api/desktop/site/context',headers=H).get_json()
     assert ctx['lang']==lang
-    for url in ['/dashboard','/history','/test/1','/test/2','/test/1?shuffle=true','/test/1/mistakes','/test/1/simulator','/test/2/simulator','/all-mistakes','/all-mistakes/1/review','/test/1/all-mistakes','/test/1/all-mistakes?order=mix']+[f'/result/{i}' for i in range(1,7)]:
+    for url in ['/dashboard','/history','/test/1','/test/2','/test/1?shuffle=true','/test/1/mistakes','/test/1/simulator','/test/2/simulator','/all-mistakes','/all-mistakes/1/review','/test/1/all-mistakes','/test/1/all-mistakes?order=mix','/test/1/all-mistakes?order=mistakes']+[f'/result/{i}' for i in list(range(1,7))+[18,20,21]]:
         seen.clear(); r=c.get(url,headers={'X-Maradtest-Nav':'inside'}); assert r.status_code==200,(url,r.status_code,r.headers.get('Location'))
         name,cx=seen[0]; assert r.status_code==200
         pages.append(dict(url=url,lang=lang,cookies={'sidebarCollapsed':coll},name=name,html=r.get_data(as_text=True),
@@ -63,7 +63,7 @@ with app.app_context():
 from app.services.results import score_answers as _score
 pending=[]
 with app.app_context():
-    for n,(tid,typ) in enumerate([(1,'test'),(2,'mix'),(2,'simulator'),(1,'all_mistakes')]):
+    for n,(tid,typ) in enumerate([(1,'test'),(2,'mix'),(2,'simulator'),(1,'all_mistakes_mix')]):
         t=db.session.get(Test,tid).get_playable_questions(); a={str(q['id']):(q['id']+1)%4 if q['id']%3 else q['id']%4 for q in t}
         sc,to,p,ok=_score(t,a,typ)
         pending.append(dict(client_id=f'c{n}',local_id=n+1,test_id=tid,test_type=typ,answers=a,question_ids=[q['id'] for q in t],duration=60,taken_at=svc.iso(datetime.utcnow()-timedelta(minutes=30-n)),

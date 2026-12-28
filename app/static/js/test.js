@@ -365,6 +365,7 @@ function updateProgress() {
     // логиката в simulator.js (СЪЩИЯ принцип, не дублирана произволно -
     // и двете места пастелно зелено вместо плътен bg-emerald-500).
     const allAnswered = count >= totalQuestions;
+    document.getElementById('singleFinish').classList.toggle('is-ready', allAnswered);          // css/program.css
     // Бутонът в хедъра и този под последния въпрос са синхронизирани (клас js-submit-btn).
     document.querySelectorAll('.js-submit-btn').forEach(submitBtn => {
         if (allAnswered) {

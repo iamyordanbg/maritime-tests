@@ -33,18 +33,25 @@ from app.models.plan_grant import PlanGrant
 from app.models.promo_grant import PromoGrant
 from app.models.result import TestResult
 from app.models.test import Test
+from app.services.mistakes import wrong_in
 from app.services.plans import PLANS, ALL_MISTAKES
 from app.utils.codes import get_or_create_subscription_code
 from app.utils.grants import grant_plan_label
 
-TEST_TYPE = 'all_mistakes'
+TEST_TYPE = 'all_mistakes'          # results saved before the way of solving was kept (28.12.2026)
+RUN_TEST, RUN_MIX, RUN_WRONG = 'all_mistakes_test', 'all_mistakes_mix', 'all_mistakes_wrong'
+RUN_TYPES = (TEST_TYPE, RUN_TEST, RUN_MIX, RUN_WRONG)          # everything that is a run of All Mistakes
+# "Mistakes" of All Mistakes: the questions answered wrongly in at least one of the last runs of these kinds (like Mistakes of a test)
+AGAIN_TYPES = (TEST_TYPE, RUN_TEST, RUN_MIX)
+AGAIN_RUNS = 2
 
 UNLOCK_TEST_TYPES = ('test', 'mix')
 
 # Етикети на типовете решаване - единствено място (ползва се от History, Result review, Dashboard).
 TEST_TYPE_LABELS = {
     'test': 'Test', 'mix': 'Mix', 'mistakes': 'Mistakes',
-    'all_mistakes': 'All Mistakes', 'simulator': 'Simulator',
+    'all_mistakes': 'All Mistakes', RUN_TEST: 'All Mistakes · Test', RUN_MIX: 'All Mistakes · Mix',
+    RUN_WRONG: 'All Mistakes · Mistakes', 'simulator': 'Simulator',
 }
 
 
@@ -228,6 +235,15 @@ def solve_ids(user_id, test, ent):
     return mistakes_of(user_id, test, ent) - excluded_ids(user_id, test.id)
 
 
+def again(user_id, test, ent):
+    """(number of the last runs of All Mistakes that count, ids answered wrongly in them without the ones left out of solving)."""
+    query = TestResult.query.filter(TestResult.user_id == user_id, TestResult.test_id == test.id, TestResult.test_type.in_(AGAIN_TYPES))
+    if ent['start']:
+        query = query.filter(TestResult.taken_at >= ent['start'])
+    runs = query.order_by(TestResult.taken_at.desc()).limit(AGAIN_RUNS).all()
+    return len(runs), wrong_in(test.get_playable_questions(), runs) - excluded_ids(user_id, test.id)
+
+
 def set_excluded(user_id, test, ent, question_id, excluded):
     """Маха/връща въпрос от решаването. False, ако въпросът не е сред грешките по теста."""
     qid = str(question_id)
@@ -245,7 +261,7 @@ def set_excluded(user_id, test, ent, question_id, excluded):
 def pass_runs_used(user_id, p):
     """Колко решавания на All Mistakes са изразходвани от платения достъп."""
     return TestResult.query.filter(TestResult.user_id == user_id, TestResult.test_id == p.test_id,
-                                   TestResult.test_type == TEST_TYPE,
+                                   TestResult.test_type.in_(RUN_TYPES),
                                    TestResult.taken_at >= p.activated_at).count()
 
 
@@ -289,10 +305,12 @@ def summary(user, now=None, scope=None):
         unlocked = is_open(user.id, tid, ent)
         p = ent['pass_']
         code, plan_label = card_head(ent['grant'])
+        again_runs, again_ids = again(user.id, test, ent)
         rows.append({'code': code, 'plan_label': plan_label, 'department': (test.category or '').lower(),
                      'test': test, 'mode': ent['mode'], 'unlocked': unlocked,
                      'tests_to_go': max(0, needed - solved), 'solved': solved, 'needed': needed,
                      'wrong_count': len(mistakes_of(user.id, test, ent)),
+                     'again_runs': again_runs, 'again_count': len(again_ids),
                      'ends_at': ent['ends_at'], 'offer': ent['mode'] == 'offer',
                      'pass_left': max(0, p.quota - pass_runs_used(user.id, p)) if p else None,
                      'pass_quota': p.quota if p else None})

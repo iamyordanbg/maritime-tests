@@ -23,9 +23,14 @@ function score(questions, answers, type) {
 function mistakeIds(questions, runs) {
   const last = runs.slice(0, 2);
   if (last.length < 2) return null;
+  return wrongIn(questions, last);
+}
+
+/** services/mistakes.py wrong_in(): answered wrongly in at least one of the runs. */
+function wrongIn(questions, runs) {
   const byId = new Map(questions.map((q) => [String(q.id), q]));
   const wrong = new Set();
-  for (const run of last) {
+  for (const run of runs) {
     for (const [id, idx] of Object.entries(run.answers || {})) {
       const q = byId.get(String(id));
       if (q && !(q.options[Number(idx)] && q.options[Number(idx)].isCorrect === true)) wrong.add(String(id));
@@ -66,4 +71,4 @@ function seenCounts(simulatorRuns) {
   return counts;
 }
 
-module.exports = { score, mistakeIds, shuffle, pickQuestions, seenCounts };
+module.exports = { score, mistakeIds, wrongIn, shuffle, pickQuestions, seenCounts };

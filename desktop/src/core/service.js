@@ -11,7 +11,7 @@ const STATE_FILE = 'state.bin';
 const CONTEXT_FILE = 'site-context.bin';
 const SNAPSHOT_PREFIX = 'page-';
 const PROGRESS_FILE = 'progress.bin';
-const SOLVE_TYPES = ['test', 'mix', 'mistakes', 'all_mistakes', 'simulator'];
+const SOLVE_TYPES = ['test', 'mix', 'mistakes', 'all_mistakes_test', 'all_mistakes_mix', 'all_mistakes_wrong', 'simulator'];
 const snapshotFile = (key) => `${SNAPSHOT_PREFIX}${crypto.createHash('sha256').update(key).digest('hex').slice(0, 32)}.bin`;
 const IMAGE_REF_RE = /^[a-f0-9]{32}$/;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
@@ -257,7 +257,16 @@ class AppService {
   }
 
   // ---- tests that were started and not finished (js/test-progress.js), one of each kind for each test ----
-  _progress() { return this.vault.readJson(PROGRESS_FILE) || {}; }
+  _progress() {
+    const all = this.vault.readJson(PROGRESS_FILE) || {};
+    for (const [key, p] of Object.entries(all)) {
+      if (p.type !== 'all_mistakes') continue;          // kept by 0.6.6 / 0.6.7, before Test and Mix of All Mistakes were told apart
+      delete all[key];
+      const type = p.shuffled ? 'all_mistakes_mix' : 'all_mistakes_test';
+      all[`${p.test_id}:${type}`] = { ...p, type };
+    }
+    return all;
+  }
 
   progressOf(testId, type) { return this._progress()[`${testId}:${type}`] || null; }
 
@@ -278,7 +287,7 @@ class AppService {
   /** What can go on now, newest first. */
   unfinished() {
     return Object.values(this._progress()).map((p) => ({ ...p, title: (this.state.manifest.find((e) => e.id === p.test_id) || {}).title }))
-      .filter((p) => p.title && this.state.tests[p.test_id] && !['not_licensed', 'expired', p.type === 'all_mistakes' ? '' : 'no_attempts'].includes(this.accessProblem(p.test_id)))
+      .filter((p) => p.title && this.state.tests[p.test_id] && !['not_licensed', 'expired', p.type.startsWith('all_mistakes') ? '' : 'no_attempts'].includes(this.accessProblem(p.test_id)))
       .sort((a, b) => (a.saved_at < b.saved_at ? 1 : -1));
   }
 

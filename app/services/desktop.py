@@ -46,7 +46,7 @@ EXCHANGE_MAX_TRIES = 10               # wrong/any code attempts per address ...
 EXCHANGE_WINDOW_SECONDS = 600         # ... in this time
 TOUCH_SECONDS = 300                   # last_seen_at is refreshed at most this often
 MAX_RESULTS_PER_SYNC = 50
-OFFLINE_TEST_TYPES = ('test', 'mix', 'mistakes', 'all_mistakes', 'simulator')
+OFFLINE_TEST_TYPES = ('test', 'mix', 'mistakes', 'all_mistakes', 'all_mistakes_test', 'all_mistakes_mix', 'all_mistakes_wrong', 'simulator')
 RESEND_WINDOW = timedelta(minutes=2)    # the same answers saved by the website this close in time = the same run (its reply was lost on the way)
 MAX_DURATION_SECONDS = 24 * 3600
 TAKEN_AT_FUTURE_TOLERANCE = timedelta(minutes=10)    # clocks differ a little; further in the future is cut to "now"
@@ -367,8 +367,8 @@ def _import_one(user, device, it, now):
     if same:
         return 'saved', same
     skip_quota = False
-    if it['test_type'] == 'all_mistakes':          # same decision as the website's submit (routes/tests.py)
-        from app.services.all_mistakes import submit_decision
+    from app.services.all_mistakes import RUN_TYPES, submit_decision
+    if it['test_type'] in RUN_TYPES:          # same decision as the website's submit (routes/tests.py)
         error, _message, skip_quota = submit_decision(user, test.id)
         if error:
             return ('quota_exceeded' if error == 'quota_exceeded' else 'no_access'), None

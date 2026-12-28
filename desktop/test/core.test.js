@@ -142,5 +142,9 @@ test('unfinished tests: kept for each kind, encrypted, gone with the link and wh
   assert.deepEqual(svc.unfinished().map((x) => [x.title, x.type, x.seconds]), [['Deck', 'mix', 40]]);
   assert.ok(!fs.readFileSync(path.join(dir, 'progress.bin')).includes('question_ids'));
   svc.dropProgress(5, 'mix'); assert.deepEqual(svc.unfinished(), []);
+  // All Mistakes kept by 0.6.7, before its Test and Mix were told apart: goes on as the right one
+  svc.vault.writeJson('progress.bin', { '5:all_mistakes': { ...p, test_id: 5, type: 'all_mistakes', shuffled: true, saved_at: '2026-12-28T10:00:00Z' } });
+  assert.equal(svc.progressOf(5, 'all_mistakes'), null); assert.equal(svc.progressOf(5, 'all_mistakes_mix').type, 'all_mistakes_mix');
+  svc.dropProgress(5, 'all_mistakes_mix'); assert.deepEqual(svc.unfinished(), []);
   svc.saveProgress(5, 'simulator', p); svc._wipeLink(); assert.equal(make().progressOf(5, 'simulator'), null);
 });

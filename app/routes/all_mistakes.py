@@ -90,12 +90,19 @@ def start_all_mistakes(test_id):
         else:
             flash('No mistakes yet - questions you answer wrongly will appear here.', 'success')
         return redirect(url_for(PAGE))
+    # "Test" keeps the order of the test, "Mix" shuffles, "Mistakes" = only what was wrong in the last runs of All Mistakes
+    run_type = {'mix': svc.RUN_MIX, 'mistakes': svc.RUN_WRONG}.get(request.args.get('order'), svc.RUN_TEST)
+    if run_type == svc.RUN_WRONG:
+        wrong_ids = svc.again(user.id, test, ent)[1]
+        if not wrong_ids:
+            flash('No mistakes in your last All Mistakes runs.', 'success')
+            return redirect(url_for(PAGE))
     questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
-    mix = request.args.get('order') == 'mix'   # "Mix" shuffles; "Test" keeps the order of the test
-    if mix:
+    shuffle = run_type != svc.RUN_TEST
+    if shuffle:
         random.shuffle(questions)
-    return render_template('user/test.html', test=test, questions=questions, shuffle=mix,
-                           test_type=svc.TEST_TYPE, is_demo=False)
+    return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle,
+                           test_type=svc.TEST_TYPE, run_type=run_type, is_demo=False)
 
 
 @all_mistakes_bp.route('/all-mistakes/<int:test_id>/exclude', methods=['POST'])

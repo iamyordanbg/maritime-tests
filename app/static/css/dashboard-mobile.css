@@ -190,6 +190,7 @@
     #historyList .dash-hist-date { font-size: 11px; }
     .dash-hist-line2 { gap: 6px; }
     .dash-hist-kind { width: 78px; font-size: 9px; letter-spacing: 0.02em; }
+    .dash-hist-kind--long { width: auto; }
 }
 
 /* ==========================================================================

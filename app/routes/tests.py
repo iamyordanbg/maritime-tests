@@ -142,8 +142,8 @@ def _submit_test_impl(test_id):
     # All Mistakes: достъп, отключване и режим (активен абонамент / платен достъп) по правилата в
     # app/services/all_mistakes.py. По платен достъп важи собствен брояч, не квотата на плана.
     skip_quota = False
-    if test_type == 'all_mistakes' and user and not user.is_admin:
-        from app.services.all_mistakes import submit_decision
+    from app.services.all_mistakes import RUN_TYPES, submit_decision
+    if test_type in RUN_TYPES and user and not user.is_admin:
         error, message, skip_quota = submit_decision(user, test_id)
         if error:
             return jsonify({'error': error, 'message': message}), 403

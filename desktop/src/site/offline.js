@@ -121,7 +121,7 @@ class OfflineSite {
       if ((m = p.match(/^\/test\/(\d+)(\/mistakes|\/simulator)?$/))) return this._solve(ctx, Number(m[1]), m[2] ? m[2].slice(1) : url.searchParams.get('shuffle') === 'true' ? 'mix' : 'test', req, url);
       if ((m = p.match(/^\/result\/(\d+)$/))) return this._review(ctx, Number(m[1]), req);
       if (p === '/all-mistakes') return this._page(P.allMistakes(ctx, this._mistakeRows(ctx, pending)), req);
-      if ((m = p.match(/^\/all-mistakes\/(\d+)\/review$/)) || (m = p.match(/^\/test\/(\d+)\/all-mistakes$/))) return this._allMistakes(ctx, pending, Number(m[1]), p.endsWith('/review'), url.searchParams.get('order') === 'mix', req, url);
+      if ((m = p.match(/^\/all-mistakes\/(\d+)\/review$/)) || (m = p.match(/^\/test\/(\d+)\/all-mistakes$/))) return this._allMistakes(ctx, pending, Number(m[1]), p.endsWith('/review'), { mix: 'all_mistakes_mix', mistakes: 'all_mistakes_wrong' }[url.searchParams.get('order')] || 'all_mistakes_test', req, url);
       const snap = this.service.snapshot(snapshotKey(req.url));
       if (snap && p === '/library') return { status: 200, type: snap.type, body: this._library(ctx, pending, Buffer.from(snap.body, 'base64').toString('utf8')) };
       if (snap) return { status: 200, type: snap.type, body: Buffer.from(snap.body, 'base64') };
@@ -196,7 +196,7 @@ class OfflineSite {
   _mistakeRows(ctx, pending) { return P.mistakeRows(ctx, pending, (id) => this.service.test(id)); }
 
   // routes/all_mistakes.py: review_all_mistakes and start_all_mistakes
-  _allMistakes(ctx, pending, id, reviewOnly, mix, req, url) {
+  _allMistakes(ctx, pending, id, reviewOnly, type, req, url) {
     const row = this._mistakeRows(ctx, pending).find((r) => r.test.id === id);
     const back = (text, category) => this._go('/all-mistakes', text, req, category);
     if (!row) return back('All Mistakes is not included in your plan for this test.');
@@ -210,12 +210,16 @@ class OfflineSite {
     if (why === 'no_attempts' && row.mode !== 'pass') return { status: 302, location: '/dashboard?quota_exceeded=1' };
     if (why === 'check_needed') return RENEW;
     if (why && why !== 'no_attempts') return this._go('/all-mistakes', TEXT.en[why] ? why : 'offline', req);
-    const saved = this._saved(t, 'all_mistakes', url);
-    if (saved && saved.questions.length) return this._page(P.test(t, 'all_mistakes', saved.questions.map(P.clean), saved.shuffled), req);
+    const mix = type !== 'all_mistakes_test';
+    const saved = this._saved(t, type, url);
+    const left = saved ? saved.questions.filter((q) => !row.excluded.includes(String(q.id))) : [];          // left out of solving in the meantime
+    if (left.length) return this._page(P.test(t, type, left.map(P.clean), saved.shuffled), req);
     const use = new Set(row.wrong_ids.filter((q) => !row.excluded.includes(q)));
     if (!use.size) return row.wrong_ids.length ? back('All your mistakes are removed from solving - add some back in "View answers".') : back('No mistakes yet - questions you answer wrongly will appear here.', 'success');
-    const questions = t.questions.filter((q) => use.has(String(q.id))).map(P.clean);
-    return this._page(P.test(t, 'all_mistakes', mix ? P.shuffle(questions, this.rng) : questions, mix), req);
+    const chosen = type === 'all_mistakes_wrong' ? new Set(row.again_ids) : use;
+    if (!chosen.size) return back('No mistakes in your last All Mistakes runs.', 'success');
+    const questions = t.questions.filter((q) => chosen.has(String(q.id))).map(P.clean);
+    return this._page(P.test(t, type, mix ? P.shuffle(questions, this.rng) : questions, mix), req);
   }
 
   _exclude(ctx, pending, id, body) {

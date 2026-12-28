@@ -2,7 +2,7 @@
 /* The view functions of the pages that work without internet (routes/dashboard.py, test_taking.py, tests.py):
    they collect the variables; the page itself is the website's template. */
 const { revive, PyDate, PyFloat } = require('./templates');
-const { score, mistakeIds, shuffle, pickQuestions, seenCounts } = require('../core/exam');
+const { score, mistakeIds, wrongIn, shuffle, pickQuestions, seenCounts } = require('../core/exam');
 
 const LOCAL_ID = 9e12;                    // address numbers of results that the server has not received yet: /result/9000000000001
 const pad = (n, w) => String(n).padStart(w, '0');
@@ -88,18 +88,28 @@ function historyApi(ctx, pending, offset, limit) {
   return { items: items.slice(offset, offset + limit), has_more: offset + limit < items.length, total_count: items.length };
 }
 
+// services/all_mistakes.py: RUN_TYPES (all of them start so), AGAIN_TYPES, AGAIN_RUNS
+const isAllMistakes = (type) => type.startsWith('all_mistakes');
+const AGAIN_TYPES = ['all_mistakes', 'all_mistakes_test', 'all_mistakes_mix'], AGAIN_RUNS = 2;
+
 /** The rows of All Mistakes with the runs solved since the last connection (services/all_mistakes.py summary). */
 function mistakeRows(ctx, pending, testOf) {
-  const rows = revive(ctx.all_mistakes.rows);
+  const rows = revive(ctx.all_mistakes.rows), results = allResults(ctx, pending);
   for (const row of rows) {
     const since = row.start ? row.start.iso : '';
     const mine = pending.filter((r) => r.test_id === row.test.id && r.taken_at.replace('Z', '') >= since && r.taken_at.replace('Z', '') <= row.sub_end.iso);
     row.solved += mine.filter((r) => ctx.all_mistakes.unlock_types.includes(r.test_type)).length;
     row.tests_to_go = Math.max(0, row.needed - row.solved);
     row.unlocked = row.unlocked || row.solved >= row.needed;
-    if (row.pass_left !== null) row.pass_left = Math.max(0, row.pass_left - mine.filter((r) => r.test_type === 'all_mistakes').length);
-    const t = mine.length ? testOf(row.test.id) : null;
-    if (t) {
+    if (row.pass_left !== null) row.pass_left = Math.max(0, row.pass_left - mine.filter((r) => isAllMistakes(r.test_type)).length);
+    const t = testOf(row.test.id);
+    if (t) {          // services/all_mistakes.py again()
+      const last = results.filter((r) => r.test_id === row.test.id && AGAIN_TYPES.includes(r.test_type) && r.taken_at.iso >= since).slice(0, AGAIN_RUNS);
+      row.again_runs = last.length;
+      row.again_ids = [...wrongIn(t.questions, last)].filter((id) => !row.excluded.includes(id));
+      row.again_count = row.again_ids.length;
+    }
+    if (t && mine.length) {
       const byId = new Map(t.questions.map((q) => [String(q.id), q]));
       const wrong = new Set(row.wrong_ids);
       for (const run of mine) for (const [id, i] of Object.entries(run.answers)) { const q = byId.get(id); if (q && !(q.options[i] && q.options[i].isCorrect === true)) wrong.add(id); }
@@ -119,11 +129,13 @@ function allMistakesReview(ctx, t, row) {
 
 const testView = (t) => ({ id: t.id, title: t.title, level: t.level, category: t.category, administration: t.administration || null });
 
-/** Test (in order), Mix, Mistakes or All Mistakes, with the questions in the order they are shown. */
+/** Test (in order), Mix, Mistakes or All Mistakes (all_mistakes_test, _mix, _wrong), with the questions in the order they are shown. */
 function test(t, type, questions, shuffled = type !== 'test') {
-  const vars = { test: testView(t), questions, shuffle: shuffled, test_type: type, is_demo: false };
+  const all = isAllMistakes(type);
+  const vars = { test: testView(t), questions, shuffle: shuffled, test_type: all ? 'all_mistakes' : type, is_demo: false };
+  if (all) vars.run_type = type;
   if (type === 'test' || type === 'mix') vars.is_free_plan = false;
-  return { name: 'user/test.html', endpoint: type === 'all_mistakes' ? 'all_mistakes.start_all_mistakes' : type === 'mistakes' ? 'test_taking.test_mistakes' : 'test_taking.take_test', vars };
+  return { name: 'user/test.html', endpoint: all ? 'all_mistakes.start_all_mistakes' : type === 'mistakes' ? 'test_taking.test_mistakes' : 'test_taking.take_test', vars };
 }
 
 function simulator(t, questions) {
