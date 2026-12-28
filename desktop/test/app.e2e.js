@@ -9,6 +9,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+const { bigger, biggerBody } = require('../src/site/bigger');
+
 const ROOT = path.join(__dirname, '..');
 const OUT = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'shots-'));
 const PORT = 5700 + Math.floor(Math.random() * 200);
@@ -37,7 +39,7 @@ const describe = () => {
   const clock = document.getElementById('smUsageUtcClock'); if (clock) clock.style.display = 'none';       // its width changes with the seconds and moves the row
   const walk = (n) => {
     for (const c of n.children) {
-      if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || c.matches('.program-scene, .lib-bg-image, .lib-bg-overlay, .dash-header-actions, .mhdr, .program-help') || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
+      if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || c.matches('.program-scene, .lib-bg-image, .lib-bg-overlay, .dash-header-actions, .mhdr') || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
       const r = c.getBoundingClientRect();
       const s = getComputedStyle(c);
       const own = [...c.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).filter(Boolean).join('|');
@@ -77,6 +79,13 @@ const describe = () => {
   const bctx = await browser.newContext({ viewport: { width: W, height: H } });
   if (FA) await bctx.route(`${FA_URL}**`, (r) => r.fulfill({ path: path.join(FA, r.request().url().slice(FA_URL.length)), headers: { 'access-control-allow-origin': '*' } }));
   await bctx.addCookies([{ name: 'landing_lang', value: 'bg', url: ORIGIN }]);
+  // the text is larger in the program: the website is measured with the same change, so everything else must still be equal
+  await bctx.route(`${ORIGIN}/**`, async (r) => {
+    if (!['document', 'stylesheet', 'script'].includes(r.request().resourceType())) return r.continue();
+    const res = await r.fetch({ maxRedirects: 0 }).catch(() => null); if (!res) return r.abort();
+    return res.status() === 200 ? r.fulfill({ response: res, body: biggerBody(res.headers()['content-type'], await res.body()) }) : r.fulfill({ response: res });
+  });
+  await bctx.addCookies([{ name: 'sidebarCollapsed', value: 'true', url: ORIGIN }]);
   const site = await bctx.newPage();
   await bctx.request.post(`${ORIGIN}/login`, { form: { email: 'e2e@test.bg', password: 'x' }, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
 
@@ -100,8 +109,8 @@ const describe = () => {
 
   const settle = async (p) => { await p.waitForLoadState('load'); await p.waitForTimeout(900); };
   const both = async (url, name, act) => {
-    for (const p of [site, win]) { await p.goto(ORIGIN + url).catch((e) => { throw new Error(`${name}: ${e.message}`); }); await settle(p); if (p === site) { await p.addStyleTag({ content: '.not-in-program { display: none !important; }' }); await p.waitForTimeout(200); }          // compared without the parts the program does not have
-      if (act) { await act(p); await p.waitForTimeout(600); } }
+    for (const p of [site, win]) { await p.goto(ORIGIN + url).catch((e) => { throw new Error(`${name}: ${e.message}`); }); await settle(p); if (p === site) { await p.addStyleTag({ content: bigger('text/css', fs.readFileSync(path.join(ROOT, '../app/static/css/program.css'), 'utf8')) }); await p.waitForTimeout(200); }          // compared without the parts the program does not have
+      await p.mouse.move(640, 1); if (act) { await act(p); await p.waitForTimeout(600); } await p.waitForTimeout(700); }          // the pointer away from everything that lights up
     const [a, b] = [await site.evaluate(describe), await win.evaluate(describe)];
     const diff = []; for (let i = 0; i < Math.max(a.length, b.length) && diff.length < 3; i++) if (a[i] !== b[i]) diff.push(`   site: ${a[i]}\n   app : ${b[i]}`);
     await site.screenshot({ path: path.join(OUT, `${name}-site.png`) }); await win.screenshot({ path: path.join(OUT, `${name}-app.png`) });

@@ -62,9 +62,11 @@
 
                 {% if not has_deck and not has_engine and not empty_cards %}
                 <div class="dash-empty-tests">
+                    {% if in_program %}<p class="dash-wide">{{ _('No tests for solving without internet. The others are on the website.') }}</p>{% else %}
                     <p class="dash-wide">{{ _('No test selected yet. Choose one in the Library whenever you are ready.') }}</p>
                     <a href="{{ url_for('dashboard.library') }}" class="dash-wide">{{ _('Open Library →') }}</a>
                     {% include 'user/_library_cta.html' %}
+                    {% endif %}
                 </div>
                 {% endif %}
 

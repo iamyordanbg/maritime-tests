@@ -1,6 +1,6 @@
 {
   "name": "maradtest-desktop",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "private": true,
   "description": "MARADTEST - program for Windows: maritime exam tests that work without internet",
   "main": "boot.js",

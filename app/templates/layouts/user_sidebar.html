@@ -6,7 +6,8 @@
 <link rel="stylesheet" href="{{ static_url('css/notifications.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/desktop-link.css') }}">
     <!-- USER SIDEBAR -->
-    {% set collapsed = request.cookies.get('sidebarCollapsed', 'false') == 'true' %}
+    {# the menu of the Windows program is always closed (css/program.css, js/user_sidebar.js) #}
+    {% set collapsed = in_program or request.cookies.get('sidebarCollapsed', 'false') == 'true' %}
     <button data-on-click='[["toggleUserSidebar"]]'
         id="sidebarToggleBtn"
         class="sidebar-toggle-btn"
@@ -154,7 +155,6 @@
             <i class="fa-solid fa-chevron-right um-chev"></i>
         </button>
     </div>
-    {% if in_program %}<p class="program-help">{{ _('Subscription, account and help: on the website') }}</p>{% endif %}
     <div class="border-t border-gray-100 p-1.5">
         <a href="{{ url_for('auth.logout') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
             <div class="sm-tab-icon"><i class="fa-solid fa-right-from-bracket"></i></div>

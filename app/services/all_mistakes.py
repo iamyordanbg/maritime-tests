@@ -274,7 +274,7 @@ def card_head(grant):
     return grant.promo_code or get_or_create_subscription_code('gold', grant.id), grant_plan_label(grant)
 
 
-def summary(user, now=None):
+def summary(user, now=None, scope=None):
     """Редове за страницата: по един на тест с достъп (брой грешки, режим, остатък)."""
     ents = entitlements(user, now)
     if not ents:
@@ -283,7 +283,7 @@ def summary(user, now=None):
     rows = []
     for tid, ent in ents.items():
         test = tests.get(tid)
-        if not test:
+        if not test or (scope and not scope.shows_test(tid)):
             continue
         solved, needed = unlock_progress(user.id, tid, ent['start'])
         unlocked = is_open(user.id, tid, ent)

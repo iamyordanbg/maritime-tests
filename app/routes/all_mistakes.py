@@ -15,6 +15,7 @@ from app.utils.images import inject_images
 from app.utils.grants import test_access_lock
 from app.services import all_mistakes as svc
 from app.services import all_mistakes_pass as passes
+from app.services.desktop_scope import scope_for_request
 from app.services.plans import ALL_MISTAKES
 
 all_mistakes_bp = Blueprint("all_mistakes", __name__)
@@ -41,7 +42,7 @@ def _unlocked_entitlement(user, test_id):
 @login_required
 def all_mistakes_page():
     user = User.query.get(session['user_id'])
-    rows = svc.summary(user)
+    rows = svc.summary(user, scope=scope_for_request(user))
     return render_template('user/all_mistakes.html', user=user, rows=rows, locked=not rows)
 
 

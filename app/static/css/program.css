@@ -16,6 +16,30 @@
 @media (prefers-reduced-motion: reduce) { .program-refresh.is-busy i { animation: none; } }
 /* What belongs to the website and not to the program: payments, support, account (class on the element in the shared templates) */
 .not-in-program { display: none !important; }
-.program-help { padding: 10px 16px; font-size: 14px; line-height: 1.4; color: #6b7280; border-top: 1px solid #f3f4f6; }
 /* computers: with the profile gone "General" is empty (the language is in the list of the settings); phones keep it for the e-mail and the language */
 @media (min-width: 768px) { #stab-general { display: none !important; } }
+/* The menu is always closed in the program, with larger icons */
+@media (min-width: 768px) {
+    body #userSidebar[data-collapsed="true"] { width: 60px; }
+    body:has(#userSidebar[data-collapsed="true"]) { --corner-left: 68px; }
+    body #userSidebar nav.sidebar-nav { gap: 6px; }
+    body #userSidebar[data-collapsed="true"] .sidebar-nav-link { padding: 12px 0; }
+    #userSidebar .sidebar-nav-link svg { width: 28px; height: 28px; }
+    #userSidebar #sidebarLogo { width: 40px; height: 40px; cursor: default; }
+    #userSidebar .sidebar-avatar-circle { width: 38px; height: 38px; }
+    #sidebarToggleBtn { display: none !important; }
+    /* the larger text needs a little more room */
+    .dash-testrow-actions .dash-action-btn { padding: 6px 9px; }
+    .rr-left { margin-right: 16px; }
+    .rr-meta { flex-wrap: wrap; row-gap: 0; }          /* the code of the result on a line of its own */
+    .rr-meta > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dash-dept-grid.grid .dash-testrow { flex-direction: column; align-items: stretch; }          /* deck and engine side by side: the buttons under the name */
+    .history-row .w-8 { width: auto; margin-left: 4px; }
+}
+/* a narrow window: one department under the other, the History table without the long code */
+@media (min-width: 768px) and (max-width: 1099px) {
+    .dash-dept-grid.grid { grid-template-columns: minmax(0, 1fr); }
+    .dash-dept-grid.grid .dash-testrow { flex-direction: row; align-items: center; }
+    .history-thead th:first-child { width: 32%; }
+    .history-thead th:nth-child(2), .history-row > td:nth-child(2) { display: none; }
+}

@@ -11,6 +11,7 @@ from app.models.snapshot import MonthlySnapshot
 from app.utils.decorators import admin_required, login_required, admin_required
 from app.services.i18n import translate as _tr
 from app.services.plans import promo_grace_days, promo_topics_allowed, custom_limit_reached
+from app.services.desktop_scope import scope_for_request
 from datetime import datetime
 
 dashboard = Blueprint("dashboard", __name__)
@@ -24,7 +25,7 @@ def api_history():
     user = User.query.get(session['user_id'])
     offset = request.args.get('offset', 0, type=int)
     limit = request.args.get('limit', 5, type=int)
-    return jsonify(get_history_page(user, offset, limit))
+    return jsonify(get_history_page(user, offset, limit, scope_for_request(user)))
 
 
 @dashboard.route('/dashboard')
@@ -34,7 +35,7 @@ def user_dashboard():
     user = User.query.get(session['user_id'])
     if user and user.is_admin:
         return redirect(url_for('admin.admin_dashboard'))
-    data = compute_dashboard_view_data(user)
+    data = compute_dashboard_view_data(user, scope_for_request(user))
     if data['refreshed']:
         session['library_just_refreshed'] = True
     # Entering the app straight on /dashboard (bookmark, typed address: the browser says Sec-Fetch-Site: none) with
@@ -311,15 +312,16 @@ def history():
 
     all_results = TestResult.query.filter_by(user_id=user.id).order_by(TestResult.taken_at.desc()).all()
     results = []
+    scope = scope_for_request(user)
     for r in all_results:
         status, grant = find_result_grant(r, now, gold_c, plan_c, promo_c, free_c)
-        if result_visible(r, status, grant, now):
+        if result_visible(r, status, grant, now) and (not scope or scope.shows_result(r)):
             results.append(r)
 
     from app.services.review_access import review_locked
     # nothing solved yet: with a loaded test (same cards as the dashboard) the page only says so, without one it leads to the Library
     from app.services.dashboard_stats import compute_dashboard_view_data
-    has_test = not results and bool(compute_dashboard_view_data(user)['all_cards'])
+    has_test = not results and bool(compute_dashboard_view_data(user, scope)['all_cards'])
     return render_template('user/history.html', user=user, results=results, has_test=has_test, review_locked=review_locked(user))
 
 # ============================================================
@@ -482,7 +484,7 @@ def api_ad_click(ad_id):
 def api_my_usage():
     from app.services.usage import build_usage_cards
     user = User.query.get(session['user_id'])
-    return jsonify({'cards': build_usage_cards(user)})
+    return jsonify({'cards': build_usage_cards(user, scope_for_request(user))})
 
 
 @dashboard.route('/api/my-billing')

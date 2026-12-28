@@ -9,8 +9,8 @@ const { createRenderer } = require('./templates');
 const { mirrorFile, readMirror } = require('./mirror');
 
 const TEXT = {
-  bg: { offline: 'Няма връзка с интернет. Това работи само онлайн.', missing: 'Този тест още не е изтеглен на компютъра. Свържи се с интернет.', clock: 'Часовникът на компютъра е върнат назад. Оправи датата и часа.', expired: 'Достъпът до този тест е изтекъл.', check: 'Свържи се с интернет до {date}, за да продължиш да решаваш.', check_now: 'Свържи се с интернет, за да продължиш да решаваш.' },
-  en: { offline: 'No internet connection. This works only online.', missing: 'This test is not on this computer yet. Connect to the internet.', clock: 'The computer clock was set back. Fix the date and time.', expired: 'Access to this test has ended.', check: 'Connect to the internet by {date} to keep solving.', check_now: 'Connect to the internet to keep solving.' },
+  bg: { offline: 'Няма връзка с интернет. Това работи само онлайн.', website_only: 'Този тест се решава само в сайта.', missing: 'Този тест още не е изтеглен на компютъра. Свържи се с интернет.', clock: 'Часовникът на компютъра е върнат назад. Оправи датата и часа.', expired: 'Достъпът до този тест е изтекъл.', check: 'Свържи се с интернет до {date}, за да продължиш да решаваш.', check_now: 'Свържи се с интернет, за да продължиш да решаваш.' },
+  en: { offline: 'No internet connection. This works only online.', website_only: 'This test can be solved only on the website.', missing: 'This test is not on this computer yet. Connect to the internet.', clock: 'The computer clock was set back. Fix the date and time.', expired: 'Access to this test has ended.', check: 'Connect to the internet by {date} to keep solving.', check_now: 'Connect to the internet to keep solving.' },
 };
 const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2' };
 
@@ -160,7 +160,7 @@ class OfflineSite {
     if (why === 'no_attempts') return { status: 302, location: '/dashboard?quota_exceeded=1' };
     if (why === 'check_needed') return RENEW;
     if (why === 'clock' || why === 'expired') return this._go('/dashboard', why, req);
-    if (why) return this._go('/library', 'This test is not available in your plan. Choose it in the Library or upgrade.', req);
+    if (why) return this._go('/library', 'website_only', req);
     const t = this.service.test(id);
     if (!t) return this._go('/dashboard', 'missing', req);
     const rows = P.allResults(ctx, this.service.pendingRuns());

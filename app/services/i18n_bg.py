@@ -130,7 +130,7 @@ BG = {
     'History': 'История',
     'Home': 'Начало',
     'Refresh': 'Обнови',
-    'Subscription, account and help: on the website': 'Абонамент, акаунт и помощ: в сайта',
+    'No tests for solving without internet. The others are on the website.': 'Няма тестове за решаване без интернет. Останалите са в сайта.',
     'Subscriptions and account settings are on the website.': 'Абонаментът и настройките на акаунта са в сайта.',
     'How should we show your review?': 'Как да покажем отзива ти?',
     'ID': 'ID',

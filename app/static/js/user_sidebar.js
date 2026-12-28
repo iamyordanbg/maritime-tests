@@ -6,6 +6,7 @@
 const USER_SIDEBAR_MOUSE = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 function toggleUserSidebar() {
+        if (window.IN_PROGRAM) return;          // the Windows program: always closed
         const sidebar = document.getElementById('userSidebar');
         if (USER_SIDEBAR_MOUSE) {
             const collapsed = sidebar.getAttribute('data-collapsed') !== 'true';

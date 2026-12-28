@@ -21,6 +21,7 @@ from werkzeug.utils import safe_join
 from app.extensions import db
 from app.models.result import TestResult
 from app.models.test import Test
+from app.services.desktop_scope import ProgramScope
 
 # what the pages of a signed-in user are made of
 TEMPLATE_DIRS = ('user', 'layouts', 'billing', 'legal')
@@ -62,11 +63,10 @@ def website_only():
 
 def library_ids(user):
     """The Library in the program: the ids of the tests of the account, or None (all) while a plan waits for its test to be chosen."""
-    from app.services.desktop import covered_test_ids
     from app.utils.grants import waiting_code_grants
-    if any(g.library_test_id is None for g in user.active_plan_grants()) or waiting_code_grants(user.id, datetime.utcnow()):
-        return None
-    return set(covered_test_ids(user))
+    scope = ProgramScope(user)
+    waiting = [g for g in user.active_plan_grants() if g.library_test_id is None] + waiting_code_grants(user.id, datetime.utcnow())
+    return None if any(scope.accepts(g) for g in waiting) else scope.active_test_ids()
 
 
 # ---------------------------------------------------------------------------
@@ -154,10 +154,10 @@ def _urls():
     return {r.endpoint: r.rule for r in current_app.url_map.iter_rules() if not r.endpoint.startswith('admin')}
 
 
-def _result_rows(user):
+def _result_rows(user, scope):
     """The visible results (same rule as /history) with what is needed to open their review."""
     from app.services.dashboard_stats import get_history_page
-    items = {i['result_id']: i for i in get_history_page(user, 0, 10 ** 6)['items']}
+    items = {i['result_id']: i for i in get_history_page(user, 0, 10 ** 6, scope)['items']}
     seq = {rid: n + 1 for n, (rid,) in enumerate(TestResult.query.filter_by(user_id=user.id)
                                                  .order_by(TestResult.taken_at.asc()).with_entities(TestResult.id).all())}
     rows = []
@@ -170,12 +170,12 @@ def _result_rows(user):
     return rows
 
 
-def _all_mistakes(user):
+def _all_mistakes(user, scope):
     """The rows of the All Mistakes page, each with the questions and the rules needed to go on without internet."""
     from app.services import all_mistakes as am
     ents = am.entitlements(user)
     rows = []
-    for row in am.summary(user):
+    for row in am.summary(user, scope=scope):
         test, ent = row['test'], ents[row['test'].id]
         rows.append({**row, 'wrong_ids': sorted(am.mistakes_of(user.id, test, ent)), 'excluded': sorted(am.excluded_ids(user.id, test.id)),
                      'start': ent['start'], 'sub_end': ent['sub_end'], 'extra': bool(ent.get('extra'))})
@@ -209,16 +209,17 @@ def offline_context(user):
     from app.services.all_mistakes import TEST_TYPE_LABELS
     from app.services.review_access import review_locked
     from app.utils.codes import free_code
-    dash = compute_dashboard_view_data(user)
+    scope = ProgramScope(user)
+    dash = compute_dashboard_view_data(user, scope)
     dash.pop('refreshed')
     dash['library_refreshed'] = False
     dash.pop('user')
     db.session.commit()
     data = _pack({
         'lang': current_lang(), 'urls': _urls(), 'globals': _globals(user), 'user': _user_view(user),
-        'dashboard': dash, 'results': _result_rows(user), 'review_locked': review_locked(user),
+        'dashboard': dash, 'results': _result_rows(user, scope), 'review_locked': review_locked(user),
         'type_labels': TEST_TYPE_LABELS, 'free_code': free_code(user.id), 'result_seq': user.lifetime_test_count or 0,
-        'all_mistakes': _all_mistakes(user), 'default_preferences': default_preferences(),
+        'all_mistakes': _all_mistakes(user, scope), 'default_preferences': default_preferences(),
     })
     data['texts'] = BG          # {{ _('...') }} - plain dictionaries, sent as they are
     data['js_texts'] = BG_JS

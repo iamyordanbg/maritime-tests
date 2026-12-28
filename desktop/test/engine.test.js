@@ -66,6 +66,6 @@ print(json.dumps({p: hashlib.sha256(b).hexdigest() for p, b in e._files().items(
   const list = Object.entries(JSON.parse(out.trim().split('\n').pop())).map(([p, h]) => ({ path: p, sha256: h }));
   assert.equal(require('../engine').idOf(list), installedId(ROOT));
   assert.equal(require('../src/version.json').version, require('../package.json').version);
-  const payload = JSON.stringify({ version: '0.6.1', files: list });
+  const payload = JSON.stringify({ version: require('../src/version.json').version, files: list });
   assert.ok(require('../engine').readList({ payload, signature: keys.sign(payload) }, keys.publicB64));          // every name is one the program accepts
 });

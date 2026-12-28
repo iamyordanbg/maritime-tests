@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isSnapshot, snapshotKey, SNAPSHOTS } = require('../site/offline');
 const { LOCAL_ID } = require('../site/pages');
+const { biggerBody } = require('../site/bigger');
 
 const RETRY_AFTER_MS = 8000;              // after a failed request the offline pages answer at once for this long, then the network is tried again
 const NAV_TIMEOUT_MS = 15000;
@@ -124,7 +125,9 @@ class Gateway {
       if (isSnapshot(key)) this._keep(key, res);
     }
     if (req.method === 'POST' && res.status === 200 && /^\/(test\/\d+\/submit|library\/|all-mistakes\/|api\/test-preferences|set-language)/.test(url.pathname)) this.onSolved();
-    return new Response(NO_BODY.has(res.status) || res.location ? null : res.body, { status: res.status, headers: res.headers });
+    const headers = new Headers(res.headers);
+    headers.delete('content-length');
+    return new Response(NO_BODY.has(res.status) || res.location ? null : biggerBody(headers.get('content-type'), res.body), { status: res.status, headers });
   }
 
   _keep(key, res) { try { this.service.saveSnapshot(key, { type: res.headers.get('content-type') || 'text/html', body: res.body.toString('base64') }); } catch (err) { /* disk full: only the offline copy is missing */ } }
@@ -171,7 +174,7 @@ class Gateway {
     if (out.renew) { this.onRenew(); return new Response(null, { status: 204 }); }
     if (out.cookie) await this.ses.cookies.set({ url: this.origin, ...out.cookie, sameSite: 'lax', expirationDate: Date.now() / 1000 + COOKIE_LIFE_S });
     if (out.location) return new Response(null, { status: out.status, headers: { Location: out.location } });
-    return new Response(out.body, { status: out.status, headers: { 'Content-Type': out.type, 'Cache-Control': out.cache ? 'max-age=86400' : 'no-store' } });
+    return new Response(biggerBody(out.type, out.body), { status: out.status, headers: { 'Content-Type': out.type, 'Cache-Control': out.cache ? 'max-age=86400' : 'no-store' } });
   }
 
   // ---- other hosts: pictures of questions, fonts and icons of the pages -----------------------------------

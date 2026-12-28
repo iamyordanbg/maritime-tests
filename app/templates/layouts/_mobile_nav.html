@@ -50,7 +50,6 @@
                 data-on-click='[["@class","#mobileMore","remove","is-open"],["openSupportCenter"]]'>
             <i class="fa-solid fa-headset"></i> {{ _('Support Center') }}
         </button>
-        {% if in_program %}<p class="program-help">{{ _('Subscription, account and help: on the website') }}</p>{% endif %}
         <a href="{{ url_for('auth.logout') }}" class="mobile-more-item mobile-more-logout" role="menuitem">
             <i class="fa-solid fa-right-from-bracket"></i> {{ _('Log out') }}
         </a>

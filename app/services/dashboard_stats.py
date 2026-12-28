@@ -37,7 +37,8 @@ def needs_test_selection(user):
     return not user.library_window_active()
 
 
-def compute_dashboard_view_data(user):
+def compute_dashboard_view_data(user, scope=None):
+    """scope: only in the Windows program (services/desktop_scope.py) - the plans, codes and results it may show."""
     from app.models.gold_grant import GoldGrant
     from app.models.promo_grant import PromoGrant
     from app.models.plan_grant import PlanGrant
@@ -56,6 +57,11 @@ def compute_dashboard_view_data(user):
     user._cached_gold_grants = [g for g in _all_gold_grants if g.expires_at > _now]
     user._cached_promo_grants = [g for g in _all_promo_grants if g.expires_at > _now]
     user._cached_plan_grants = [g for g in _all_plan_grants if g.expires_at > _now]
+
+    if scope:
+        _all_gold_grants, _all_promo_grants, _all_plan_grants = ([g for g in kind if scope.accepts(g)] for kind in (_all_gold_grants, _all_promo_grants, _all_plan_grants))
+        _shown = [r for r in TestResult.query.filter_by(user_id=user.id).all() if scope.shows_result(r)]
+        total_tests, passed_tests = len(_shown), sum(1 for r in _shown if r.passed)
 
     results = []
     result_code_by_id = {}
@@ -98,7 +104,9 @@ def compute_dashboard_view_data(user):
     # to the Library (needs_test_selection); moving to Home inside the app never does.
     has_active_gold = any(g.expires_at > _now for g in _all_gold_grants) or any(g.expires_at > _now for g in _all_promo_grants)
 
-    if user.library_window_active() and user.library_test_id:
+    if scope:          # the Free plan is not for the program
+        tests = []
+    elif user.library_window_active() and user.library_test_id:
         tests = [t for t in all_tests if t.id == user.library_test_id]
     elif user.is_active and user.library_test_id:
         tests = [t for t in all_tests if t.id == user.library_test_id]
@@ -202,7 +210,7 @@ def compute_dashboard_view_data(user):
     from app.services.plans import FREE_PLAN
     FREE_QUOTA = FREE_PLAN['tests_quota']
     free_cards = []
-    if not gold_cards and not plan_cards and user.library_window_active() and user.library_test_id:
+    if not scope and not gold_cards and not plan_cards and user.library_window_active() and user.library_test_id:
         free_test = next((t for t in all_tests if t.id == user.library_test_id), None)
         if free_test:
             free_days_left = user.library_days_left()
@@ -424,7 +432,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
     return tests_data, library_state, gold_activation, clear_gold_session
 
 
-def get_history_page(user, offset, limit):
+def get_history_page(user, offset, limit, scope=None):
     """
     Извиква се от /api/history route-а (изкарано оттам - No business logic
     in routes/ правилото). Връща пагинирана, видима история на решените
@@ -473,7 +481,8 @@ def get_history_page(user, offset, limit):
     for r in all_results:
         status, grant = find_result_grant(r, now, gold_c, plan_c, promo_c, free_c)
         if result_visible(r, status, grant, now):
-            visible_results.append((r, status, grant))
+            if not scope or scope.shows_result(r):
+                visible_results.append((r, status, grant))
 
     total_count = len(visible_results)
     page = visible_results[offset:offset + limit]
