@@ -2,14 +2,21 @@
 <html lang="bg">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MARADTEST</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="lighthouse.css">
 </head>
 <body>
+  <div id="lhScene" class="lh-scene" aria-hidden="true">
+    <img class="lh-photo" src="img/lighthouse.webp" alt="">
+    <div class="lh-shade"></div>
+    <div class="lamp-pivot"><div class="lamp-glow"></div><div class="lamp-flash"></div><img class="beam" src="img/beam.webp" alt=""></div>
+  </div>
   <div id="app" class="app" aria-live="polite"></div>
   <script src="i18n.js"></script>
+  <script src="lighthouse.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

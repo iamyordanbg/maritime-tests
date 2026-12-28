@@ -160,6 +160,7 @@ def test_manifest_lists_the_chosen_test_with_a_valid_signature(client, world):
     t = body['tests'][0]
     assert (t['title'], t['attempts_left'], t['plan'], t['question_count']) == ('Deck 1', 2, 'basic', 3)
     assert t['simulator'] == {'questions': 60, 'minutes': 60}
+    assert body['account'] == {'name': (world['user'].firstname or world['user'].name).strip(), 'email': (world['user'].email or '').strip()}      # for the greeting and the settings window only
     lic = body['licence']
     pub = Ed25519PublicKey.from_public_bytes(base64.b64decode(client.post('/api/desktop/pair', json={'code': svc.create_pairing(world['user']), 'label': 'PC2'}).get_json()['licence_public_key']))
     pub.verify(base64.b64decode(lic['signature']), lic['payload'].encode())       # raises when wrong
@@ -283,7 +284,7 @@ def test_a_result_made_before_the_plan_expired_is_still_accepted(client, world, 
 
 def test_malformed_items_are_marked_invalid(client, world):
     _d, h = world['link']()
-    bad = [{'client_id': 'm1'}, _item(world, 'm2', test_type='all_mistakes'), _item(world, 'm3', duration=-1),
+    bad = [{'client_id': 'm1'}, _item(world, 'm2', test_type='unknown'), _item(world, 'm3', duration=-1),
            _item(world, 'm4', taken_at='yesterday'), _item(world, 'm5', answers={'1': 'x'}), 'junk']
     out = client.post('/api/desktop/results', headers=h, json={'results': bad}).get_json()['results']
     assert [r['status'] for r in out] == ['invalid'] * 6
@@ -405,3 +406,91 @@ def test_popup_serves_the_page_content_without_the_page_and_the_menu_opens_it(cl
     assert 'id="desktopPage"' in page and page.count('id="dlGetCode"') == 1            # the page and the popup never both have the ids
     assert 'data-popup-url="/desktop/popup"' in page and '[["openDesktopPopup"]' in page   # the account menu opens the popup (the link stays a normal link for a phone)
     assert 'js/desktop-popup.js' in page and 'js/desktop-link.js' in page and 'css/desktop-link.css' in page
+
+
+def _forget_session(client):
+    with client.session_transaction() as s:
+        s.clear()
+
+
+def test_the_program_window_is_signed_in_to_the_website_until_it_is_unlinked(client, world, db):
+    device, headers = world['link']()
+    _forget_session(client)
+    assert client.get('/dashboard').status_code == 302
+    assert client.post('/api/desktop/session', headers=headers).get_json() == {'ok': True}
+    assert client.get('/dashboard').status_code == 200
+    world['user'].session_token = 'someone signed in with a browser'      # a browser login does not end the program's window
+    db.session.commit()
+    assert client.get('/history').status_code == 200
+    svc.revoke_device(world['user'], device.id)
+    assert client.get('/history').status_code == 302
+    assert client.post('/api/desktop/session', headers=headers).status_code == 401
+    _forget_session(client)
+
+
+def test_admin_account_gets_no_window_session(client, world, db):
+    _, headers = world['link']()
+    _forget_session(client)
+    world['user'].is_admin = True
+    db.session.commit()
+    assert client.post('/api/desktop/session', headers=headers).status_code == 403
+
+
+def test_sign_out_of_all_devices_unlinks_the_program(client, world):
+    _, headers = world['link']()
+    client.post('/api/desktop/session', headers=headers)
+    assert client.post('/settings/sign-out-all').get_json() == {'success': True}
+    assert client.get('/api/desktop/manifest', headers=headers).status_code == 401
+
+
+def test_direct_entry_goes_to_the_library_but_a_click_inside_the_program_does_not(client, world, db):
+    _, headers = world['link']()
+    world['grant'].library_test_id = None
+    db.session.commit()
+    client.post('/api/desktop/session', headers=headers)
+    none = {'Sec-Fetch-Site': 'none'}
+    assert client.get('/dashboard', headers=none).headers['Location'].endswith('/library')
+    assert client.get('/dashboard', headers={**none, 'X-Maradtest-Nav': 'inside'}).status_code == 200
+    _forget_session(client)
+
+
+def test_site_files_are_the_live_templates_and_statics_without_the_admin_panel(client, world):
+    import hashlib
+    _, headers = world['link']()
+    assert client.get('/api/desktop/site/manifest').status_code == 401
+    files = {f['path']: f for f in client.get('/api/desktop/site/manifest', headers=headers).get_json()['files']}
+    for need in ('templates/user/test.html', 'templates/user/simulator.html', 'templates/layouts/base.html', 'static/js/test.js', 'static/css/output.css'):
+        got = client.get('/api/desktop/site/file/' + need, headers=headers)
+        assert hashlib.sha256(got.data).hexdigest() == files[need]['sha256']
+    assert not [p for p in files if 'admin' in p]
+    for bad in ('templates/admin/users.html', 'templates/../../config.py', 'static/../models/user.py', 'config.py', 'templates/'):
+        assert client.get('/api/desktop/site/file/' + bad, headers=headers).status_code == 404
+
+
+def test_offline_context_has_the_dashboard_and_the_solved_tests(client, world):
+    _, headers = world['link']()
+    client.post('/api/desktop/results', headers=headers, json={'results': [_item(world)]})
+    ctx = client.get('/api/desktop/site/context', headers=headers).get_json()
+    card = ctx['dashboard']['all_cards'][0]
+    assert (card['tests_remaining'], card['tests_quota']) == (1, 2)
+    row = ctx['results'][0]
+    assert row['percent'] == {'$float': '66.7'} and row['answers'] == {'1': 0, '2': 0, '3': 1} and row['test']['title'] == 'Deck 1'
+    assert ctx['urls']['tests.view_result'] == '/result/<int:result_id>'
+    assert 'password' not in json.dumps(ctx['user'])
+
+
+def test_a_result_the_website_already_saved_is_not_saved_twice(client, world, db):
+    _, headers = world['link']()
+    client.post('/api/desktop/session', headers=headers)
+    client.post(f"/test/{world['test'].id}/submit", json={'answers': {'1': 0, '2': 0, '3': 1}, 'question_ids': [1, 2, 3], 'test_type': 'test', 'duration': 5})
+    item = _item(world, taken_at=svc.iso(datetime.utcnow()))
+    row = client.post('/api/desktop/results', headers=headers, json={'results': [item]}).get_json()['results'][0]
+    assert row['status'] == 'saved' and TestResult.query.count() == 1
+    _forget_session(client)
+
+
+def test_all_mistakes_solved_offline_follow_the_rules_of_the_website(client, world):
+    _, headers = world['link']()
+    out = client.post('/api/desktop/results', headers=headers, json={'results': [_item(world, test_type='all_mistakes')]}).get_json()['results']
+    assert out[0]['status'] == 'no_access'          # Basic does not include All Mistakes and nothing extra was bought
+    assert TestResult.query.count() == 0

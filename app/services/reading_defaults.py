@@ -18,3 +18,10 @@ def selectable_theme(theme):
 TEST_LAYOUTS = ('list', 'single')
 DEFAULT_TEST_LAYOUT = 'list'
 DEFAULT_REVEAL_ANSWERS = False
+
+
+def default_preferences():
+    """What 'Reset to Default' gives, in the form of GET /api/test-preferences (the Windows program resets without internet)."""
+    return {'q_font_size': 5, 'a_font_size': 5, 'highlight_intensity': 5, 'theme': DEFAULT_THEME, 'bg_brightness': 5, 'font_weight': 5,
+            'image_size': 5, 'q_font_family': 'default', 'a_font_family': 'default', 'q_bold': True, 'a_bold': False,
+            'test_layout': DEFAULT_TEST_LAYOUT, 'reveal_answers': DEFAULT_REVEAL_ANSWERS}

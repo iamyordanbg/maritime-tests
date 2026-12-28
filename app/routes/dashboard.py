@@ -39,7 +39,8 @@ def user_dashboard():
         session['library_just_refreshed'] = True
     # Entering the app straight on /dashboard (bookmark, typed address: the browser says Sec-Fetch-Site: none) with
     # no test chosen -> Library. Links inside the app and addresses with parameters (popups, news) stay here.
-    if request.headers.get('Sec-Fetch-Site') == 'none' and not request.args and needs_test_selection(user):
+    # The window of the Windows program always says "none", so it names a click inside the app itself (X-Maradtest-Nav).
+    if request.headers.get('Sec-Fetch-Site') == 'none' and request.headers.get('X-Maradtest-Nav') != 'inside' and not request.args and needs_test_selection(user):
         return redirect(url_for('dashboard.library'))
     # Toast се показва само веднъж — при първото зареждане след refresh
     show_refresh_toast = session.pop('library_just_refreshed', False)

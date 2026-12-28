@@ -1,7 +1,7 @@
 'use strict';
 /* MARADTEST for Windows - Electron main process. It only connects the window to src/core/service.js and keeps the
-   window locked down: no Node in the page, no navigation, no pop-ups, no permissions, one instance. */
-const { app, BrowserWindow, ipcMain, safeStorage, session, Menu, dialog } = require('electron');
+   window locked down: no Node in the page, only the website and the program's own screen, no permissions, one instance. */
+const { app, BrowserWindow, ipcMain, safeStorage, session, shell, Menu, dialog, clipboard } = require('electron');
 const path = require('node:path');
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
@@ -10,15 +10,21 @@ const { Vault } = require('./src/core/vault');
 const { createApi } = require('./src/core/api');
 const { AppService } = require('./src/core/service');
 const { loadOrCreateKey } = require('./src/main/keystore');
+const { syncMirror } = require('./src/site/mirror');
+const { OfflineSite } = require('./src/site/offline');
+const { Gateway } = require('./src/main/gateway');
 const { PROTOCOL, parseLinkUrl, findLinkArg } = require('./src/core/linkurl');
 
-const RENDERER_DIR = path.join(__dirname, 'renderer');
-const RENDERER_URL = pathToFileURL(RENDERER_DIR).href;
+const RENDERER_DIR = path.join(__dirname, 'renderer');          // the lighthouse screen (linking and starting); everything else is the website
+const LINK_PAGE = pathToFileURL(path.join(RENDERER_DIR, 'index.html')).href;
 const REFRESH_EVERY_MS = 15 * 60 * 1000;
 
 let win = null;
 let service = null;
 let updater = null;
+let api = null;
+let gateway = null;
+let offline = null;
 
 function serverUrl() {
   // a test server can be chosen only by a program that is NOT installed (npm start), never by an installed one
@@ -27,7 +33,7 @@ function serverUrl() {
 
 function senderAllowed(event) {
   const url = event.senderFrame ? event.senderFrame.url : '';
-  return url.startsWith(RENDERER_URL);
+  return url === LINK_PAGE;            // only the program's own screen may use the bridge, never a page of the website
 }
 
 function handle(channel, fn) {
@@ -47,56 +53,152 @@ function notifyStatus() {
 
 function registerIpc() {
   handle('status', () => service.status());
-  handle('history', () => service.history());
   handle('locale', () => app.getLocale());
   handle('version', () => app.getVersion());
   handle('link', (_e, code) => service.link(code));
-  handle('unlink', () => service.unlink());
   handle('refresh', () => service.refresh());
-  handle('download', (event, id) => service.download(Number(id), (p) => event.sender.send('download-progress', { id: Number(id), ...p })));
-  handle('remove', (_e, id) => service.removeTest(Number(id)));
-  handle('start', (_e, id, mode) => service.startSession(Number(id), String(mode)));
-  handle('answer', (_e, sid, qid, idx) => service.answer(String(sid), Number(qid), Number(idx)));
-  handle('abort', (_e, sid) => { service.abort(String(sid)); });
-  handle('finish', async (_e, sid) => { const out = await service.finish(String(sid)); notifyStatus(); return out; });
-  handle('image', (_e, testId, ref) => service.getImage(Number(testId), String(ref)));
-  handle('set-lang', (_e, lang) => { service.setLang(lang); return service.status(); });
-  handle('install-update', () => { if (updater) updater.quitAndInstall(); });
+  // The key the user just copied on the website (only a well-formed key leaves here, never other clipboard text).
+  handle('clipboard-key', () => {
+    const text = String(clipboard.readText() || '').trim();
+    return KEY_RE.test(text) ? text : parseLinkUrl(text);
+  });
+  handle('download', (_e, id) => service.download(Number(id)));
+  handle('sync-site', () => syncSite());
+  handle('open-site', () => openSite());
+}
+
+const siteDir = () => path.join(app.getPath('userData'), 'site');
+const origin = () => new URL(serverUrl()).origin;
+const onSite = () => !!win && !win.isDestroyed() && win.webContents.getURL().startsWith(`${origin()}/`);
+let siteSync = null;
+
+/** Brings the offline copy up to date: files of the website, data of the account, pages that only show data. */
+function syncSite() {
+  if (!siteSync) {
+    siteSync = (async () => {
+      await gateway.sendChoices();
+      await syncMirror({ api, dir: siteDir() });
+      const lang = (await gateway.cookies()).landing_lang;
+      service.saveContext(await api.siteContext(lang));
+      offline.reset();
+      gateway.saveSnapshots().then(() => gateway.saveFonts(offline.fontSheets(), win.webContents.getUserAgent())).catch(() => {});
+      return true;
+    })().finally(() => { siteSync = null; });
+  }
+  return siteSync;
+}
+
+/** Opens the website in the window. When neither the server nor the copy on this computer can show it, the reason goes to the lighthouse screen. */
+async function openSite() {
+  if (!offline.ready) {
+    let signedIn;
+    try { signedIn = await gateway.signIn(); } catch (err) { throw new Error('offline'); }
+    if (!signedIn) throw new Error('not_configured');
+  }
+  gateway.markEntry();
+  return win.loadURL(`${origin()}/dashboard`).catch(() => {});
+}
+
+function openLinkPage() { if (win && !win.isDestroyed()) win.loadFile(path.join(RENDERER_DIR, 'index.html')); }
+
+/** "Log out" of the website = this computer is disconnected from the account. gone = the server already ended the link. */
+let leaving = false;
+async function logout(gone) {
+  if (leaving) return;
+  leaving = true;
+  try {
+    if (!gone) {
+      const bg = (await gateway.cookies()).landing_lang !== 'en';
+      const waiting = service.pendingRuns().length;
+      const ask = await dialog.showMessageBox(win, {
+        type: 'question', defaultId: 1, cancelId: 1, title: 'MARADTEST', buttons: bg ? ['Изход', 'Отказ'] : ['Log out', 'Cancel'],
+        message: bg ? 'Да изляза ли от акаунта на този компютър?' : 'Log out of the account on this computer?',
+        detail: (bg ? 'Изтеглените тестове се изтриват от компютъра. За да влезеш пак, ще трябва нов ключ от сайта.' : 'The downloaded tests are deleted from this computer. To sign in again you need a new key from the website.')
+          + (waiting ? (bg ? ` Решени без интернет и още неизпратени: ${waiting}. Те остават.` : ` Solved without internet and not sent yet: ${waiting}. They are kept.`) : ''),
+      });
+      if (ask.response !== 0) return;
+    }
+    await service.unlink();
+    await win.webContents.session.clearStorageData({ storages: ['cookies'] });
+    offline.reset();
+    openLinkPage();
+  } finally { leaving = false; }
+}
+
+const WEB = { contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, spellcheck: false };
+
+/** Same rules for every window: the website and the program's own screen inside, anything else in the user's browser. */
+function guardWindow(w) {
+  const wc = w.webContents;
+  wc.on('will-navigate', (e) => {
+    const url = e.url;
+    if (url.startsWith(`${origin()}/`)) return;
+    e.preventDefault();
+    if (url.startsWith(`${PROTOCOL}:`)) handleLinkUrl(url);
+    else if (/^(https|mailto):/.test(url)) shell.openExternal(url);
+  });
+  wc.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith(`${origin()}/`)) return { action: 'allow', overrideBrowserWindowOptions: { width: 1100, height: 760, backgroundColor: '#071a2e', autoHideMenuBar: true, webPreferences: { ...WEB, devTools: !app.isPackaged } } };
+    if (/^(https|mailto):/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  wc.on('did-create-window', (child) => guardWindow(child));
+  wc.on('before-input-event', (e, input) => {
+    if (input.type !== 'keyDown') return;
+    if (input.key === 'F5' || ((input.control || input.meta) && input.code === 'KeyR')) { e.preventDefault(); wc.reload(); if (onSite()) backgroundRefresh(); }
+    else if (input.alt && input.key === 'ArrowLeft' && wc.navigationHistory.canGoBack()) { e.preventDefault(); wc.navigationHistory.goBack(); }
+  });
 }
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1100, height: 760, minWidth: 360, minHeight: 520, show: false, backgroundColor: '#071a2e', title: 'MARADTEST',
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true,
-      webSecurity: true, devTools: !app.isPackaged, spellcheck: false,
-    },
+    width: 1280, height: 800, minWidth: 360, minHeight: 520, show: false, backgroundColor: '#071a2e', title: 'MARADTEST',
+    webPreferences: { ...WEB, preload: path.join(__dirname, 'preload.js'), devTools: !app.isPackaged },
   });
   win.once('ready-to-show', () => win.show());
-  win.webContents.on('will-navigate', (e) => e.preventDefault());
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  win.loadFile(path.join(RENDERER_DIR, 'index.html'));
+  guardWindow(win);
+  openLinkPage();
 }
 
 function startUpdater() {
   if (!app.isPackaged) return;
   try {
     ({ autoUpdater: updater } = require('electron-updater'));
-    updater.autoDownload = true;
+    updater.autoDownload = true;          // a downloaded version is installed when the program is closed
     updater.on('error', () => {});
-    updater.on('update-downloaded', () => { if (win && !win.isDestroyed()) win.webContents.send('update-ready'); });
     updater.checkForUpdates().catch(() => {});
   } catch (err) { updater = null; }
 }
 
 function backgroundRefresh() {
   if (!service || !service.status().linked) return;
-  service.refresh().then(notifyStatus, notifyStatus);
+  refreshAll().then(notifyStatus, notifyStatus);
 }
+
+let refreshing = null;
+/** Sends what was solved offline, renews the licence, downloads new or changed tests, then the offline copy of the website. */
+function refreshAll() {
+  if (!refreshing) {
+    refreshing = (async () => {
+      try {
+        await service.refresh();
+        for (const t of service.status().tests) if ((!t.downloaded || t.updateAvailable) && !['expired', 'clock'].includes(t.access)) await service.download(t.id);
+        await syncSite();
+      } catch (err) {
+        if (err && err.status === 401 && onSite()) await logout(true);           // unlinked on the website
+        throw err;
+      }
+    })().finally(() => { refreshing = null; });
+  }
+  return refreshing;
+}
+let solvedTimer = null;
+function refreshSoon() { clearTimeout(solvedTimer); solvedTimer = setTimeout(backgroundRefresh, 1500); }
 
 // ---- link from the website: maradtest://link?key=XXXX (the "Open in the program" button) -------------------------
 // Only a well-formed key is accepted, and the user is always asked first: a web page could otherwise tie this program to someone else's account.
 let pendingLinkKey = null;
+const KEY_RE = /^[A-HJ-NP-Z2-9]{20}$/;          // the alphabet and length the server generates
 
 async function handleLinkUrl(raw) {
   const key = parseLinkUrl(raw);
@@ -110,7 +212,10 @@ async function handleLinkUrl(raw) {
     detail: service.status().linked ? 'It is linked to an account now; that link will be replaced.' : undefined,
   });
   if (ask.response !== 0) return;
-  try { await service.link(key); } catch (err) { dialog.showErrorBox('MARADTEST', 'Linking failed. Get a new link on the website and try again.'); }
+  try { await service.link(key); openLinkPage(); } catch (err) {
+    const why = err && err.code === 'offline' ? 'no connection to ' + new URL(serverUrl()).host : err && err.code === 'invalid_code' ? 'the key is used, expired or from another server (' + new URL(serverUrl()).host + ')' : String((err && err.code) || err) + (err && err.status ? ' (HTTP ' + err.status + ')' : '');
+    dialog.showErrorBox('MARADTEST', 'Linking failed: ' + why + '. Get a new link on the website and try again.');
+  }
   notifyStatus();
 }
 
@@ -134,8 +239,14 @@ if (!app.requestSingleInstanceLock()) {
       const vault = new Vault(dataDir, key);
       service = new AppService({
         vault, hostLabel: os.hostname().slice(0, 80),
-        apiFactory: (getToken) => createApi({ baseUrl: serverUrl(), getToken }),
+        apiFactory: (getToken) => { api = createApi({ baseUrl: serverUrl(), getToken, timeoutMs: 30000 }); return api; },
       });
+      offline = new OfflineSite({ service, dir: siteDir() });
+      gateway = new Gateway({
+        ses: session.defaultSession, origin: origin(), getToken: () => service.state.token, offline, service, cacheDir: path.join(app.getPath('userData'), 'web-cache'),
+        onLogout: (gone) => { logout(gone); }, onNoPages: openLinkPage, onExternal: (url) => shell.openExternal(url), onSolved: refreshSoon,
+      });
+      gateway.install();
     } catch (err) {
       dialog.showErrorBox('MARADTEST', err.message === 'no_secure_storage'
         ? 'Windows secure storage is not available for this user, so tests cannot be stored safely.'
@@ -148,9 +259,8 @@ if (!app.requestSingleInstanceLock()) {
     if (app.isPackaged) app.setAsDefaultProtocolClient(PROTOCOL);
     if (pendingLinkKey) { const k = pendingLinkKey; pendingLinkKey = null; win.webContents.once('did-finish-load', () => handleLinkUrl(PROTOCOL + '://link?key=' + k)); }
     startUpdater();
-    backgroundRefresh();
-    setInterval(backgroundRefresh, REFRESH_EVERY_MS);
-    app.on('browser-window-focus', backgroundRefresh);
+    setInterval(() => { if (onSite()) backgroundRefresh(); }, REFRESH_EVERY_MS);
+    app.on('browser-window-focus', () => { if (onSite()) backgroundRefresh(); });
   });
   app.on('window-all-closed', () => app.quit());
 }

@@ -1,0 +1,236 @@
+'use strict';
+/* The real program (Electron) against the real Flask server, next to the website in a browser:
+   every page must be the same with internet, and still work (and be the same page) after the server is gone.
+   Run: NODE_PATH=$(npm root -g) xvfb-run -a -s "-screen 0 1600x1000x24" node test/app.e2e.js [folder for screenshots]   (needs playwright) */
+const { _electron: electron, chromium } = require('playwright');
+const { spawn } = require('node:child_process');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const OUT = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'shots-'));
+const PORT = 5700 + Math.floor(Math.random() * 200);
+const ORIGIN = `http://127.0.0.1:${PORT}`;
+const W = 1280, H = 800;
+const FA = process.env.FA_DIR;                          // Font Awesome 6.4.0 (npm) when the CDN cannot be reached
+const FA_URL = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/';
+let failed = 0;
+const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) failed += 1; };
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function serve(db, ...rest) {
+  const p = spawn('python3', ['-I', '-W', 'ignore', path.join(__dirname, 'e2e_server.py'), String(PORT), db, '40', ...rest], { stdio: ['ignore', 'pipe', 'pipe'] });
+  p.log = ''; p.stderr.on('data', (d) => { p.log += d; });
+  return new Promise((resolve, reject) => {
+    let b = '';
+    p.stdout.on('data', (d) => { b += d; const m = b.match(/READY (.*)\n/); if (m) resolve({ p, info: JSON.parse(m[1]) }); });
+    p.on('exit', () => reject(new Error(p.log.slice(-1500))));
+  });
+}
+const stop = (srv) => new Promise((r) => { srv.p.removeAllListeners('exit'); srv.p.on('exit', r); srv.p.kill('SIGKILL'); });
+
+/** What the user sees and can press, without what changes by itself (times, the canvas logo). */
+const describe = () => {
+  const out = [];
+  const clock = document.getElementById('smUsageUtcClock'); if (clock) clock.style.display = 'none';       // its width changes with the seconds and moves the row
+  const walk = (n) => {
+    for (const c of n.children) {
+      if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
+      const r = c.getBoundingClientRect();
+      const s = getComputedStyle(c);
+      const own = [...c.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).join('|');
+      if (r.width && s.visibility !== 'hidden') out.push([c.tagName, c.id, c.getAttribute('class') || '', own, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.fontFamily, s.borderRadius, c.getAttribute('data-on-click') || '', c.getAttribute('href') || ''].join(' ~ '));
+      walk(c);
+    }
+  };
+  walk(document.body);
+  return out;
+};
+
+(async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maradtest-app-'));
+  const db = path.join(dir, 's.db');
+  let srv = await serve(db);
+  const { info } = srv;
+  const T = info.test_id;
+  const ud = path.join(dir, 'ud');
+  if (FA) {                                                   // the icon font as if it had been fetched from the CDN
+    const cache = path.join(ud, 'web-cache');
+    fs.mkdirSync(cache, { recursive: true });
+    const put = (rel, type) => { const f = path.join(cache, crypto.createHash('sha256').update(FA_URL + rel).digest('hex')); fs.copyFileSync(path.join(FA, rel), f); fs.writeFileSync(`${f}.json`, JSON.stringify({ 'content-type': type, 'access-control-allow-origin': '*' })); };
+    put('css/all.min.css', 'text/css'); for (const f of ['fa-solid-900', 'fa-regular-400', 'fa-brands-400']) put(`webfonts/${f}.woff2`, 'font/woff2');
+  }
+  const env = { ...process.env, MARADTEST_SERVER_URL: ORIGIN };
+  delete env.NODE_OPTIONS;
+  const app = await electron.launch({ executablePath: path.join(ROOT, 'node_modules/electron/dist/electron'), args: ['--no-sandbox', '--password-store=basic', `--user-data-dir=${ud}`, ROOT], env });
+  app.process().stderr.on('data', (d) => { const s = String(d); if (/offline page|Error:/.test(s) && !/dbus|ERROR:/.test(s)) console.log('MAIN', s.trim().slice(0, 600)); });
+  const win = await app.firstWindow();
+  const errors = [];
+  win.on('pageerror', (e) => errors.push(`${win.url()} ${e.message}`));
+  await app.evaluate(({ BrowserWindow }, s) => { BrowserWindow.getAllWindows()[0].setContentSize(s[0], s[1]); }, [W, H]);
+
+  // ---- the website in a browser, same account -------------------------------------------------------------
+  const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  const bctx = await browser.newContext({ viewport: { width: W, height: H } });
+  if (FA) await bctx.route(`${FA_URL}**`, (r) => r.fulfill({ path: path.join(FA, r.request().url().slice(FA_URL.length)), headers: { 'access-control-allow-origin': '*' } }));
+  await bctx.addCookies([{ name: 'landing_lang', value: 'bg', url: ORIGIN }]);
+  const site = await bctx.newPage();
+  await bctx.request.post(`${ORIGIN}/login`, { form: { email: 'e2e@test.bg', password: 'x' }, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+
+  // ---- linking ----------------------------------------------------------------------------------------------
+  await win.waitForSelector('input.field');
+  await app.evaluate(({ session }, o) => session.defaultSession.cookies.set({ url: o, name: 'landing_lang', value: 'bg', expirationDate: Date.now() / 1000 + 1e6 }), ORIGIN);
+  // first start against a server without the addresses of this program: the reason and a button, never an empty window
+  fs.writeFileSync(`${db}.old`, '');
+  await win.fill('input.field', info.code); await win.keyboard.press('Enter');
+  await win.waitForSelector('p.error', { timeout: 40000 });
+  await win.screenshot({ path: path.join(OUT, 'server-not-ready-app.png') });
+  ok(/not ready|не е готов/.test(await win.textContent('p.error')) && await win.isVisible('.btn.ghost'), 'server not ready: the lighthouse screen says so and offers another try');
+  fs.unlinkSync(`${db}.old`);
+  await win.click('.btn.ghost');
+  await win.waitForURL(`${ORIGIN}/dashboard`, { timeout: 40000 });
+  ok(true, 'linked with a key; the window opens the website');
+  ok(await win.evaluate(() => window.maradtest === undefined), 'the pages of the website have no door to the program');
+
+  const settle = async (p) => { await p.waitForLoadState('load'); await p.waitForTimeout(900); };
+  const both = async (url, name, act) => {
+    for (const p of [site, win]) { await p.goto(ORIGIN + url).catch((e) => { throw new Error(`${name}: ${e.message}`); }); await settle(p); if (act) { await act(p); await p.waitForTimeout(600); } }
+    const [a, b] = [await site.evaluate(describe), await win.evaluate(describe)];
+    const diff = []; for (let i = 0; i < Math.max(a.length, b.length) && diff.length < 3; i++) if (a[i] !== b[i]) diff.push(`   site: ${a[i]}\n   app : ${b[i]}`);
+    await site.screenshot({ path: path.join(OUT, `${name}-site.png`) }); await win.screenshot({ path: path.join(OUT, `${name}-app.png`) });
+    ok(!diff.length && a.length > 5, `${name}: same as the website (${a.length} elements)`);
+    if (diff.length) console.log(diff.join('\n'));
+  };
+  const answerAll = async (p, option) => p.evaluate((o) => { document.querySelectorAll('[id^=lbl_]').forEach((l) => { if (l.id.endsWith(`_${o}`)) l.click(); }); }, option);
+  const solve = async (p, url, option) => { await p.goto(ORIGIN + url); await settle(p); await answerAll(p, option); await p.click('.js-submit-btn:visible'); await p.waitForSelector('#resultModal:not(.hidden)'); };
+  const menu = (id) => async (p) => { await p.evaluate(() => { const m = document.getElementById('userMenuPopup'); if (m) m.classList.remove('hidden'); }); if (id) await p.evaluate((i) => { const f = document.querySelector(i); if (f) f.click(); }, id); };
+
+  const call = (...steps) => async (p) => { for (const [fn, ...args] of steps) { await p.evaluate(([f, a]) => { window[f](...a); }, [fn, args]); await p.waitForTimeout(700); } };
+  const settings = (tab) => call(['openSettingsModal'], ['showSTab', tab]);
+  const PAGES = [
+    ['/dashboard', 'dashboard'], ['/dashboard', 'account-menu', menu()], ['/library', 'library'], ['/all-mistakes', 'all-mistakes'], ['/history', 'history'],
+    ['/settings', 'settings'], ['/billing/plans', 'plans'], ['/desktop', 'desktop-page'], [`/test/${T}`, 'test'],
+    [`/test/${T}`, 'test-settings', async (p) => { await p.evaluate(() => (document.getElementById('prefsBtn').offsetParent ? document.getElementById('prefsBtn').click() : window.openSimSettings())); }],
+    ['/dashboard', 'popup-settings', settings('account')], ['/dashboard', 'popup-general', settings('general')], ['/dashboard', 'popup-usage', settings('usage')],
+    ['/dashboard', 'popup-billing', settings('billing')], ['/dashboard', 'popup-privacy', settings('privacy')],
+    ['/dashboard', 'popup-plans', call(['openPlansModal'])], ['/dashboard', 'popup-support', call(['openSupportCenter'])], ['/dashboard', 'popup-notifications', call(['openNotifications'])],
+    ['/dashboard', 'popup-program', call(['openDesktopPopup'])],
+  ];
+  const size = async (w, h) => { await site.setViewportSize({ width: w, height: h }); await app.evaluate(({ BrowserWindow }, x) => { BrowserWindow.getAllWindows()[0].setContentSize(x[0], x[1]); }, [w, h]); await pause(300); };
+  // two runs first, so History, Mistakes and the numbers have something to show
+  await solve(win, `/test/${T}`, 1); await win.click('#viewMistakesBtn'); await win.waitForURL(/\/result\/\d+$/); ok(true, 'Test solved online; View mistakes opens the review of the website');
+  const firstResult = win.url();
+  await solve(win, `/test/${T}?shuffle=true`, 0);
+  await pause(3500);
+  for (const [url, name, act] of PAGES) await both(url, `online-${name}`, act);
+  await both(firstResult.slice(ORIGIN.length), 'online-review');
+  for (const [w, h] of [[390, 844], [768, 1000], [1580, 960]]) {
+    await size(w, h);
+    for (const i of [0, 2, 4, 9, 10]) await both(PAGES[i][0], `online-${w}-${PAGES[i][1]}`, PAGES[i][2]);
+  }
+  await size(W, H);
+  // the simulator picks random questions: compare the page without them
+  for (const p of [site, win]) { await p.goto(`${ORIGIN}/test/${T}/simulator`); await settle(p); }
+  await win.screenshot({ path: path.join(OUT, 'online-simulator-app.png') }); await site.screenshot({ path: path.join(OUT, 'online-simulator-site.png') });
+  ok(await win.evaluate(() => document.getElementById('simContent').dataset.admin) === 'BG', 'simulator of a BG test has the BG style');
+
+  // pictures
+  await win.goto(`${ORIGIN}/test/${T}`); await settle(win);
+  await win.click('#qbox_0 img.q-image'); await pause(400);
+  ok(await win.evaluate(() => document.getElementById('imgModal').classList.contains('open')), 'click on a picture opens it');
+  await win.keyboard.press('Escape');
+
+  // reading settings are saved in the account
+  await win.evaluate(() => fetch('/api/test-preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: 'light', q_font_size: 8 }) }));
+  ok((await (await bctx.request.get(`${ORIGIN}/api/test-preferences`)).json()).q_font_size === 8, 'reading settings changed in the program are changed on the website');
+  // a login in a browser does not throw the program out, and the other way round
+  await site.goto(`${ORIGIN}/dashboard`); ok(site.url() === `${ORIGIN}/dashboard`, 'the browser stays signed in next to the program');
+  // language, F5, a new window, addresses of other sites, log out that is cancelled
+  const setLang = (l) => win.evaluate(async (x) => { const f = new FormData(); f.append('lang', x); const r = await fetch('/set-language', { method: 'POST', body: f }); return r.status; }, l);
+  await win.goto(`${ORIGIN}/history`); ok(await setLang('en') === 200, 'language change is accepted'); await settle(win);
+  await app.evaluate(({ BrowserWindow }) => { BrowserWindow.getAllWindows()[0].webContents.emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: 'F5' }); }); await pause(2500);
+  ok((await win.textContent('.history-thead')).includes('Score'), 'F5 reloads the page, now in English');
+  await setLang('bg');
+  await app.evaluate(({ shell, dialog }) => { global.opened = []; shell.openExternal = async (u) => { global.opened.push(u); }; dialog.showMessageBox = async (_w, o) => { global.asked = o.message; return { response: 1 }; }; });
+  await win.evaluate(() => { window.open('https://example.com/x', '_blank'); });
+  await win.evaluate(() => { const a = document.createElement('a'); a.href = 'https://example.com/y'; document.body.appendChild(a); a.click(); }); await pause(600);
+  ok(JSON.stringify(await app.evaluate(() => global.opened)) === '["https://example.com/x","https://example.com/y"]' && win.url().startsWith(ORIGIN), 'addresses of other sites open in the browser of the user');
+  const second = app.waitForEvent('window'); await win.evaluate(() => { window.open('/billing/plans', '_blank'); }); const w2 = await second; await settle(w2);
+  ok(w2.url() === `${ORIGIN}/billing/plans` && await w2.evaluate(() => document.body.textContent.includes('Basic')), 'plans open in a second window of the program, signed in'); await w2.close();
+  await win.evaluate(() => { window.location.href = '/logout'; }); await pause(1200);
+  ok(/Да изляза/.test(await app.evaluate(() => global.asked)) && win.url().startsWith(ORIGIN), 'Log out asks first; Cancel leaves everything');
+  await win.goto(`${ORIGIN}/dashboard`); await pause(6000);
+
+  // ---- no server ----------------------------------------------------------------------------------------------
+  const online = {};
+  for (const [url, name, act] of PAGES) { await win.goto(ORIGIN + url); await settle(win); if (act) { await act(win); await win.waitForTimeout(600); } online[name] = await win.evaluate(describe); }
+  online.review = (await win.goto(firstResult), await settle(win), await win.evaluate(describe));
+  await stop(srv);
+  const same = async (url, name, act) => {
+    await win.goto(url.startsWith('http') ? url : ORIGIN + url); await settle(win); if (act) { await act(win); await win.waitForTimeout(600); }
+    const b = await win.evaluate(describe), a = online[name];
+    const norm = (x) => (x || '').replace(/\/qimage\/[^ ]+/g, 'IMG');
+    const diff = []; for (let i = 0; i < Math.max(a.length, b.length) && diff.length < 3; i++) if (norm(a[i]) !== norm(b[i])) diff.push(`   online : ${a[i]}\n   offline: ${b[i]}`);
+    await win.screenshot({ path: path.join(OUT, `offline-${name}-app.png`) });
+    ok(!diff.length, `offline-${name}: same page without internet (${b.length} elements)`);
+    if (diff.length) console.log(diff.join('\n'));
+  };
+  for (const [url, name, act] of PAGES) await same(url, name, act);
+  await same(firstResult, 'review');
+  ok(await win.evaluate(() => { const i = document.querySelector('#qbox_0 img'); return i.complete && i.naturalWidth > 0; }), 'pictures of the questions are there without internet');
+
+  const left = () => win.evaluate(() => document.querySelector('.dash-tests-count').textContent.trim());
+  await win.goto(`${ORIGIN}/dashboard`); await settle(win); const before = await left();
+  await solve(win, `/test/${T}?shuffle=true`, 1); await win.click('#viewMistakesBtn'); await win.waitForURL(/\/result\/9\d{12}$/); await settle(win);
+  ok(await win.evaluate(() => document.querySelectorAll('.is-wrong').length) === 4, 'solved without internet; the review shows the mistakes');
+  await win.goto(`${ORIGIN}/test/${T}/mistakes`); await settle(win);
+  ok(await win.evaluate(() => window.TEST_DATA.testType === 'mistakes' && window.TEST_DATA.totalQuestions === 4), 'Mistakes works without internet');
+  await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win);
+  await win.keyboard.press('KeyA'); await pause(200);
+  await win.evaluate(() => { for (let i = 0; i < 4; i++) { const o = document.querySelector('#answersContainer label, #answersContainer button, #answersContainer > *'); if (o) o.click(); window.nextQuestion(); } });
+  await win.screenshot({ path: path.join(OUT, 'offline-simulator-app.png') });
+  ok(await win.evaluate(() => document.getElementById('simContent').dataset.admin === 'BG' && document.getElementById('timerDisplay').textContent.length >= 5), 'simulator works without internet');
+  await win.evaluate(() => fetch('/api/test-preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q_font_size: 3 }) }));
+  await win.goto(`${ORIGIN}/dashboard`); await settle(win); const after = await left();
+  ok(parseInt(after, 10) === parseInt(before, 10) - 1, `the attempt is counted at once (${before} -> ${after})`);
+  ok((await win.textContent('#historyList .dash-hist-row')).includes('0/4'), 'the result is in the history at once');
+  await win.goto(`${ORIGIN}/history`); await settle(win);
+  ok(await win.evaluate(() => document.querySelectorAll('.history-row').length) === 3, 'History page has it too, with the Review button');
+  await win.screenshot({ path: path.join(OUT, 'offline-history3-app.png') });
+  await win.goto(`${ORIGIN}/activate/department`).catch(() => {}); await settle(win);
+  ok((await win.textContent('#flash-container')).includes('Няма връзка'), 'a page that needs the server says so with the message card of the website');
+  await win.screenshot({ path: path.join(OUT, 'offline-message-app.png') });
+
+  // ---- the server is back ----------------------------------------------------------------------------------------
+  srv = await serve(db, 'keep');
+  await pause(8500);
+  await win.goto(`${ORIGIN}/dashboard`); await app.evaluate(({ app: a, BrowserWindow }) => a.emit('browser-window-focus', {}, BrowserWindow.getAllWindows()[0]));
+  await pause(6000);
+  await site.goto(`${ORIGIN}/history`); await settle(site);
+  ok(await site.evaluate(() => document.querySelectorAll('.history-row').length) === 3, 'back online: the result is on the website, once');
+  ok((await (await bctx.request.get(`${ORIGIN}/api/test-preferences`)).json()).q_font_size === 3, 'back online: the reading settings are on the website');
+  await both('/history', 'again-history'); await both('/dashboard', 'again-dashboard');
+
+  // test in progress when the connection drops
+  await win.goto(`${ORIGIN}/test/${T}`); await settle(win); await answerAll(win, 0); await stop(srv);
+  await win.click('.js-submit-btn:visible'); await win.waitForSelector('#resultModal:not(.hidden)', { timeout: 20000 });
+  ok((await win.textContent('#resultScore')) === '100%', 'connection lost in the middle of a test: the result is not lost');
+
+  // a server that gives the program no session: the kept pages, no circle of redirects
+  fs.writeFileSync(`${db}.old`, ''); srv = await serve(db, 'keep'); await pause(8500);
+  await app.evaluate(({ session }, o) => session.defaultSession.cookies.remove(o, 'session'), ORIGIN);
+  await win.goto(`${ORIGIN}/dashboard`); await settle(win);
+  ok(await win.evaluate(() => !!document.querySelector('.dash-tests-count')), 'no session from the server: the kept pages are shown');
+  fs.unlinkSync(`${db}.old`);
+  // log out for good
+  await app.evaluate(({ dialog }) => { dialog.showMessageBox = async () => ({ response: 0 }); });
+  await win.goto(`${ORIGIN}/history`).catch(() => {}); await win.evaluate(() => { window.location.href = '/logout'; }); await win.waitForSelector('input.field', { timeout: 20000 });
+  ok(!fs.readdirSync(path.join(ud, 'data')).some((f) => /^(test|img|page|site)-/.test(f)), 'Log out: the computer is disconnected and the downloaded tests are gone');
+
+  ok(!errors.length, `no JavaScript errors${errors.length ? `: ${errors.slice(0, 5).join(' | ')}` : ''}`);
+  await app.close(); await browser.close(); srv.p.kill('SIGKILL');
+  console.log(failed ? `${failed} FAILED` : 'ALL OK', '- screenshots in', OUT);
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

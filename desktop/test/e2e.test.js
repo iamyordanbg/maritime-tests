@@ -10,6 +10,7 @@ const path = require('node:path');
 const { createApi, ApiError } = require('../src/core/api');
 const { AppService } = require('../src/core/service');
 const { tmpVault } = require('./helpers');
+const { score } = require('../src/core/exam');
 
 const PORT = 5700 + Math.floor(Math.random() * 200);
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -39,6 +40,13 @@ function makeService(net) {
   return { svc, vault, clock };
 }
 
+/** A finished run with every answer right, as src/site/offline.js records it. */
+function solve(svc, type) {
+  const { questions } = svc.test(info.test_id);
+  const answers = Object.fromEntries(questions.map((q) => [String(q.id), 0]));
+  return svc.recordRun(info.test_id, { answers, question_ids: questions.map((q) => q.id), test_type: type, duration: 30, ...score(questions, answers, type) });
+}
+
 test.before(async () => { info = await startServer(); });
 test.after(() => { if (server) server.kill(); });
 
@@ -56,12 +64,11 @@ test('end to end: link, download, solve offline, sync, quota, unlink', async () 
   st = await svc.download(info.test_id, (p) => progress.push(p));
   assert.equal(st.tests[0].downloaded, true);
   assert.deepEqual(progress[progress.length - 1], { done: 1, total: 1 });
-  const q1 = svc.startSession(info.test_id, 'test').questions.find((q) => q.id === 1);
-  assert.match(q1.imageRef, /^[a-f0-9]{32}$/);
-  assert.match(svc.getImage(info.test_id, q1.imageRef), /^data:image\/png;base64,/);
+  const q1 = svc.test(info.test_id).questions.find((q) => q.id === 1);
+  const ref = q1.image.match(/^\/qimage\/local\/\d+\/([a-f0-9]{32})$/)[1];
+  assert.equal(svc.getImage(info.test_id, ref).type, 'image/png');
   assert.equal(svc.getImage(info.test_id, 'f'.repeat(32)), null);
-  assert.throws(() => svc.getImage(info.test_id, '../../x'), /bad_ref/);
-  svc.sessions.clear();
+  assert.equal(svc.getImage(info.test_id, '../../x'), null);
 
   // the data on disk is encrypted: no question text in any file
   const files = fs.readdirSync(vault.dir);
@@ -71,20 +78,18 @@ test('end to end: link, download, solve offline, sync, quota, unlink', async () 
   // offline: two attempts, the third is refused locally; results wait
   net.online = false;
   for (let i = 0; i < 2; i++) {
-    const s = svc.startSession(info.test_id, 'test');
-    for (const q of s.questions) assert.equal(svc.answer(s.sessionId, q.id, 0).correct, true);
-    const fin = await svc.finish(s.sessionId);
-    assert.deepEqual([fin.result.percent, fin.result.passed, fin.result.status], [100, true, 'pending']);
+    assert.equal(svc.accessProblem(info.test_id), '');
+    assert.equal(solve(svc, 'test').status, 'pending');
+    clock.t += 200e3;
   }
-  assert.throws(() => svc.startSession(info.test_id, 'test'), /no_attempts/);
+  assert.equal(svc.accessProblem(info.test_id), 'no_attempts');
   assert.equal(svc.status().pending, 2);
-  assert.equal(svc.history()[0].status, 'pending');
 
   // back online: sent once, confirmed by the server
   net.online = true;
   st = await svc.refresh();
   assert.equal(st.pending, 0);
-  assert.deepEqual(svc.history().map((h) => h.status), ['saved', 'saved']);
+  assert.deepEqual(svc.state.results.map((h) => h.status), ['saved', 'saved']);
   assert.equal(st.tests[0].attemptsLeft, 0);
   assert.deepEqual(await svc.syncResults(), { sent: 0 });                            // nothing is sent twice
 
@@ -92,7 +97,7 @@ test('end to end: link, download, solve offline, sync, quota, unlink', async () 
   const real = svc.state.licence;
   svc.state.licence = { ...real, payload: real.payload.replace('"attempts_left":0', '"attempts_left":50') };
   assert.equal(svc.status().licenceOk, false);
-  assert.throws(() => svc.startSession(info.test_id, 'test'), /no_licence/);
+  assert.equal(svc.accessProblem(info.test_id), 'no_licence');
   svc.state.licence = real;
 
   // the clock set back is noticed, a plan that ended stops the test
@@ -111,14 +116,14 @@ test('end to end: link, download, solve offline, sync, quota, unlink', async () 
   assert.equal(svc.status().linked, false);
   assert.equal(svc.status().tests.length, 0);
   assert.ok(!fs.readdirSync(vault.dir).some((f) => f.startsWith('test-') || f.startsWith('img-')));
-  assert.equal(svc.history().length, 2);                                              // the history stays
+  assert.equal(svc.state.results.length, 2);                                              // the history stays
 
   // unlink from this side
   st = await second.svc.unlink();
   assert.equal(st.linked, false);
 });
 
-test('end to end: wrong code, offline link, simulator and mix modes', async () => {
+test('end to end: wrong code, offline link, simulator', async () => {
   await fetch(`${BASE}/_e2e/reset/10`);
   const net = { online: true };
   const { svc } = makeService(net);
@@ -129,15 +134,9 @@ test('end to end: wrong code, offline link, simulator and mix modes', async () =
   net.online = true;
   await svc.link(code);
   await svc.download(info.test_id);
-  const sim = svc.startSession(info.test_id, 'simulator');
-  assert.equal(sim.limitSeconds, 3600);
-  assert.equal(sim.questions.length, 4);                                               // fewer questions than the exam size: all of them
-  assert.deepEqual(svc.answer(sim.sessionId, sim.questions[0].id, 0), { locked: false });
-  const fin = await svc.finish(sim.sessionId);
-  assert.equal(fin.result.status, 'saved');
-  assert.equal(fin.result.total, 4);
-  assert.equal(fin.review.length, 4);
-  assert.equal(svc.history()[0].type, 'simulator');
-  const mix = svc.startSession(info.test_id, 'mix');
-  assert.equal(mix.mode, 'mix');
+  const run = solve(svc, 'simulator');
+  await svc.syncResults();
+  assert.equal(svc.state.results[0].status, 'saved');
+  assert.ok(svc.state.results[0].server_result_id > 0);
+  assert.equal(run.percent, 100);
 });

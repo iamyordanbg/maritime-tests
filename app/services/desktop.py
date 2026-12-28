@@ -29,6 +29,7 @@ from sqlalchemy import func
 from app.extensions import db
 from app.models.desktop_device import DesktopDevice, DesktopPairing, DesktopResult
 from app.models.promo_grant import PromoGrant
+from app.models.result import TestResult
 from app.models.test import Test, TestImage
 from app.models.user import User
 from app.services.plans import plan_offline, simulator_for
@@ -44,7 +45,8 @@ EXCHANGE_MAX_TRIES = 10               # wrong/any code attempts per address ...
 EXCHANGE_WINDOW_SECONDS = 600         # ... in this time
 TOUCH_SECONDS = 300                   # last_seen_at is refreshed at most this often
 MAX_RESULTS_PER_SYNC = 50
-OFFLINE_TEST_TYPES = ('test', 'mix', 'simulator')
+OFFLINE_TEST_TYPES = ('test', 'mix', 'mistakes', 'all_mistakes', 'simulator')
+RESEND_WINDOW = timedelta(minutes=2)    # the same answers saved by the website this close in time = the same run (its reply was lost on the way)
 MAX_DURATION_SECONDS = 24 * 3600
 TAKEN_AT_FUTURE_TOLERANCE = timedelta(minutes=10)    # clocks differ a little; further in the future is cut to "now"
 
@@ -264,7 +266,7 @@ def offline_entries(user, now=None):
         except ValueError:
             sim = None
         entries.append({
-            'id': test.id, 'title': test.title, 'category': test.category, 'level': test.level,
+            'id': test.id, 'title': test.title, 'category': test.category, 'level': test.level, 'administration': test.administration or '',
             'question_count': len(test.get_playable_questions()), 'version': test_version(test),
             'valid_until': iso(grant.expires_at), 'attempts_left': left, 'plan': _plan_key(grant), 'simulator': sim,
         })
@@ -279,7 +281,11 @@ def test_payload(user, test_id, now=None):
         raise NotAllowed()
     test = db.session.get(Test, test_id)
     questions = inject_images(test_id, test.get_playable_questions())
-    return {k: entry[k] for k in ('id', 'title', 'category', 'level', 'version', 'valid_until', 'simulator')} | {'questions': questions}
+    if test.administration == 'BG':          # the simulator page shows BG tests with soft hyphens (routes/test_taking.py)
+        from app.services.hyphenation import soften_questions
+        questions = [{**q, 'soft': {'question': soft['question'], 'options': [o['text'] for o in soft['options']]}}
+                     for q, soft in zip(questions, soften_questions(questions))]
+    return {k: entry[k] for k in ('id', 'title', 'category', 'level', 'administration', 'version', 'valid_until', 'simulator')} | {'questions': questions}
 
 
 # ---------------------------------------------------------------------------
@@ -324,7 +330,19 @@ def _import_one(user, device, it, now):
         grant = other if other and other.activated_at <= it['taken_at'] else None
     if not grant or not hasattr(grant, 'quota') or not grant_offline(grant) or it['taken_at'] > grant.expires_at:
         return 'no_access', None
-    if grant_real_used(grant, user.id, test.id) >= (grant.quota or 0):
+    same = (TestResult.query.filter(TestResult.user_id == user.id, TestResult.test_id == test.id, TestResult.test_type == it['test_type'],
+                                    TestResult.answers_json == json.dumps(it['answers']),
+                                    TestResult.id.notin_(db.session.query(DesktopResult.result_id).filter(DesktopResult.result_id.isnot(None))),
+                                    TestResult.taken_at.between(it['taken_at'] - RESEND_WINDOW, it['taken_at'] + RESEND_WINDOW)).first())
+    if same:
+        return 'saved', same
+    skip_quota = False
+    if it['test_type'] == 'all_mistakes':          # same decision as the website's submit (routes/tests.py)
+        from app.services.all_mistakes import submit_decision
+        error, _message, skip_quota = submit_decision(user, test.id)
+        if error:
+            return ('quota_exceeded' if error == 'quota_exceeded' else 'no_access'), None
+    if not skip_quota and grant_real_used(grant, user.id, test.id) >= (grant.quota or 0):
         return 'quota_exceeded', None
     all_questions = test.get_playable_questions()
     if it['question_ids']:
@@ -334,7 +352,7 @@ def _import_one(user, device, it, now):
         questions = all_questions
     score, total, percent, passed = score_answers(questions, it['answers'], it['test_type'])
     result = save_result(user, test.id, it['answers'], it['test_type'], it['question_ids'], it['duration'],
-                         score, total, percent, passed, owning_grant=grant, taken_at=it['taken_at'])
+                         score, total, percent, passed, owning_grant=None if skip_quota else grant, skip_quota=skip_quota, taken_at=it['taken_at'])
     db.session.flush()
     return 'saved', result
 

@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { keyPair, licenceFor, question, tmpVault } = require('./helpers');
 const { verifyLicence, testAccess, advanceClock, LicenceError } = require('../src/core/licence');
-const engine = require('../src/core/engine');
+const exam = require('../src/core/exam');
 const { Vault, seal, open } = require('../src/core/vault');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -55,53 +55,47 @@ test('vault: round trip, wrong key, tampering, names', () => {
   assert.equal(vault.has('a.bin'), false);
 });
 
-const T = { id: 5, title: 'Deck', simulator: { questions: 2, minutes: 10 }, questions: [question(1), question(2), question(3), question(4)] };
 const seeded = (seed) => { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; };
+const many = (n) => Array.from({ length: n }, (_, i) => question(i + 1));                    // option 0 is the right one
 
-test('engine: practice shows the right answer, locks the first choice and hides the flags', () => {
-  const s = engine.createSession(T, 'test', NOW);
-  const view = engine.publicView(s);
-  assert.ok(!JSON.stringify(view).includes('isCorrect'));
-  assert.deepEqual(engine.answer(s, 1, 1), { locked: true, picked: 1, correct: false, correctIndex: 0 });
-  assert.equal(engine.answer(s, 1, 0).picked, 1);                                          // first choice stays
-  assert.throws(() => engine.answer(s, 99, 0), /bad_answer/);
-  assert.throws(() => engine.answer(s, 1, 7), /bad_answer/);
+test('exam: scoring and the pass marks match the server', () => {
+  const four = many(4);
+  assert.deepEqual(exam.score(four, { 1: 0, 2: 0, 3: 0, 4: 0 }, 'test'), { score: 4, total: 4, percent: 100, passed: true });
+  assert.equal(exam.score(four, { 1: 0, 2: 0, 3: 0, 4: 1 }, 'test').passed, false);          // 75 % < 90 %
+  assert.equal(exam.score(many(3), { 1: 0, 2: 0 }, 'test').percent, 66.7);
+  assert.equal(exam.score(many(10), Object.fromEntries(many(10).map((q, i) => [q.id, i ? 0 : 1])), 'test').passed, true);
+  assert.equal(exam.score(many(25), Object.fromEntries(many(25).map((q, i) => [q.id, i < 2 ? 1 : 0])), 'simulator').passed, true);    // round(2.5) is 2 in Python
+  assert.equal(exam.score(many(25), Object.fromEntries(many(25).map((q, i) => [q.id, i < 3 ? 1 : 0])), 'simulator').passed, false);
+  assert.equal(exam.score([], {}, 'test').percent, 0);
 });
 
-test('engine: scoring and the pass marks match the server', () => {
-  assert.deepEqual(engine.score(T.questions, { 1: 0, 2: 0, 3: 0, 4: 0 }, 'test'), { score: 4, total: 4, percent: 100, passed: true });
-  assert.equal(engine.score(T.questions, { 1: 0, 2: 0, 3: 0, 4: 1 }, 'test').passed, false);   // 75 % < 90 %
-  const ten = Array.from({ length: 10 }, (_, i) => question(i + 1));
-  const nine = Object.fromEntries(ten.map((q, i) => [q.id, i === 0 ? 1 : 0]));
-  assert.equal(engine.score(ten, nine, 'test').passed, true);                              // 90 %
-  const twenty = Array.from({ length: 20 }, (_, i) => question(i + 1));
-  const eighteen = Object.fromEntries(twenty.map((q, i) => [q.id, i < 2 ? 1 : 0]));
-  assert.equal(engine.score(twenty, eighteen, 'simulator').passed, true);                  // 2 wrong of 20 = 10 %
-  assert.equal(engine.score(twenty, { 1: 1, 2: 1, 3: 1, 4: 0 }, 'test').score, 1);
-  assert.equal(engine.score([], {}, 'test').percent, 0);
+test('exam: mistakes come from the last two runs; the simulator takes unseen questions first', () => {
+  assert.equal(exam.mistakeIds(many(4), [{ answers: {} }]), null);
+  const wrong = exam.mistakeIds(many(4), [{ answers: { 1: 0, 2: 1 } }, { answers: { 1: 1, 3: 0 } }, { answers: { 4: 1 } }]);
+  assert.deepEqual([...wrong].sort(), ['1', '2']);
+  const seen = exam.seenCounts([{ question_ids: [1, 2, 3, 4, 5, 6] }]);
+  const picked = exam.pickQuestions(many(10), 4, seen, seeded(5)).map((q) => q.id);
+  assert.deepEqual(picked.sort((a, b) => a - b), [7, 8, 9, 10]);
+  assert.equal(new Set(exam.pickQuestions(many(100), 60, new Map(), seeded(7)).map((q) => q.id)).size, 60);
 });
 
-test('engine: simulator picks the configured number, mix shuffles, results are complete', () => {
-  const sim = engine.createSession(T, 'simulator', NOW, seeded(3));
-  assert.equal(sim.questions.length, 2);
-  assert.equal(sim.limitSeconds, 600);
-  assert.deepEqual(engine.answer(sim, sim.questions[0].id, 0), { locked: false });
-  const { result, review } = engine.finish(sim, NOW + 90e3);
-  assert.equal(result.duration, 90);
-  assert.equal(result.test_type, 'simulator');
-  assert.deepEqual(result.question_ids, sim.questions.map((q) => q.id));
-  assert.equal(result.taken_at, '2026-12-24T12:01:30Z');                                   // the moment of finishing
-  assert.equal(result.score, 1);
-  assert.equal(review.length, 2);
-  assert.throws(() => engine.finish(sim, NOW), /session_finished/);
-  const slow = engine.createSession(T, 'simulator', NOW, seeded(3));
-  assert.equal(engine.finish(slow, NOW + 99999e3).result.duration, 600);                   // never above the limit
-  const mixed = engine.createSession(T, 'mix', NOW, seeded(9));
-  assert.deepEqual(mixed.questions.map((q) => q.id).sort(), [1, 2, 3, 4]);
-  assert.deepEqual(engine.finish(engine.createSession(T, 'test', NOW), NOW).result.question_ids, []);
-  assert.throws(() => engine.createSession({ ...T, simulator: null }, 'simulator', NOW), /no_simulator/);
-  assert.throws(() => engine.createSession({ ...T, questions: [] }, 'test', NOW), /no_questions/);
-  assert.throws(() => engine.createSession(T, 'x', NOW), /bad_mode/);
+test('offline copy: only files of the website, each checked against its hash', async () => {
+  const { syncMirror, safeRel, readMirror, mirrorFile } = require('../src/site/mirror');
+  for (const bad of ['templates/../x.html', '/static/a.js', 'static/a.exe', 'other/a.js', 'static//a.js', 'static\\a.js', '']) assert.equal(safeRel(bad), null, bad);
+  const { dir } = tmpVault();
+  const files = { 'static/a.js': 'one', 'templates/user/t.html': 'two' };
+  const sha = (x) => crypto.createHash('sha256').update(x).digest('hex');
+  const list = () => ({ version: 'v', files: Object.entries(files).map(([p, b]) => ({ path: p, size: b.length, sha256: sha(b), v: 7 })) });
+  const api = { siteManifest: async () => list(), siteFile: async (p) => Buffer.from(files[p]) };
+  assert.equal(await syncMirror({ api, dir }), 2);
+  assert.equal(await syncMirror({ api, dir }), 0);
+  assert.deepEqual(readMirror(dir).versions, { 'a.js': 7 });
+  delete files['static/a.js']; files['templates/user/t.html'] = 'three';
+  await assert.rejects(syncMirror({ api: { ...api, siteFile: async () => Buffer.from('changed on the way') }, dir }), /site_bad_file/);
+  assert.equal(mirrorFile(dir, 'templates/user/t.html').toString(), 'two');                   // the old copy stays whole
+  await syncMirror({ api, dir });
+  assert.equal(mirrorFile(dir, 'static/a.js'), null);
+  assert.equal(mirrorFile(dir, 'templates/user/t.html').toString(), 'three');
 });
 
 test('link url: only a well-formed maradtest://link?key=... is accepted', () => {

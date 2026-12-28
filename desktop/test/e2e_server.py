@@ -1,10 +1,12 @@
 """Test server for desktop/test/e2e.test.js: the real Flask app with a throw-away database and one seeded account.
-Usage: python3 -I e2e_server.py <port> <database file>. Prints 'READY {json}' when it is serving."""
+Usage: python3 -I e2e_server.py <port> <database file> [quota] [keep]. "keep" serves the database as it is (a server that was stopped and came back). Prints 'READY {json}' when it is serving."""
 import base64, json, os, sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 import config as C
-port, db_file = int(sys.argv[1]), sys.argv[2]
-C.TestingConfig.SQLALCHEMY_DATABASE_URI = 'sqlite:///' + db_file
+port, db_file = int(sys.argv[1]), os.path.abspath(sys.argv[2])
+quota = int(sys.argv[3]) if len(sys.argv) > 3 else 2
+keep = 'keep' in sys.argv[4:]
+C.TestingConfig.SQLALCHEMY_DATABASE_URI = os.environ.get('E2E_DATABASE_URL') or 'sqlite:///' + db_file          # E2E_DATABASE_URL: an empty PostgreSQL database, as on the server
 from datetime import datetime, timedelta
 from app import create_app
 from app.extensions import db
@@ -20,14 +22,17 @@ app.config['DESKTOP_LICENSE_PRIVATE_KEY'] = base64.b64encode(bytes(range(1, 33))
 questions = [{'id': i, 'question': f'Question {i}', 'has_image': i == 1, 'options': [
     {'letter': 'A', 'text': 'right', 'isCorrect': True}, {'letter': 'B', 'text': 'wrong', 'isCorrect': False}]} for i in (1, 2, 3, 4)]
 with app.app_context():
+  if keep:
+    ids, first_code = dict(test_id=1, other_id=2, user_id=db.session.query(User.id).filter_by(email='e2e@test.bg').scalar()), None
+  else:
     db.drop_all(); db.create_all()
     user = User(name='E2E', email='e2e@test.bg', password=generate_password_hash('x'), plan='basic', is_active=True, is_admin=False, email_verified=True)
-    test = Test(title='Deck E2E', level='Operational Level', category='deck', is_demo=False, questions_json=json.dumps(questions))
+    test = Test(title='Deck E2E', level='Operational Level', category='deck', administration='BG', is_demo=False, questions_json=json.dumps(questions))
     other = Test(title='Not mine', level='Operational Level', category='deck', is_demo=False, questions_json=json.dumps(questions))
     db.session.add_all([user, test, other]); db.session.commit()
     db.session.add(TestImage(test_id=test.id, question_id=1, image_data=PNG, format='png', storage='db'))
     now = datetime.utcnow()
-    db.session.add(PlanGrant(user_id=user.id, plan='basic', quota=2, tests_used=0, library_test_id=test.id, activated_at=now - timedelta(hours=1), expires_at=now + timedelta(days=7)))
+    db.session.add(PlanGrant(user_id=user.id, plan='basic', quota=quota, tests_used=0, library_test_id=test.id, activated_at=now - timedelta(hours=1), expires_at=now + timedelta(days=7)))
     db.session.commit()
     ids = dict(test_id=test.id, other_id=other.id, user_id=user.id)
     first_code = svc.create_pairing(user)
@@ -46,5 +51,12 @@ def e2e_reset(quota):
         db.session.commit()
     return 'ok'
 
+@app.before_request
+def e2e_old_server():
+    from flask import request
+    if os.path.exists(db_file + '.old') and (request.path.startswith('/api/desktop/session') or request.path.startswith('/api/desktop/site')):
+        return 'not found', 404          # a server without the addresses of this program
+
 print('READY ' + json.dumps(dict(ids, code=first_code)), flush=True)
+print('', flush=True)
 app.run(port=port, threaded=True, use_reloader=False)

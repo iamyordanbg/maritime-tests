@@ -1,0 +1,224 @@
+'use strict';
+/*
+ * The website without internet: answers the same addresses as the server. Pages come from the website's templates and the
+ * data of the last connection (pages.js); everything that only shows data comes from the saved copy of the last answer
+ * (snapshots). What needs the server (payment, choosing a test, posting) says so with the website's own message card.
+ */
+const P = require('./pages');
+const { createRenderer } = require('./templates');
+const { mirrorFile, readMirror } = require('./mirror');
+
+const TEXT = {
+  bg: { offline: 'Няма връзка с интернет. Това работи само онлайн.', missing: 'Този тест още не е изтеглен на компютъра. Свържи се с интернет.', clock: 'Часовникът на компютъра е върнат назад. Оправи датата и часа.', expired: 'Достъпът до този тест е изтекъл.' },
+  en: { offline: 'No internet connection. This works only online.', missing: 'This test is not on this computer yet. Connect to the internet.', clock: 'The computer clock was set back. Fix the date and time.', expired: 'Access to this test has ended.' },
+};
+const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2' };
+
+/** Answers kept from the last connection: shown as they were. key = path + query. */
+const SNAPSHOTS = [
+  '/library', '/settings', '/billing/plans', '/billing/my-codes', '/activate', '/conventions', '/desktop', '/desktop/popup',
+  '/terms', '/privacy', '/cookies', '/about', '/settings/avatar', '/settings/login-history', '/api/my-usage', '/api/my-billing',
+  '/api/test-preferences', '/notifications', '/notifications/unread', '/support/tickets', '/support/unread',
+  '/feed/latest?limit=50',
+];
+const snapshotKey = (url) => { const u = new URL(url); u.searchParams.delete('v'); return u.pathname + (u.search || ''); };
+const isSnapshot = (key) => SNAPSHOTS.includes(key);
+
+class OfflineSite {
+  constructor({ service, dir, rng = Math.random }) {
+    this.service = service;
+    this.dir = dir;
+    this.rng = rng;
+    this.flashes = [];
+    this.renderer = null;
+  }
+
+  /** Style sheets of other hosts (fonts, icons) that the templates link. */
+  fontSheets() {
+    const urls = new Set();
+    for (const name of ['layouts/base.html', 'user/test.html', 'layouts/user_sidebar.html']) {
+      const buf = mirrorFile(this.dir, `templates/${name}`);
+      if (buf) for (const m of buf.toString('utf8').matchAll(/<link[^>]+href="(https:\/\/[^"]+)"[^>]*rel="stylesheet"|<link[^>]+rel="stylesheet"[^>]+href="(https:\/\/[^"]+)"/g)) urls.add((m[1] || m[2]).replace(/&amp;/g, '&'));
+    }
+    return [...urls];
+  }
+
+  /** The next page is drawn from the newest templates and data. */
+  reset() { this.renderer = null; }
+
+  get ready() { return !!(this.service.context() && readMirror(this.dir)); }
+
+  _ctx() {
+    if (!this.renderer) {
+      const ctx = this.service.context();
+      const mirror = readMirror(this.dir);
+      if (!ctx || !mirror) return null;
+      this.renderer = { ctx, render: createRenderer({ dir: `${this.dir}/templates`, ctx, versions: mirror.versions }) };
+    }
+    return this.renderer.ctx;
+  }
+
+  _lang(req) { return ['bg', 'en'].includes(req.cookies.landing_lang) ? req.cookies.landing_lang : this._ctx().lang; }
+
+  _page(page, req) {
+    const prefs = this._prefs();
+    const flashes = this.flashes.splice(0);
+    const html = this.renderer.render(page.name, page.vars, { lang: this._lang(req), endpoint: page.endpoint, cookies: req.cookies, flashes, theme: prefs ? prefs.theme : '' });
+    return { status: 200, type: 'text/html; charset=utf-8', body: html };
+  }
+
+  _go(location, flash, req, category = 'warning') {
+    if (flash) this.flashes.push([category, TEXT[this._lang(req)][flash] || flash]);
+    return { status: 302, location };
+  }
+
+  _prefs() {
+    const snap = this.service.snapshot('/api/test-preferences');
+    return snap ? JSON.parse(Buffer.from(snap.body, 'base64').toString('utf8')) : null;
+  }
+
+  _savePrefs(change) {
+    const prefs = change.reset ? { ...this._ctx().default_preferences } : { ...this._prefs(), ...change };
+    this.service.saveSnapshot('/api/test-preferences', { type: 'application/json', body: Buffer.from(JSON.stringify(prefs)).toString('base64') });
+    this.service.setPrefsToSend(prefs);
+    return json(change.reset ? { success: true, reset: true } : { success: true });
+  }
+
+  /** req = { method, url, body: Buffer|null, cookies: {}, navigate: bool } -> { status, type, body, location } */
+  handle(req) {
+    const url = new URL(req.url);
+    const p = url.pathname;
+    let m;
+    if (p.startsWith('/static/')) return this._static(p.slice(8));
+    if (p === '/favicon.ico') return this._static('favicon.ico');
+    if ((m = p.match(/^\/qimage\/local\/(\d+)\/([a-f0-9]{32})$/))) {
+      const img = this.service.getImage(Number(m[1]), m[2]);
+      return img ? { status: 200, type: img.type, body: img.bytes, cache: true } : { status: 404, type: 'text/plain', body: '' };
+    }
+    if (!this._ctx()) return { status: 503, type: 'text/plain; charset=utf-8', body: TEXT[req.cookies.landing_lang === 'bg' ? 'bg' : 'en'].offline };
+    const ctx = this.renderer.ctx;
+    const pending = this.service.pendingRuns();
+    if (req.method === 'GET') {
+      if (p === '/' || p === '/login') return { status: 302, location: '/dashboard' };
+      if (p === '/dashboard') return this._page(P.dashboard(ctx, pending), req);
+      if (p === '/history') return this._page(P.history(ctx, pending), req);
+      if (p === '/api/history') return json(P.historyApi(ctx, pending, Number(url.searchParams.get('offset') || 0), Number(url.searchParams.get('limit') || 5)));
+      if (p === '/ping' || p === '/session-check') return json({ ok: true });
+      if (p === '/library/search') return json(this._search(url.searchParams.get('q') || ''));
+      if ((m = p.match(/^\/test\/(\d+)(\/mistakes|\/simulator)?$/))) return this._solve(ctx, Number(m[1]), m[2] ? m[2].slice(1) : url.searchParams.get('shuffle') === 'true' ? 'mix' : 'test', req);
+      if ((m = p.match(/^\/result\/(\d+)$/))) return this._review(ctx, Number(m[1]), req);
+      if (p === '/all-mistakes') return this._page(P.allMistakes(ctx, this._mistakeRows(ctx, pending)), req);
+      if ((m = p.match(/^\/all-mistakes\/(\d+)\/review$/)) || (m = p.match(/^\/test\/(\d+)\/all-mistakes$/))) return this._allMistakes(ctx, pending, Number(m[1]), p.endsWith('/review'), url.searchParams.get('order') === 'mix', req);
+      const snap = this.service.snapshot(snapshotKey(req.url));
+      if (snap) return { status: 200, type: snap.type, body: Buffer.from(snap.body, 'base64') };
+    }
+    if (req.method === 'POST') {
+      if ((m = p.match(/^\/test\/(\d+)\/submit$/))) return this._submit(Number(m[1]), JSON.parse(req.body.toString('utf8')));
+      if (p === '/api/test-preferences') return this._savePrefs(JSON.parse(req.body.toString('utf8')));
+      if ((m = p.match(/^\/all-mistakes\/(\d+)\/exclude$/))) return this._exclude(ctx, pending, Number(m[1]), JSON.parse(req.body.toString('utf8')));
+      if (p === '/notifications/read' || /^\/notifications\/.*\/read$/.test(p)) return json({ success: true });
+    }
+    if (req.navigate) return this._go('/dashboard', 'offline', req);
+    const message = TEXT[this._lang(req)].offline;
+    return json({ success: false, error: 'offline', message }, 503);
+  }
+
+  _static(rel) {
+    const buf = mirrorFile(this.dir, `static/${decodeURIComponent(rel)}`);
+    const ext = (rel.match(/\.\w+$/) || [''])[0].toLowerCase();
+    return buf ? { status: 200, type: TYPES[ext] || 'application/octet-stream', body: buf } : { status: 404, type: 'text/plain', body: '' };
+  }
+
+  _search(q) {
+    const needle = q.trim().toLowerCase();
+    if (needle.length < 2) return [];
+    const seen = new Map();
+    for (const e of this.service.state.manifest) if (e.title.toLowerCase().includes(needle)) seen.set(e.id, { id: e.id, title: e.title, category: e.category, question_count: e.question_count });
+    return [...seen.values()];
+  }
+
+  // the order of the checks is the one of routes/test_taking.py: access to the test, the limit of the plan, then the page
+  _solve(ctx, id, type, req) {
+    const why = this.service.accessProblem(id);
+    if (why === 'no_attempts') return { status: 302, location: '/dashboard?quota_exceeded=1' };
+    if (why === 'clock' || why === 'expired') return this._go('/dashboard', why, req);
+    if (why) return this._go('/library', 'This test is not available in your plan. Choose it in the Library or upgrade.', req);
+    const t = this.service.test(id);
+    if (!t) return this._go('/dashboard', 'missing', req);
+    const rows = P.allResults(ctx, this.service.pendingRuns());
+    if (type === 'simulator') {
+      const counts = P.seenCounts(rows.filter((r) => r.test_id === id && r.test_type === 'simulator'));
+      return this._page(P.simulator(t, P.pickQuestions(t.questions, t.simulator.questions, counts, this.rng)), req);
+    }
+    let questions = t.questions.map(P.clean);
+    if (type === 'mistakes') {
+      const wrong = P.mistakeIds(questions, P.runsOf(ctx, rows, id));
+      if (!wrong) return this._go('/dashboard', 'You need at least 2 completed tests (Test or Mix) to use this feature', req, 'error');
+      if (!wrong.size) return this._go('/dashboard', 'You have no mistakes from your last 2 tests!', req, 'success');
+      questions = questions.filter((q) => wrong.has(String(q.id)));
+    }
+    return this._page(P.test(t, type, type === 'test' ? questions : P.shuffle(questions, this.rng)), req);
+  }
+
+  _mistakeRows(ctx, pending) { return P.mistakeRows(ctx, pending, (id) => this.service.test(id)); }
+
+  // routes/all_mistakes.py: review_all_mistakes and start_all_mistakes
+  _allMistakes(ctx, pending, id, reviewOnly, mix, req) {
+    const row = this._mistakeRows(ctx, pending).find((r) => r.test.id === id);
+    const back = (text, category) => this._go('/all-mistakes', text, req, category);
+    if (!row) return back('All Mistakes is not included in your plan for this test.');
+    if (row.offer || (!reviewOnly && row.mode === 'review')) return this._go('/all-mistakes', 'offline', req);          // buying access needs the server
+    if (!row.unlocked) return back(`Solve ${row.tests_to_go} more Test, Mix or Simulator run(s) of this test to unlock All Mistakes.`);
+    const t = this.service.test(id);
+    if (!t) return this._go('/all-mistakes', 'missing', req);
+    if (reviewOnly) return this._page(P.allMistakesReview(ctx, t, row), req);
+    if (row.mode === 'pass' && row.pass_left <= 0) return back('You have used all solves of your All Mistakes access.');
+    const why = this.service.accessProblem(id);
+    if (why === 'no_attempts' && row.mode !== 'pass') return { status: 302, location: '/dashboard?quota_exceeded=1' };
+    if (why && why !== 'no_attempts') return this._go('/all-mistakes', TEXT.en[why] ? why : 'offline', req);
+    const use = new Set(row.wrong_ids.filter((q) => !row.excluded.includes(q)));
+    if (!use.size) return row.wrong_ids.length ? back('All your mistakes are removed from solving - add some back in "View answers".') : back('No mistakes yet - questions you answer wrongly will appear here.', 'success');
+    const questions = t.questions.filter((q) => use.has(String(q.id))).map(P.clean);
+    return this._page(P.test(t, 'all_mistakes', mix ? P.shuffle(questions, this.rng) : questions, mix), req);
+  }
+
+  _exclude(ctx, pending, id, body) {
+    const row = this._mistakeRows(ctx, pending).find((r) => r.test.id === id);
+    const qid = String(body.question_id);
+    if (!row || row.offer || !row.unlocked || !row.wrong_ids.includes(qid)) return json({ success: false, message: 'Unknown question.' }, 400);
+    const saved = ctx.all_mistakes.rows.find((r) => r.test.id === id);
+    saved.excluded = saved.excluded.filter((q) => q !== qid).concat(body.excluded ? [qid] : []);
+    this.service.saveContext(ctx);
+    this.service.queueExclusion({ test_id: id, question_id: body.question_id, excluded: !!body.excluded });
+    return json({ success: true, included: row.wrong_ids.filter((q) => !saved.excluded.includes(q)).length, total: row.wrong_ids.length });
+  }
+
+  _submit(id, body) {
+    const t = this.service.test(id);
+    if (!t) return json({ error: 'offline', message: TEXT.en.missing }, 503);
+    const wanted = new Set((body.question_ids || []).map(String));
+    const questions = wanted.size ? t.questions.filter((q) => wanted.has(String(q.id))) : t.questions;
+    const answers = Object.fromEntries(Object.entries(body.answers || {}).map(([k, v]) => [String(k), Number(v)]));
+    const type = body.test_type || 'test';
+    const result = P.score(questions, answers, type);
+    const run = this.service.recordRun(id, { answers, question_ids: body.question_ids || [], test_type: type, duration: Number(body.duration) || 0, ...result });
+    return json({ ...result, result_id: P.LOCAL_ID + run.local_id });
+  }
+
+  _review(ctx, resultId, req) {
+    let id = resultId;
+    if (id > P.LOCAL_ID) {
+      const run = this.service.runByLocalId(id - P.LOCAL_ID);
+      if (run && run.server_result_id) id = run.server_result_id;       // sent in the meantime
+    }
+    const row = P.allResults(ctx, this.service.pendingRuns()).find((r) => r.id === id);
+    const t = row ? this.service.test(row.test_id) : null;
+    if (!row || !t) return this._go('/history', row ? 'missing' : 'offline', req);
+    if (ctx.review_locked) return { status: 302, location: '/history?review_locked=1' };
+    return this._page(P.review(ctx, t, row), req);
+  }
+}
+
+const json = (value, status = 200) => ({ status, type: 'application/json', body: JSON.stringify(value) });
+
+module.exports = { OfflineSite, SNAPSHOTS, snapshotKey, isSnapshot };

@@ -1,28 +1,29 @@
 'use strict';
 /*
- * The brain of the program, free of Electron so it can be tested: linking, licence, downloads, running tests offline
- * and sending the results. main.js only connects it to the window. All files go through the encrypted Vault.
+ * The brain of the program, free of Electron so it can be tested: linking, licence, downloads, the data kept
+ * for the time without internet and sending the results. main.js only connects it to the window. All files go through the encrypted Vault.
  */
 const crypto = require('node:crypto');
-const engine = require('./engine');
 const { verifyLicence, advanceClock, testAccess } = require('./licence');
 
 const STATE_FILE = 'state.bin';
+const CONTEXT_FILE = 'site-context.bin';
+const SNAPSHOT_PREFIX = 'page-';
+const snapshotFile = (key) => `${SNAPSHOT_PREFIX}${crypto.createHash('sha256').update(key).digest('hex').slice(0, 32)}.bin`;
 const IMAGE_REF_RE = /^[a-f0-9]{32}$/;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const MAX_SAVED_RESULTS = 500;      // finished results kept for the History screen (unsent ones are never dropped)
 const DOWNLOAD_PARALLEL = 4;
 
-const emptyState = () => ({ token: null, publicKey: null, label: null, licence: null, manifest: [], tests: {}, maxSeen: 0, results: [], lang: null });
+const emptyState = () => ({ token: null, publicKey: null, label: null, licence: null, manifest: [], account: null, tests: {}, maxSeen: 0, results: [], lang: null, lastLocalId: 0, prefsToSend: null });
 
 class AppService {
-  constructor({ vault, apiFactory, clock = () => Date.now(), hostLabel, rng = Math.random }) {
+  constructor({ vault, apiFactory, clock = () => Date.now(), hostLabel }) {
     this.vault = vault;
     this.clock = clock;
     this.hostLabel = hostLabel;
-    this.rng = rng;
-    this.sessions = new Map();
     this.state = Object.assign(emptyState(), vault.readJson(STATE_FILE) || {});
+    for (const r of this.state.results) if (!r.local_id) { this.state.lastLocalId += 1; r.local_id = this.state.lastLocalId; }      // results of an older version of the program
     this.api = apiFactory(() => this.state.token);
   }
 
@@ -56,7 +57,9 @@ class AppService {
 
   _wipeLink() {
     for (const id of Object.keys(this.state.tests)) this._purgeTest(id);
-    Object.assign(this.state, { token: null, publicKey: null, label: null, licence: null, manifest: [], tests: {} });
+    this.vault.remove(CONTEXT_FILE);
+    for (const name of this.vault.list(SNAPSHOT_PREFIX)) this.vault.remove(name);
+    Object.assign(this.state, { token: null, publicKey: null, label: null, licence: null, manifest: [], account: null, tests: {}, prefsToSend: null, exclusions: [] });
     this._save();
   }
 
@@ -76,20 +79,13 @@ class AppService {
       return {
         id: e.id, title: e.title, category: e.category, level: e.level, questionCount: e.question_count,
         validUntil: e.valid_until, attemptsLeft: Math.max(0, e.attempts_left - this._pending(e.id)), simulator: e.simulator,
-        downloaded: !!local, updateAvailable: !!local && local.version !== e.version, access: this._access(e.id).reason || 'ok',
+        downloaded: !!local, updateAvailable: !!local && local.version !== e.version, access: this._access(e.id).reason || 'ok', plan: e.plan,
       };
     });
     return {
-      linked, label: this.state.label, lang: this.state.lang, licenceOk: !!parsed, issuedAt: parsed ? parsed.issued_at : null,
+      linked, label: this.state.label, accountName: this.state.account ? this.state.account.name : null, accountEmail: this.state.account ? this.state.account.email || '' : '', lang: this.state.lang, licenceOk: !!parsed, issuedAt: parsed ? parsed.issued_at : null,
       clockProblem: !!parsed && this.state.maxSeen - this.clock() > 10 * 60 * 1000, tests, pending: this._pending(),
     };
-  }
-
-  history() {
-    return this.state.results.slice().reverse().map((r) => ({
-      clientId: r.client_id, testId: r.test_id, title: r.title, type: r.test_type, takenAt: r.taken_at, score: r.score,
-      total: r.total, percent: r.percent, passed: r.passed, status: r.status,
-    }));
   }
 
   setLang(lang) { this.state.lang = lang === 'bg' || lang === 'en' ? lang : null; this._save(); }
@@ -117,6 +113,7 @@ class AppService {
     const listed = new Set(parsed.tests.map((t) => t.id));
     this.state.licence = data.licence;
     this.state.manifest = data.tests.filter((t) => listed.has(t.id));
+    this.state.account = data.account && typeof data.account.name === 'string' && data.account.name ? { name: data.account.name.slice(0, 100), email: typeof data.account.email === 'string' ? data.account.email.slice(0, 120) : '' } : null;
     this.state.maxSeen = advanceClock(this.state.maxSeen, this.clock(), parsed);
     for (const id of Object.keys(this.state.tests)) if (!listed.has(Number(id))) this._purgeTest(id);   // no longer included in the plan
     this._save();
@@ -188,52 +185,68 @@ class AppService {
     return this.status();
   }
 
+  /** The picture of a downloaded question: { type, bytes } or null. */
   getImage(testId, ref) {
-    if (!IMAGE_REF_RE.test(String(ref))) throw new Error('bad_ref');
+    if (!IMAGE_REF_RE.test(String(ref))) return null;
     const buf = this.vault.readBin(`${this._imagePrefix(testId)}${ref}.bin`);
     if (!buf) return null;
     const cut = buf.indexOf(10);
-    const mime = buf.subarray(0, cut).toString('utf8');
-    if (!IMAGE_TYPES.includes(mime)) return null;
-    return `data:${mime};base64,${buf.subarray(cut + 1).toString('base64')}`;
+    const type = buf.subarray(0, cut).toString('utf8');
+    return IMAGE_TYPES.includes(type) ? { type, bytes: buf.subarray(cut + 1) } : null;
   }
 
-  // ---- solving ---------------------------------------------------------
-  startSession(testId, mode) {
-    const access = this._access(testId);
-    if (!access.ok) throw new Error(access.reason);
-    const test = this.vault.readJson(this._testFile(testId));
-    if (!test) throw new Error('not_downloaded');
-    this._touchClock();
-    const session = engine.createSession(test, mode, this.clock(), this.rng);
-    this.sessions.set(session.id, session);
-    return engine.publicView(session);
+  // ---- what the website's pages need without internet (src/site/offline.js) ---------------------------
+  /** The questions of a downloaded test, with addresses of the stored pictures. */
+  test(testId) {
+    const t = this.vault.readJson(this._testFile(testId));
+    if (!t) return null;
+    const url = (ref) => `/qimage/local/${Number(testId)}/${ref}`;
+    const picture = (x) => { const c = { ...x }; if (c.imageRef) c.image = url(c.imageRef); delete c.imageRef; return c; };
+    return { ...t, questions: t.questions.map((q) => ({ ...picture(q), options: q.options.map(picture) })) };
   }
 
-  _session(id) {
-    const s = this.sessions.get(id);
-    if (!s) throw new Error('no_session');
-    return s;
-  }
+  /** May the test be started now without internet? '' or the reason (licence.js). */
+  accessProblem(testId) { this._touchClock(); return this._access(testId).reason; }
 
-  abort(sessionId) { this.sessions.delete(sessionId); }       // leaving a run without finishing: nothing is saved, no attempt is used
-
-  answer(sessionId, questionId, optionIndex) { return engine.answer(this._session(sessionId), questionId, optionIndex); }
-
-  async finish(sessionId) {
-    const session = this._session(sessionId);
-    const { result, review } = engine.finish(session, this.clock());
-    this.sessions.delete(sessionId);
+  /** Finished runs that the server has not confirmed yet, oldest first. */
+  pendingRuns() {
     const parsed = this._parsedLicence();
-    result.user_id = parsed ? parsed.user_id : null;       // a result is only sent for the account that solved it
-    this.state.results.push(result);
+    return this.state.results.filter((r) => r.status === 'pending' && (r.user_id === null || !parsed || r.user_id === parsed.user_id));
+  }
+
+  runByLocalId(localId) { return this.state.results.find((r) => r.local_id === localId) || null; }
+
+  /** Saves a finished run on this computer; it is sent at the next connection. */
+  recordRun(testId, { answers, question_ids, test_type, duration, ...result }) {
+    const parsed = this._parsedLicence();
+    const entry = this.state.manifest.find((e) => e.id === testId) || {};
+    this.state.lastLocalId = this.state.lastLocalId + 1;
+    const run = {
+      client_id: crypto.randomUUID(), local_id: this.state.lastLocalId, status: 'pending', user_id: parsed ? parsed.user_id : null, test_id: testId,
+      title: entry.title || '', level: entry.level || '', answers, question_ids, test_type, duration,
+      taken_at: new Date(this.clock()).toISOString().replace(/\.\d+Z$/, 'Z'), ...result,
+    };
+    this.state.results.push(run);
     this._trimResults();
     this._touchClock();
     this._save();
-    try { await this.syncResults(); } catch (err) { /* offline: it is sent at the next sync */ }
-    const saved = this.state.results.find((r) => r.client_id === result.client_id);
-    return { result: { score: saved.score, total: saved.total, percent: saved.percent, passed: saved.passed, status: saved.status }, review };
+    return run;
   }
+
+  context() { return this.state.token ? this.vault.readJson(CONTEXT_FILE) : null; }
+  saveContext(ctx) { this.vault.writeJson(CONTEXT_FILE, ctx); }
+
+  /** Pages and answers of the website as they were at the last connection. */
+  snapshot(key) { return this.state.token ? this.vault.readJson(snapshotFile(key)) : null; }
+  saveSnapshot(key, value) { this.vault.writeJson(snapshotFile(key), value); }
+
+  get prefsToSend() { return this.state.prefsToSend || null; }
+  setPrefsToSend(v) { this.state.prefsToSend = v; this._save(); }
+
+  /** All Mistakes: questions left out of (or put back into) solving without internet, sent at the next connection. */
+  queueExclusion(x) { this.state.exclusions = (this.state.exclusions || []).filter((e) => e.test_id !== x.test_id || e.question_id !== x.question_id).concat([x]); this._save(); }
+  get exclusionsToSend() { return this.state.exclusions || []; }
+  exclusionSent(x) { this.state.exclusions = this.exclusionsToSend.filter((e) => e !== x); this._save(); }
 
   _trimResults() {
     const sent = this.state.results.filter((r) => r.status !== 'pending');

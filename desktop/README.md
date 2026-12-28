@@ -1,18 +1,24 @@
 # Maradtest за Windows
 
-Програма с вграден интерфейс за решаване на тестове офлайн (само платени планове).
+Прозорецът показва самия сайт. Без интернет същите страници се рисуват от шаблоните на сайта и изтеглените тестове (само платени планове).
+
+- `renderer/` - екранът с фара (свързване и подготовка); единственият собствен екран
+- `src/main/gateway.js` - всяка заявка на прозореца: към сайта, а без връзка - към `src/site/offline.js`
+- `src/site/` - сайтът без интернет: `templates.js` (Jinja в nunjucks), `pages.js` (данните на страниците), `mirror.js` (копие на шаблоните и CSS/JS)
+- `src/core/` - връзка, лиценз, шифровано хранилище, оценяване, изпращане на резултати
 
 ## Разработка
     npm install
     npm start                 # сървър: app.config.json или MARADTEST_SERVER_URL
-    npm test                  # unit + истински end-to-end срещу Flask (нужни са python и зависимостите на сайта)
+    npm test                  # unit, end-to-end срещу Flask и сравнение на страниците със сайта (нужни са python и зависимостите на сайта)
+    NODE_PATH=$(npm root -g) node test/app.e2e.js     # истинската програма до сайта в браузър (нужен е playwright)
 
 ## Билд
     npm run dist -- -c.publish.provider=generic -c.publish.url=https://<адрес-за-ъпдейти>
 Подписване: сертификат за code signing през env `CSC_LINK` / `CSC_KEY_PASSWORD` (без него Windows показва предупреждение). Иконата се слага в `build/icon.ico`.
 
 ## Сигурност
-- renderer: contextIsolation, sandbox, строг CSP, без inline код, без достъп до Node.
+- прозорец: contextIsolation, sandbox, без достъп до Node; мостът към програмата е само за екрана с фара, страниците на сайта го нямат. Чужди адреси се отварят в браузъра.
 - данни: AES-256-GCM, ключът е защитен от Windows (safeStorage), няма резервен вариант без защита.
 - лиценз: Ed25519, публичният ключ се закрепва при връзката.
 
