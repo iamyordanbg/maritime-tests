@@ -87,7 +87,7 @@ test('the offline site: addresses, All Mistakes, submit, access and messages', (
   let problem = '';
   const service = {
     context: () => ctx, saveContext() {}, pendingRuns: () => runs, test: (id) => data.tests[id] || null, accessProblem: () => problem, checkWarning: () => null, checkPassed: () => false, state: { manifest: [{ id: 1, title: 'F2-Cargo BG', category: 'deck', question_count: 80 }] },
-    snapshot: (k) => snaps[k] || null, saveSnapshot: (k, v) => { snaps[k] = v; }, setPrefsToSend: (v) => { service.prefs = v; }, queueExclusion: (x) => queued.push(x), getImage: () => null, runByLocalId: (n) => runs.find((r) => r.local_id === n) || null,
+    snapshot: (k) => snaps[k] || null, saveSnapshot: (k, v) => { snaps[k] = v; }, setPrefsToSend: (v) => { service.prefs = v; }, queueExclusion: (x) => queued.push(x), getImage: () => null, progressOf: () => service.progress || null, dropProgress: () => { service.progress = null; }, runByLocalId: (n) => runs.find((r) => r.local_id === n) || null,
     recordRun: (id, r) => { const run = { ...r, test_id: id, local_id: runs.length + 1, title: 'F2-Cargo BG', level: 'Operational Level', taken_at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), status: 'pending' }; runs.push(run); return run; },
   };
   const site = new OfflineSite({ service, dir: mirror });

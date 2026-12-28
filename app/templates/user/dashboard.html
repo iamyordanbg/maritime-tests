@@ -48,6 +48,17 @@
                 </div>
             </div>
 
+            {% if in_program %}
+            {# started and not finished on this computer: js/unfinished-tests.js fills it #}
+            <div id="unfinishedTests" hidden>
+                <div class="flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-hourglass-half text-sm text-amber-400"></i>
+                    <h4 id="unfinishedLabel" class="text-[10px] font-medium text-slate-400 tracking-[0.06em] uppercase">{{ _('Unfinished test') }}</h4>
+                </div>
+                <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden"><div id="unfinishedList" class="divide-y divide-slate-700/20"></div></div>
+            </div>
+            {% endif %}
+
             <!-- Available Tests -->
             <div id="tests">
                 {% if not in_program %}<div class="flex items-center gap-2 mb-3 dash-tests-head">
@@ -208,6 +219,7 @@ window.DASHBOARD_DATA = {
 <script src="{{ static_url('js/news_avatar.js') }}"></script>
 <script src="{{ static_url('js/copy-ref.js') }}"></script>
 <script src="{{ static_url('js/result-list.js') }}"></script>
+{% if in_program %}<script src="{{ static_url('js/unfinished-tests.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/dashboard.js') }}"></script>
 <script src="{{ static_url('js/dash_news_reader.js') }}"></script>
 {% endblock %}

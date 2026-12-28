@@ -68,6 +68,8 @@ class Gateway {
     const navigate = req.headers.has('upgrade-insecure-requests');
     if (url.pathname === '/program-refresh') { this.onReload(); return new Response(null, { status: 204 }); }          // the refresh button (js/program.js)
     if (url.pathname === '/logout') { this.onLogout(); return new Response(null, { status: 204 }); }
+    if (url.pathname === '/program-progress') return this._progress(req.method, url, body);
+    if (navigate && url.searchParams.has('resume')) return this._local(req, body, navigate);          // the same questions as before: only this computer knows them
     if (url.pathname.startsWith('/qimage/local/')) return this._local(req, body, navigate);
     const local = url.pathname.match(/^\/result\/(\d+)$/);
     if (local && Number(local[1]) > LOCAL_ID) {
@@ -79,7 +81,7 @@ class Gateway {
     try {
       const res = await this._online(req, url, body, navigate);
       const noSession = navigate && this._signedOut(url, res);          // the server gave no session: the pages kept here, never a circle of redirects
-      if (!noSession && (!SERVER_DOWN.has(res.status) || !this.offline.ready)) return this._respond(req, url, res, navigate);
+      if (!noSession && (!SERVER_DOWN.has(res.status) || !this.offline.ready)) return this._respond(req, url, res, navigate, body);
     } catch (err) { this._down(); }
     return this._local(req, body, navigate);
   }
@@ -113,7 +115,7 @@ class Gateway {
     return this.signingIn;
   }
 
-  _respond(req, url, res, navigate) {
+  _respond(req, url, res, navigate, body) {
     if (res.location) {
       const to = new URL(res.location, url);
       if (to.origin !== this.origin) {                 // payment page: in the user's own browser
@@ -124,10 +126,22 @@ class Gateway {
       const key = snapshotKey(req.url);
       if (isSnapshot(key)) this._keep(key, res);
     }
+    const sent = req.method === 'POST' && res.status === 200 && url.pathname.match(/^\/test\/(\d+)\/submit$/);
+    if (sent) this.service.dropProgress(Number(sent[1]), JSON.parse(body.toString('utf8')).test_type);          // finished
     if (req.method === 'POST' && res.status === 200 && /^\/(test\/\d+\/submit|library\/|all-mistakes\/|api\/test-preferences|set-language)/.test(url.pathname)) this.onSolved();
     const headers = new Headers(res.headers);
     headers.delete('content-length');
     return new Response(NO_BODY.has(res.status) || res.location ? null : biggerBody(headers.get('content-type'), res.body), { status: res.status, headers });
+  }
+
+  /** Tests that were not finished: ?test=&type= one of them (GET, POST = save, DELETE), without them the list for Home. */
+  _progress(method, url, body) {
+    const answer = (v) => new Response(JSON.stringify(v), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    const id = Number(url.searchParams.get('test')), type = url.searchParams.get('type');
+    if (!id) return answer(this.service.unfinished());
+    if (method === 'POST') return answer({ ok: this.service.saveProgress(id, type, JSON.parse(body.toString('utf8'))) });
+    if (method === 'DELETE') { this.service.dropProgress(id, type); return answer({ ok: true }); }
+    return answer(this.service.progressOf(id, type));
   }
 
   _keep(key, res) { try { this.service.saveSnapshot(key, { type: res.headers.get('content-type') || 'text/html', body: res.body.toString('base64') }); } catch (err) { /* disk full: only the offline copy is missing */ } }

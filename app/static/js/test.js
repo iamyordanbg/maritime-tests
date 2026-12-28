@@ -414,7 +414,7 @@ async function submitTest() {
         // Нормализирай ключовете
         const payload = {};
         Object.entries(answers).forEach(([k, v]) => { payload[String(k)] = v; });
-        const duration = Math.round((Date.now() - startTime) / 1000);
+        const duration = Math.round((Date.now() - startTime) / 1000) + (window.EARLIER_SECONDS || 0);      // a test that goes on (js/test-progress.js)
 
         // Прати ID-тата на заредените въпроси
         const questionIds = allQuestions.map(q => q.id);

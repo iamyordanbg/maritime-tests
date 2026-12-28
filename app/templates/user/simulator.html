@@ -262,4 +262,5 @@ window.SIMULATOR_DATA = {
 {% if test.administration == 'BG' %}<script src="{{ static_url('js/phone-menu.js') }}"></script><script src="{{ static_url('js/simulator-menu.js') }}"></script>{% endif %}
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
+{% if in_program %}{% include 'user/_resume_modal.html' %}{% endif %}
 {% endblock %}

@@ -123,3 +123,24 @@ test('machine: the id of the maker is read from the raw SMBIOS table', () => {
   assert.equal(uuidFromSmbios(Buffer.concat([Buffer.alloc(8), bios])), null);
   assert.equal(uuidFromSmbios(Buffer.alloc(0)), null);
 });
+
+test('unfinished tests: kept for each kind, encrypted, gone with the link and when finished', () => {
+  const { AppService } = require('../src/core/service');
+  const { dir, vault } = tmpVault();
+  const keys = keyPair();
+  const make = () => new AppService({ vault, hostLabel: 'PC', clock: () => NOW, machineHash: async () => 'a', apiFactory: () => ({}) });
+  let svc = make();
+  svc.state.publicKey = keys.publicB64; svc.state.licence = licenceFor(keys, [ENTRY]); svc.state.manifest = [{ id: 5, title: 'Deck' }]; svc.state.tests = { 5: { version: 'v1' } }; svc._save();
+  const p = { question_ids: [3, 1, 2], answers: { 3: 0, 1: 2, 2: 'x' }, at: 1, seconds: 40, shuffled: true };
+  assert.equal(svc.saveProgress(5, 'mix', p), true);
+  assert.equal(svc.saveProgress(5, 'other', p), false);
+  assert.equal(svc.saveProgress(9, 'mix', p), false);                                      // not a test of this computer
+  svc = make();                                                                              // the program was closed
+  assert.deepEqual(svc.progressOf(5, 'mix').answers, { 1: 2, 3: 0 });
+  assert.deepEqual(svc.progressOf(5, 'mix').question_ids, [3, 1, 2]);
+  assert.equal(svc.progressOf(5, 'test'), null);
+  assert.deepEqual(svc.unfinished().map((x) => [x.title, x.type, x.seconds]), [['Deck', 'mix', 40]]);
+  assert.ok(!fs.readFileSync(path.join(dir, 'progress.bin')).includes('question_ids'));
+  svc.dropProgress(5, 'mix'); assert.deepEqual(svc.unfinished(), []);
+  svc.saveProgress(5, 'simulator', p); svc._wipeLink(); assert.equal(make().progressOf(5, 'simulator'), null);
+});

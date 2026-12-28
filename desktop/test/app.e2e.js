@@ -140,6 +140,8 @@ const describe = () => {
     ok(await win.evaluate(() => { const i = document.querySelector('#userMenuBtn img.avatar-img'); return !!i && i.naturalWidth > 0; }), `${when}: the photo of the account is there`);
     await win.mouse.move(640, 1); await pause(200);
   };
+  /** Forgets the tests that the steps before left unfinished. */
+  const forget = async () => { await win.goto(`${ORIGIN}/dashboard`); await settle(win); await win.evaluate(async () => { for (const p of await (await fetch('/program-progress')).json()) await fetch(`/program-progress?test=${p.test_id}&type=${p.type}`, { method: 'DELETE' }); }); };
   const PAGES = [
     ['/dashboard', 'dashboard'], ['/library', 'library'], ['/all-mistakes', 'all-mistakes'], ['/history', 'history'],
     [`/test/${T}`, 'test'],
@@ -205,6 +207,7 @@ const describe = () => {
   const colour = (id) => win.evaluate((x) => getComputedStyle(document.getElementById(x)).backgroundColor, id);
   await win.click('#lbl_2_0'); await pause(350); const over = await colour('lbl_2_0'); await win.screenshot({ path: path.join(OUT, 'program-answer.png') }); await win.click('#lbl_3_1'); await pause(350); const wrong = await colour('lbl_3_1'); await win.mouse.move(640, 1); await pause(350);
   ok(/^rgba\(16, 185, 129/.test(over) && over === await colour('lbl_2_0') && /^rgba\(244, 63, 94/.test(wrong), 'the colour of the answer shows at once, also under the pointer');
+  await forget();
 
   // reading settings are saved in the account
   await win.evaluate(() => fetch('/api/test-preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: 'light', q_font_size: 8 }) }));
@@ -260,6 +263,7 @@ const describe = () => {
   await win.evaluate(() => { for (let i = 0; i < 4; i++) { const o = document.querySelector('#answersContainer label, #answersContainer button, #answersContainer > *'); if (o) o.click(); window.nextQuestion(); } });
   await win.screenshot({ path: path.join(OUT, 'offline-simulator-app.png') });
   ok(await win.evaluate(() => document.getElementById('simContent').dataset.admin === 'BG' && document.getElementById('timerDisplay').textContent.length >= 5), 'simulator works without internet');
+  await forget();
   await win.evaluate(() => fetch('/api/test-preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q_font_size: 3 }) }));
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); const after = await left();
   ok(parseInt(after, 10) === parseInt(before, 10) - 1, `the attempt is counted at once (${before} -> ${after})`);
@@ -284,7 +288,7 @@ const describe = () => {
   ok((await (await bctx.request.get(`${ORIGIN}/api/test-preferences`)).json()).q_font_size === 3, 'back online: the reading settings are on the website');
 
   // test in progress when the connection drops
-  await win.goto(`${ORIGIN}/test/${T}`); await settle(win); await answerAll(win, 0); await stop(srv);
+  await forget(); await win.goto(`${ORIGIN}/test/${T}`); await settle(win); await answerAll(win, 0); await stop(srv);
   await win.click('.js-submit-btn:visible'); await win.waitForSelector('#resultModal:not(.hidden)', { timeout: 20000 });
   ok((await win.textContent('#resultScore')) === '100%', 'connection lost in the middle of a test: the result is not lost');
 
@@ -331,10 +335,36 @@ const describe = () => {
   await again(); ok(await running() === oldId, 'a version that cannot start is left out: the installed one opens');
   await pause(5000);
 
+  // a test that was not finished: closed by a crash, goes on after the next start - online and without internet
+  const kill = async () => { const pid = app.process().pid; process.kill(pid, 'SIGKILL'); await pause(1500); for (const f of ['SingletonLock', 'SingletonSocket', 'SingletonCookie']) fs.rmSync(path.join(ud, f), { force: true }); };
+  await forget();
+  const given = () => win.evaluate(() => JSON.stringify(answers));
+  await win.goto(`${ORIGIN}/test/${T}?shuffle=true`); await settle(win);
+  const order = await win.evaluate(() => allQuestions.map((q) => q.id));
+  await win.click(`#lbl_${order[0]}_0`); await pause(200); await win.click(`#lbl_${order[1]}_1`); await pause(400); const was = await given();
+  await kill(); await again(); await win.waitForSelector('#unfinishedTests:not([hidden])'); await win.waitForTimeout(400); await win.screenshot({ path: path.join(OUT, 'program-unfinished-home.png') });
+  ok(/2\/4/.test(await win.textContent('#unfinishedList')) && /МИКС|Микс/.test(await win.textContent('#unfinishedList')), 'closed by a crash: Home shows the unfinished test');
+  await win.click('#unfinishedList .dash-hist-row'); await win.waitForURL(/resume=1/); await settle(win);
+  ok(JSON.stringify(await win.evaluate(() => allQuestions.map((q) => q.id))) === JSON.stringify(order) && await given() === was && await win.evaluate(() => document.querySelectorAll('#questionsContainer input:checked').length) === 2 && (await win.textContent('#answeredCount')).trim() === '2 / 4', 'it goes on with the same questions, order and answers');
+  await win.screenshot({ path: path.join(OUT, 'program-resumed.png') });
+  await stop(srv); await pause(500);
+  await win.goto(`${ORIGIN}/test/${T}?shuffle=true`); await settle(win); await win.waitForSelector('#resumeModal', { state: 'visible' }); await win.screenshot({ path: path.join(OUT, 'program-resume-popup.png') });
+  ok(/2 от 4/.test(await win.textContent('#resumeCount')), 'without internet: opened again, it asks whether to go on');
+  await win.click('#resumeModal .auth-submit-btn'); await win.waitForURL(/resume=1/); await settle(win); ok(await given() === was, 'and goes on');
+  srv = await serve(db, 'keep'); await pause(9000);
+  await win.click(`#lbl_${order[2]}_0`); await win.click(`#lbl_${order[3]}_0`); await pause(300); await win.click('.js-submit-btn:visible'); await win.waitForSelector('#resultModal:not(.hidden)');
+  await win.goto(`${ORIGIN}/dashboard`); await settle(win); ok(!(await win.isVisible('#unfinishedTests')), 'finished: it is not in the list any more');
+  await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); const simOrder = await win.evaluate(() => questions.map((q) => q.id)); await win.click('#answersContainer button'); await pause(300);
+  await win.evaluate(() => { secondsLeft = 1234; }); await pause(11000); await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); await win.waitForSelector('#resumeModal', { state: 'visible' });
+  await win.click('#resumeModal .auth-submit-btn'); await win.waitForURL(/resume=1/); await settle(win);
+  ok(JSON.stringify(await win.evaluate(() => questions.map((q) => q.id))) === JSON.stringify(simOrder) && await win.evaluate(() => Object.keys(answers).length === 1 && secondsLeft < 1235 && secondsLeft > 1200), 'the simulator goes on with its questions and the time that was left');
+  await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); await win.waitForSelector('#resumeModal', { state: 'visible' }); await win.click('#resumeModal .dn-secondary-btn'); await pause(2500);
+  ok(!(await win.isVisible('#resumeModal')) && await given() === '{}' && await win.evaluate(() => secondsLeft > 3500), 'Start again: a new simulator with the whole time');
+
   // too long without internet: a warning, then the screen for renewing, with the reply from the phone
   await stop(srv);
   const later = (days) => app.evaluate((_e, d) => { global.realNow = global.realNow || Date.now; Date.now = () => global.realNow() + d * 86400e3; }, days);
-  await later(22); await win.goto(`${ORIGIN}/dashboard`); await settle(win);
+  await forget(); await later(22); await win.goto(`${ORIGIN}/dashboard`); await settle(win);
   ok(/Свържи се с интернет до \d\d\.\d\d\.\d{4}/.test(await win.textContent('#flash-container')), '22 days without internet: a warning with the last day');
   await win.screenshot({ path: path.join(OUT, 'check-warning.png') });
   await win.goto(`${ORIGIN}/test/${T}`); await settle(win); ok(win.url().includes('/test/'), 'solving still works on day 22');

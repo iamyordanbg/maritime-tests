@@ -10,6 +10,8 @@ const { newCode, isReply } = require('./renew');
 const STATE_FILE = 'state.bin';
 const CONTEXT_FILE = 'site-context.bin';
 const SNAPSHOT_PREFIX = 'page-';
+const PROGRESS_FILE = 'progress.bin';
+const SOLVE_TYPES = ['test', 'mix', 'mistakes', 'all_mistakes', 'simulator'];
 const snapshotFile = (key) => `${SNAPSHOT_PREFIX}${crypto.createHash('sha256').update(key).digest('hex').slice(0, 32)}.bin`;
 const IMAGE_REF_RE = /^[a-f0-9]{32}$/;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
@@ -94,6 +96,7 @@ class AppService {
   _wipeLink() {
     for (const id of Object.keys(this.state.tests)) this._purgeTest(id);
     this.vault.remove(CONTEXT_FILE);
+    this.vault.remove(PROGRESS_FILE);
     for (const name of this.vault.list(SNAPSHOT_PREFIX)) this.vault.remove(name);
     Object.assign(this.state, { token: null, publicKey: null, label: null, licence: null, manifest: [], account: null, tests: {}, prefsToSend: null, exclusions: [], renewSecret: null, renewCode: null, renewedUntil: 0 });
     this._save();
@@ -251,6 +254,32 @@ class AppService {
   pendingRuns() {
     const parsed = this._parsedLicence();
     return this.state.results.filter((r) => r.status === 'pending' && (r.user_id === null || !parsed || r.user_id === parsed.user_id));
+  }
+
+  // ---- tests that were started and not finished (js/test-progress.js), one of each kind for each test ----
+  _progress() { return this.vault.readJson(PROGRESS_FILE) || {}; }
+
+  progressOf(testId, type) { return this._progress()[`${testId}:${type}`] || null; }
+
+  saveProgress(testId, type, p) {
+    if (!SOLVE_TYPES.includes(type) || !this.state.tests[testId] || !Array.isArray(p.question_ids) || !p.question_ids.length || !p.answers) return false;
+    const answers = Object.fromEntries(Object.entries(p.answers).filter(([, v]) => Number.isInteger(v)));
+    this.vault.writeJson(PROGRESS_FILE, { ...this._progress(), [`${testId}:${type}`]: { test_id: testId, type, question_ids: p.question_ids, answers, at: Number(p.at) || 0, seconds: Number(p.seconds) || 0, shuffled: !!p.shuffled, saved_at: new Date(this.clock()).toISOString() } });
+    return true;
+  }
+
+  dropProgress(testId, type) {
+    const all = this._progress();
+    if (!all[`${testId}:${type}`]) return;
+    delete all[`${testId}:${type}`];
+    this.vault.writeJson(PROGRESS_FILE, all);
+  }
+
+  /** What can go on now, newest first. */
+  unfinished() {
+    return Object.values(this._progress()).map((p) => ({ ...p, title: (this.state.manifest.find((e) => e.id === p.test_id) || {}).title }))
+      .filter((p) => p.title && this.state.tests[p.test_id] && !['not_licensed', 'expired', p.type === 'all_mistakes' ? '' : 'no_attempts'].includes(this.accessProblem(p.test_id)))
+      .sort((a, b) => (a.saved_at < b.saved_at ? 1 : -1));
   }
 
   runByLocalId(localId) { return this.state.results.find((r) => r.local_id === localId) || null; }

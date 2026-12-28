@@ -57,3 +57,5 @@
 .history-page #historyList, #historyList[data-only-last] { max-height: none; }
 @media (max-width: 767px) { body .dash-results-label { display: flex; } body .dash-history-card { display: block; } }
 .history-page .dash-history-footer:has(#historyLoadMoreBtn[style*="none"]) { display: none; }          /* everything is loaded */
+/* a test that was not finished (js/unfinished-tests.js) */
+.program-resume { padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); color: #fbbf24; font-size: 12px; font-weight: 700; }

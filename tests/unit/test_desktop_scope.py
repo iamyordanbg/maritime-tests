@@ -154,3 +154,12 @@ def test_home_and_history_of_the_program(client, two_codes):
     home, history = (client.get(p, headers=nav).get_data(as_text=True) for p in ('/dashboard', '/history'))
     assert 'Available Tests<' not in home and 'Last Results<' not in home and 'Last Result<' in home and 'data-only-last' in home and 'historyLoadMoreBtn' not in home
     assert 'id="historyList"' in history and 'history-action-btn' not in history and 'result-list.js' in history
+
+
+@pytest.mark.parametrize('program', [True, False])
+def test_unfinished_tests_are_only_in_the_program(client, two_codes, program):
+    world, a, b = two_codes
+    _open(client, world, program)
+    nav = {'X-Maradtest-Nav': 'inside'}
+    for path, sign in (('/dashboard', 'unfinished-tests.js'), (f'/test/{a.id}', 'test-progress.js'), (f'/test/{a.id}/simulator', 'test-progress.js')):
+        assert (sign in client.get(path, headers=nav).get_data(as_text=True)) is program, path
