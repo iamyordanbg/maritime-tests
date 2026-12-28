@@ -511,11 +511,10 @@ def test_the_program_has_no_payments_and_shows_only_its_own_tests(client, world,
     other = Test(title='Deck other', level='Operational Level', category='deck', is_demo=False, questions_json=world['test'].questions_json)
     db.session.add(other)
     db.session.commit()
-    assert [t['title'] for t in client.get('/library/search?q=Deck').get_json()] == ['Deck 1']
-    assert 'Deck other' not in client.get('/library').get_data(as_text=True)
+    assert '"has_unassigned_plan_grant": false' in client.get('/library').get_data(as_text=True)          # what the Library shows: test_desktop_scope.py
     world['grant'].library_test_id = None            # the plan waits for its test: then everything can be chosen
     db.session.commit()
-    assert 'Deck other' in client.get('/library').get_data(as_text=True)
+    assert '"has_unassigned_plan_grant": true' in client.get('/library').get_data(as_text=True)
     _forget_session(client)
 
 

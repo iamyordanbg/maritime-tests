@@ -21,7 +21,7 @@
     <div class="mobile-more-panel" role="menu">
         {# The account menu: opened by the button at the right of the top bar (layouts/_mobile_header.html). #}
         <p class="mobile-more-email">{{ user.email }}</p>
-        <button type="button" class="mobile-more-item" role="menuitem"
+        <button type="button" class="not-in-program mobile-more-item" role="menuitem"
                 data-on-click='[["@class","#mobileMore","remove","is-open"],["openSettingsModal"]]'>
             <i class="fa-solid fa-gear"></i> {{ _('Settings') }}
         </button>

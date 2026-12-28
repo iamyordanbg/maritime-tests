@@ -164,6 +164,8 @@ class Gateway {
 
   async cookies() { return Object.fromEntries((await this.ses.cookies.get({ url: this.origin })).map((c) => [c.name, c.value])); }
 
+  setCookie(name, value) { return this.ses.cookies.set({ url: this.origin, name, value, sameSite: 'lax', expirationDate: Date.now() / 1000 + COOKIE_LIFE_S }); }
+
   async _local(req, body, navigate) {
     if (navigate && !this.offline.ready) { this.onNoPages(); return new Response(null, { status: 204 }); }          // nothing to show yet: back to the lighthouse screen
     let out;
@@ -172,7 +174,7 @@ class Gateway {
       out = { status: 500, type: 'text/plain; charset=utf-8', body: String((err && err.message) || err) };
     }
     if (out.renew) { this.onRenew(); return new Response(null, { status: 204 }); }
-    if (out.cookie) await this.ses.cookies.set({ url: this.origin, ...out.cookie, sameSite: 'lax', expirationDate: Date.now() / 1000 + COOKIE_LIFE_S });
+    if (out.cookie) await this.setCookie(out.cookie.name, out.cookie.value);
     if (out.location) return new Response(null, { status: out.status, headers: { Location: out.location } });
     return new Response(biggerBody(out.type, out.body), { status: out.status, headers: { 'Content-Type': out.type, 'Cache-Control': out.cache ? 'max-age=86400' : 'no-store' } });
   }

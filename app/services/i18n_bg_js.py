@@ -232,6 +232,7 @@ BG_JS = {
     'All questions in order': 'Всички въпроси по ред',
     'Questions shuffled': 'Въпросите са разбъркани',
     'Only questions you got wrong': 'Само въпросите, на които си сгрешил',
+    'No plan or code with tests for solving without internet.': 'Няма план или код с тестове за решаване без интернет.',
     'Choose Mode': 'Избери режим',
     'Load': 'Зареди',
     'Not available in the demo': 'Не е налично в демото',

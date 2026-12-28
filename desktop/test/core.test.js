@@ -123,3 +123,16 @@ test('machine: the id of the maker is read from the raw SMBIOS table', () => {
   assert.equal(uuidFromSmbios(Buffer.concat([Buffer.alloc(8), bios])), null);
   assert.equal(uuidFromSmbios(Buffer.alloc(0)), null);
 });
+
+test('shortcut: made on Windows when wanted, taken away when not', () => {
+  const { setDesktopIcon } = require('../src/main/shortcut');
+  const { dir } = tmpVault();
+  const calls = [];
+  const shell = { writeShortcutLink: (f, op, o) => { calls.push([f, op, o.target]); fs.writeFileSync(f, 'x'); return true; } };
+  const base = { desktopDir: dir, target: '/p/MARADTEST.exe', shell };
+  assert.equal(setDesktopIcon({ ...base, wanted: true, platform: 'linux' }), false);
+  assert.equal(setDesktopIcon({ ...base, wanted: true, platform: 'win32' }), true);
+  assert.deepEqual(calls, [[path.join(dir, 'MARADTEST.lnk'), 'create', '/p/MARADTEST.exe']]);
+  assert.equal(setDesktopIcon({ ...base, wanted: false, platform: 'win32' }), false);
+  assert.ok(!fs.existsSync(path.join(dir, 'MARADTEST.lnk')));
+});

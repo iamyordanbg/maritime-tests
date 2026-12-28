@@ -317,6 +317,10 @@ async function _fetchAndRenderUsage() {
         const data = await r.json();
         const cards = data.cards || [];
 
+        if (cards.length === 0 && window.IN_PROGRAM) {
+            el.innerHTML = '<p style="font-size:14px;color:#6b7280">' + t('No plan or code with tests for solving without internet.') + '</p>';
+            return;
+        }
         if (cards.length === 0) {
             el.innerHTML = `<div style="text-align:center;padding:24px 0">
                 <p style="font-size:14px;color:#6b7280;margin-bottom:12px">${t('You are on the Free plan.')}</p>

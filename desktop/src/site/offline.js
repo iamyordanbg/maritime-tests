@@ -149,9 +149,7 @@ class OfflineSite {
   _search(q) {
     const needle = q.trim().toLowerCase();
     if (needle.length < 2) return [];
-    const seen = new Map();
-    for (const e of this.service.state.manifest) if (e.title.toLowerCase().includes(needle)) seen.set(e.id, { id: e.id, title: e.title, category: e.category, question_count: e.question_count });
-    return [...seen.values()];
+    return this._ctx().library_names.filter((t) => t.title.toLowerCase().includes(needle)).slice(0, 20).map((t) => ({ ...t, question_count: null }));
   }
 
   // the order of the checks is the one of routes/test_taking.py: access to the test, the limit of the plan, then the page

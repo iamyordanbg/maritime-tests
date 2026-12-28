@@ -46,3 +46,36 @@ function refreshProgram(btn) {
         place();
     });
 }());
+
+// The name of the test when the pointer rests on TEST / MIX / MISTAKES / SIM at the top while solving ([data-test-name]).
+(function () {
+    const DELAY_MS = 600;
+    let timer = null, tip = null;
+
+    function hide() {
+        clearTimeout(timer);
+        if (tip) tip.remove();
+        tip = null;
+    }
+
+    function show(target) {
+        hide();
+        tip = document.createElement('div');
+        tip.className = 'program-tip';
+        tip.setAttribute('role', 'tooltip');
+        tip.textContent = target.dataset.testName;
+        document.body.appendChild(tip);
+        const r = target.getBoundingClientRect();
+        tip.style.top = `${r.bottom + 8}px`;
+        tip.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - tip.offsetWidth - 8))}px`;
+    }
+
+    document.addEventListener('mouseover', function (e) {
+        const target = e.target.closest && e.target.closest('[data-test-name]');
+        if (!target) return;
+        clearTimeout(timer);
+        if (!tip) timer = setTimeout(() => show(target), DELAY_MS);
+        target.addEventListener('mouseleave', hide, { once: true });
+    });
+    window.addEventListener('scroll', hide, true);
+}());

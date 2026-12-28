@@ -79,6 +79,34 @@ function buildLibDD(tid, simLabel) {
     + rows + '</div>';
 }
 
+// The dropdown of a test of the account in the Windows program: the same four ways to solve as the dashboard card.
+function buildProgramDD(test) {
+  var url = '/test/' + test.id;
+  var rows = [
+    [url, '📝', t('Test'), t('All questions in order')],
+    [url + '?shuffle=true', '🔀', t('Mix'), t('Questions shuffled')],
+    [url + '/mistakes', '❌', t('Mistakes'), t('Only questions you got wrong')],
+    [url + '/simulator', '🎯', t('Simulator'), tSimLabel(test.simulator_label)]
+  ];
+  return '<div class="ddm lib-ddm"><div class="lib-ddm-header"><p class="lib-ddm-header-title">' + t('Choose Mode') + '</p></div>'
+    + rows.map(function (r) {
+      return '<a href="' + r[0] + '" class="lib-dml"><span class="lib-dmi">' + r[1] + '</span><div><p class="lib-dmt">' + r[2] + '</p><p class="lib-dms">' + r[3] + '</p></div></a>';
+    }).join('') + '</div>';
+}
+
+// The Windows program: a test of the account opens the four ways to solve; any other one is only a name.
+function programCard(test, own) {
+  var btn = own
+    ? '<div class="lib-dd-wrap"><button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">' + t('Open') + '</button>' + buildProgramDD(test) + '</div>'
+    : '<button type="button" class="lib-btn lib-btn--locked" data-on-click=\'[["openNotChosen"]]\'>' + t('Load') + '</button>';
+  return '<div class="tcard ' + (own ? 'lib-card--selected' : 'lib-card--locked') + '" id="tc' + test.id + '"><div class="lib-card-info">'
+    + libTitleHTML(test, !own)
+    + (own ? '<div class="lib-question-count">' + libCount(test.question_count, 'question', 'questions') + '</div>' : '')
+    + '</div>' + btn + '</div>';
+}
+function openNotChosen() { document.getElementById('notChosenModal').classList.add('show'); }
+function closeNotChosen() { document.getElementById('notChosenModal').classList.remove('show'); }
+
 // Title on ONE line (ellipsis); tapping it shows the full name, tapping again shortens it.
 // "3 tests" / "1 test" (and questions) in the interface language
 function libCount(n, one, many){ return n + ' ' + window.t(n === 1 ? one : many); }
@@ -90,6 +118,8 @@ function libTitleHTML(t, locked){
 function renderCard(t){
   var sel = (LIB.selected_test_ids || []).indexOf(t.id) !== -1;
   var safeTitle = t.title.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+
+  if (LIB.program && (sel || !LIB.has_unassigned_plan_grant)) return programCard(t, sel);
 
   if (GOLD_ACTIVATION) {
     // Активиране на НОВ Gold/Custom код в момента (избор на 1-ви/2-ри тест
@@ -470,7 +500,7 @@ function filterTests(q){
           item.setAttribute('data-id', t.id);
           item.className = 'lib-search-item';
           item.innerHTML = '<div class="lib-search-item-row">' + badge + '<span class="lib-search-item-title">' + t.title + '</span></div>'
-            + '<span class="lib-search-item-count">' + t.question_count + ' q</span>';
+            + (t.question_count === null ? '' : '<span class="lib-search-item-count">' + t.question_count + ' q</span>');
           (function(tid, tcat){ item.onclick = function(){ searchSelectTest(tid, tcat); }; })(t.id, t.category||'deck');
           el.appendChild(item);
         });

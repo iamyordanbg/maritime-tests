@@ -92,10 +92,9 @@ def library():
         session.pop('gold_first_test_id', None)
         session.pop('gold_first_test_title', None)
 
-    if session.get('desktop_device'):          # the program shows the tests of the account, not the whole offer
-        from app.services.desktop_site import library_ids
-        own = library_ids(user)
-        tests_data = [t for t in tests_data if own is None or t['id'] in own]
+    if session.get('desktop_device'):
+        from app.services.desktop_site import library_for_program
+        tests_data, library_state = library_for_program(user, tests_data, library_state)
 
     return render_template('user/library.html', tests=tests_data, library_state=library_state, user=user, gold_activation=gold_activation)
 
@@ -350,10 +349,8 @@ def library_search():
     from app.services.dashboard_stats import search_library_tests
     q = request.args.get('q', '').strip()
     found = search_library_tests(q)
-    if session.get('desktop_device'):
-        from app.services.desktop_site import library_ids
-        own = library_ids(User.query.get(session['user_id']))
-        found = [t for t in found if own is None or t['id'] in own]
+    if session.get('desktop_device'):          # the program: only the names
+        found = [{**t, 'question_count': None} for t in found]
     return jsonify(found)
 
 

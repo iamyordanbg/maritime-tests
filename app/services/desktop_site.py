@@ -61,12 +61,22 @@ def website_only():
     return redirect(url_for('dashboard.user_dashboard'))
 
 
-def library_ids(user):
-    """The Library in the program: the ids of the tests of the account, or None (all) while a plan waits for its test to be chosen."""
+def library_for_program(user, tests, state):
+    """The Library in the program: every test by name; the details only of the tests of the account, which open the four ways to solve.
+    waiting: a plan or code still has a test to choose, then the others can be chosen as on the website."""
     from app.utils.grants import waiting_code_grants
     scope = ProgramScope(user)
+    own = scope.active_test_ids()
     waiting = [g for g in user.active_plan_grants() if g.library_test_id is None] + waiting_code_grants(user.id, datetime.utcnow())
-    return None if any(scope.accepts(g) for g in waiting) else scope.active_test_ids()
+    can_pick = any(scope.accepts(g) for g in waiting)
+    names = [t if t['id'] in own or can_pick else {**t, 'question_count': None} for t in tests]
+    return names, {**state, 'program': True, 'is_premium': True, 'selected_test_ids': sorted(own), 'has_unassigned_plan_grant': can_pick}
+
+
+def library_names():
+    """The names for the search of the Library without internet."""
+    rows = Test.query.with_entities(Test.id, Test.title, Test.category).order_by(Test.category, Test.level).all()
+    return [{'id': i, 'title': t, 'category': c} for i, t, c in rows]
 
 
 # ---------------------------------------------------------------------------
@@ -218,7 +228,7 @@ def offline_context(user):
     data = _pack({
         'lang': current_lang(), 'urls': _urls(), 'globals': _globals(user), 'user': _user_view(user),
         'dashboard': dash, 'results': _result_rows(user, scope), 'review_locked': review_locked(user),
-        'type_labels': TEST_TYPE_LABELS, 'free_code': free_code(user.id), 'result_seq': user.lifetime_test_count or 0,
+        'library_names': library_names(), 'type_labels': TEST_TYPE_LABELS, 'free_code': free_code(user.id), 'result_seq': user.lifetime_test_count or 0,
         'all_mistakes': _all_mistakes(user, scope), 'default_preferences': default_preferences(),
     })
     data['texts'] = BG          # {{ _('...') }} - plain dictionaries, sent as they are

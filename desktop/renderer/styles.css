@@ -78,3 +78,9 @@ select.field { letter-spacing: 0; text-transform: none; max-width: 260px; }
 .build { position: fixed; right: 10px; bottom: 6px; z-index: 5; font-size: 16px; color: rgba(148, 163, 184, 0.7); }
 
 .renew-code { font-size: 30px; font-weight: 800; letter-spacing: 0.12em; text-align: center; color: #fff !important; user-select: text; }
+
+.langs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lang { min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: #dbe4ee; font-weight: 600; }
+.lang.on { border-color: var(--amber); color: var(--amber); background: rgba(232, 160, 32, 0.12); }
+.check { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; color: #dbe4ee; }
+.check input { width: 20px; height: 20px; accent-color: var(--amber); }

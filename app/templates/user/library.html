@@ -132,6 +132,15 @@
   </div>
 </div>
 
+{% if in_program %}
+<div id="notChosenModal" class="auth-overlay" data-on-click='[["!ifSelf","closeNotChosen"]]'>
+  <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="notChosenText">
+    <p id="notChosenText" class="auth-subtitle dn-text">{{ _('This test is not among the tests you have chosen to solve.') }}</p>
+    <button type="button" class="auth-submit-btn" data-on-click='[["closeNotChosen"]]'>{{ _('OK') }}</button>
+  </div>
+</div>
+{% endif %}
+
 <div id="searchResults" class="lib-search-results lib-hidden"></div>
 
 <!-- AWAITING TEST SELECTION — изскача автоматично, ако клиентът има активен,

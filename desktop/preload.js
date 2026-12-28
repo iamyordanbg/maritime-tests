@@ -16,6 +16,8 @@ if (window.location.protocol === 'file:') {
     locale: () => call('locale'),
     version: () => call('version'),
     link: (code, confirmed) => call('link', code, confirmed),
+    setup: (choice) => call('setup', choice),
+    setLang: (lang) => call('set-lang', lang),
     takeKey: () => call('take-key'),
     renewInfo: () => call('renew-info'),
     renew: (reply) => call('renew', reply),

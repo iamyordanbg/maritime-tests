@@ -134,6 +134,8 @@ def build_usage_cards(user, scope=None):
     cards.sort(key=lambda c: c['_activated_raw'])
     for c in cards:
         del c['_activated_raw']
+        if scope:          # the program: the plan and its numbers, without the names of the tests
+            c['test_names'] = []
 
     return cards
 
