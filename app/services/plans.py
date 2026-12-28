@@ -210,7 +210,7 @@ ALL_MISTAKES = {
     'days':         30,    # продължителност на платения достъп
     'tests_quota':  100,   # решавания, включени в платения достъп
     'review_days':  30,    # колко дни след края на абонамента грешките остават за преглед
-    'unlock_tests': 10,    # решени Test/Mix/Simulator по теста, за да се отключи All Mistakes
+    'unlock_tests': 2,     # решени Test/Mix по теста, за да се отключи All Mistakes
 }
 
 

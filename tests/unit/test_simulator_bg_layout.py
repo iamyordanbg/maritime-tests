@@ -52,7 +52,7 @@ def test_bg_phone_header_timer_left_counter_middle_ready_state_and_confirm_popup
     assert '.sim-hdr-timer { order: 1;' in phone and 'left: 50%' in phone and 'translate(-50%, -50%)' in phone
     ready = phone.split('.sim-hdr-counter.is-ready {')[1].split('}')[0]
     assert 'cursor: pointer' in ready and 'background' not in ready and 'border' not in ready          # the ready counter is not coloured
-    assert "counterReady = isBgSim() && Object.keys(answers).length >= totalQuestions" in JS
+    assert "counterReady = isBgSim() && everyQuestionAnswered()" in JS
     assert "' ✓'" in JS and "classList.toggle('is-ready', counterReady)" in JS
     assert 'data-on-click=\'[["onCounterTap"]]\'' in HTML
     assert 'function onCounterTap' in MENU_JS and 'openFinishPrompt()' in MENU_JS and "classList.contains('is-ready')" in MENU_JS

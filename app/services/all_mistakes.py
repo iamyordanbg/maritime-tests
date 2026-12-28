@@ -13,7 +13,7 @@ app/services/all_mistakes.py
 а срещу допълнително плащане (всеки платен достъп, виж all_mistakes_pass.py) става 'pass' - без нужда
 от 10-те решени теста, защото клиентът е платил.
 
-Отключва се за тест след ALL_MISTAKES['unlock_tests'] решени Test/Mix/Simulator по него.
+Отключва се за тест след ALL_MISTAKES['unlock_tests'] решени Test/Mix по него.
 Режими на достъп за тест (виж entitlements):
   - 'active'  - абонаментът е активен: преглед + решаване, всяко решаване харчи 1 кредит от квотата;
   - 'review'  - до ALL_MISTAKES['review_days'] след края му: само преглед на грешките (с верните
@@ -39,7 +39,7 @@ from app.utils.grants import grant_plan_label
 
 TEST_TYPE = 'all_mistakes'
 
-UNLOCK_TEST_TYPES = ('test', 'mix', 'simulator')
+UNLOCK_TEST_TYPES = ('test', 'mix')
 
 # Етикети на типовете решаване - единствено място (ползва се от History, Result review, Dashboard).
 TEST_TYPE_LABELS = {

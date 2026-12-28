@@ -87,12 +87,13 @@ def test_third_button_sits_in_the_nav_row_between_the_arrows_and_ends_the_test()
     assert '#btnFinishReview { order: 2;' in CSS_BG
 
 
-def _flow(calls_js, total=3, answered=(0, 1)):
+def _flow(calls_js, total=3, answered=(0, 1), program=False):
     src = '\n'.join(_fn(n) for n in ('unansweredIdx', 'everyQuestionAnswered', 'selectAnswer', 'openFinishPrompt', 'closeFinishConfirm',
-                                    'confirmFinish', 'backToReview'))
+                                    'confirmFinish', 'backToReview', 'onAllAnswered'))
     script = f"""
 const totalQuestions = {total}; const questions = Array.from({{length: {total}}}, (_, i) => ({{id: i + 1}}));
 const answers = {{}}; {json.dumps(list(answered))}.forEach(i => answers[i + 1] = 0);
+global.window = {{IN_PROGRAM: {json.dumps(program)}}};
 let currentIdx = 2, examFinished = false, isDemo = false, isFreePlanJs = false, reviewMode = false; const log = [];
 const modal = {{style: {{display: 'none'}}}};
 global.document = {{getElementById: id => id === 'finishConfirmModal' ? modal : null, addEventListener() {{}}}};
@@ -112,6 +113,13 @@ def test_popup_opens_only_when_the_last_answer_completes_the_test_and_before_any
     r = _flow("selectAnswer(3, 1); closeFinishConfirm(); selectAnswer(3, 0);")             # changing an answer later: no new popup
     assert r['modal'] == 'none'
     assert _flow("selectAnswer(2, 1);", answered=(0,))['modal'] == 'none'                  # still unanswered questions: no popup
+
+
+def test_in_the_windows_program_there_is_no_popup_only_the_finish_button():
+    r = _flow("selectAnswer(3, 1);", program=True)
+    assert r['modal'] == 'none' and r['reviewMode'] is True and 'FINISH' not in r['log'] and r['log'][-1].endswith(':review')
+    r = _flow("selectAnswer(2, 1);", answered=(0,), program=True)                           # a skipped question: the test is not complete
+    assert r['modal'] == 'none' and r['reviewMode'] is False
 
 
 def test_finish_in_the_popup_ends_the_test_and_go_back_opens_review_mode():

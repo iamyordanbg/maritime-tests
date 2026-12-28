@@ -4,7 +4,8 @@
 function onCounterTap() {
     var box = document.querySelector('.sim-hdr-counter');
     if (!box || !box.classList.contains('is-ready')) return;
-    openFinishPrompt();
+    if (window.IN_PROGRAM) finishExam();          // no popup in the Windows program
+    else openFinishPrompt();
 }
 
 document.addEventListener('keydown', function (e) {

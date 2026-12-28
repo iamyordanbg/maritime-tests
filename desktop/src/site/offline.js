@@ -201,7 +201,7 @@ class OfflineSite {
     const back = (text, category) => this._go('/all-mistakes', text, req, category);
     if (!row) return back('All Mistakes is not included in your plan for this test.');
     if (row.offer || (!reviewOnly && row.mode === 'review')) return this._go('/all-mistakes', 'offline', req);          // buying access needs the server
-    if (!row.unlocked) return back(`Solve ${row.tests_to_go} more Test, Mix or Simulator run(s) of this test to unlock All Mistakes.`);
+    if (!row.unlocked) return back(`Solve ${row.tests_to_go} more Test or Mix run(s) of this test to unlock All Mistakes.`);
     const t = this.service.test(id);
     if (!t) return this._go('/all-mistakes', 'missing', req);
     if (reviewOnly) return this._page(P.allMistakesReview(ctx, t, row), req);

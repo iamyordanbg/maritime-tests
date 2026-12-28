@@ -360,6 +360,14 @@ const describe = () => {
   ok(JSON.stringify(await win.evaluate(() => questions.map((q) => q.id))) === JSON.stringify(simOrder) && await win.evaluate(() => Object.keys(answers).length === 1 && secondsLeft < 1235 && secondsLeft > 1200), 'the simulator goes on with its questions and the time that was left');
   await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); await win.waitForSelector('#resumeModal', { state: 'visible' }); await win.click('#resumeModal .dn-secondary-btn'); await pause(2500);
   ok(!(await win.isVisible('#resumeModal')) && await given() === '{}' && await win.evaluate(() => secondsLeft > 3500), 'Start again: a new simulator with the whole time');
+  // a skipped question stays without an answer; when all are answered there is no popup, only the button between the arrows
+  const simState = () => win.evaluate(() => ({ n: Object.keys(answers).length, at: currentIdx, free: questions.map((q, i) => (answers[q.id] === undefined ? i : -1)).filter((i) => i >= 0).join(), popup: document.getElementById('finishConfirmModal').style.display === 'block', button: document.getElementById('btnFinishReview').getClientRects().length > 0, counter: document.getElementById('questionCounter').textContent.trim() }));
+  for (let i = 0; i < 4; i++) { if (i !== 1) await win.click('#answersContainer button'); if (i < 3) await win.click('#btnNext'); }
+  let sim = await simState(); ok(sim.n === 3 && sim.free === '1' && !sim.popup && !sim.button && /^3 \/ 4/.test(sim.counter), 'simulator: the skipped question is not counted at the last one ' + JSON.stringify(sim));
+  await win.click('#btnNext', { clickCount: 2 }); sim = await simState(); ok(sim.at === 1 && sim.free === '1' && !sim.popup && !sim.button, 'the arrow goes back to it and gives no answer by itself');
+  await win.click('#answersContainer button'); await pause(300); sim = await simState(); ok(sim.n === 4 && !sim.popup && sim.button, 'all answered: no popup, only the button between the arrows ' + JSON.stringify(sim));
+  await win.screenshot({ path: path.join(OUT, 'program-sim-finish.png') });
+  await win.click('#btnFinishReview'); await win.waitForSelector('#resultModal:not(.hidden)', { timeout: 15000 }); ok(true, 'the button ends the simulator');
 
   // too long without internet: a warning, then the screen for renewing, with the reply from the phone
   await stop(srv);

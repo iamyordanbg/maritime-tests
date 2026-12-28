@@ -306,7 +306,7 @@ BG = {
     'Terms and Conditions': 'Общи условия',
     'Terms of Service': 'Условия за ползване',
     'Test': 'Тест',
-    'Test, Mix or Simulator runs of this test to unlock it.': 'решавания в режим Тест, Микс или Симулатор на този тест, за да го отключиш.',
+    'Test or Mix runs of this test to unlock it.': 'решавания в режим Тест или Микс на този тест, за да го отключиш.',
     'Tests': 'Тестове',
     'Tests Completed': 'Завършени тестове',
     'Thank you!': 'Благодарим!',

@@ -158,7 +158,7 @@ function renderQuestion(idx, keepScroll) {
     // Брояч в хедъра (questionCounter): колко въпроса са ОТГОВОРЕНИ от колко (както "Answered" в Test/Mix/Mistakes),
     // не на кой по ред въпрос си в момента. END EXAM не се променя.
     // BG phones: once every question is answered the counter becomes the green Finish button (css/simulator-bg.css, js/simulator-menu.js)
-    const counterReady = isBgSim() && Object.keys(answers).length >= totalQuestions;
+    const counterReady = isBgSim() && everyQuestionAnswered();
     document.getElementById('questionCounter').textContent = `${Object.keys(answers).length} / ${totalQuestions}` + (counterReady ? ' ✓' : '');
     const counterBox = document.querySelector('.sim-hdr-counter');
     counterBox.classList.toggle('is-ready', counterReady);
@@ -244,8 +244,7 @@ function renderQuestion(idx, keepScroll) {
     // поведение, поправено - бутонът светваше подвеждащо на #45, дори с
     // неотговорени по-рано въпроси).
     const finishBtn = document.getElementById('finishExamBtn');
-    const answerableTotal = totalQuestions;
-    const allAnswered = Object.keys(answers).length >= answerableTotal;
+    const allAnswered = everyQuestionAnswered();
     if (allAnswered) {
         // Пастелен/мек зелен, не плътен bg-emerald-500 (беше твърде ярко,
         // "вадеше очите" по думите на потребителя) - същия принцип като
@@ -289,14 +288,14 @@ function textLang(text) {
 
 function selectAnswer(qId, oIdx) {
     if (isDemo && !demoAllowsAnswer(qId)) return;          // demo-limit.js: лимит на демото
-    const answeredBefore = Object.keys(answers).length;
+    const answeredBefore = Object.keys(answers).length, completeBefore = everyQuestionAnswered();
     answers[qId] = oIdx;
     renderQuestion(currentIdx, true);
     updateDots();
-    const lastOne = answeredBefore < totalQuestions && everyQuestionAnswered();       // this answer completed the test
+    const lastOne = !completeBefore && everyQuestionAnswered();       // this answer completed the test
     if (isDemo) demoAfterAnswer();
     else if (!lastOne && adDueAfterAnswer(answeredBefore, Object.keys(answers).length)) showAdInterstitial(currentIdx);
-    if (lastOne && !examFinished) openFinishPrompt();                                  // the popup comes before any ad
+    if (lastOne && !examFinished) onAllAnswered();                                  // the popup comes before any ad
 }
 
 // ============================================================
@@ -305,6 +304,12 @@ function selectAnswer(qId, oIdx) {
 // Finish -> finishExam() (result is calculated and the result popup is shown). Go back -> the test stays open for checking the answers and a
 // Finish button shows between the arrows (#btnFinishReview); it ends the test directly.
 let reviewMode = false;
+
+// In the Windows program there is no popup: only the Finish button between the arrows shows, the user ends the test when he wants to.
+function onAllAnswered() {
+    if (window.IN_PROGRAM) backToReview();
+    else openFinishPrompt();
+}
 
 function openFinishPrompt() {
     const modal = document.getElementById('finishConfirmModal');
@@ -340,7 +345,8 @@ function unansweredIdx(from, step) {
     }
     return -1;
 }
-function everyQuestionAnswered() { return Object.keys(answers).length >= totalQuestions; }
+// looks at every question itself, not at how many answers there are: a skipped question can never pass for an answered one
+function everyQuestionAnswered() { return questions.every(q => answers[q.id] !== undefined); }
 
 function nextQuestion() {
     let i = -1;
@@ -393,9 +399,7 @@ async function finishExam() {
     if (examFinished) return;
     if (isDemo) { demoFinish(); return; }                  // демото не праща нищо към сървъра: оценка и преглед са на платения абонамент
 
-    const answerableTotal = totalQuestions;
-    const unanswered = answerableTotal - Object.keys(answers).length;
-    if (unanswered > 0) {
+    if (!everyQuestionAnswered()) {
         // Намери първия неотговорен въпрос и навигирай директно до него -
         // симулаторът показва по 1 въпрос наведнъж (не скролваща страница
         // като обикновения тест), затова тук "отиване до въпроса" означава
@@ -458,7 +462,7 @@ async function finishExam() {
 
         const answered = Object.keys(answers).length;
         const wrong = answered - data.score;
-        const skipped = answerableTotal - answered;
+        const skipped = totalQuestions - answered;
         const timeUsed = (EXAM_SECONDS - secondsLeft);
         const mUsed = Math.floor(timeUsed / 60);
         const sUsed = timeUsed % 60;
@@ -490,7 +494,7 @@ async function finishExam() {
         scoreEl.className = 'rs-score ' + (examPassed ? 'rs-pass' : 'rs-fail');
 
         document.getElementById('resultStats').innerHTML = `
-            <div>${t('Answered:')} <b>${answered}</b> ${t('of')} <b>${answerableTotal}</b></div>
+            <div>${t('Answered:')} <b>${answered}</b> ${t('of')} <b>${totalQuestions}</b></div>
             <div>
                 <span class="rs-pass">\u2713 ${t('Correct:')} ${data.score}</span> &nbsp;|&nbsp;
                 <span class="rs-fail">\u2717 ${t('Wrong:')} ${wrong}</span> &nbsp;|&nbsp;

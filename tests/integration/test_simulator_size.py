@@ -93,4 +93,4 @@ def test_simulator_header_counter_answered_classic_position_bg():
     assert "getElementById('qText').textContent = shownText(q.question)" in js and "getElementById('qNumber').textContent" in js   # the question itself is still drawn
     assert "{{ _('Answered') }}" in html and "{{ _('Question') }}" not in html.split('id="questionCounter"')[0][-200:]
     assert html.count('id="questionCounter"') == 1 and '>0 / {{ questions|length }}<' in html
-    assert "allAnswered = Object.keys(answers).length >= answerableTotal" in js          # END EXAM rule untouched
+    assert "allAnswered = everyQuestionAnswered()" in js          # END EXAM rule untouched

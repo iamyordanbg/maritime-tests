@@ -229,16 +229,16 @@ def test_locked_until_unlock_tests_solved(client, env):
     assert _submit(client, env.test.id, {'1': 0}).status_code == 403
 
 
-def test_test_mix_and_simulator_count_for_unlock(env):
+def test_only_test_and_mix_count_for_unlock(env):
     u = env.make_user('unlockkinds')
     env.plan_grant(u, 'plus')
     start = svc.entitlements(u)[env.test.id]['start']
-    for kind in ('mistakes', 'all_mistakes'):
+    for kind in ('mistakes', 'all_mistakes', 'simulator'):
         env.add_result(u, {'1': 0}, test_type=kind)
     assert svc.unlock_progress(u.id, env.test.id, start) == (0, UNLOCK)
-    for kind in ('test', 'mix', 'simulator'):
+    for kind in ('test', 'mix'):
         env.add_result(u, {'1': 0}, test_type=kind)
-    assert svc.unlock_progress(u.id, env.test.id, start)[0] == 3
+    assert svc.unlock_progress(u.id, env.test.id, start)[0] == 2
 
 
 def test_unlock_threshold_comes_from_config():
@@ -561,19 +561,17 @@ def test_test_page_has_header_and_bottom_check_buttons(client, env):
     assert 'id="submitBtn"' in html and 'id="submitBtnBottom"' in html and 'css/test-page.css' in html
 
 
-def test_exactly_ten_mixed_runs_unlock(client, env):
-    """9 решени (Test+Mix+Simulator) - заключено; 10-тото отключва."""
-    assert svc.ALL_MISTAKES['unlock_tests'] == 10
-    u = env.make_user('tenmixed')
+def test_exactly_two_runs_unlock(client, env):
+    """1 решен (Test) - заключено; вторият (Mix) отключва."""
+    assert svc.ALL_MISTAKES['unlock_tests'] == 2
+    u = env.make_user('twomixed')
     env.plan_grant(u, 'plus')
-    kinds = ['test'] * 4 + ['mix'] * 3 + ['simulator'] * 3
-    for kind in kinds[:9]:
-        env.add_result(u, {'1': 1}, test_type=kind)
+    env.add_result(u, {'1': 1}, test_type='test')
     start = svc.entitlements(u)[env.test.id]['start']
-    assert svc.unlock_progress(u.id, env.test.id, start) == (9, 10)
+    assert svc.unlock_progress(u.id, env.test.id, start) == (1, 2)
     _login(client, u)
     assert client.get(f'/test/{env.test.id}/all-mistakes').status_code == 302
-    env.add_result(u, {'1': 1}, test_type=kinds[9])
+    env.add_result(u, {'1': 1}, test_type='mix')
     assert svc.is_unlocked(u.id, env.test.id, start)
     assert client.get(f'/test/{env.test.id}/all-mistakes').status_code == 200
 

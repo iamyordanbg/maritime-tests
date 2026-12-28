@@ -33,7 +33,7 @@ def _unlocked_entitlement(user, test_id):
         return None, redirect(url_for('all_mistakes.unlock_page', test_id=test_id))
     solved, needed = svc.unlock_progress(user.id, test_id, ent['start'])
     if not svc.is_open(user.id, test_id, ent):
-        flash(f'Solve {needed - solved} more Test, Mix or Simulator run(s) of this test to unlock All Mistakes.', 'warning')
+        flash(f'Solve {needed - solved} more Test or Mix run(s) of this test to unlock All Mistakes.', 'warning')
         return None, redirect(url_for(PAGE))
     return ent, None
 

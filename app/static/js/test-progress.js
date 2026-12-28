@@ -57,7 +57,7 @@
             secondsLeft = p.seconds;
             updateTimerDisplay();
             renderQuestion(go);
-            if (everyQuestionAnswered()) openFinishPrompt();
+            if (everyQuestionAnswered()) onAllAnswered();
             return;
         }
         earlier = window.EARLIER_SECONDS = p.seconds;
