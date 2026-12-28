@@ -177,12 +177,13 @@ function guardWindow(w) {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 800, minWidth: 360, minHeight: 520, show: false, backgroundColor: '#071a2e', title: 'MARADTEST',
+    width: 1280, height: 800, minWidth: 360, minHeight: 520, show: false, backgroundColor: '#071a2e', title: `MARADTEST v${version}`,
     webPreferences: { ...WEB, preload: path.join(__dirname, 'preload.js'), devTools: !app.isPackaged },
   });
+  win.on('page-title-updated', (e) => e.preventDefault());          // the title always says which version runs
   win.once('ready-to-show', () => win.show());
   guardWindow(win);
-  win.webContents.once('did-finish-load', () => engine.started());
+  win.webContents.once('dom-ready', () => engine.started());          // not did-finish-load: a slow picture must not make a good version look broken
 }
 
 function startUpdater() {

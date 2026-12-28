@@ -273,7 +273,8 @@ const describe = () => {
   await win.goto(`${ORIGIN}/history`); await settle(win);
   const oldId = await running();
   const args = await refreshButton(); ok(args.includes('--page=/history'), 'a new version of the program: the refresh button starts it again on the same page');
-  await again(); const newId = await running();
+  await again(); const newId = await running(); await pause(1000);
+  ok(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getTitle()) === 'MARADTEST v0.99.1', 'the title of the window says the version');
   ok(newId !== oldId && fs.existsSync(path.join(ud, 'engine', newId, 'main.js')) && !fs.existsSync(path.join(ud, 'engine', 'trying.json')), 'the new version runs, without an installer');
   await win.goto(`${ORIGIN}/test/${T}`); await settle(win); publish('0.99.2', "throw new Error('broken version');");
   await app.evaluate(({ app: a, BrowserWindow }) => a.emit('browser-window-focus', {}, BrowserWindow.getAllWindows()[0])); await pause(6000);
