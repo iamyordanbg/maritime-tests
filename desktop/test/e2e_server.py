@@ -13,11 +13,12 @@ from app.extensions import db
 from app.models.plan_grant import PlanGrant
 from app.models.test import Test, TestImage
 from app.models.user import User
-from app.services import desktop as svc
+from app.services import desktop as svc, desktop_engine
 from werkzeug.security import generate_password_hash
 
 PNG = base64.b64encode(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')).decode()
 app = create_app('testing')
+desktop_engine.ROOT = os.environ.get('E2E_ENGINE_ROOT') or desktop_engine.ROOT          # another version of the program than the one that is tested
 app.config['DESKTOP_LICENSE_PRIVATE_KEY'] = base64.b64encode(bytes(range(1, 33))).decode()
 questions = [{'id': i, 'question': f'Question {i}', 'has_image': i == 1, 'options': [
     {'letter': 'A', 'text': 'right', 'isCorrect': True}, {'letter': 'B', 'text': 'wrong', 'isCorrect': False}]} for i in (1, 2, 3, 4)]

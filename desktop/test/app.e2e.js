@@ -259,6 +259,33 @@ const describe = () => {
   ok(!seen.some((u) => u.startsWith('file:')), 'started again: straight to Home, no lighthouse screen');
   await pause(5000);
 
+  // a new version of the program itself: the refresh button brings it, no installer
+  const eng = path.join(dir, 'engine'); process.env.E2E_ENGINE_ROOT = eng;
+  const publish = (v, main) => { fs.rmSync(eng, { recursive: true, force: true }); for (const f of ['main.js', 'preload.js', 'src', 'renderer']) fs.cpSync(path.join(ROOT, f), path.join(eng, f), { recursive: true }); fs.writeFileSync(path.join(eng, 'src/version.json'), JSON.stringify({ version: v })); if (main) fs.writeFileSync(path.join(eng, 'main.js'), main); };
+  publish('0.99.1'); await stop(srv); srv = await serve(db, 'keep'); await pause(9000);
+  const refreshButton = async () => {
+    await app.evaluate(({ app: a }) => { a.relaunch = (o) => { process.getBuiltinModule('node:fs').writeFileSync(`${a.getPath('userData')}/relaunch.json`, JSON.stringify(o)); }; });
+    const closed = app.waitForEvent('close', { timeout: 40000 }); await win.click('.program-refresh:visible').catch(() => {}); await closed;
+    return JSON.parse(fs.readFileSync(path.join(ud, 'relaunch.json'), 'utf8')).args;
+  };
+  const again = async () => { app = await launch(ud, 'a'); win = await app.firstWindow(); win.on('pageerror', (e) => errors.push(`${win.url()} ${e.message}`)); await win.waitForSelector('.dash-tests-count, .history-row', { timeout: 30000 }); };
+  const running = () => app.evaluate(() => { const e = global.maradtestHost.engine; return e.running; });
+  await win.goto(`${ORIGIN}/history`); await settle(win);
+  const oldId = await running();
+  const args = await refreshButton(); ok(args.includes('--page=/history'), 'a new version of the program: the refresh button starts it again on the same page');
+  await again(); const newId = await running();
+  ok(newId !== oldId && fs.existsSync(path.join(ud, 'engine', newId, 'main.js')) && !fs.existsSync(path.join(ud, 'engine', 'trying.json')), 'the new version runs, without an installer');
+  await win.goto(`${ORIGIN}/test/${T}`); await settle(win); publish('0.99.2', "throw new Error('broken version');");
+  await app.evaluate(({ app: a, BrowserWindow }) => a.emit('browser-window-focus', {}, BrowserWindow.getAllWindows()[0])); await pause(6000);
+  ok(win.url().includes('/test/'), 'during a test nothing is restarted');
+  await app.close();
+  const broken = spawn(path.join(ROOT, 'node_modules/electron/dist/electron'), ['--no-sandbox', '--password-store=basic', `--user-data-dir=${ud}`, ROOT], { env: { ...env, MARADTEST_TEST_MACHINE: 'a'.repeat(64) }, stdio: 'ignore', detached: true });
+  await new Promise((r) => { broken.on('exit', r); }); await pause(4000);
+  for (const p of fs.readdirSync('/proc')) if (/^\d+$/.test(p)) { try { if (fs.readFileSync(`/proc/${p}/cmdline`, 'utf8').includes(`--user-data-dir=${ud}`)) process.kill(Number(p), 'SIGKILL'); } catch (e) { /* gone */ } }
+  await pause(1000); for (const f of ['SingletonLock', 'SingletonSocket', 'SingletonCookie']) fs.rmSync(path.join(ud, f), { force: true });
+  await again(); ok(await running() === oldId, 'a version that cannot start is left out: the installed one opens');
+  await pause(5000);
+
   // too long without internet: a warning, then the screen for renewing, with the reply from the phone
   await stop(srv);
   const later = (days) => app.evaluate((_e, d) => { global.realNow = global.realNow || Date.now; Date.now = () => global.realNow() + d * 86400e3; }, days);

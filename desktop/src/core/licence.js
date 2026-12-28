@@ -19,12 +19,17 @@ function publicKeyObject(publicKeyB64) {
   return crypto.createPublicKey({ key: Buffer.concat([SPKI_PREFIX, raw]), format: 'der', type: 'spki' });
 }
 
+/** The text of { payload, signature } when the server signed it, otherwise a LicenceError. */
+function verifyText(signed, publicKeyB64) {
+  if (!signed || typeof signed.payload !== 'string' || typeof signed.signature !== 'string') throw new LicenceError('bad_licence');
+  const ok = crypto.verify(null, Buffer.from(signed.payload), publicKeyObject(publicKeyB64), Buffer.from(signed.signature, 'base64'));
+  if (!ok) throw new LicenceError('bad_signature');
+  return signed.payload;
+}
+
 /** The parsed licence when the signature is right, otherwise a LicenceError. */
 function verifyLicence(licence, publicKeyB64) {
-  if (!licence || typeof licence.payload !== 'string' || typeof licence.signature !== 'string') throw new LicenceError('bad_licence');
-  const ok = crypto.verify(null, Buffer.from(licence.payload), publicKeyObject(publicKeyB64), Buffer.from(licence.signature, 'base64'));
-  if (!ok) throw new LicenceError('bad_signature');
-  const parsed = JSON.parse(licence.payload);
+  const parsed = JSON.parse(verifyText(licence, publicKeyB64));
   if (!parsed || !Array.isArray(parsed.tests)) throw new LicenceError('bad_licence');
   return parsed;
 }
@@ -53,4 +58,4 @@ function testAccess(parsedLicence, testId, nowMs, maxSeenMs, pendingForTest, che
   return { ok: true, reason: '', entry, attemptsLeft };
 }
 
-module.exports = { LicenceError, verifyLicence, advanceClock, testAccess, CLOCK_TOLERANCE_MS };
+module.exports = { LicenceError, verifyText, verifyLicence, advanceClock, testAccess, CLOCK_TOLERANCE_MS };

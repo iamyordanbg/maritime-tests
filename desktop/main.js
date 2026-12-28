@@ -4,8 +4,8 @@
 const { app, BrowserWindow, ipcMain, safeStorage, session, shell, Menu, dialog, clipboard } = require('electron');
 const path = require('node:path');
 const os = require('node:os');
-const { pathToFileURL } = require('node:url');
-const config = require('./app.config.json');
+const { fileURLToPath } = require('node:url');
+const { version } = require('./src/version.json');
 const { Vault } = require('./src/core/vault');
 const { createApi } = require('./src/core/api');
 const { AppService } = require('./src/core/service');
@@ -17,7 +17,8 @@ const { machineHash } = require('./src/main/machine');
 const { PROTOCOL, parseLinkUrl, findLinkArg } = require('./src/core/linkurl');
 
 const RENDERER_DIR = path.join(__dirname, 'renderer');          // the lighthouse screen (linking and starting); everything else is the website
-const LINK_PAGE = pathToFileURL(path.join(RENDERER_DIR, 'index.html')).href;
+const LINK_PAGE = path.join(RENDERER_DIR, 'index.html');
+const { config, engine } = global.maradtestHost;                // boot.js
 const REFRESH_EVERY_MS = 15 * 60 * 1000;
 
 let win = null;
@@ -37,7 +38,7 @@ function serverUrl() {
 
 function senderAllowed(event) {
   const url = event.senderFrame ? event.senderFrame.url : '';
-  return url.split('?')[0] === LINK_PAGE;            // only the program's own screen may use the bridge, never a page of the website
+  return url.startsWith('file:') && path.resolve(fileURLToPath(url)) === path.resolve(LINK_PAGE);            // only the program's own screen may use the bridge, never a page of the website
 }
 
 function handle(channel, fn) {
@@ -58,7 +59,7 @@ function notifyStatus() {
 function registerIpc() {
   handle('status', () => service.status());
   handle('locale', async () => (await gateway.cookies()).landing_lang || app.getLocale());          // the language chosen on the website, else the one of Windows
-  handle('version', () => app.getVersion());
+  handle('version', () => version);
   handle('link', (_e, code, confirmed) => service.link(code, confirmed === true));
   handle('take-key', () => { const k = keyToLink; keyToLink = null; return k; });
   handle('renew-info', () => ({ ...service.renewInfo(), host: new URL(serverUrl()).host }));
@@ -104,14 +105,14 @@ async function showNewVersion() {
 }
 
 /** Opens the website in the window. When neither the server nor the copy on this computer can show it, the reason goes to the lighthouse screen. */
-async function openSite() {
+async function openSite(page = '/dashboard') {
   if (!offline.ready) {
     let signedIn;
     try { signedIn = await gateway.signIn(); } catch (err) { throw new Error('offline'); }
     if (!signedIn) throw new Error('not_configured');
   }
   gateway.markEntry();
-  return win.loadURL(`${origin()}/dashboard`).catch(() => {});
+  return win.loadURL(origin() + page).catch(() => {});
 }
 
 /** The lighthouse screen. view: 'start' = bring everything up to date and open the website; 'link' = link with keyToLink; 'renew'; none = wait for the user. */
@@ -121,7 +122,7 @@ function openLinkPage(view) { if (win && !win.isDestroyed()) win.loadFile(path.j
 async function start() {
   if (!service.status().linked) { openLinkPage(); return; }
   if (!offline.ready) { openLinkPage('start'); return; }
-  await openSite();
+  await openSite(pageArg());
   backgroundRefresh();
 }
 
@@ -169,7 +170,7 @@ function guardWindow(w) {
   wc.on('did-create-window', (child) => guardWindow(child));
   wc.on('before-input-event', (e, input) => {
     if (input.type !== 'keyDown') return;
-    if (input.key === 'F5' || ((input.control || input.meta) && input.code === 'KeyR')) { e.preventDefault(); wc.reload(); }
+    if (input.key === 'F5' || ((input.control || input.meta) && input.code === 'KeyR')) { e.preventDefault(); wc.reload(); if (onSite()) onRefreshButton(); }
     else if (input.alt && input.key === 'ArrowLeft' && wc.navigationHistory.canGoBack()) { e.preventDefault(); wc.navigationHistory.goBack(); }
   });
 }
@@ -181,6 +182,7 @@ function createWindow() {
   });
   win.once('ready-to-show', () => win.show());
   guardWindow(win);
+  win.webContents.once('did-finish-load', () => engine.started());
 }
 
 function startUpdater() {
@@ -207,6 +209,7 @@ function refreshAll() {
         await service.refresh();
         for (const t of service.status().tests) if ((!t.downloaded || t.updateAvailable) && !['expired', 'clock'].includes(t.access)) await service.download(t.id);
         await syncSite();
+        await syncEngine();
       } catch (err) {
         if (err && err.status === 401 && onSite()) await logout(true);           // unlinked on the website
         throw err;
@@ -215,6 +218,38 @@ function refreshAll() {
   }
   return refreshing;
 }
+
+// ---- the program itself comes from the website too (engine.js) ------------------------------------------------
+// It is downloaded in the background; the refresh button (or F5) starts it, else the next start does. Never during a test.
+let engineReady = false;
+let restartAsked = false;
+async function syncEngine() {
+  try { engineReady = await engine.sync(api, service.state.publicKey); } catch (err) { if (err && err.status === 401) throw err; }      // a server without it, or no connection: this version goes on
+  if (engineReady && restartAsked) restart();
+}
+
+function restart() {
+  if (!onSite()) return;
+  const { pathname } = new URL(win.webContents.getURL());
+  if (pathname.startsWith('/test/')) return;
+  app.relaunch({ args: process.argv.slice(1).filter((a) => !a.startsWith(PAGE_ARG) && !a.startsWith(`${PROTOCOL}:`)).concat(PAGE_ARG + pathname) });
+  app.quit();
+}
+
+/** The page that was open before the restart. */
+const PAGE_ARG = '--page=';
+function pageArg() {
+  const arg = process.argv.find((a) => a.startsWith(PAGE_ARG));
+  const page = arg && arg.slice(PAGE_ARG.length);
+  return page && /^\/[\w/-]*$/.test(page) && !page.startsWith('//') ? page : undefined;
+}
+
+function onRefreshButton() {
+  if (engineReady) { restart(); return; }
+  restartAsked = true;
+  refreshAll().then(notifyStatus, notifyStatus).finally(() => { restartAsked = false; });
+}
+
 let solvedTimer = null;
 function refreshSoon() { clearTimeout(solvedTimer); solvedTimer = setTimeout(backgroundRefresh, 1500); }
 
@@ -265,7 +300,7 @@ if (!app.requestSingleInstanceLock()) {
       offline = new OfflineSite({ service, dir: siteDir() });
       gateway = new Gateway({
         ses: session.defaultSession, origin: origin(), getToken: () => service.state.token, offline, service, cacheDir: path.join(app.getPath('userData'), 'web-cache'),
-        onLogout: (gone) => { logout(gone); }, onNoPages: () => openLinkPage(), onRenew: () => openLinkPage('renew'), onReload: backgroundRefresh, onExternal: (url) => shell.openExternal(url), onSolved: refreshSoon,
+        onLogout: (gone) => { logout(gone); }, onNoPages: () => openLinkPage(), onRenew: () => openLinkPage('renew'), onReload: onRefreshButton, onExternal: (url) => shell.openExternal(url), onSolved: refreshSoon,
       });
       gateway.install();
     } catch (err) {

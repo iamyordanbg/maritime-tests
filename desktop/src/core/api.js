@@ -39,6 +39,8 @@ function createApi({ baseUrl, getToken, fetchImpl = fetch, timeoutMs = 30000 }) 
     manifest: () => call('/api/desktop/manifest'),
     downloadTest: (id) => call(`/api/desktop/tests/${encodeURIComponent(id)}`),
     sendResults: (results) => call('/api/desktop/results', { method: 'POST', body: { results } }),
+    engineList: () => call('/api/desktop/engine'),
+    engineFiles: () => call('/api/desktop/engine/files'),
     siteManifest: () => call('/api/desktop/site/manifest'),
     siteContext: (lang) => call('/api/desktop/site/context', { cookie: lang ? `landing_lang=${lang}` : '' }),
     /** One file of the website (bytes). */

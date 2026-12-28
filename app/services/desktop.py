@@ -224,6 +224,10 @@ def public_key_b64():
     return base64.b64encode(pub).decode()
 
 
+def sign_text(text):
+    return {'payload': text, 'signature': base64.b64encode(_private_key().sign(text.encode())).decode()}
+
+
 def sign_licence(user, device, entries, now=None):
     """{'payload': <canonical JSON text>, 'signature': base64}. The program verifies the signature over the exact text."""
     now = now or _utcnow()
@@ -232,7 +236,7 @@ def sign_licence(user, device, entries, now=None):
         'check_by': iso(now + timedelta(days=DESKTOP_RULES['check_days'])), 'check_days': DESKTOP_RULES['check_days'], 'warn_days': DESKTOP_RULES['warn_days'],
         'tests': [{k: e[k] for k in ('id', 'version', 'valid_until', 'attempts_left', 'plan')} for e in entries],
     }, sort_keys=True, separators=(',', ':'))
-    return {'payload': payload, 'signature': base64.b64encode(_private_key().sign(payload.encode())).decode()}
+    return sign_text(payload)
 
 
 # ---------------------------------------------------------------------------

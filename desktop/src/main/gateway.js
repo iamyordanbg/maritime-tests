@@ -65,7 +65,7 @@ class Gateway {
     if (url.origin !== this.origin) return this._external(req, url);
     const body = req.body ? Buffer.from(await req.arrayBuffer()) : null;
     const navigate = req.headers.has('upgrade-insecure-requests');
-    if (navigate && req.headers.has('cache-control')) this.onReload();          // F5 or the refresh button: the offline copy is brought up to date too
+    if (url.pathname === '/program-refresh') { this.onReload(); return new Response(null, { status: 204 }); }          // the refresh button (js/program.js)
     if (url.pathname === '/logout') { this.onLogout(); return new Response(null, { status: 204 }); }
     if (url.pathname.startsWith('/qimage/local/')) return this._local(req, body, navigate);
     const local = url.pathname.match(/^\/result\/(\d+)$/);

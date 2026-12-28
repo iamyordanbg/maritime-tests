@@ -2,7 +2,8 @@
 // The refresh button: takes the newest page from the website; the program updates its copy for offline at the same time.
 function refreshProgram(btn) {
     if (btn) btn.classList.add('is-busy');
-    window.location.reload();
+    // /program-refresh is answered by the program itself (gateway.js): it takes its own newest version too
+    fetch('/program-refresh', { method: 'POST' }).catch(() => {}).finally(() => window.location.reload());
 }
 
 // The faded lighthouse with its turning beam behind the pages with the side menu. Same place of the lamp as on the first screen of the

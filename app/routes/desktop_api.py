@@ -11,6 +11,7 @@ from flask import Blueprint, g, jsonify, request, send_file
 
 from app.services import desktop as svc
 from app.services import desktop_devices as devices
+from app.services import desktop_engine as engine
 from app.services import desktop_site as site
 
 desktop_api = Blueprint('desktop_api', __name__, url_prefix='/api/desktop')
@@ -129,6 +130,22 @@ def site_file(name):
     resp = send_file(full, conditional=False)
     resp.headers['Cache-Control'] = 'no-store'
     return resp
+
+
+@desktop_api.route('/engine', methods=['GET'])
+@token_required
+def engine_list():
+    """The version of the program itself that this server has (signed list of its files)."""
+    try:
+        return _json(engine.signed_list())
+    except (svc.NotConfigured, FileNotFoundError):
+        return _json({'error': 'not_configured'}, 503)
+
+
+@desktop_api.route('/engine/files', methods=['GET'])
+@token_required
+def engine_files():
+    return _json({'files': engine.contents()})
 
 
 @desktop_api.route('/site/context', methods=['GET'])
