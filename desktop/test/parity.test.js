@@ -39,7 +39,7 @@ function build(ctx, url, qids) {
   const m = url.match(/\/(?:test|result|all-mistakes)\/(\d+)/);
   const pick = (t) => { const by = new Map(t.questions.map((q) => [q.id, q])); return qids.map((i) => by.get(i)); };      // random orders: the one the server had
   const rows = () => P.mistakeRows(ctx, [], (id) => data.tests[id]);
-  if (url === '/dashboard') return P.dashboard(ctx, []);
+  if (url === '/dashboard') return P.dashboard(ctx, [], (id) => data.tests[id]);
   if (url === '/history') return P.history(ctx, []);
   if (url === '/all-mistakes') return P.allMistakes(ctx, rows());
   if (url.endsWith('/review')) return P.allMistakesReview(ctx, data.tests[m[1]], rows().find((r) => r.test.id === Number(m[1])));
@@ -65,7 +65,7 @@ test('runs solved without internet change the pages exactly as the server does a
   const draw = (page) => render(page.name, page.vars, { lang: 'bg', endpoint: page.endpoint, cookies: {} });
   const ids = (s) => data.result_ids.reduce((x, id, i) => x.replaceAll(`/result/${id}"`, `/result/${P.LOCAL_ID + i + 1}"`), s);
   const testOf = (id) => data.tests[id];
-  same(data.after['/dashboard'], draw(P.dashboard(ctx, data.pending)), '/dashboard');
+  same(data.after['/dashboard'], draw(P.dashboard(ctx, data.pending, testOf)), '/dashboard');
   same(ids(data.after['/history']), draw(P.history(ctx, data.pending)), '/history');
   const rows = P.mistakeRows(ctx, data.pending, testOf);
   same(data.after['/all-mistakes'], draw(P.allMistakes(ctx, rows)), '/all-mistakes');

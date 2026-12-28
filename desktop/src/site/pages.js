@@ -45,7 +45,8 @@ function allResults(ctx, pending) { return [...pendingRows(ctx, pending), ...ctx
 const cardsOf = (d) => [...new Set([...d.all_cards, ...d.gold_cards, ...d.plan_cards])];
 
 /** The dashboard with the runs that were solved since the last connection already counted. */
-function dashboard(ctx, pending) {
+/** testOf(id) = the questions of a downloaded test, to see whether the runs of this computer left mistakes. */
+function dashboard(ctx, pending, testOf) {
   const d = revive(ctx.dashboard);
   const rows = allResults(ctx, pending);
   for (const r of pending) {
@@ -60,10 +61,21 @@ function dashboard(ctx, pending) {
         if (c.per_test) c.per_test[r.test_id].remaining = Math.max(0, c.per_test[r.test_id].remaining - 1);
       }
     }
-    const runs = runsOf(ctx, rows, r.test_id).length;
-    if (runs >= 2) d.mistakes_unlocked_by_test[r.test_id] = true;
+    const runs = runsOf(ctx, rows, r.test_id);
+    if (r.test_id in d.mistakes_runs) d.mistakes_runs[r.test_id] = runs.length;
+    if (runs.length >= 2) {
+      d.mistakes_unlocked_by_test[r.test_id] = true;
+      const t = testOf(r.test_id);
+      if (t) d.mistakes_clean[r.test_id] = !mistakeIds(t.questions, runs).size;
+    }
   }
   return { name: 'user/dashboard.html', endpoint: 'dashboard.user_dashboard', vars: { user: revive(ctx.user), ...d } };
+}
+
+/** window.LIB.solve of the Library (services/desktop_site.py: solve_state), with the runs that wait for the server. */
+function solveState(ctx, pending, testOf, left) {
+  const d = dashboard(ctx, pending, testOf).vars;
+  return Object.fromEntries(Object.keys(d.test_grant_info).map((id) => [id, { left: left(Number(id)), runs: d.mistakes_runs[id] || 0, clean: d.mistakes_clean[id] || false }]));
 }
 
 function history(ctx, pending) {
@@ -139,4 +151,4 @@ function review(ctx, t, row) {
   return { name: 'user/result_review.html', endpoint: 'tests.view_result', vars: { test: testView(t), result: row, user_seq: row.review_seq, questions, test_type_label: ctx.type_labels[row.test_type] || 'Test' } };
 }
 
-module.exports = { LOCAL_ID, allResults, dashboard, history, historyApi, mistakeRows, allMistakes, allMistakesReview, test, simulator, review, runsOf, clean, score, mistakeIds, shuffle, pickQuestions, seenCounts };
+module.exports = { LOCAL_ID, allResults, solveState, dashboard, history, historyApi, mistakeRows, allMistakes, allMistakesReview, test, simulator, review, runsOf, clean, score, mistakeIds, shuffle, pickQuestions, seenCounts };

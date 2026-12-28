@@ -146,18 +146,24 @@ const describe = () => {
     [`/test/${T}`, 'test-settings', async (p) => { await p.evaluate(() => (document.getElementById('prefsBtn').offsetParent ? document.getElementById('prefsBtn').click() : window.openSimSettings())); }],
   ];
   const size = async (w, h) => { await site.setViewportSize({ width: w, height: h }); await app.evaluate(({ BrowserWindow }, x) => { BrowserWindow.getAllWindows()[0].setContentSize(x[0], x[1]); }, [w, h]); await pause(300); };
+  // a new account: Mistakes is dimmed in the Library and on Home, and says how many runs are missing
+  const openMenu = async () => { await win.goto(`${ORIGIN}/library`); await settle(win); await win.evaluate(() => { libSetTonnage(TESTS[0].tonnage); showDept('deck'); tog([...document.querySelectorAll('#deckRanks .rank-card')].find((c) => c.querySelector('.tcard')).id.slice(2)); }); await pause(700); await win.click(`#deckRanks .rank-card.open #tc${T} .lib-btn`); await pause(300); };
+  await openMenu(); await win.screenshot({ path: path.join(OUT, 'program-library-new.png') });
+  ok(/Реши още 2 теста/.test(await win.textContent('body > .demo-ddm .dml--off')) && await win.evaluate(() => document.querySelectorAll('body > .demo-ddm a').length) === 3, 'no runs yet: Mistakes is dimmed and says what is missing');
+  await win.click('body > .demo-ddm .dml--off'); await pause(300); ok(win.url().endsWith('/library') && await win.isVisible('body > .demo-ddm'), 'a click on it does nothing');
   // two runs first, so History, Mistakes and the numbers have something to show
   await solve(win, `/test/${T}`, 1); await win.click('#viewMistakesBtn'); await win.waitForURL(/\/result\/\d+$/); ok(true, 'Test solved online; View mistakes opens the review of the website');
   const firstResult = win.url();
   await solve(win, `/test/${T}?shuffle=true`, 0);
   await pause(3500);
-  for (const [url, name, act] of PAGES) if (!['all-mistakes', 'library'].includes(name)) await both(url, `online-${name}`, act);
+  for (const [url, name, act] of PAGES) if (!['all-mistakes', 'library', 'dashboard', 'history'].includes(name)) await both(url, `online-${name}`, act);
   await win.goto(`${ORIGIN}/all-mistakes`); await settle(win); await win.screenshot({ path: path.join(OUT, 'program-all-mistakes.png') });
   ok(await win.isVisible('#amNotActiveModal') && !(await win.$('.am-offer-btn')), 'All Mistakes that is not in the plan: a window says so, nothing is offered for money');
   await both(firstResult.slice(ORIGIN.length), 'online-review');
   for (const [w, h] of [[390, 844], [768, 1000], [1580, 960]]) {
     await size(w, h);
-    for (const i of [0, 3, 4, 5]) await both(PAGES[i][0], `online-${w}-${PAGES[i][1]}`, PAGES[i][2]);
+    for (const i of [4, 5]) await both(PAGES[i][0], `online-${w}-${PAGES[i][1]}`, PAGES[i][2]);
+    for (const n of ['dashboard', 'history', 'library']) { await win.goto(`${ORIGIN}/${n}`); await settle(win); await win.screenshot({ path: path.join(OUT, `program-${n}-${w}.png`) }); ok(await win.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${n} at ${w}px: nothing sticks out`); }
   }
   await size(W, H);
   // the simulator picks random questions: compare the page without them
@@ -173,6 +179,7 @@ const describe = () => {
   await checkLibrary('online');
   await win.goto(`${ORIGIN}/test/${T}`); await settle(win); await win.hover('.test-hdr-type'); await pause(250);
   ok(!(await win.$('.program-tip')), 'the name of the test does not jump out at once'); await pause(700);
+  ok(await win.evaluate(() => { const c = getComputedStyle(document.querySelector('.program-tip')); return `${c.backgroundColor} ${c.color}`; }) === 'rgb(255, 255, 255) rgb(10, 10, 10)', 'the label has the light background of the test');
   ok((await win.textContent('.program-tip')) === 'Deck E2E', 'the pointer on TEST shows the name of the test'); await win.screenshot({ path: path.join(OUT, 'program-tip.png') });
   await win.mouse.move(640, 400); await pause(200); ok(!(await win.$('.program-tip')), 'and it goes away');
   await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); await win.hover('.sim-hdr-timer'); await pause(1000); ok((await win.textContent('.program-tip')) === 'Deck E2E', 'the same in the simulator');
@@ -208,7 +215,7 @@ const describe = () => {
   const setLang = (l) => win.evaluate(async (x) => { const f = new FormData(); f.append('lang', x); const r = await fetch('/set-language', { method: 'POST', body: f }); return r.status; }, l);
   await win.goto(`${ORIGIN}/history`); ok(await setLang('en') === 200, 'language change is accepted'); await settle(win);
   await app.evaluate(({ BrowserWindow }) => { BrowserWindow.getAllWindows()[0].webContents.emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: 'F5' }); }); await pause(2500);
-  ok((await win.textContent('.history-thead')).includes('Score'), 'F5 reloads the page, now in English');
+  ok((await win.textContent('.history-stats')).includes('Passed'), 'F5 reloads the page, now in English');
   await setLang('bg');
   await app.evaluate(({ shell, dialog }) => { global.opened = []; shell.openExternal = async (u) => { global.opened.push(u); }; dialog.showMessageBox = async (_w, o) => { global.asked = o.message; return { response: 1 }; }; });
   await win.evaluate(() => { window.open('https://example.com/x', '_blank'); });
@@ -241,7 +248,7 @@ const describe = () => {
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); ok(await lighthouse(win), 'the lighthouse is there without internet too');
   const speak = (l) => win.evaluate(async (x) => { const f = new FormData(); f.append('lang', x); return (await fetch('/set-language', { method: 'POST', body: f })).status; }, l);
   await speak('en'); await win.goto(`${ORIGIN}/history`); await settle(win);
-  ok((await win.textContent('.history-thead')).includes('Score'), 'the language can be changed without internet'); await speak('bg'); await win.goto(`${ORIGIN}/dashboard`); await settle(win);
+  ok((await win.textContent('.history-stats')).includes('Passed'), 'the language can be changed without internet'); await speak('bg'); await win.goto(`${ORIGIN}/dashboard`); await settle(win);
   const left = () => win.evaluate(() => document.querySelector('.dash-tests-count').textContent.trim());
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); const before = await left();
   await solve(win, `/test/${T}?shuffle=true`, 1); await win.click('#viewMistakesBtn'); await win.waitForURL(/\/result\/9\d{12}$/); await settle(win);
@@ -258,7 +265,9 @@ const describe = () => {
   ok(parseInt(after, 10) === parseInt(before, 10) - 1, `the attempt is counted at once (${before} -> ${after})`);
   ok((await win.textContent('#historyList .dash-hist-row')).includes('0/4'), 'the result is in the history at once');
   await win.goto(`${ORIGIN}/history`); await settle(win);
-  ok(await win.evaluate(() => document.querySelectorAll('.history-row').length) === 3, 'History page has it too, with the Review button');
+  ok(await win.evaluate(() => document.querySelectorAll('#historyList .dash-hist-row').length) === 3 && !(await win.$('.history-page .fa-eye')), 'History page has it too, as the rows of Home, without the eye');
+  await win.click('#historyList .dash-hist-row .dash-hist-pct'); await win.waitForURL(/\/result\/9\d{12}$/); ok(true, 'a click on the row opens the review'); await win.goto(`${ORIGIN}/history`); await settle(win);
+  await win.goto(`${ORIGIN}/dashboard`); await settle(win); ok(await win.evaluate(() => document.querySelectorAll('#historyList .dash-hist-row').length) === 1, 'Home shows only the last result'); await win.goto(`${ORIGIN}/history`); await settle(win);
   await win.screenshot({ path: path.join(OUT, 'offline-history3-app.png') });
   await checkLibrary('offline'); await checkIcon('offline');
   await win.goto(`${ORIGIN}/activate/department`).catch(() => {}); await settle(win);
@@ -273,7 +282,6 @@ const describe = () => {
   await site.goto(`${ORIGIN}/history`); await settle(site);
   ok(await site.evaluate(() => document.querySelectorAll('.history-row').length) === 3, 'back online: the result is on the website, once');
   ok((await (await bctx.request.get(`${ORIGIN}/api/test-preferences`)).json()).q_font_size === 3, 'back online: the reading settings are on the website');
-  await both('/history', 'again-history'); await both('/dashboard', 'again-dashboard');
 
   // test in progress when the connection drops
   await win.goto(`${ORIGIN}/test/${T}`); await settle(win); await answerAll(win, 0); await stop(srv);

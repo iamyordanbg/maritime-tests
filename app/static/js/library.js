@@ -80,15 +80,22 @@ function buildLibDD(tid, simLabel) {
 }
 
 // The menu of a test of the account in the Windows program: the four ways to solve, the same menu as the free demo (css/mode-menu.css).
+// What cannot be opened now is dimmed and says why, so a click never leads to a page that sends the user back.
+var MISTAKES_NEED_RUNS = 2;
 function buildProgramDD(test) {
-  var url = '/test/' + test.id;
+  var url = '/test/' + test.id, now = LIB.solve[test.id];
+  var noAttempts = now.left > 0 ? '' : t('No attempts left');
+  var missing = MISTAKES_NEED_RUNS - now.runs;
+  var noMistakes = missing > 0 ? (missing === 1 ? t('Solve 1 more test (Test or Mix)') : t('Solve {n} more tests (Test or Mix)').replace('{n}', missing))
+    : now.clean ? t('No mistakes in your last 2 tests') : '';
   return '<div class="ddm demo-ddm">' + [
-    [url, 'graduation-cap', t('Test'), t('All questions in order')],
-    [url + '?shuffle=true', 'shuffle', t('Mix'), t('Questions shuffled')],
-    [url + '/mistakes', 'circle-xmark', t('Mistakes'), t('Only questions you got wrong')],
-    [url + '/simulator', 'flag-checkered', t('Simulator'), tSimLabel(test.simulator_label)]
+    [url, 'graduation-cap', t('Test'), t('All questions in order'), noAttempts],
+    [url + '?shuffle=true', 'shuffle', t('Mix'), t('Questions shuffled'), noAttempts],
+    [url + '/mistakes', 'circle-xmark', t('Mistakes'), t('Only questions you got wrong'), noAttempts || noMistakes],
+    [url + '/simulator', 'flag-checkered', t('Simulator'), tSimLabel(test.simulator_label), noAttempts]
   ].map(function (r) {
-    return '<a href="' + r[0] + '" class="dml"><i class="fa-solid fa-' + r[1] + ' dmi" aria-hidden="true"></i><span><span class="dmt">' + r[2] + '</span><span class="dms">' + r[3] + '</span></span></a>';
+    var inner = '<i class="fa-solid fa-' + r[1] + ' dmi" aria-hidden="true"></i><span><span class="dmt">' + r[2] + '</span><span class="dms">' + (r[4] || r[3]) + '</span></span>';
+    return r[4] ? '<div class="dml dml--off" aria-disabled="true">' + inner + '</div>' : '<a href="' + r[0] + '" class="dml">' + inner + '</a>';
   }).join('') + '</div>';
 }
 
@@ -437,7 +444,8 @@ function closeUpgradePopup(){
   document.getElementById('upgradeOverlay').style.display='none';
 }
 
-document.addEventListener('click', function() {
+document.addEventListener('click', function(e) {
+  if (e.target.closest && e.target.closest('.dml--off')) return;      // a dimmed row does nothing
   closeActiveLibDD();
   hideLibInlineToast();
 });

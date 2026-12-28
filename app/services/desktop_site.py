@@ -61,16 +61,24 @@ def website_only():
     return redirect(url_for('dashboard.user_dashboard'))
 
 
+def solve_state(dash):
+    """{test id: {'left': attempts, 'runs': Test / Mix runs, 'clean': no mistakes now}} - what the menu of the Library may open."""
+    return {tid: {'left': info['tests_remaining'], 'runs': dash['mistakes_runs'].get(tid, 0), 'clean': dash['mistakes_clean'].get(tid, False)}
+            for tid, info in dash['test_grant_info'].items()}
+
+
 def library_for_program(user, tests, state):
     """The Library in the program: every test by name; the details only of the tests of the account, which open the four ways to solve.
     waiting: a plan or code still has a test to choose, then the others can be chosen as on the website."""
     from app.utils.grants import waiting_code_grants
+    from app.services.dashboard_stats import compute_dashboard_view_data
     scope = ProgramScope(user)
     own = scope.active_test_ids()
     waiting = [g for g in user.active_plan_grants() if g.library_test_id is None] + waiting_code_grants(user.id, datetime.utcnow())
     can_pick = any(scope.accepts(g) for g in waiting)
     names = [t if t['id'] in own or can_pick else {**t, 'question_count': None} for t in tests]
-    return names, {**state, 'program': True, 'is_premium': True, 'selected_test_ids': sorted(own), 'has_unassigned_plan_grant': can_pick}
+    return names, {**state, 'program': True, 'is_premium': True, 'selected_test_ids': sorted(own), 'has_unassigned_plan_grant': can_pick,
+                   'solve': solve_state(compute_dashboard_view_data(user, scope))}
 
 
 def library_names():

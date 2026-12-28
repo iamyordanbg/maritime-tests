@@ -63,10 +63,10 @@ function refreshProgram(btn) {
         hide();
         const beside = target.hasAttribute('data-tip');
         tip = document.createElement('div');
-        tip.className = 'program-tip';
+        tip.className = 'prefs-panel program-tip';          // the same surface as the settings panel: it follows the background of the test
         tip.setAttribute('role', 'tooltip');
         tip.textContent = beside ? target.dataset.tip : target.dataset.testName;
-        document.body.appendChild(tip);
+        (target.closest('[data-theme]') || document.body).appendChild(tip);
         const r = target.getBoundingClientRect();
         const left = beside ? r.right + GAP : r.left, top = beside ? r.top + (r.height - tip.offsetHeight) / 2 : r.bottom + GAP;
         tip.style.left = `${Math.max(GAP, Math.min(left, window.innerWidth - tip.offsetWidth - GAP))}px`;

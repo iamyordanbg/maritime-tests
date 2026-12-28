@@ -66,7 +66,7 @@
         <a href="{{ url_for('test_taking.take_test', test_id=test.id) + '?shuffle=true' }}" class="dash-action-btn purple">
             <i class="fa-solid fa-shuffle"></i> {{ _('Mix') }}
         </a>
-        {% if mistakes_unlocked_by_test.get(test.id, False) %}
+        {% if mistakes_unlocked_by_test.get(test.id, False) and not mistakes_clean.get(test.id, False) %}
         <a href="{{ url_for('test_taking.test_mistakes', test_id=test.id) }}" class="dash-action-btn red">
             <i class="fa-solid fa-circle-xmark"></i> {{ _('Mistakes') }}
         </a>
@@ -77,7 +77,7 @@
             <i class="fa-solid fa-circle-xmark"></i> {{ _('Mistakes') }}
         </button>
         <div class="mistakesTooltip dash-lock-tooltip">
-            <p>{{ _('Solve at least 2 tests (Test or Mix mode) on this test to unlock Mistakes.') }}</p>
+            <p>{{ _('No mistakes in your last 2 tests.') if mistakes_clean.get(test.id, False) else _('Solve at least 2 tests (Test or Mix mode) on this test to unlock Mistakes.') }}</p>
         </div>
         </div>
         {% endif %}

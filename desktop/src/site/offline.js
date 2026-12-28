@@ -113,7 +113,7 @@ class OfflineSite {
     const pending = this.service.pendingRuns();
     if (req.method === 'GET') {
       if (p === '/' || p === '/login') return { status: 302, location: '/dashboard' };
-      if (p === '/dashboard') { this._warnCheck(req); return this._page(P.dashboard(ctx, pending), req); }
+      if (p === '/dashboard') { this._warnCheck(req); return this._page(P.dashboard(ctx, pending, (id) => this.service.test(id)), req); }
       if (p === '/history') return this._page(P.history(ctx, pending), req);
       if (p === '/api/history') return json(P.historyApi(ctx, pending, Number(url.searchParams.get('offset') || 0), Number(url.searchParams.get('limit') || 5)));
       if (p === '/ping' || p === '/session-check') return json({ ok: true });
@@ -123,6 +123,7 @@ class OfflineSite {
       if (p === '/all-mistakes') return this._page(P.allMistakes(ctx, this._mistakeRows(ctx, pending)), req);
       if ((m = p.match(/^\/all-mistakes\/(\d+)\/review$/)) || (m = p.match(/^\/test\/(\d+)\/all-mistakes$/))) return this._allMistakes(ctx, pending, Number(m[1]), p.endsWith('/review'), url.searchParams.get('order') === 'mix', req);
       const snap = this.service.snapshot(snapshotKey(req.url));
+      if (snap && p === '/library') return { status: 200, type: snap.type, body: this._library(ctx, pending, Buffer.from(snap.body, 'base64').toString('utf8')) };
       if (snap) return { status: 200, type: snap.type, body: Buffer.from(snap.body, 'base64') };
     }
     if (req.method === 'POST') {
@@ -144,6 +145,12 @@ class OfflineSite {
     const buf = mirrorFile(this.dir, `static/${decodeURIComponent(rel)}`);
     const ext = (rel.match(/\.\w+$/) || [''])[0].toLowerCase();
     return buf ? { status: 200, type: TYPES[ext] || 'application/octet-stream', body: buf } : { status: 404, type: 'text/plain', body: '' };
+  }
+
+  /** The saved Library page with what can be solved at this moment. */
+  _library(ctx, pending, html) {
+    const left = (id) => (this.service.accessProblem(id) === 'no_attempts' ? 0 : 1);
+    return html.replace(/^window\.LIB = (\{.*\});$/m, (_m, lib) => `window.LIB = ${JSON.stringify({ ...JSON.parse(lib), solve: P.solveState(ctx, pending, (id) => this.service.test(id), left) }).replace(/</g, '\\u003c')};`);
   }
 
   _search(q) {

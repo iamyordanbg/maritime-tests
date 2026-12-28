@@ -1,6 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% block title %}History | MARADTEST.COM{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ static_url('css/library-cta.css') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static_url('css/library-cta.css') }}">{% if in_program %}<link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}">{% endif %}{% endblock %}
 {% block body %}
 <div class="h-screen flex overflow-hidden">
     {% include "layouts/user_sidebar.html" %}
@@ -34,6 +34,15 @@
                 </div>
             </div>
 
+            {% if in_program and results %}
+            {# the program: the same rows as on Home, a click opens the review (js/result-list.js) #}
+            <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden dash-history-card">
+                <div id="historyList" class="divide-y divide-slate-700/20" data-limit="20">
+                    <div id="historyLoadingSpinner"><i class="fa-solid fa-spinner fa-spin"></i> {{ _('Loading...') }}</div>
+                </div>
+                <div class="dash-history-footer"><button id="historyLoadMoreBtn" data-on-click='[["loadMoreHistory"]]'>{{ _('Load more') }}</button></div>
+            </div>
+            {% else %}
             <!-- Таблица с история -->
             <div class="history-table-wrap bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden">
                 <table class="w-full text-left">
@@ -115,6 +124,7 @@
                     </tbody>
                 </table>
             </div>
+            {% endif %}
             {% if not results %}
             {% if has_test %}
             {# phones only (css/results-mobile.css); desktop shows the empty table above #}
@@ -138,5 +148,6 @@
   </div>
 </div>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
+{% if in_program %}<script src="{{ static_url('js/copy-ref.js') }}"></script><script src="{{ static_url('js/result-list.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/history.js') }}"></script>
 {% endblock %}

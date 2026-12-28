@@ -130,6 +130,8 @@ BG = {
     'History': 'История',
     'Home': 'Начало',
     'Refresh': 'Обнови',
+    'Last Result': 'Последен резултат',
+    'No mistakes in your last 2 tests.': 'Нямаш грешки в последните 2 теста.',
     'This test is not among the tests you have chosen to solve.': 'Този тест не фигурира сред избраните от вас за решаване.',
     'No tests for solving without internet. The others are on the website.': 'Няма тестове за решаване без интернет. Останалите са в сайта.',
     'Subscriptions and account settings are on the website.': 'Абонаментът и настройките на акаунта са в сайта.',

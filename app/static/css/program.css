@@ -45,7 +45,7 @@
 }
 /* labels: the name of the test on TEST / MIX / MISTAKES / SIM while solving, the e-mail on the icon of the side menu (js/program.js) */
 [data-test-name], #userMenuBtn { cursor: default; }
-.program-tip { position: fixed; z-index: 10000; max-width: min(520px, calc(100vw - 16px)); padding: 10px 14px; border-radius: 10px; background: #0B1830; border: 1px solid rgba(232, 160, 32, 0.4); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); pointer-events: none; animation: programTip 0.15s ease; }
+.program-tip.prefs-panel { position: fixed; right: auto; width: auto; max-width: min(520px, calc(100vw - 16px)); padding: 10px 14px; background: var(--pp-bg, #1C2541); border: 1px solid var(--pp-border, rgba(255, 255, 255, 0.12)); border-radius: 12px; box-shadow: 0 8px 30px var(--pp-shadow, rgba(0, 0, 0, 0.5)); color: var(--pp-text, #e2e8f0); font-size: 14px; font-weight: 600; line-height: 1.4; z-index: 10000; pointer-events: none; animation: programTip 0.15s ease; }
 @keyframes programTip { from { opacity: 0; } }
 /* the menu of the Library: the arrow turns when it is open */
 .lib-dd-arrow { display: inline-block; margin-left: 4px; font-size: 12px; transition: transform 0.2s; }
@@ -53,3 +53,7 @@
 /* the colour of a right / wrong answer shows at once: the light of the pointer over it must not cover it */
 #mainContent .opt-label.is-correct:hover { background: rgba(16, 185, 129, var(--hi-opacity, 0.16)) !important; }
 #mainContent .opt-label.is-wrong:hover { background: rgba(244, 63, 94, var(--hi-opacity, 0.16)) !important; }
+/* History: the rows of Home without a box of their own to scroll in; Home itself shows only the last one */
+.history-page #historyList, #historyList[data-only-last] { max-height: none; }
+@media (max-width: 767px) { body .dash-results-label { display: flex; } body .dash-history-card { display: block; } }
+.history-page .dash-history-footer:has(#historyLoadMoreBtn[style*="none"]) { display: none; }          /* everything is loaded */

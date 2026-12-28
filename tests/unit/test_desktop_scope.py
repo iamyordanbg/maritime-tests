@@ -45,7 +45,7 @@ def test_pages(client, two_codes, program):
     world, a, b = two_codes
     _open(client, world, program)
     nav = {'X-Maradtest-Nav': 'inside', 'Referer': 'http://localhost/library'}
-    for path in ('/dashboard', '/history', '/all-mistakes', '/api/history'):
+    for path in ('/dashboard', '/all-mistakes', '/api/history') + (() if program else ('/history',)):          # History of the program is filled from /api/history
         text = client.get(path, headers=nav).get_data(as_text=True)
         assert 'OFFLINE-A' in text, path
         assert ('ONLINE-B' in text) is (not program), path
@@ -123,3 +123,34 @@ def test_the_icon_of_the_menu_carries_the_email_only_in_the_program(client, two_
     _open(client, world, program)
     page = client.get('/history', headers={'X-Maradtest-Nav': 'inside'}).get_data(as_text=True)
     assert ('data-tip="dsk@test.bg"' in page) is program
+
+
+def _runs(db, world, test, *answers):
+    TestResult.query.delete()
+    for n, a in enumerate(answers):
+        db.session.add(TestResult(user_id=world['user'].id, test_id=test.id, score=0, total=3, percent=0, passed=False, answers_json=json.dumps(a), test_type='mix',
+                                  taken_at=datetime.utcnow() - timedelta(hours=5 - n)))
+    db.session.commit()
+
+
+def test_mistakes_are_dimmed_when_there_is_nothing_to_solve(client, two_codes, db):
+    world, a, b = two_codes
+    right, wrong = {'1': 0, '2': 0, '3': 0}, {'1': 0, '2': 1, '3': 0}
+    _open(client, world, True)
+    for runs, state in (((), (0, False)), ((wrong,), (1, False)), ((wrong, right), (2, False)), ((wrong, right, right), (3, True))):
+        _runs(db, world, a, *runs)
+        solve = _library(client)[2]['solve'][str(a.id)]
+        assert (solve['runs'], solve['clean']) == state, runs
+        home = client.get('/dashboard', headers={'X-Maradtest-Nav': 'inside'}).get_data(as_text=True)
+        opens = f'/test/{a.id}/mistakes"' in home
+        assert opens is (len(runs) >= 2 and not state[1]), runs
+        assert (client.get(f'/test/{a.id}/mistakes').status_code == 200) is opens, runs          # the same answer as the page itself
+
+
+def test_home_and_history_of_the_program(client, two_codes):
+    world, a, b = two_codes
+    _open(client, world, True)
+    nav = {'X-Maradtest-Nav': 'inside'}
+    home, history = (client.get(p, headers=nav).get_data(as_text=True) for p in ('/dashboard', '/history'))
+    assert 'Available Tests<' not in home and 'Last Results<' not in home and 'Last Result<' in home and 'data-only-last' in home and 'historyLoadMoreBtn' not in home
+    assert 'id="historyList"' in history and 'history-action-btn' not in history and 'result-list.js' in history
