@@ -1,0 +1,13 @@
+/* app/static/css/app-pages.css - the look of the pages with the side menu (loaded by layouts/user_sidebar.html), on the website and in
+   the Windows program. What only the program has is in css/program.css. */
+
+/* The side menu is always closed: only the icons, large ones */
+@media (min-width: 768px) {
+    body #userSidebar[data-collapsed="true"] { width: 60px; }
+    body #userSidebar nav.sidebar-nav { gap: 6px; }
+    body #userSidebar[data-collapsed="true"] .sidebar-nav-link { padding: 12px 0; }
+    #userSidebar .sidebar-nav-link svg { width: 28px; height: 28px; }
+    #userSidebar #sidebarLogo { width: 40px; height: 40px; border-radius: 8px; }
+    #userSidebar #sidebarLogo:not([data-on-click]) { cursor: default; }
+    #userSidebar .sidebar-avatar-circle { width: 38px; height: 38px; }
+}

@@ -46,17 +46,16 @@ def rec(sender,template,context,**k): seen.append((template.name,context))
 template_rendered.connect(rec,app)
 pages=[]
 for lang in ('bg','en'):
-  for coll in ('true','false'):
-    c=app.test_client(); c.set_cookie('landing_lang',lang); c.set_cookie('sidebarCollapsed',coll)
-    c.post('/api/desktop/session',headers=H)
-    ctx=c.get('/api/desktop/site/context',headers=H).get_json()
-    assert ctx['lang']==lang
-    for url in ['/dashboard','/history','/test/1','/test/2','/test/1?shuffle=true','/test/1/mistakes','/test/1/simulator','/test/2/simulator','/all-mistakes','/all-mistakes/1/review','/test/1/all-mistakes','/test/1/all-mistakes?order=mix','/test/1/all-mistakes?order=mistakes']+[f'/result/{i}' for i in list(range(1,7))+[18,20,21]]:
-        seen.clear(); r=c.get(url,headers={'X-Maradtest-Nav':'inside'}); assert r.status_code==200,(url,r.status_code,r.headers.get('Location'))
-        name,cx=seen[0]; assert r.status_code==200
-        pages.append(dict(url=url,lang=lang,cookies={'sidebarCollapsed':coll},name=name,html=r.get_data(as_text=True),
-             qids=[q['id'] for q in cx['questions']] if 'questions' in cx else None))
-    json.dump({'ctx':ctx,'files':c.get('/api/desktop/site/manifest',headers=H).get_json()['files']},open(os.path.join(OUT,f'ctx-{lang}.json'),'w'))
+  c=app.test_client(); c.set_cookie('landing_lang',lang)
+  c.post('/api/desktop/session',headers=H)
+  ctx=c.get('/api/desktop/site/context',headers=H).get_json()
+  assert ctx['lang']==lang
+  for url in ['/dashboard','/history','/test/1','/test/2','/test/1?shuffle=true','/test/1/mistakes','/test/1/simulator','/test/2/simulator','/all-mistakes','/all-mistakes/1/review','/test/1/all-mistakes','/test/1/all-mistakes?order=mix','/test/1/all-mistakes?order=mistakes']+[f'/result/{i}' for i in list(range(1,7))+[18,20,21]]:
+      seen.clear(); r=c.get(url,headers={'X-Maradtest-Nav':'inside'}); assert r.status_code==200,(url,r.status_code,r.headers.get('Location'))
+      name,cx=seen[0]; assert r.status_code==200
+      pages.append(dict(url=url,lang=lang,cookies={},name=name,html=r.get_data(as_text=True),
+           qids=[q['id'] for q in cx['questions']] if 'questions' in cx else None))
+  json.dump({'ctx':ctx,'files':c.get('/api/desktop/site/manifest',headers=H).get_json()['files']},open(os.path.join(OUT,f'ctx-{lang}.json'),'w'))
 with app.app_context():
     tp={t.id:svc.test_payload(db.session.get(User,1),t.id) for t in Test.query.all()}
 # the same runs solved without internet: first drawn by the program from the old data, then sent and drawn by the server

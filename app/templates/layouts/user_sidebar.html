@@ -5,28 +5,19 @@
 <link rel="stylesheet" href="{{ static_url('css/results-mobile.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/notifications.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/desktop-link.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/app-pages.css') }}">
     <!-- USER SIDEBAR -->
-    {# the menu of the Windows program is always closed (css/program.css, js/user_sidebar.js) #}
-    {% set collapsed = in_program or request.cookies.get('sidebarCollapsed', 'false') == 'true' %}
-    <button data-on-click='[["toggleUserSidebar"]]'
-        id="sidebarToggleBtn"
-        class="sidebar-toggle-btn"
-        data-collapsed="{{ 'true' if collapsed else 'false' }}">
-    <i class="fa-solid fa-chevron-{{ 'right' if collapsed else 'left' }} text-[9px]" id="sidebarToggleIcon"></i>
-</button>
-
+    {# always closed: only the icons, their names show under the pointer (css/app-pages.css) #}
 <div id="userSidebar"
      class="bg-[#1C2541] border-r border-slate-700/50 flex flex-col h-full shrink-0 overflow-hidden"
-     data-collapsed="{{ 'true' if collapsed else 'false' }}">
+     data-collapsed="true">
 
     <!-- TOP: header + nav -->
     <div style="flex:1;min-height:0;display:flex;flex-direction:column;">
 
         <!-- Header -->
         <div class="h-[56px] flex items-center border-b border-slate-700/30 shrink-0" id="sidebarHeader">
-            <canvas id="sidebarLogo" data-lighthouse-logo width="28" height="28"{% if in_program %} title="{{ _('Program menu') }}"{% endif %}
-                 data-on-click='[["{{ 'toggleProgramMenu' if in_program else 'toggleUserSidebar' }}"]]'></canvas>
-            <span id="sidebarTitle" style="font-size:12px;font-weight:700;color:#fff;letter-spacing:0.06em;white-space:nowrap;">{{ _('MARADTEST.COM') }}</span>
+            <canvas id="sidebarLogo" data-lighthouse-logo width="28" height="28"{% if in_program %} title="{{ _('Program menu') }}" data-on-click='[["toggleProgramMenu"]]'{% endif %}></canvas>
         </div>
 
         <!-- Nav -->

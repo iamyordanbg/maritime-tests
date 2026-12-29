@@ -165,10 +165,7 @@ div.user-menu-popup .um-item.has-unread::after { content: ''; width: 9px; height
 /* One corner for the account menu and everything opened from it (settings, support, notifications):
    bottom-left, beside the sidebar (34px closed; open 150px, with a mouse 170px). */
 body { --corner-left: 158px; }
-body:has(#userSidebar[data-collapsed="true"]) { --corner-left: 42px; }
-@media (hover: hover) and (pointer: fine) {
-    body:has(#userSidebar:not([data-collapsed="true"])) { --corner-left: 178px; }
-}
+body:has(#userSidebar) { --corner-left: 68px; }
 @media (min-width: 768px) {
     body div.user-menu-popup { left: var(--corner-left); }
 }

@@ -85,7 +85,6 @@ const describe = () => {
     const res = await r.fetch({ maxRedirects: 0 }).catch(() => null); if (!res) return r.abort();
     return res.status() === 200 ? r.fulfill({ response: res, body: biggerBody(res.headers()['content-type'], await res.body()) }) : r.fulfill({ response: res });
   });
-  await bctx.addCookies([{ name: 'sidebarCollapsed', value: 'true', url: ORIGIN }]);
   const site = await bctx.newPage();
   await bctx.request.post(`${ORIGIN}/login`, { form: { email: 'e2e@test.bg', password: 'x' }, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
 

@@ -18,16 +18,7 @@
 .not-in-program { display: none !important; }
 /* computers: with the profile gone "General" is empty (the language is in the list of the settings); phones keep it for the e-mail and the language */
 @media (min-width: 768px) { #stab-general { display: none !important; } }
-/* The menu is always closed in the program, with larger icons */
 @media (min-width: 768px) {
-    body #userSidebar[data-collapsed="true"] { width: 60px; }
-    body:has(#userSidebar[data-collapsed="true"]) { --corner-left: 68px; }
-    body #userSidebar nav.sidebar-nav { gap: 6px; }
-    body #userSidebar[data-collapsed="true"] .sidebar-nav-link { padding: 12px 0; }
-    #userSidebar .sidebar-nav-link svg { width: 28px; height: 28px; }
-    #userSidebar #sidebarLogo { width: 40px; height: 40px; border-radius: 8px; }
-    #userSidebar .sidebar-avatar-circle { width: 38px; height: 38px; }
-    #sidebarToggleBtn { display: none !important; }
     /* the larger text needs a little more room */
     .dash-testrow-actions .dash-action-btn { padding: 6px 9px; }
     .rr-left { margin-right: 16px; }
