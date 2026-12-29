@@ -175,6 +175,13 @@ function guardWindow(w) {
   });
 }
 
+function frame() {
+  const full = onSite() && !service.windowed;
+  if (win.isFullScreen() === full) return;
+  win.setFullScreen(full);
+  if (!full && onSite()) win.maximize();
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 360, minHeight: 520, show: false, backgroundColor: '#071a2e', title: `MARADTEST v${version}`,
@@ -184,7 +191,8 @@ function createWindow() {
   win.once('ready-to-show', () => win.show());
   // The pages of the website fill the whole screen, without a title bar: its X was pressed by mistake while solving. Minimize and Close are in
   // the menu on the logo (js/program.js). The program's own screen (linking, renewing) has no such menu and keeps the title bar.
-  win.webContents.on('did-navigate', () => { if (win.isFullScreen() !== onSite()) win.setFullScreen(onSite()); });
+  // "Show as a window" in the same menu brings the title bar back, until "Full screen" is chosen.
+  win.webContents.on('did-navigate', frame);
   guardWindow(win);
   win.webContents.once('dom-ready', () => engine.started());          // not did-finish-load: a slow picture must not make a good version look broken
 }
@@ -305,7 +313,7 @@ if (!app.requestSingleInstanceLock()) {
       gateway = new Gateway({
         ses: session.defaultSession, origin: origin(), getToken: () => service.state.token, offline, service, cacheDir: path.join(app.getPath('userData'), 'web-cache'),
         onLogout: (gone) => { logout(gone); }, onNoPages: () => openLinkPage(), onRenew: () => openLinkPage('renew'), onReload: onRefreshButton, onExternal: (url) => shell.openExternal(url), onSolved: refreshSoon,
-        version, onWindow: (what) => { if (what === 'minimize') win.minimize(); else if (what === 'close') win.close(); },
+        version, onWindow: (what) => { if (what === 'minimize') win.minimize(); else if (what === 'close') win.close(); else if (['window', 'full', 'toggle'].includes(what)) { service.setWindowed(what === 'toggle' ? !service.windowed : what === 'window'); frame(); } },
       });
       gateway.install();
     } catch (err) {

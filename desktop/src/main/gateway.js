@@ -141,7 +141,7 @@ class Gateway {
   /** The menu on the logo (layouts/_program_menu.html): there is no title bar over the pages of the website. */
   _window(method, url) {
     if (method === 'POST') { this.onWindow(url.searchParams.get('do')); return new Response(null, { status: 204 }); }
-    return new Response(JSON.stringify({ version: this.version }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    return new Response(JSON.stringify({ version: this.version, windowed: this.service.windowed }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
 
   _progress(method, url, body) {

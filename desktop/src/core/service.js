@@ -321,6 +321,10 @@ class AppService {
   saveSnapshot(key, value) { this.vault.writeJson(snapshotFile(key), value); }
 
   get prefsToSend() { return this.state.prefsToSend || null; }
+  /** The user wants the program in a window with a title bar instead of on the whole screen. */
+  get windowed() { return !!this.state.windowed; }
+  setWindowed(on) { this.state.windowed = !!on; this._save(); }
+
   setPrefsToSend(v) { this.state.prefsToSend = v; this._save(); }
 
   /** All Mistakes: questions left out of (or put back into) solving without internet, sent at the next connection. */

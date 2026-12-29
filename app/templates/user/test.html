@@ -34,7 +34,7 @@
                     {% if test_type == 'mistakes' %}
                     &nbsp;<span class="font-bold test-hdr-type"{% if in_program %} data-test-name="{{ test.title }}"{% endif %} style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('MISTAKES') }}</span>
                     {% elif test_type == 'all_mistakes' %}
-                    &nbsp;<span class="font-bold test-hdr-type"{% if in_program %} data-test-name="{{ test.title }}"{% endif %} style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('ALL MISTAKES') }}</span>
+                    &nbsp;<span class="font-bold test-hdr-type"{% if in_program %} data-test-name="{{ test.title }}"{% endif %} style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('ALL MISTAKES') }}</span>{% if choice %}<span id="amTotal" class="rr-qnum" style="display:none"></span>{% endif %}
                     {% elif test_type == 'mix' %}
                     &nbsp;<span class="font-bold test-hdr-type"{% if in_program %} data-test-name="{{ test.title }}"{% endif %} style="color:#c084fc"><i class="fa-solid fa-shuffle text-[9px]"></i> {{ _('MIX') }}</span>
                     {% elif test_type == 'test' %}
@@ -74,10 +74,9 @@
             </a>
             <!-- Phone menu (phones only - css/test-page.css): Settings, [Shuffle], Exit. The name, back arrow and exit button are not shown in the phone header. -->
             {% if choice %}{# which of the mistakes are asked: a switch on every question (js/choose-questions.js) #}
-            <label class="am-showall" title="{{ _('Choose questions') }}">
-                <input type="checkbox" id="amChoose">
+            <label class="am-showall" data-tip-below="{{ _('Choose questions') }}">
+                <input type="checkbox" id="amChoose" aria-label="{{ _('Choose questions') }}">
                 <span class="am-showall-box"><i class="fa-solid fa-check"></i></span>
-                <span class="am-showall-text">{{ _('Choose questions') }}</span>
             </label>
             {% endif %}
             <button data-on-click='[["toggleSimMenu"]]' id="simMenuBtn" title="{{ _('Menu') }}" aria-haspopup="true"
