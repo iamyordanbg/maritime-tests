@@ -110,22 +110,12 @@
       el('button', { cls: 'btn ghost', text: t('cancel'), on: { click: function () { state.move = null; render(); } } })));
   }
 
-  // ---- too long without a connection: internet, or the phone ---------------------------------------------
+  // ---- too long without a connection ---------------------------------------------
   async function openSite() { await guarded(function () { return call(bridge.openSite); }); }
 
   function renewView() {
-    var r = state.renew;
     var card = el('section', { cls: 'card' }, el('h1', { text: t('renewTitle') }), el('p', { text: t('renewText') }),
       el('button', { cls: 'btn solid', text: t('retry'), on: { click: async function () { if (await guarded(function () { return call(bridge.refresh); })) await openSite(); } } }));
-    if (r.possible) {
-      var input = el('input', { cls: 'field', attrs: { type: 'text', maxlength: '14', autocomplete: 'off', spellcheck: 'false', placeholder: 'XXXXX XXXXX', 'aria-label': t('renewLabel') } });
-      var submit = async function () { if (await guarded(function () { return call(bridge.renew, input.value); })) await openSite(); };
-      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
-      card.appendChild(el('p', { text: t('renewPhone', { host: r.host }) }));
-      card.appendChild(el('p', { cls: 'renew-code', text: r.code.slice(0, 4) + ' ' + r.code.slice(4) }));
-      card.appendChild(input);
-      card.appendChild(el('button', { cls: 'btn', text: t('renewButton'), on: { click: submit } }));
-    }
     card.appendChild(el('button', { cls: 'btn ghost', text: t('renewBack'), on: { click: openSite } }));
     return screen(card);
   }

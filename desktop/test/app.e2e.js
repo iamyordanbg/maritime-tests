@@ -427,20 +427,14 @@ const describe = () => {
   ok(/Свържи се с интернет до \d\d\.\d\d\.\d{4}/.test(await win.textContent('#flash-container')), '22 days without internet: a warning with the last day');
   await win.screenshot({ path: path.join(OUT, 'check-warning.png') });
   await win.goto(`${ORIGIN}/test/${T}`); await settle(win); ok(win.url().includes('/test/'), 'solving still works on day 22');
-  await later(31); await win.goto(`${ORIGIN}/test/${T}`).catch(() => {}); await win.waitForSelector('.renew-code', { timeout: 15000 });
+  await later(31); await win.goto(`${ORIGIN}/test/${T}`).catch(() => {}); await win.waitForSelector('.card .btn.solid', { timeout: 15000 });
   await win.screenshot({ path: path.join(OUT, 'renew.png') });
   ok(true, '31 days without internet: solving opens the screen for renewing');
   ok(!(await bars()), 'the screen of the program itself keeps its title bar');
-  const shown = (await win.textContent('.renew-code')).trim();
-  await win.fill('input.field', 'AAAAAAAAAA'); await win.keyboard.press('Enter'); await win.waitForSelector('p.error');
-  ok(/не е верен|not right/.test(await win.textContent('p.error')), 'a wrong reply is refused');
-  srv = await serve(db, 'keep');
-  await site.goto(`${ORIGIN}/desktop`); await settle(site); await site.fill('#dlRenewCode', shown.toLowerCase()); await site.click('#dlRules button'); await site.waitForSelector('#dlReply:not([hidden])');
-  const reply = await site.textContent('#dlReply'); await site.screenshot({ path: path.join(OUT, 'renew-site.png'), fullPage: true });
-  await stop(srv);
-  await win.fill('input.field', reply); await win.keyboard.press('Enter'); await win.waitForSelector('.dash-tests-count', { timeout: 30000 });
-  await win.goto(`${ORIGIN}/test/${T}`); await settle(win); ok(win.url().includes('/test/') && await win.evaluate(() => !!window.TEST_DATA), 'the reply from the website: solving works again without internet');
-  srv = await serve(db, 'keep'); await later(0); await pause(8500);
+  ok(!(await win.$('input.field')), 'and it asks only for internet');
+  srv = await serve(db, 'keep'); await pause(2000); await win.click('.card .btn.solid'); await win.waitForSelector('.dash-tests-count', { timeout: 40000 }); await pause(9000);
+  await win.goto(`${ORIGIN}/test/${T}`); await settle(win); ok(win.url().includes('/test/') && await win.evaluate(() => !!window.TEST_DATA), 'connected again: solving works');
+  await later(0); await pause(8500);
 
   // another computer: asks first, then this one is locked
   const other = await launch(path.join(dir, 'ud2'), 'b'); const w3 = await other.firstWindow();

@@ -77,4 +77,3 @@ select.field { letter-spacing: 0; text-transform: none; max-width: 260px; }
 }
 .build { position: fixed; right: 10px; bottom: 6px; z-index: 5; font-size: 16px; color: rgba(148, 163, 184, 0.7); }
 
-.renew-code { font-size: 30px; font-weight: 800; letter-spacing: 0.12em; text-align: center; color: #fff !important; user-select: text; }

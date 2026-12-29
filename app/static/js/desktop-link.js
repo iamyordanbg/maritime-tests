@@ -66,44 +66,50 @@
             .catch(function () { codeEl.textContent = ''; showError(p.dataset.errGeneric); });
     };
 
-    window.desktopUnlink = function (deviceId) {
-        var p = page();
+    // ---- Disconnect: asks first ----
+    var leaving = null;                                                                    // the button of the computer that is being disconnected
+
+    function unlinkModal() { return document.getElementById('dlUnlinkModal'); }
+
+    window.desktopAskUnlink = function (btn) {
+        leaving = btn;
+        document.getElementById('dlUnlinkText').textContent = btn.dataset.after;
+        unlinkModal().style.display = 'block';
+        document.getElementById('dlUnlinkYes').focus();
+    };
+
+    window.desktopCloseUnlink = function () {
+        unlinkModal().style.display = 'none';
+        if (leaving && leaving.isConnected) { leaving.focus(); }
+        leaving = null;
+    };
+
+    document.addEventListener('keydown', function (e) {                                    // before the glass popup under it (js/desktop-popup.js)
+        if (e.key === 'Escape' && leaving) { e.stopImmediatePropagation(); window.desktopCloseUnlink(); }
+    }, true);
+
+    // nothing is linked any more: step 2 offers Connect again instead of the QR of the phone app
+    function showConnect() {
+        ['dlLinked', 'dlAppQr', 'dlAppNote'].forEach(function (id) { var el = document.getElementById(id); if (el) { el.remove(); } });
+        document.getElementById('dlArtIdle').hidden = false;
+        document.getElementById('dlConnect').hidden = false;
+        document.getElementById('dlGetCode').focus();
+    }
+
+    window.desktopUnlink = function () {
+        if (!leaving) { return; }
+        var p = page(), id = leaving.dataset.device;
+        window.desktopCloseUnlink();
         showError('');
-        fetch('/desktop/devices/' + encodeURIComponent(deviceId) + '/unlink', {
+        fetch('/desktop/devices/' + encodeURIComponent(id) + '/unlink', {
             method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' }
         })
             .then(function (r) { return r.json(); })
             .then(function (j) {
-                if (j.ok) {
-                    var row = document.getElementById('dlDevice' + deviceId);
-                    if (row) { row.remove(); }
-                } else {
-                    showError(p.dataset.errGeneric);
-                }
+                if (!j.ok) { showError(p.dataset.errGeneric); return; }
+                document.getElementById('dlDevice' + id).remove();
+                if (!document.querySelector('.dl-device')) { showConnect(); }
             })
             .catch(function () { showError(p.dataset.errGeneric); });
-    };
-
-    // No internet on the computer: the code of the program -> the answer to type in the program.
-    window.desktopRenew = function () {
-        var err = document.getElementById('dlRenewError');
-        var out = document.getElementById('dlReply');
-        err.textContent = '';
-        out.hidden = true;
-        fetch('/desktop/renew', {
-            method: 'POST', credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-            body: JSON.stringify({ code: document.getElementById('dlRenewCode').value })
-        })
-            .then(function (r) { return r.json(); })
-            .then(function (j) {
-                if (j.reply) {
-                    out.textContent = j.reply.replace(/(.{5})(?=.)/g, '$1 ');
-                    out.hidden = false;
-                } else {
-                    err.textContent = err.getAttribute('data-' + j.error) || page().dataset.errGeneric;
-                }
-            })
-            .catch(function () { err.textContent = page().dataset.errGeneric; });
     };
 }());

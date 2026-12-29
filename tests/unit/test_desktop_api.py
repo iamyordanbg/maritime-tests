@@ -364,6 +364,33 @@ def test_page_code_and_disconnect(client, world):
     assert client.post(f'/desktop/devices/{device.id}/unlink').get_json() == {'ok': False}
 
 
+def test_a_linked_computer_shows_the_qr_of_the_phone_app_and_only_the_moves(client, world, app):
+    _login(client, world['user'])
+    html = client.get('/desktop/popup').get_data(as_text=True)
+    assert 'dlAppQr' not in html and 'dlMovesLeft' not in html and 'id="dlConnect">' in html          # nothing linked: Connect
+    world['link']()
+    html = client.get('/desktop/popup').get_data(as_text=True)
+    assert 'id="dlAppQr"' in html and 'data:image/png;base64,' in html and 'id="dlConnect" hidden' in html
+    assert 'Moves left in this plan:' in html and 'If you disconnect, you can connect one more time.' in html and 'desktopAskUnlink' in html
+    assert 'dlRenew' not in html and 'loses access' not in html
+    page = client.get('/desktop').get_data(as_text=True)
+    assert page.count('id="dlUnlinkModal"') == 1 and 'Do you really want to disconnect?' in page
+    phone = {'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148 Safari/604.1'}
+    assert 'dlAppQr' not in client.get('/desktop', headers=phone).get_data(as_text=True)          # a phone cannot scan its own screen
+
+
+def test_the_permanent_address_of_the_qr_leads_to_the_store_of_the_phone(client, app):
+    iphone, android = {'User-Agent': 'Mozilla/5.0 (iPhone) Mobile'}, {'User-Agent': 'Mozilla/5.0 (Linux; Android 14)'}
+    assert client.get('/app', headers=iphone).headers['Location'] == '/desktop'                       # no app yet
+    app.config['MOBILE_APP_URL_IOS'], app.config['MOBILE_APP_URL_ANDROID'] = 'https://example.test/ios', 'https://example.test/android'
+    try:
+        assert client.get('/app', headers=iphone).headers['Location'] == 'https://example.test/ios'
+        assert client.get('/app', headers=android).headers['Location'] == 'https://example.test/android'
+        assert client.get('/app').headers['Location'] == '/desktop'
+    finally:
+        app.config['MOBILE_APP_URL_IOS'] = app.config['MOBILE_APP_URL_ANDROID'] = ''
+
+
 def test_a_user_cannot_disconnect_someone_elses_computer(client, world, db):
     device, h = world['link']()
     stranger = User(name='S', email='s-dsk@test.bg', password=generate_password_hash('x'), plan='free', is_active=False,
@@ -378,7 +405,7 @@ def test_a_user_cannot_disconnect_someone_elses_computer(client, world, db):
 def test_the_page_has_a_bulgarian_text_for_every_phrase():
     import re
     from app.services.i18n_bg import BG
-    html = open('app/templates/user/desktop.html', encoding='utf-8').read()
+    html = ''.join(open(f'app/templates/user/{n}.html', encoding='utf-8').read() for n in ('desktop', '_desktop_body', '_desktop_unlink_modal'))
     missing = [t for t in re.findall(r"_\('((?:[^'\\]|\\.)*)'", html) if t not in BG]
     assert missing == []
 

@@ -105,11 +105,16 @@ def create_pairing(user, now=None):
 
 
 def link_qr(key):
-    """The page's QR (PNG data URI) of the link the program (and later the phone app) opens: maradtest://link?key=KEY."""
+    """The page's QR of the link the program (and later the phone app) opens: maradtest://link?key=KEY."""
+    return qr_image(f'maradtest://link?key={key}')
+
+
+def qr_image(text):
+    """QR as a PNG data URI."""
     import base64
     import io
     import qrcode
-    img = qrcode.make(f'maradtest://link?key={key}', border=2, box_size=6)
+    img = qrcode.make(text, border=2, box_size=6)
     buf = io.BytesIO()
     img.save(buf, format='PNG')
     return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()

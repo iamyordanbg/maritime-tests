@@ -639,5 +639,6 @@ window.USER_FULL_NAME = '{{ (user.firstname or "")|e }} {{ (user.lastname or "")
 <script src="{{ static_url('js/account-window.js') }}"></script>
 <script src="{{ static_url('js/sidebar.js') }}"></script>
 <script src="{{ static_url('js/settings-swipe.js') }}"></script>
+{% if not in_program %}{% include 'user/_desktop_unlink_modal.html' %}{% endif %}
 <script src="{{ static_url('js/desktop-link.js') }}"></script>
 <script src="{{ static_url('js/desktop-popup.js') }}"></script>
