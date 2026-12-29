@@ -13,6 +13,7 @@ from datetime import datetime
 from flask import current_app
 from app.extensions import db
 from app.models.test import Test
+from app.services.readiness import READY_CHOICES, scales_of
 from app.services.results import PASS_PERCENT
 from app.models.result import TestResult
 from app.services.all_mistakes import quota_used
@@ -264,15 +265,14 @@ def compute_dashboard_view_data(user, scope=None):
                 last_two = runs.order_by(TestResult.taken_at.desc()).limit(2).all()
                 mistakes_clean[tid] = not wrong_in(db.session.get(Test, tid).get_playable_questions(), last_two)
 
-    readiness = {}      # (the program) the scale of every test: services/readiness.py
+    readiness = {}      # (the program) the scales of every test: services/readiness.py
     if scope:
-        from app.services.readiness import scale_of
         for tid in test_grant_info:
             solved = TestResult.query.filter_by(user_id=user.id, test_id=tid).order_by(TestResult.taken_at.desc()).all()
-            readiness[tid] = scale_of([r for r in solved if scope.shows_result(r)])
+            readiness[tid] = scales_of([r for r in solved if scope.shows_result(r)])
 
     return {
-        'readiness': readiness, 'pass_percent': PASS_PERCENT,
+        'readiness': readiness, 'ready_choices': list(READY_CHOICES), 'pass_percent': PASS_PERCENT,
         'refreshed': refreshed,
         'user': user, 'results': results,
         'total_tests': total_tests, 'passed_tests': passed_tests, 'tests': tests,

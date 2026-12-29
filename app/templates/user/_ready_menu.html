@@ -1,0 +1,6 @@
+{# Windows program, Home: from how many runs the scales are counted (js/program.js chooseReady, services/readiness.py READY_CHOICES) #}
+<div id="readyMenu" class="hidden" role="menu">
+    {% for runs in ready_choices %}
+    <button type="button" role="menuitemradio" data-runs="{{ runs }}" data-on-click='[["chooseReady","$data:runs"]]'>{{ runs or _('All') }} <i class="fa-solid fa-check"></i></button>
+    {% endfor %}
+</div>

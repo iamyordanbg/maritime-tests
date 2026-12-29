@@ -91,8 +91,25 @@ header :is(.program-refresh) { background: rgba(11, 19, 43, 0.4); }
 .dash-ready.is-mid { --scale: #fbbf24; }
 .dash-ready.is-ok { --scale: #34d399; }
 /* Home: the scale of every test, between its name and its buttons */
-.dash-ready { flex: 0 0 240px; display: flex; align-items: flex-start; gap: 12px; margin: 0 14px; }
+.dash-ready { flex: 0 0 260px; display: flex; align-items: flex-start; gap: 10px; margin: 0 14px; }
 .dash-ready b { flex: 0 0 46px; text-align: right; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--scale); }
+.dash-ready-scale { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start; gap: 12px; }
+/* from how many runs: the chosen scale is shown, the first one until the user chooses (js/program.js) */
+html:not([data-ready-runs]) .dash-ready ~ .dash-ready { display: none; }
+html[data-ready-runs="5"] .dash-ready:not([data-runs="5"]), html[data-ready-runs="10"] .dash-ready:not([data-runs="10"]),
+html[data-ready-runs="15"] .dash-ready:not([data-runs="15"]),
+html[data-ready-runs="0"] .dash-ready:not([data-runs="0"]) { display: none; }
+.dash-ready-runs { position: relative; flex: none; width: 20px; height: 20px; font-size: 12px; line-height: 20px; text-align: center; color: #94a3b8; cursor: pointer; }
+.dash-ready-runs::before { content: ''; position: absolute; inset: -9px -8px; }          /* a larger place to press */
+.dash-ready-runs:hover { color: #fff; }
+/* the surface of the other dark labels of Home (.dash-lock-tooltip) */
+#readyMenu.hidden { display: none; }
+#readyMenu { position: fixed; z-index: 9999; width: 130px; padding: 6px; background: #1C2541; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5); }
+#readyMenu button { display: flex; align-items: center; width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 7px; font-size: 14px; color: #cbd5e1; text-align: left; cursor: pointer; }
+#readyMenu button:hover { background: rgba(58, 80, 107, 0.4); color: #fff; }
+#readyMenu i { margin-left: auto; visibility: hidden; color: #4cc9f0; }
+#readyMenu [aria-checked="true"] { background: rgba(58, 80, 107, 0.6); color: #fff; font-weight: 600; }
+#readyMenu [aria-checked="true"] i { visibility: visible; }
 .dash-ready .pass-scale-track { flex: 1 1 auto; height: 6px; margin: 7px 0 13px; }
 .dash-ready .pass-scale-track i { height: 6px; }
 .dash-ready .pass-scale-track span { top: 9px; }

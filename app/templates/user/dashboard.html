@@ -214,6 +214,7 @@
     </div>
 </div>
 
+{% if in_program %}{% include 'user/_ready_menu.html' %}{% endif %}
 <script>
 window.DASHBOARD_DATA = {
     libraryRefreshed: {{ 'true' if library_refreshed else 'false' }}
