@@ -266,10 +266,10 @@ def compute_dashboard_view_data(user, scope=None):
 
     readiness = {}      # (the program) the scale of every test: services/readiness.py
     if scope:
-        from app.services.readiness import READY_RUNS, scale_of
+        from app.services.readiness import scale_of
         for tid in test_grant_info:
             solved = TestResult.query.filter_by(user_id=user.id, test_id=tid).order_by(TestResult.taken_at.desc()).all()
-            readiness[tid] = scale_of([r for r in solved if scope.shows_result(r)], READY_RUNS)
+            readiness[tid] = scale_of([r for r in solved if scope.shows_result(r)])
 
     return {
         'readiness': readiness, 'pass_percent': PASS_PERCENT,

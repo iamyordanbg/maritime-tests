@@ -229,7 +229,7 @@ const describe = () => {
   const setLang = (l) => win.evaluate(async (x) => { const f = new FormData(); f.append('lang', x); const r = await fetch('/set-language', { method: 'POST', body: f }); return r.status; }, l);
   await win.goto(`${ORIGIN}/history`); ok(await setLang('en') === 200, 'language change is accepted'); await settle(win);
   await app.evaluate(({ BrowserWindow }) => { BrowserWindow.getAllWindows()[0].webContents.emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: 'F5' }); }); await pause(2500);
-  ok((await win.textContent('.pass-scale')).includes('passed'), 'F5 reloads the page, now in English');
+  ok(await win.evaluate(() => /\b(passed|failed)\b/i.test(document.body.innerText) && !/издържан/i.test(document.body.innerText)), 'F5 reloads the page, now in English');
   await setLang('bg');
   await app.evaluate(({ shell, dialog }) => { global.opened = []; shell.openExternal = async (u) => { global.opened.push(u); }; dialog.showMessageBox = async (_w, o) => { global.asked = o.message; return { response: 1 }; }; });
   await win.evaluate(() => { window.open('https://example.com/x', '_blank'); });
@@ -262,7 +262,7 @@ const describe = () => {
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); ok(await lighthouse(win), 'the lighthouse is there without internet too');
   const speak = (l) => win.evaluate(async (x) => { const f = new FormData(); f.append('lang', x); return (await fetch('/set-language', { method: 'POST', body: f })).status; }, l);
   await speak('en'); await win.goto(`${ORIGIN}/history`); await settle(win);
-  ok((await win.textContent('.pass-scale')).includes('passed'), 'the language can be changed without internet'); await speak('bg'); await win.goto(`${ORIGIN}/dashboard`); await settle(win);
+  ok(await win.evaluate(() => /\b(passed|failed)\b/i.test(document.body.innerText) && !/издържан/i.test(document.body.innerText)), 'the language can be changed without internet'); await speak('bg'); await win.goto(`${ORIGIN}/dashboard`); await settle(win);
   const left = () => win.evaluate(() => document.querySelector('.dash-tests-count').textContent.trim());
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); const before = await left();
   await solve(win, `/test/${T}?shuffle=true`, 1); await win.click('#viewMistakesBtn'); await win.waitForURL(/\/result\/9\d{12}$/); await settle(win);
@@ -287,10 +287,9 @@ const describe = () => {
   const scaleIs = () => win.evaluate(() => {          // the scale against the rows of History: Test, Mix and Simulator only; the last five on Home
     const rows = [...document.querySelectorAll('#historyList .dash-hist-row')].map((e) => ({ kind: e.querySelector('.dash-hist-kind').className, pct: parseFloat(e.querySelector('.dash-hist-pct').textContent) }));
     const all = rows.filter((x) => /--(test|mix|simulator)/.test(x.kind)).map((x) => x.pct), avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-    return { all: avg(all), five: avg(all.slice(0, 5)) };
+    return { five: avg(all.slice(0, 5)) };
   });
-  const want = await scaleIs(), stands = parseInt(await win.textContent('.pass-scale-head b'), 10);
-  ok(Math.abs(stands - want.all) <= 0.51 && (await win.textContent('.pass-scale-track span')) === '90%', `History: the average stands on the scale with the pass mark ${stands} ${want.all}`);
+  const want = await scaleIs(); ok(!(await win.$('.history-stats, .pass-scale-track')), 'History is only the list of results');
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); const ready = await win.evaluate(() => [...document.querySelectorAll('.dash-ready')].map((e) => [e.className.replace('dash-ready', '').trim(), e.querySelector('b').textContent.trim()]));
   ok(ready.some(([level, x]) => Math.abs(parseInt(x, 10) - want.five) <= 0.51 && level === (parseInt(x, 10) >= 90 ? 'is-ok' : parseInt(x, 10) < 70 ? 'is-low' : 'is-mid')) && !(await win.$('.dash-stats')), `Home: the scale of the test has its last runs ${JSON.stringify(ready)}`);
   await win.goto(`${ORIGIN}/history`); await settle(win);

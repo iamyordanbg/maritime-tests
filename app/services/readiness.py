@@ -2,7 +2,7 @@
 app/services/readiness.py
 =========================
 The scale with the pass mark in the Windows program: how ready the user is for the exam.
-Home shows it for every test (its last READY_RUNS runs), History for everything solved.
+Home shows it for every test, from its last READY_RUNS runs.
 Mistakes and All Mistakes do not count: they ask only what was wrong before, so they say nothing about the whole test.
 The same rules without internet: desktop/src/core/exam.js scaleOf().
 """
@@ -13,9 +13,9 @@ READY_RUNS = 5
 READY_TYPES = ('test', 'mix', 'simulator')
 
 
-def scale_of(results, last=None):
-    """{'percent', 'level'} of the results (newest first), of the `last` ones only when given. None when nothing counts."""
-    counted = [r.percent for r in results if r.test_type in READY_TYPES][:last]
+def scale_of(results):
+    """{'percent', 'level'} of the last runs (results: newest first). None when nothing counts."""
+    counted = [r.percent for r in results if r.test_type in READY_TYPES][:READY_RUNS]
     if not counted:
         return None
     percent = round(sum(counted) / len(counted))

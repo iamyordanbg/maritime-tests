@@ -12,7 +12,7 @@
         <div class="history-scroll flex-1 overflow-y-auto px-6 pb-4">
 
         <main class="history-page flex-1 mt-4 space-y-4{{ '' if results else ' history-empty' }}">
-            {% if in_program %}{% include 'user/_pass_scale.html' %}{% else %}
+            {% if not in_program %}
             <!-- Обобщение -->
             <div class="history-stats grid grid-cols-4 gap-3">
                 <div class="history-card bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3 text-center">

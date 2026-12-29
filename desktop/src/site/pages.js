@@ -2,7 +2,7 @@
 /* The view functions of the pages that work without internet (routes/dashboard.py, test_taking.py, tests.py):
    they collect the variables; the page itself is the website's template. */
 const { revive, PyDate, PyFloat } = require('./templates');
-const { PASS_PERCENT, READY_RUNS, scaleOf, score, mistakeIds, wrongIn, shuffle, pickQuestions, seenCounts } = require('../core/exam');
+const { PASS_PERCENT, scaleOf, score, mistakeIds, wrongIn, shuffle, pickQuestions, seenCounts } = require('../core/exam');
 
 const LOCAL_ID = 9e12;                    // address numbers of results that the server has not received yet: /result/9000000000001
 const pad = (n, w) => String(n).padStart(w, '0');
@@ -70,7 +70,7 @@ function dashboard(ctx, pending, testOf) {
     }
   }
   d.pass_percent = PASS_PERCENT;
-  d.readiness = Object.fromEntries(Object.keys(d.test_grant_info).map((id) => [id, scaleOf(rows.filter((r) => r.test_id === Number(id)), READY_RUNS)]));
+  d.readiness = Object.fromEntries(Object.keys(d.test_grant_info).map((id) => [id, scaleOf(rows.filter((r) => r.test_id === Number(id)))]));
   return { name: 'user/dashboard.html', endpoint: 'dashboard.user_dashboard', vars: { user: revive(ctx.user), ...d } };
 }
 
@@ -82,7 +82,7 @@ function solveState(ctx, pending, testOf, left) {
 
 function history(ctx, pending) {
   const results = allResults(ctx, pending);
-  return { name: 'user/history.html', endpoint: 'dashboard.history', vars: { user: revive(ctx.user), results, has_test: !results.length && ctx.dashboard.all_cards.length > 0, review_locked: ctx.review_locked, pass_percent: PASS_PERCENT, scale: scaleOf(results) } };
+  return { name: 'user/history.html', endpoint: 'dashboard.history', vars: { user: revive(ctx.user), results, has_test: !results.length && ctx.dashboard.all_cards.length > 0, review_locked: ctx.review_locked } };
 }
 
 function historyApi(ctx, pending, offset, limit) {

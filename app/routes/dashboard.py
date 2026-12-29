@@ -317,14 +317,11 @@ def history():
         if result_visible(r, status, grant, now) and (not scope or scope.shows_result(r)):
             results.append(r)
 
-    from app.services.readiness import scale_of
-    from app.services.results import PASS_PERCENT
     from app.services.review_access import review_locked
     # nothing solved yet: with a loaded test (same cards as the dashboard) the page only says so, without one it leads to the Library
     from app.services.dashboard_stats import compute_dashboard_view_data
     has_test = not results and bool(compute_dashboard_view_data(user, scope)['all_cards'])
-    return render_template('user/history.html', user=user, results=results, has_test=has_test, review_locked=review_locked(user),
-                           pass_percent=PASS_PERCENT, scale=scale_of(results))
+    return render_template('user/history.html', user=user, results=results, has_test=has_test, review_locked=review_locked(user))
 
 # ============================================================
 #  TEST-TAKING ROUTES (Test/Mix/Mistakes/Simulator/Demo/Images) → app/routes/test_taking.py
