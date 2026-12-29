@@ -229,7 +229,7 @@ const describe = () => {
   const setLang = (l) => win.evaluate(async (x) => { const f = new FormData(); f.append('lang', x); const r = await fetch('/set-language', { method: 'POST', body: f }); return r.status; }, l);
   await win.goto(`${ORIGIN}/history`); ok(await setLang('en') === 200, 'language change is accepted'); await settle(win);
   await app.evaluate(({ BrowserWindow }) => { BrowserWindow.getAllWindows()[0].webContents.emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: 'F5' }); }); await pause(2500);
-  ok((await win.textContent('.history-stats')).includes('Passed'), 'F5 reloads the page, now in English');
+  ok((await win.textContent('.pass-scale')).includes('passed'), 'F5 reloads the page, now in English');
   await setLang('bg');
   await app.evaluate(({ shell, dialog }) => { global.opened = []; shell.openExternal = async (u) => { global.opened.push(u); }; dialog.showMessageBox = async (_w, o) => { global.asked = o.message; return { response: 1 }; }; });
   await win.evaluate(() => { window.open('https://example.com/x', '_blank'); });
@@ -262,7 +262,7 @@ const describe = () => {
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); ok(await lighthouse(win), 'the lighthouse is there without internet too');
   const speak = (l) => win.evaluate(async (x) => { const f = new FormData(); f.append('lang', x); return (await fetch('/set-language', { method: 'POST', body: f })).status; }, l);
   await speak('en'); await win.goto(`${ORIGIN}/history`); await settle(win);
-  ok((await win.textContent('.history-stats')).includes('Passed'), 'the language can be changed without internet'); await speak('bg'); await win.goto(`${ORIGIN}/dashboard`); await settle(win);
+  ok((await win.textContent('.pass-scale')).includes('passed'), 'the language can be changed without internet'); await speak('bg'); await win.goto(`${ORIGIN}/dashboard`); await settle(win);
   const left = () => win.evaluate(() => document.querySelector('.dash-tests-count').textContent.trim());
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); const before = await left();
   await solve(win, `/test/${T}?shuffle=true`, 1); await win.click('#viewMistakesBtn'); await win.waitForURL(/\/result\/9\d{12}$/); await settle(win);
@@ -284,6 +284,7 @@ const describe = () => {
   await win.click('#historyList .dash-hist-row .dash-hist-pct'); await win.waitForURL(/\/result\/9\d{12}$/); ok(true, 'a click on the row opens the review'); await win.goto(`${ORIGIN}/history`); await settle(win);
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); ok(await win.evaluate(() => document.querySelectorAll('#historyList .dash-hist-row').length) === 1, 'Home shows only the last result'); await win.goto(`${ORIGIN}/history`); await settle(win);
   await win.screenshot({ path: path.join(OUT, 'offline-history3-app.png') });
+  ok(await win.evaluate(() => { const r = [...document.querySelectorAll('.dash-hist-pct')].map((e) => parseFloat(e.textContent)), a = document.querySelector('.pass-scale-head b').textContent; return Math.abs(parseInt(a, 10) - r.reduce((x, y) => x + y, 0) / r.length) <= 0.51 && document.querySelector('.pass-scale-track span').textContent === '90%'; }), 'History: the average of the rows stands on the scale with the pass mark');
   await checkLibrary('offline'); await checkIcon('offline');
   await win.goto(`${ORIGIN}/activate/department`).catch(() => {}); await settle(win);
   ok((await win.textContent('#flash-container')).includes('Няма връзка'), 'a page that needs the server says so with the message card of the website');

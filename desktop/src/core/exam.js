@@ -3,6 +3,7 @@
    score() = services/results.py score_answers, mistakeIds() = routes/test_taking.py test_mistakes,
    pickQuestions() = services/simulator_pick.py. The server scores every result again when it is sent. */
 
+const PASS_PERCENT = 90;
 const round1 = (x) => Number(x.toFixed(1));
 /** Python's round() to a whole number: halves go to the even one. */
 function roundEven(x) { const f = Math.floor(x); return x - f === 0.5 ? (f % 2 === 0 ? f : f + 1) : Math.round(x); }
@@ -15,7 +16,7 @@ function score(questions, answers, type) {
   }
   const total = questions.length;
   const percent = total > 0 ? round1((right / total) * 100) : 0;
-  const passed = type === 'simulator' ? (total - right <= roundEven(total * 0.10) || percent >= 90) : percent >= 90;
+  const passed = type === 'simulator' ? (total - right <= roundEven(total * 0.10) || percent >= PASS_PERCENT) : percent >= PASS_PERCENT;
   return { score: right, total, percent, passed };
 }
 
@@ -71,4 +72,4 @@ function seenCounts(simulatorRuns) {
   return counts;
 }
 
-module.exports = { score, mistakeIds, wrongIn, shuffle, pickQuestions, seenCounts };
+module.exports = { PASS_PERCENT, score, mistakeIds, wrongIn, shuffle, pickQuestions, seenCounts };

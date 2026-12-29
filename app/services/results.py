@@ -10,6 +10,8 @@ from datetime import datetime
 from app.extensions import db
 from app.models.result import TestResult
 
+PASS_PERCENT = 90          # the pass mark
+
 
 def score_answers(questions, answers, test_type):
     """(score, total, percent, passed) for the given questions and {question_id: selected option index}."""
@@ -26,9 +28,9 @@ def score_answers(questions, answers, test_type):
     percent = round((score / total) * 100, 1) if total > 0 else 0
     wrong = total - score
     if test_type == 'simulator':
-        passed = (wrong <= round(total * 0.10)) or (percent >= 90)
+        passed = (wrong <= round(total * 0.10)) or (percent >= PASS_PERCENT)
     else:
-        passed = percent >= 90
+        passed = percent >= PASS_PERCENT
     return score, total, percent, passed
 
 
