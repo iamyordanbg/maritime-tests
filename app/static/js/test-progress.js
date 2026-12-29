@@ -1,18 +1,20 @@
-// app/static/js/test-progress.js - only in the Windows program, on the pages where a test is solved (test.html, simulator.html).
-// Every answer is remembered on this computer at once, so a test that was closed (by the user, a crash, a power cut) goes on from the same
-// question. The program itself keeps it (/program-progress is answered by desktop/src/main/gateway.js, with and without internet).
+// app/static/js/test-progress.js - on the pages where a test is solved (test.html, simulator.html), not in the demo.
+// Every answer is remembered at once, so a test that was closed (by the user, a crash, a power cut) goes on from the same question.
+// /test-progress: on the website the server keeps it in the account (routes/test_progress.py); in the Windows program it is kept on the
+// computer too (desktop/src/main/gateway.js), so it works without internet.
 (function () {
-    const EVERY_MS = 10000;          // the time that passed is also kept between two answers
+    const EVERY_MS = window.IN_PROGRAM ? 10000 : 30000;          // the time that passed is also kept between two answers
+    const AFTER_ANSWER_MS = window.IN_PROGRAM ? 0 : 400;          // quick answers one after another are sent together
     const sim = !!window.SIMULATOR_DATA;
     const list = sim ? questions : allQuestions;
     const type = sim ? 'simulator' : window.TEST_DATA.testType;
-    const address = `/program-progress?test=${testId}&type=${type}`;
+    const address = `/test-progress?test=${testId}&type=${type}`;
     let lastIdx = 0, saved = '', earlier = 0, waiting = true;          // waiting: nothing is saved before the user chose "Continue" or "Start again"
 
     const finished = () => (sim ? examFinished : testSubmitted);
     const seconds = () => (sim ? secondsLeft : Math.round((Date.now() - startTime) / 1000) + earlier);
 
-    function save(force) {
+    function save(force, leaving) {
         const given = JSON.stringify(answers);
         if (waiting || finished() || given === '{}' || (!force && given === saved)) return;
         if (given !== saved) {          // the question that was just answered
@@ -24,7 +26,7 @@
         const asked = sim ? list : askedQuestions();
         const at = Math.max(0, asked.indexOf(list[lastIdx]));
         fetch(address, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            method: 'POST', keepalive: !!leaving, headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ question_ids: asked.map(q => q.id), answers, at, seconds: seconds(), shuffled: sim || window.TEST_DATA.isShuffleJs }),
         }).catch(() => {});
     }
@@ -84,7 +86,10 @@
     start().catch(() => { waiting = false; });
 
     // radio buttons fire "change", the simulator's answers are buttons, the keys work too: look right after each of them
-    ['change', 'click', 'keyup'].forEach(e => document.addEventListener(e, () => setTimeout(save, 0)));
+    let soon = null;
+    const saveSoon = () => { clearTimeout(soon); soon = setTimeout(save, AFTER_ANSWER_MS); };
+    ['change', 'click', 'keyup'].forEach(e => document.addEventListener(e, saveSoon));
+    if (!window.IN_PROGRAM) window.addEventListener('pagehide', () => save(true, true));          // the page is left right after an answer
     const timer = setInterval(function () {
         if (!finished()) { save(true); return; }
         clearInterval(timer);

@@ -1,5 +1,5 @@
-// app/static/js/unfinished-tests.js - Home of the Windows program: the tests that were started and not finished, as rows like the results.
-// A click goes on from the same question. The list is kept by the program on this computer (desktop/src/core/service.js).
+// app/static/js/unfinished-tests.js - Home: the tests that were started and not finished, as rows like the results.
+// A click goes on from the same question. The list: js/test-progress.js.
 (async function () {
     const box = document.getElementById('unfinishedTests');
     if (!box) return;
@@ -7,7 +7,7 @@
     const ADDRESS = { test: '', mix: '?shuffle=true', mistakes: '/mistakes', simulator: '/simulator',
         all_mistakes_test: '/all-mistakes', all_mistakes_mix: '/all-mistakes?order=mix', all_mistakes_wrong: '/all-mistakes?order=mistakes' };
     const WAY = { all_mistakes_test: 'Test', all_mistakes_mix: 'Mix', all_mistakes_wrong: 'Mistakes' };
-    const res = await fetch('/program-progress').catch(() => null);
+    const res = await fetch('/test-progress').catch(() => null);
     const items = res && res.ok ? await res.json() : [];
     if (!items.length) return;
     const list = document.getElementById('unfinishedList');          // the time is UTC, as in the rows of the results
@@ -27,7 +27,7 @@
             </div>
             <div class="flex items-center gap-3 shrink-0">
                 <div class="text-right"><span class="font-black text-sm dash-hist-pct text-amber-400">${done}/${all}</span></div>
-                <span class="program-resume">${t('Continue')}</span>
+                <span class="dash-resume">${t('Continue')}</span>
             </div>`;
         list.appendChild(a);
     });

@@ -69,7 +69,7 @@ class Gateway {
     if (url.pathname === '/program-refresh') { this.onReload(); return new Response(null, { status: 204 }); }          // the refresh button (js/program.js)
     if (url.pathname === '/program-window') return this._window(req.method, url);
     if (url.pathname === '/logout') { this.onLogout(); return new Response(null, { status: 204 }); }
-    if (url.pathname === '/program-progress') return this._progress(req.method, url, body);
+    if (url.pathname === '/test-progress') return this._progress(req.method, url, body);
     if (navigate && url.searchParams.has('resume')) return this._local(req, body, navigate);          // the same questions as before: only this computer knows them
     if (url.pathname.startsWith('/qimage/local/')) return this._local(req, body, navigate);
     const local = url.pathname.match(/^\/result\/(\d+)$/);

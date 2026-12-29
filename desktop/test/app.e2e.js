@@ -151,7 +151,7 @@ const describe = () => {
     await win.mouse.move(640, 1); await pause(200);
   };
   /** Forgets the tests that the steps before left unfinished. */
-  const forget = async () => { await win.goto(`${ORIGIN}/dashboard`); await settle(win); await win.evaluate(async () => { for (const p of await (await fetch('/program-progress')).json()) await fetch(`/program-progress?test=${p.test_id}&type=${p.type}`, { method: 'DELETE' }); }); };
+  const forget = async () => { await win.goto(`${ORIGIN}/dashboard`); await settle(win); await win.evaluate(async () => { for (const p of await (await fetch('/test-progress')).json()) await fetch(`/test-progress?test=${p.test_id}&type=${p.type}`, { method: 'DELETE' }); }); };
   const PAGES = [
     ['/dashboard', 'dashboard'], ['/library', 'library'], ['/all-mistakes', 'all-mistakes'], ['/history', 'history'],
     [`/test/${T}`, 'test'],
