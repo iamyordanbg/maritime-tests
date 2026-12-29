@@ -95,14 +95,16 @@ def start_all_mistakes(test_id):
         if not is_program():
             flash('All your mistakes are removed from solving - add some back in "View answers".', 'warning')
             return redirect(url_for(PAGE))
-        wrong_ids = all_wrong          # the program chooses the questions on this page: it opens with the list on top
-    # the list "Choose questions" of the program (user/_choose_questions.html)
-    choice = [{'id': q['id'], 'question': q['question'], 'on': str(q['id']) not in excluded}
-              for q in test.get_playable_questions() if str(q['id']) in all_wrong] if is_program() else []
+        wrong_ids = all_wrong          # the program chooses the questions on this page: it opens with all of them, switched off
     questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
     shuffle = run_type != svc.RUN_TEST
     if shuffle:
         random.shuffle(questions)
+    choice = None
+    if is_program():          # "Choose questions" in the header of the test (js/choose-questions.js)
+        mine = [q for q in test.get_playable_questions() if str(q['id']) in all_wrong]
+        choice = {'order': [q['id'] for q in mine], 'off': [q['id'] for q in mine if str(q['id']) in excluded],
+                  'hidden': inject_images(test_id, [q for q in mine if str(q['id']) not in wrong_ids])}
     return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle,
                            test_type=svc.TEST_TYPE, run_type=run_type, choice=choice, is_demo=False)
 
@@ -117,8 +119,7 @@ def exclude_question(test_id):
     if ent is None or ent['mode'] == 'offer' or not svc.is_open(user.id, test_id, ent):
         return jsonify({'success': False, 'message': 'Not available.'}), 403
     data = request.get_json(silent=True) or {}
-    changes = data.get('changes') or ([data] if 'question_id' in data else [])          # one question (website) or several at once (program)
-    if not changes or not svc.set_excluded_many(user.id, test, ent, {str(c['question_id']): bool(c.get('excluded')) for c in changes}):
+    if 'question_id' not in data or not svc.set_excluded(user.id, test, ent, data['question_id'], bool(data.get('excluded'))):
         return jsonify({'success': False, 'message': 'Unknown question.'}), 400
     return jsonify({'success': True, 'included': len(svc.solve_ids(user.id, test, ent)),
                     'total': len(svc.mistakes_of(user.id, test, ent))})

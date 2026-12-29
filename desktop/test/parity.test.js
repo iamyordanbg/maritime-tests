@@ -48,7 +48,8 @@ function build(ctx, url, qids) {
   if (url.endsWith('/simulator')) return P.simulator(t, pick(t));
   if (url.includes('/all-mistakes')) {
     const type = `all_mistakes_${{ mix: 'mix', mistakes: 'wrong' }[url.split('order=')[1]] || 'test'}`;
-    return P.test(t, type, pick(t).map(P.clean), url.includes('order='), P.mistakesFor(t, rows().find((r) => r.test.id === t.id), type).choice);
+    const row = rows().find((r) => r.test.id === t.id), shown = pick(t).map(P.clean);
+    return P.test(t, type, shown, url.includes('order='), P.choiceFor(P.mistakesFor(t, row, type), row, shown));
   }
   return P.test(t, url.endsWith('/mistakes') ? 'mistakes' : url.includes('shuffle') ? 'mix' : 'test', pick(t).map(P.clean));
 }
@@ -119,15 +120,15 @@ test('the offline site: addresses, All Mistakes, submit, access and messages', (
   assert.match(resumed, /testType: 'all_mistakes_mix'/);
   assert.match(get('/result/' + (P.LOCAL_ID + 2)).body, /All Mistakes · Mix/);
   service.progress = null;
-  // the list on the page: several at once; everything switched off -> the page opens with all of them and the list on top
-  const boxes = (p) => [...get(p).body.matchAll(/js-choice" value="(\d+)"( checked)?/g)].map((x) => [Number(x[1]), !!x[2]]);
-  assert.deepEqual(boxes('/test/1/all-mistakes').filter((x) => !x[1]), [[mine[0], false]]);
-  assert.deepEqual(boxes('/test/1/all-mistakes?order=mistakes').map((x) => x[0]), [first[1], first[2]]);
-  const off = (excluded) => post('/all-mistakes/1/exclude', { changes: mine.map((id) => ({ question_id: id, excluded })) });
-  assert.deepEqual([off(true).included, queued.length], [0, mine.length + 1]);
-  assert.ok(boxes('/test/1/all-mistakes').every((x) => !x[1]) && get('/test/1/all-mistakes').status === 200);
-  assert.equal(post('/all-mistakes/1/exclude', { changes: [{ question_id: mine[0], excluded: false }, { question_id: 99999, excluded: true }] }).success, false);
-  assert.equal(off(false).included, mine.length);
+  // the switches of the page: what is off, with the questions themselves; everything off -> the page opens with all of them
+  const choice = (p) => JSON.parse(get(p).body.match(/MISTAKES_CHOICE = (.*);<\/script>/)[1]);
+  assert.deepEqual([choice('/test/1/all-mistakes').off, choice('/test/1/all-mistakes').hidden.map((q) => q.id)], [[mine[0]], [mine[0]]]);
+  assert.deepEqual(choice('/test/1/all-mistakes?order=mistakes').order, [first[1], first[2]]);
+  for (const id of mine.slice(1)) post('/all-mistakes/1/exclude', { question_id: id, excluded: true });
+  assert.deepEqual([choice('/test/1/all-mistakes').off, choice('/test/1/all-mistakes').hidden], [mine, []]);
+  assert.equal(post('/all-mistakes/1/exclude', { question_id: 99999, excluded: true }).success, false);
+  for (const id of mine) post('/all-mistakes/1/exclude', { question_id: id, excluded: false });
+  assert.deepEqual(choice('/test/1/all-mistakes').off, []);
   runs.length = 0;
 
   const answers = Object.fromEntries(data.tests[1].questions.map((q) => [q.id, q.id % 4]));

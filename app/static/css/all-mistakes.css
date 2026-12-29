@@ -64,7 +64,7 @@
 button.am-btn { border: 0; cursor: pointer; font-family: inherit; }
 button.am-btn--off { cursor: pointer; }
 /* Преглед на грешките: верните отговори са удебелени (по-силно от Font Weight настройката за четене). */
-#mainContent .opt-label.is-correct span:last-child { font-weight: 800 !important; }
+#mainContent #amQuestions .opt-label.is-correct span:last-child { font-weight: 800 !important; }
 /* View answers: махане на въпрос от решаването */
 .am-qtools { display: flex; justify-content: flex-end; }
 .am-switch { display: inline-flex; align-items: center; gap: 10px; padding: 0; background: none; border: 0; cursor: pointer; color: #94a3b8; font-size: 11px; font-weight: 700; }

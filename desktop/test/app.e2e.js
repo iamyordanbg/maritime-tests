@@ -102,6 +102,14 @@ const describe = () => {
   await win.click('.btn.ghost');
   await win.waitForURL(`${ORIGIN}/dashboard`, { timeout: 40000 });
   ok(true, 'linked with a key; the window opens the website');
+  const bars = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isFullScreen());
+  await pause(800); ok(await bars(), 'the website fills the screen, without a title bar');
+  await win.click('#sidebarLogo'); await win.waitForFunction(() => /^v\d/.test(document.getElementById('programVersion').textContent)); await win.screenshot({ path: path.join(OUT, 'program-menu.png') });
+  ok(await win.isVisible('#programMenu') && (await win.textContent('#programVersion')) === `v${require('../src/version.json').version}`, 'the menu on the logo: version, Minimize, Close');
+  await win.keyboard.press('Escape'); ok(!(await win.isVisible('#programMenu')), 'Escape closes it');
+  await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; global.asked = []; w.minimize = () => global.asked.push('minimize'); global.realClose = w.close; w.close = () => global.asked.push('close'); });
+  for (const what of ['minimize', 'close']) { await win.click('#sidebarLogo'); await win.click(`#programMenu [data-on-click*="${what}"]`); await pause(300); }
+  ok((await app.evaluate(() => global.asked.join())) === 'minimize,close', 'its two buttons reach the window'); await app.evaluate(({ BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; delete w.minimize; delete w.close; });
   const lighthouse = (p) => p.evaluate(() => { const b = document.querySelector('.program-scene .beam'), i = document.querySelector('.program-scene .lh-photo'); return !!b && getComputedStyle(b).animationName === 'beamSweep' && b.naturalWidth > 0 && i.naturalWidth > 0; });
   await win.waitForTimeout(500);
   ok(await lighthouse(win) && !(await (async () => { await site.goto(`${ORIGIN}/dashboard`); return lighthouse(site); })()), 'the lighthouse with its turning beam is behind the pages of the program and not on the website');
@@ -379,20 +387,25 @@ const describe = () => {
   await (await fetch(`${ORIGIN}/_e2e/plus`)).text(); await solve(win, `/test/${T}`, 1); await solve(win, `/test/${T}?shuffle=true`, 1); await pause(4000); await win.goto(`${ORIGIN}/all-mistakes`); await settle(win);
   ok(await win.evaluate(() => document.querySelectorAll('.am-main .dash-action-btn').length === 3 && !document.querySelector('.am-main a[href*="/review"]')), 'All Mistakes: Test, Mix and Mistakes, nothing else');
   await win.screenshot({ path: path.join(OUT, 'program-am.png') });
-  const amState = () => win.evaluate(() => ({ ids: allQuestions.map((q) => q.id).join(), answers: JSON.stringify(answers), type: TEST_DATA.testType, popup: document.getElementById('choiceModal').style.display === 'block' }));
-  const choose = async (id) => { await win.click('#simMenuBtn'); await pause(150); await win.click('#simMenu [data-on-click*="openChoice"]'); await pause(200); await win.click(`.choice-row:has(input[value="${id}"])`); };
+  const amState = () => win.evaluate(() => ({ ids: allQuestions.map((q) => q.id).join(), answers: JSON.stringify(answers), type: TEST_DATA.testType, count: document.getElementById('answeredCount').textContent, switches: [...document.querySelectorAll('.js-choose')].map((b) => (b.disabled ? 'x' : b.getAttribute('aria-pressed') === 'true' ? 0 : 1)).join('') }));
+  const flip = async (id) => { await win.click(`.js-choose[data-id="${id}"]`); await pause(500); };
   for (const when of ['online', 'offline']) {
     if (when === 'offline') { await stop(srv); await pause(500); }
     await win.goto(`${ORIGIN}/dashboard`); await settle(win); if (when === 'offline') { ok(/ВСИЧКИ ГРЕШКИ · ТЕСТ/i.test(await win.textContent('#unfinishedList')), 'Home shows an unfinished run of All Mistakes'); await win.screenshot({ path: path.join(OUT, 'program-am-unfinished.png') }); }
-    await forget(); await win.click('a[href="/all-mistakes"]:visible'); await settle(win); await win.click('.am-main .dash-action-btn.blue'); await win.waitForURL(/all-mistakes$/); await settle(win);
-    await win.click('#lbl_2_1'); await pause(300); await choose(3); await win.screenshot({ path: path.join(OUT, `program-am-choice-${when}.png`) });
-    ok((await win.textContent('#choiceCount')) === '3 / 4', `${when}: the list opens from the menu of the test`);
-    await win.click('#choiceSave'); await win.waitForURL(/resume=1/); await settle(win); let s = await amState();
-    ok(s.ids === '1,2,4' && s.answers === '{"2":1}' && s.type === 'all_mistakes_test' && !s.popup, `${when}: the test goes on without the question, the answer is kept ${JSON.stringify(s)}`);
-    await choose(3); await win.click('#choiceSave'); await win.waitForFunction(() => document.readyState === 'complete' && window.TEST_DATA && allQuestions.length === 4); await settle(win); s = await amState();
-    ok(s.ids === '1,2,3,4' && s.answers === '{"2":1}', `${when}: switched on again, it is back in its place ${JSON.stringify(s)}`);
-    await win.click('#simMenuBtn'); await win.click('#simMenu [data-on-click*="openChoice"]'); await win.click('.choice-all'); ok(await win.isDisabled('#choiceSave') && await win.isVisible('#choiceNone'), `${when}: at least one has to stay`); await win.keyboard.press('Escape'); await pause(200); ok(!(await amState()).popup, `${when}: Escape closes it`);
+    await forget(); await win.click('a[href="/all-mistakes"]:visible'); await settle(win); await win.click('.am-main .dash-action-btn.blue'); await win.waitForURL(/test\/\d+\/all-mistakes$/); await settle(win);
+    let s = await amState(); ok(s.ids === '1,2,3,4' && s.switches === '' && s.count === '0 / 4', `${when}: All Mistakes opens without switches ${JSON.stringify(s)}`);
+    await win.click('#lbl_2_1'); await win.click('#lbl_3_0'); await win.click('.am-showall'); await pause(400); await flip(3); s = await amState();
+    ok(s.switches === '1101' && s.answers === '{"2":1}' && s.count === '1 / 3', `${when}: the tick shows a switch on every question; one is switched off ${JSON.stringify(s)}`);
+    await win.screenshot({ path: path.join(OUT, `program-am-choose-${when}.png`) });
+    await win.click('.am-showall'); await pause(400); s = await amState(); ok(s.ids === '1,2,4' && s.switches === '' && s.answers === '{"2":1}' && await win.evaluate(() => document.querySelector('#lbl_2_1 input').checked), `${when}: without the tick it is gone, the answer of the other one is kept`);
+    await win.goto(`${ORIGIN}/dashboard`); await settle(win); await win.click('#unfinishedList .dash-hist-row'); await win.waitForURL(/resume=1/); await settle(win); s = await amState(); ok(s.ids === '1,2,4' && s.answers === '{"2":1}', `${when}: closed and opened again it goes on without it ${JSON.stringify(s)}`);
+    await win.click('.am-showall'); await pause(400); await flip(3); await win.click('.am-showall'); await pause(400); s = await amState(); ok(s.ids === '1,2,3,4' && s.count === '1 / 4', `${when}: switched on again, it is back in its place`);
+    await win.click('.am-showall'); await pause(400); await flip(1); await flip(2); await flip(3); s = await amState(); ok(s.switches === '000x' && s.count === '0 / 1', `${when}: the last one has to stay ${JSON.stringify(s)}`);
+    await win.evaluate(() => { window._testPrefs = { ...window._testPrefs, test_layout: 'single' }; applyLayout(); }); await pause(200); await win.click('.am-showall'); await pause(400); ok(await win.evaluate(() => singleIdx === 0 && document.querySelectorAll('.q-active').length === 1 && allQuestions[0].id === 4), `${when}: one question at a time: stands on the one that is left`);
+    await win.click('.am-showall'); await pause(400); for (const id of [1, 2, 3]) { await win.evaluate((i) => showSingle(allQuestions.findIndex((q) => q.id === i)), id); await flip(id); } ok((await amState()).switches === '1111', `${when}: all of them are back`);
+    await win.click('#lbl_3_1'); await pause(300);
   }
+  await forget();
   srv = await serve(db, 'keep'); await pause(9000);
 
   // too long without internet: a warning, then the screen for renewing, with the reply from the phone
@@ -405,6 +418,7 @@ const describe = () => {
   await later(31); await win.goto(`${ORIGIN}/test/${T}`).catch(() => {}); await win.waitForSelector('.renew-code', { timeout: 15000 });
   await win.screenshot({ path: path.join(OUT, 'renew.png') });
   ok(true, '31 days without internet: solving opens the screen for renewing');
+  ok(!(await bars()), 'the screen of the program itself keeps its title bar');
   const shown = (await win.textContent('.renew-code')).trim();
   await win.fill('input.field', 'AAAAAAAAAA'); await win.keyboard.press('Enter'); await win.waitForSelector('p.error');
   ok(/не е верен|not right/.test(await win.textContent('p.error')), 'a wrong reply is refused');

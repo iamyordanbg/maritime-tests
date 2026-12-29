@@ -25,7 +25,7 @@
     body #userSidebar nav.sidebar-nav { gap: 6px; }
     body #userSidebar[data-collapsed="true"] .sidebar-nav-link { padding: 12px 0; }
     #userSidebar .sidebar-nav-link svg { width: 28px; height: 28px; }
-    #userSidebar #sidebarLogo { width: 40px; height: 40px; cursor: default; }
+    #userSidebar #sidebarLogo { width: 40px; height: 40px; border-radius: 8px; }
     #userSidebar .sidebar-avatar-circle { width: 38px; height: 38px; }
     #sidebarToggleBtn { display: none !important; }
     /* the larger text needs a little more room */
@@ -68,21 +68,19 @@
 .am-main .dash-testrow-info p { font-weight: 500; }
 .am-main :is(.dash-plan-label, .dash-sub-code, .dash-tests-count, .dash-action-btn) { font-weight: 600; }
 .am-main :is(.dash-days-left, .dash-tests-label) { font-weight: 400; }
-/* Choose questions (user/_choose_questions.html) */
-#choiceModal .auth-panel { width: min(620px, calc(100vw - 24px)); max-height: 88vh; display: flex; flex-direction: column; box-sizing: border-box; }
-.choice-list { flex: 1 1 auto; min-height: 60px; overflow-y: auto; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; margin-bottom: 14px; }
-.choice-row { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 8px 10px; box-sizing: border-box; text-align: left; font-size: 14px; line-height: 1.4; color: #111827; cursor: pointer; }
-.choice-list .choice-row + .choice-row { border-top: 1px solid #f1f2f4; }
-.choice-list .choice-row:hover { background: #f8fafc; }
-.choice-row > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.choice-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.choice-text b { color: #6b7280; font-weight: 600; margin-right: 4px; }
-.choice-all { font-weight: 600; }
-.choice-list .choice-row:has(input:not(:checked)) .choice-text { opacity: 0.45; }
-.choice-row input { position: absolute; opacity: 0; width: 0; height: 0; }
-.choice-switch { position: relative; flex: 0 0 38px; height: 22px; border-radius: 999px; background: #cbd5e1; transition: background 0.2s; }
-.choice-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); transition: left 0.2s; }
-.choice-row input:checked + .choice-switch { background: #10b981; }
-.choice-row input:checked + .choice-switch::after { left: 19px; }
-.choice-row input:focus-visible + .choice-switch { outline: 2px solid #6366f1; outline-offset: 2px; }
-.choice-none { margin: 0 0 10px; font-size: 14px; color: #b91c1c; }
+/* The header has the colour of the side menu */
+header.dash-header, header.mhdr { background: #1C2541 !important; }
+header :is(.program-refresh) { background: rgba(11, 19, 43, 0.4); }
+/* the menu on the logo (layouts/_program_menu.html) */
+#programMenu.user-menu-popup { top: 52px; bottom: auto; }
+#userSidebar #sidebarLogo:hover { background: rgba(255, 255, 255, 0.08); }
+/* All Mistakes while solving: the tick in the header and the switch on every question (js/choose-questions.js) */
+.test-hdr .am-showall { order: 2; margin-left: auto; min-height: 36px; font-size: 12px; font-weight: 600; color: inherit; }
+.test-hdr .am-showall:hover { color: inherit; opacity: 0.75; }
+#mainContent:is([data-theme="white"], [data-theme="light"], [data-theme="ink"]) .test-hdr .am-showall { color: #334155; }
+@media (max-width: 360px) { .test-hdr:has(.am-showall) .test-hdr-answered { position: static; transform: none; order: 1; } }          /* no room for a counter in the middle */
+.test-hdr .am-showall-box { flex: none; }
+#mainContent .nd-bar > header.test-hdr .am-showall + .sim-menu-btn.phone-menu-only { margin-left: 4px; }
+#questionsContainer .am-qtools { margin-bottom: 8px; }
+#questionsContainer [id^="qbox_"]:has(.am-switch[aria-pressed="true"]) > :not(.am-qtools) { opacity: 0.3; pointer-events: none; }
+#questionsContainer .am-switch:disabled { opacity: 0.45; cursor: not-allowed; }

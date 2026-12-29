@@ -42,8 +42,8 @@ function send(ses, { method, url, headers, body, timeoutMs }) {
 }
 
 class Gateway {
-  constructor({ ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onRenew, onReload, onExternal, onSolved }) {
-    Object.assign(this, { ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onRenew, onReload, onExternal, onSolved });
+  constructor({ ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onRenew, onReload, onExternal, onSolved, onWindow, version }) {
+    Object.assign(this, { ses, origin, getToken, offline, service, cacheDir, onLogout, onNoPages, onRenew, onReload, onExternal, onSolved, onWindow, version });
     this.offlineUntil = 0;
     this.signingIn = null;
     this.entry = false;
@@ -67,6 +67,7 @@ class Gateway {
     const body = req.body ? Buffer.from(await req.arrayBuffer()) : null;
     const navigate = req.headers.has('upgrade-insecure-requests');
     if (url.pathname === '/program-refresh') { this.onReload(); return new Response(null, { status: 204 }); }          // the refresh button (js/program.js)
+    if (url.pathname === '/program-window') return this._window(req.method, url);
     if (url.pathname === '/logout') { this.onLogout(); return new Response(null, { status: 204 }); }
     if (url.pathname === '/program-progress') return this._progress(req.method, url, body);
     if (navigate && url.searchParams.has('resume')) return this._local(req, body, navigate);          // the same questions as before: only this computer knows them
@@ -129,7 +130,7 @@ class Gateway {
     const sent = req.method === 'POST' && res.status === 200 && url.pathname.match(/^\/test\/(\d+)\/submit$/);
     if (sent) this.service.dropProgress(Number(sent[1]), JSON.parse(body.toString('utf8')).test_type);          // finished
     const chosen = req.method === 'POST' && res.status === 200 && url.pathname.match(/^\/all-mistakes\/(\d+)\/exclude$/);
-    if (chosen) { const b = JSON.parse(body.toString('utf8')); this.offline.keepExclusions(Number(chosen[1]), b.changes || [b]); }
+    if (chosen) this.offline.keepExclusion(Number(chosen[1]), JSON.parse(body.toString('utf8')));
     if (req.method === 'POST' && res.status === 200 && /^\/(test\/\d+\/submit|library\/|all-mistakes\/|api\/test-preferences|set-language)/.test(url.pathname)) this.onSolved();
     const headers = new Headers(res.headers);
     headers.delete('content-length');
@@ -137,6 +138,12 @@ class Gateway {
   }
 
   /** Tests that were not finished: ?test=&type= one of them (GET, POST = save, DELETE), without them the list for Home. */
+  /** The menu on the logo (layouts/_program_menu.html): there is no title bar over the pages of the website. */
+  _window(method, url) {
+    if (method === 'POST') { this.onWindow(url.searchParams.get('do')); return new Response(null, { status: 204 }); }
+    return new Response(JSON.stringify({ version: this.version }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  }
+
   _progress(method, url, body) {
     const answer = (v) => new Response(JSON.stringify(v), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     const id = Number(url.searchParams.get('test')), type = url.searchParams.get('type');

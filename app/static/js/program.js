@@ -8,6 +8,29 @@ function refreshProgram(btn) {
     fetch('/program-refresh', { method: 'POST' }).catch(() => {}).finally(() => window.location.reload());
 }
 
+// The menu on the logo: the pages fill the screen without a title bar (desktop/main.js), so Minimize, Close and the version are here.
+// While a test is solved there is no logo: nothing there can close the program by mistake.
+function programWindow(what) {
+    document.getElementById('programMenu').classList.add('hidden');
+    fetch('/program-window?do=' + what, { method: 'POST' });
+}
+
+async function toggleProgramMenu() {
+    const menu = document.getElementById('programMenu'), version = document.getElementById('programVersion');
+    if (!menu.classList.toggle('hidden') && !version.textContent) {
+        const res = await fetch('/program-window');
+        if (res.ok) version.textContent = 'v' + (await res.json()).version;
+    }
+}
+document.addEventListener('click', function (e) {
+    const menu = document.getElementById('programMenu');
+    if (menu && !menu.contains(e.target) && !e.target.closest('#sidebarLogo')) menu.classList.add('hidden');
+});
+document.addEventListener('keydown', function (e) {
+    const menu = document.getElementById('programMenu');
+    if (menu && e.key === 'Escape') menu.classList.add('hidden');
+});
+
 // The faded lighthouse with its turning beam behind the pages with the side menu. Same place of the lamp as on the first screen of the
 // program (desktop/renderer/lighthouse.js): the lamp follows the photo for any window size.
 (function () {

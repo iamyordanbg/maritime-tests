@@ -182,6 +182,9 @@ function createWindow() {
   });
   win.on('page-title-updated', (e) => e.preventDefault());          // the title always says which version runs
   win.once('ready-to-show', () => win.show());
+  // The pages of the website fill the whole screen, without a title bar: its X was pressed by mistake while solving. Minimize and Close are in
+  // the menu on the logo (js/program.js). The program's own screen (linking, renewing) has no such menu and keeps the title bar.
+  win.webContents.on('did-navigate', () => { if (win.isFullScreen() !== onSite()) win.setFullScreen(onSite()); });
   guardWindow(win);
   win.webContents.once('dom-ready', () => engine.started());          // not did-finish-load: a slow picture must not make a good version look broken
 }
@@ -302,6 +305,7 @@ if (!app.requestSingleInstanceLock()) {
       gateway = new Gateway({
         ses: session.defaultSession, origin: origin(), getToken: () => service.state.token, offline, service, cacheDir: path.join(app.getPath('userData'), 'web-cache'),
         onLogout: (gone) => { logout(gone); }, onNoPages: () => openLinkPage(), onRenew: () => openLinkPage('renew'), onReload: onRefreshButton, onExternal: (url) => shell.openExternal(url), onSolved: refreshSoon,
+        version, onWindow: (what) => { if (what === 'minimize') win.minimize(); else if (what === 'close') win.close(); },
       });
       gateway.install();
     } catch (err) {

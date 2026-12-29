@@ -1,0 +1,14 @@
+{# Windows program: the pages fill the screen without a title bar, so its buttons are here, on the logo of the side menu (js/program.js, css/program.css) #}
+<div id="programMenu" class="hidden user-menu-popup bg-white border border-gray-200 rounded-2xl shadow-2xl overflow-hidden" role="menu">
+    <div class="px-4 py-3 border-b border-gray-100 bg-gray-50"><p class="text-[12px] font-semibold text-gray-800 truncate">MARADTEST <span id="programVersion"></span></p></div>
+    <div class="p-1.5 space-y-0.5">
+        <button type="button" role="menuitem" data-on-click='[["programWindow","minimize"]]' class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
+            <div class="sm-tab-icon"><i class="fa-solid fa-window-minimize"></i></div>
+            {{ _('Minimize') }}
+        </button>
+        <button type="button" role="menuitem" data-on-click='[["programWindow","close"]]' class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
+            <div class="sm-tab-icon"><i class="fa-solid fa-power-off"></i></div>
+            {{ _('Close the program') }}
+        </button>
+    </div>
+</div>

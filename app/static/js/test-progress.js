@@ -21,9 +21,11 @@
             if (changed !== -1) lastIdx = changed;
         }
         saved = given;
+        const asked = sim ? list : askedQuestions();
+        const at = Math.max(0, asked.indexOf(list[lastIdx]));
         fetch(address, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ question_ids: list.map(q => q.id), answers, at: lastIdx, seconds: seconds(), shuffled: sim || window.TEST_DATA.isShuffleJs }),
+            body: JSON.stringify({ question_ids: asked.map(q => q.id), answers, at, seconds: seconds(), shuffled: sim || window.TEST_DATA.isShuffleJs }),
         }).catch(() => {});
     }
 
@@ -33,18 +35,6 @@
         for (let i = from; i < list.length; i++) if (free(i)) return i;
         for (let i = 0; i < from; i++) if (free(i)) return i;
         return from;
-    }
-
-    // Test / Mix / Mistakes: the questions come into the page in parts, each part gets its given answers when it is there
-    function paint(from, to) {
-        for (let i = from; i < to; i++) {
-            const id = list[i].id;
-            if (answers[id] === undefined) continue;
-            const radio = document.querySelector(`#lbl_${id}_${answers[id]} input`);
-            if (radio) radio.checked = true;
-            highlightSelected(id, answers[id]);
-            if (revealOn()) revealQuestion(id);
-        }
     }
 
     function restore(p) {
@@ -61,10 +51,8 @@
             return;
         }
         earlier = window.EARLIER_SECONDS = p.seconds;
-        const addQuestions = window.renderUpTo;
-        window.renderUpTo = function (last) { const from = nextRenderIdx; addQuestions(last); paint(from, nextRenderIdx); };
-        paint(0, nextRenderIdx);
-        window.renderUpTo(go + 5);          // with something under it, so the question can stand in the middle of the screen
+        paintAnswers(0, nextRenderIdx);
+        renderUpTo(go + 5);          // with something under it, so the question can stand in the middle of the screen
         updateProgress();
         if (isSingle()) showSingle(go);
         else document.getElementById('qbox_' + go).scrollIntoView({ block: 'center' });
@@ -77,21 +65,8 @@
     };
     window.restartTest = function () { fetch(address, { method: 'DELETE' }).finally(() => window.location.reload()); };
 
-    /** The same test with other questions (js/choose-questions.js): the kept ones in their order with their answers, then the new ones. */
-    window.goOnWith = async function (ids) {
-        const url = new URL(window.location.href);
-        const had = list.map(q => q.id).filter(id => ids.includes(id));
-        const order = window.TEST_DATA.isShuffleJs ? had.concat(ids.filter(id => !had.includes(id))) : ids;
-        const given = Object.fromEntries(had.filter(id => answers[id] !== undefined).map(id => [id, answers[id]]));
-        const goesOn = Object.keys(given).length > 0;
-        waiting = true;          // this page saves nothing more
-        await fetch(address, goesOn ? {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ question_ids: order, answers: given, at: Math.max(0, order.indexOf(list[lastIdx].id)), seconds: seconds(), shuffled: window.TEST_DATA.isShuffleJs }),
-        } : { method: 'DELETE' });
-        if (goesOn) url.searchParams.set('resume', '1'); else url.searchParams.delete('resume');
-        window.location.replace(url.href);
-    };
+    /** Keeps what is asked now (js/choose-questions.js). */
+    window.keepProgress = () => save(true);
 
     async function start() {
         const res = await fetch(address);

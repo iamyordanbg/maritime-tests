@@ -246,19 +246,14 @@ def again(user_id, test, ent):
 
 def set_excluded(user_id, test, ent, question_id, excluded):
     """Маха/връща въпрос от решаването. False, ако въпросът не е сред грешките по теста."""
-    return set_excluded_many(user_id, test, ent, {str(question_id): excluded})
-
-
-def set_excluded_many(user_id, test, ent, changes):
-    """changes = {id: True (out of solving) | False (back)}. False and nothing changed when one of them is not among the mistakes."""
-    if not set(changes) <= mistakes_of(user_id, test, ent):
+    qid = str(question_id)
+    if qid not in mistakes_of(user_id, test, ent):
         return False
-    rows = {r.question_id: r for r in AllMistakesExclusion.query.filter_by(user_id=user_id, test_id=test.id)}
-    for qid, excluded in changes.items():
-        if excluded and qid not in rows:
-            db.session.add(AllMistakesExclusion(user_id=user_id, test_id=test.id, question_id=qid))
-        elif not excluded and qid in rows:
-            db.session.delete(rows[qid])
+    row = AllMistakesExclusion.query.filter_by(user_id=user_id, test_id=test.id, question_id=qid).first()
+    if excluded and not row:
+        db.session.add(AllMistakesExclusion(user_id=user_id, test_id=test.id, question_id=qid))
+    elif not excluded and row:
+        db.session.delete(row)
     db.session.commit()
     return True
 

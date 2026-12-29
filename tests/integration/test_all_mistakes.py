@@ -4,6 +4,7 @@ tests/integration/test_all_mistakes.py
 All Mistakes: достъп по план/промо флаг/срок, натрупване на грешки, страница, старт, submit.
 """
 import json
+import re
 from datetime import datetime, timedelta
 
 import pytest
@@ -335,7 +336,7 @@ def test_card_and_menu_in_the_program(app, client, env, monkeypatch):
     card = client.get('/all-mistakes').get_data(as_text=True)
     assert review not in card and again not in card and 'First solve All Mistakes once' in card
     page = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
-    assert 'order=mix' not in page and review not in page and 'Choose questions' in page.split('id="simMenu"')[1].split('</div>')[0]
+    assert 'order=mix' not in page and review not in page and 'amShuffle' not in page
     env.add_result(u, {'1': 1}, test_type='all_mistakes_test')
     assert again in client.get('/all-mistakes').get_data(as_text=True)
 
@@ -347,17 +348,18 @@ def test_choice_of_questions_in_the_program(client, env, monkeypatch):
     env.unlock(u)
     _login(client, u)
     page = lambda: client.get(f'/test/{env.test.id}/all-mistakes')
-    send = lambda changes: client.post(f'/all-mistakes/{env.test.id}/exclude', json={'changes': [{'question_id': q, 'excluded': off} for q, off in changes]})
-    assert 'choiceModal' not in page().get_data(as_text=True)
-    assert send([(1, True), (2, True)]).get_json() == {'success': True, 'included': 0, 'total': 2}
+    send = lambda q, off: client.post(f'/all-mistakes/{env.test.id}/exclude', json={'question_id': q, 'excluded': off}).get_json()
+    choice = lambda html: json.loads(re.search(r'MISTAKES_CHOICE = (.*);</script>', html).group(1))
+    assert 'amChoose' not in page().get_data(as_text=True)
+    assert send(1, True)['included'] == 1 and send(2, True)['included'] == 0
     assert page().status_code == 302          # the website: back, with the way to "View answers"
     monkeypatch.setattr('app.routes.all_mistakes.is_program', lambda: True)
-    html = page().get_data(as_text=True)          # the program: the page opens with the list, everything is off
-    assert html.count('js-choice') == 2 and ' checked>' not in html and 'totalQuestions: 2' in html
-    assert send([(1, False)]).get_json()['included'] == 1
+    html = page().get_data(as_text=True)          # the program: all of them, switched off
+    assert 'id="amChoose"' in html and 'totalQuestions: 2' in html and choice(html) == {'order': [1, 2], 'off': [1, 2], 'hidden': []}
+    assert send(1, False)['included'] == 1
     html = page().get_data(as_text=True)
-    assert html.count(' checked>') == 1 and 'totalQuestions: 1' in html
-    assert send([(2, False), (999, True)]).status_code == 400 and svc.excluded_ids(u.id, env.test.id) == {'2'}          # all or nothing
+    data = choice(html)
+    assert 'totalQuestions: 1' in html and data['off'] == [2] and [q['id'] for q in data['hidden']] == [2] and data['hidden'][0]['options']
 
 
 def test_start_without_mistakes_redirects_to_page(client, env):

@@ -211,33 +211,32 @@ class OfflineSite {
     if (why === 'check_needed') return RENEW;
     if (why && why !== 'no_attempts') return this._go('/all-mistakes', TEXT.en[why] ? why : 'offline', req);
     const mix = type !== 'all_mistakes_test';
-    const { questions: mine, choice } = P.mistakesFor(t, row, type), out = new Set(row.excluded);
+    const mine = P.mistakesFor(t, row, type), out = new Set(row.excluded);
+    const page = (questions, shuffled) => this._page(P.test(t, type, questions, shuffled, P.choiceFor(mine, row, questions)), req);
     if (!mine.length) return back(type === 'all_mistakes_wrong' ? 'No mistakes in your last All Mistakes runs.' : 'No mistakes yet - questions you answer wrongly will appear here.', 'success');
     const saved = this._saved(t, type, url);
     const left = saved ? saved.questions.filter((q) => !out.has(String(q.id))) : [];          // left out of solving in the meantime
-    if (left.length) return this._page(P.test(t, type, left.map(P.clean), saved.shuffled, choice), req);
+    if (left.length) return page(left.map(P.clean), saved.shuffled);
     const chosen = mine.filter((q) => !out.has(String(q.id)));
-    const questions = (chosen.length ? chosen : mine).map(P.clean);          // everything is left out: the page opens with the list on top
-    return this._page(P.test(t, type, mix ? P.shuffle(questions, this.rng) : questions, mix, choice), req);
+    const questions = chosen.length ? chosen : mine;          // everything is left out: the page opens with all of them, switched off
+    return page(mix ? P.shuffle(questions, this.rng) : questions, mix);
   }
 
   _exclude(ctx, pending, id, body) {
     const row = this._mistakeRows(ctx, pending).find((r) => r.test.id === id);
-    const changes = body.changes || [body];
-    if (!row || row.offer || !row.unlocked || !changes.every((c) => row.wrong_ids.includes(String(c.question_id)))) return json({ success: false, message: 'Unknown question.' }, 400);
-    this.keepExclusions(id, changes);
-    for (const c of changes) this.service.queueExclusion({ test_id: id, question_id: c.question_id, excluded: !!c.excluded });
+    if (!row || row.offer || !row.unlocked || !row.wrong_ids.includes(String(body.question_id))) return json({ success: false, message: 'Unknown question.' }, 400);
+    this.keepExclusion(id, body);
+    this.service.queueExclusion({ test_id: id, question_id: body.question_id, excluded: !!body.excluded });
     const { excluded } = ctx.all_mistakes.rows.find((r) => r.test.id === id);
     return json({ success: true, included: row.wrong_ids.filter((q) => !excluded.includes(q)).length, total: row.wrong_ids.length });
   }
 
   /** The choice of questions in the pages kept here; also after the server took it, so the next page made here has it at once. */
-  keepExclusions(id, changes) {
+  keepExclusion(id, { question_id: qid, excluded }) {
     const ctx = this._ctx();
     const saved = ctx && ctx.all_mistakes.rows.find((r) => r.test.id === id);
     if (!saved) return;
-    const touched = new Set(changes.map((c) => String(c.question_id)));
-    saved.excluded = saved.excluded.filter((q) => !touched.has(q)).concat(changes.filter((c) => c.excluded).map((c) => String(c.question_id)));
+    saved.excluded = saved.excluded.filter((q) => q !== String(qid)).concat(excluded ? [String(qid)] : []);
     this.service.saveContext(ctx);
   }
 

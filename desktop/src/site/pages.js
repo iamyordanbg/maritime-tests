@@ -120,11 +120,16 @@ function mistakeRows(ctx, pending, testOf) {
   return rows;
 }
 
-/** The questions of a way of All Mistakes (routes/all_mistakes.py start_all_mistakes) and the list "Choose questions": which of them are asked. */
+/** The mistakes of a way of All Mistakes (routes/all_mistakes.py start_all_mistakes), also the ones that are switched off. */
 function mistakesFor(t, row, type) {
   const all = new Set(type === 'all_mistakes_wrong' ? row.again_ids : row.wrong_ids);
-  const questions = t.questions.filter((q) => all.has(String(q.id)));
-  return { questions, choice: questions.map((q) => ({ id: q.id, question: q.question, on: !row.excluded.includes(String(q.id)) })) };
+  return t.questions.filter((q) => all.has(String(q.id))).map(clean);
+}
+
+/** What "Choose questions" needs: the order, which ones are off, and those of them that the page does not show. */
+function choiceFor(mine, row, shown) {
+  const off = mine.filter((q) => row.excluded.includes(String(q.id))), here = new Set(shown.map((q) => q.id));
+  return { order: mine.map((q) => q.id), off: off.map((q) => q.id), hidden: off.filter((q) => !here.has(q.id)) };
 }
 
 function allMistakes(ctx, rows) { return { name: 'user/all_mistakes.html', endpoint: 'all_mistakes.all_mistakes_page', vars: { user: revive(ctx.user), rows, locked: !rows.length } }; }
@@ -137,7 +142,7 @@ function allMistakesReview(ctx, t, row) {
 const testView = (t) => ({ id: t.id, title: t.title, level: t.level, category: t.category, administration: t.administration || null });
 
 /** Test (in order), Mix, Mistakes or All Mistakes (all_mistakes_test, _mix, _wrong), with the questions in the order they are shown. */
-function test(t, type, questions, shuffled = type !== 'test', choice = []) {
+function test(t, type, questions, shuffled = type !== 'test', choice = null) {
   const all = isAllMistakes(type);
   const vars = { test: testView(t), questions, shuffle: shuffled, test_type: all ? 'all_mistakes' : type, is_demo: false };
   if (all) Object.assign(vars, { run_type: type, choice });
@@ -170,4 +175,4 @@ function review(ctx, t, row) {
   return { name: 'user/result_review.html', endpoint: 'tests.view_result', vars: { test: testView(t), result: row, user_seq: row.review_seq, questions, test_type_label: ctx.type_labels[row.test_type] || 'Test' } };
 }
 
-module.exports = { LOCAL_ID, allResults, solveState, dashboard, history, historyApi, mistakeRows, mistakesFor, allMistakes, allMistakesReview, test, simulator, review, runsOf, clean, score, mistakeIds, shuffle, pickQuestions, seenCounts };
+module.exports = { LOCAL_ID, allResults, solveState, dashboard, history, historyApi, mistakeRows, mistakesFor, choiceFor, allMistakes, allMistakesReview, test, simulator, review, runsOf, clean, score, mistakeIds, shuffle, pickQuestions, seenCounts };

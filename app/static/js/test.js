@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-const totalQuestions = window.TEST_DATA.totalQuestions;
+let totalQuestions = window.TEST_DATA.totalQuestions;          // in the page; changed only by replaceQuestions()
 
 // Fills the upgrade card (js/upgrade-ad.js) in the ad slots of every 10th question.
 // data-ad-loaded marks the slots already handled, so the progressive rendering does not fill a slot twice.
@@ -54,6 +54,10 @@ const isShuffleJs = window.TEST_DATA.isShuffleJs;
 const optionsMap = {};
 allQuestions.forEach(q => { optionsMap[q.id] = q.options; });
 
+// Questions that are in the page but are not asked (All Mistakes in the Windows program: js/choose-questions.js).
+const leftOut = new Set();
+function askedQuestions() { return leftOut.size ? allQuestions.filter(q => !leftOut.has(q.id)) : allQuestions; }
+
 // Строи HTML-а за 1 въпрос (индекс i е 0-based, глобален в целия тест) —
 // точно същата разметка като Jinja цикъла по-горе, вкл. рекламния слот
 // на всеки 10-ти въпрос за free план.
@@ -68,7 +72,7 @@ function buildQuestionHtml(q, i) {
         </div>`;
     }
 
-    const qLabel = isShuffleJs ? q.id : loopIndex;
+    const qLabel = isShuffleJs || window.MISTAKES_CHOICE ? q.id : loopIndex;          // questions that come and go keep their own number
     let imgHtml = '';
     if (q.image) {
         imgHtml = `
@@ -90,7 +94,7 @@ function buildQuestionHtml(q, i) {
     });
 
     html += `
-        <div class="bg-[#1C2541]/60 border border-slate-700/40 rounded-2xl p-8 space-y-3" id="qbox_${i}">
+        <div class="bg-[#1C2541]/60 border border-slate-700/40 rounded-2xl p-8 space-y-3" id="qbox_${i}">${window.questionTools ? window.questionTools(q) : ''}
             <p class="text-white text-[17px] font-bold leading-relaxed">
                 <span class="rr-qnum">#${qLabel}</span> ${escapeHtml(q.question)}
             </p>${imgHtml}
@@ -110,13 +114,40 @@ let nextRenderIdx = INITIAL_RENDERED;
 function renderUpTo(lastIdx) {
     // Puts the questions up to lastIdx (inclusive) into the page at once - "one question at a time" needs the shown one to exist.
     const container = document.getElementById('questionsContainer');
-    const end = Math.min(lastIdx, allQuestions.length - 1);
+    const from = nextRenderIdx, end = Math.min(lastIdx, allQuestions.length - 1);
     let html = '';
     while (nextRenderIdx <= end) {
         html += buildQuestionHtml(allQuestions[nextRenderIdx], nextRenderIdx);
         nextRenderIdx++;
     }
-    if (html) { container.insertAdjacentHTML('beforeend', html); loadAdsForNewSlots(); }
+    if (html) { container.insertAdjacentHTML('beforeend', html); loadAdsForNewSlots(); paintAnswers(from, nextRenderIdx); }
+}
+
+// Shows the given answers of questions that have just come into the page (a test that goes on, other questions in the page).
+function paintAnswers(from, to) {
+    for (let i = from; i < to; i++) {
+        const id = allQuestions[i].id;
+        if (answers[id] === undefined) continue;
+        const radio = document.querySelector(`#lbl_${id}_${answers[id]} input`);
+        if (radio) radio.checked = true;
+        highlightSelected(id, answers[id]);
+        if (revealOn()) revealQuestion(id);
+    }
+}
+
+// Puts other questions into the page, in place; idx = the one to stand on.
+function replaceQuestions(list, idx) {
+    allQuestions.splice(0, allQuestions.length, ...list);
+    totalQuestions = list.length;
+    list.forEach(q => { optionsMap[q.id] = q.options; });
+    document.getElementById('questionsContainer').innerHTML = '';
+    nextRenderIdx = 0;
+    renderUpTo(idx + 5);
+    renderRemainingQuestions();
+    updateProgress();
+    if (isSingle()) showSingle(idx);
+    else if (idx) document.getElementById('qbox_' + idx).scrollIntoView({ block: 'center' });
+    else window.scrollTo(0, 0);
 }
 
 function renderRemainingQuestions() {
@@ -356,15 +387,15 @@ function highlightSelected(qId, oIdx) {
 }
 
 function updateProgress() {
-    const count = Object.keys(answers).length;
-    document.getElementById('answeredCount').textContent = `${count} / ${totalQuestions}`;
+    const count = Object.keys(answers).length, asked = askedQuestions().length;
+    document.getElementById('answeredCount').textContent = `${count} / ${asked}`;
 
     // Submit бутонът е бледо/неактивно оцветен (visual "not ready" карта),
     // докато НЕ всички въпроси са отговорени; активира се в пастелен
     // зелен, само щом ВСИЧКИ са отговорени - огледално на finishExamBtn
     // логиката в simulator.js (СЪЩИЯ принцип, не дублирана произволно -
     // и двете места пастелно зелено вместо плътен bg-emerald-500).
-    const allAnswered = count >= totalQuestions;
+    const allAnswered = asked > 0 && count >= asked;
     document.getElementById('singleFinish').classList.toggle('is-ready', allAnswered);          // css/program.css
     // Бутонът в хедъра и този под последния въпрос са синхронизирани (клас js-submit-btn).
     document.querySelectorAll('.js-submit-btn').forEach(submitBtn => {
@@ -383,13 +414,15 @@ function setSubmitBtns(disabled, html) {
 }
 
 async function submitTest() {
-    const unanswered = totalQuestions - Object.keys(answers).length;
+    const asked = askedQuestions();
+    if (!asked.length) return;          // everything is switched off
+    const unanswered = asked.length - Object.keys(answers).length;
     if (unanswered > 0) {
         // Намери първия неотговорен въпрос и скролни до него
         const qIds = allQuestions.map(q => q.id);
         let firstUnansweredIdx = -1;
         for (let i = 0; i < qIds.length; i++) {
-            if (answers[qIds[i]] === undefined) {
+            if (answers[qIds[i]] === undefined && !leftOut.has(qIds[i])) {
                 firstUnansweredIdx = i;
                 break;
             }
@@ -418,7 +451,7 @@ async function submitTest() {
         const duration = Math.round((Date.now() - startTime) / 1000) + (window.EARLIER_SECONDS || 0);      // a test that goes on (js/test-progress.js)
 
         // Прати ID-тата на заредените въпроси
-        const questionIds = allQuestions.map(q => q.id);
+        const questionIds = asked.map(q => q.id);
 
         const submitUrl = `/test/${testId}/submit`;
         const res = await fetch(submitUrl, {
@@ -480,7 +513,7 @@ async function submitTest() {
 
         const answered = Object.keys(answers).length;
         const wrong = answered - data.score;
-        const skipped = totalQuestions - answered;
+        const skipped = asked.length - answered;
 
         const icon = document.getElementById('resultIcon');
         const title = document.getElementById('resultTitle');
@@ -502,7 +535,7 @@ async function submitTest() {
         scoreEl.className = 'rs-score ' + (data.passed ? 'rs-pass' : 'rs-fail');
 
         document.getElementById('resultStats').innerHTML = `
-            <div>${t('Answered:')} <b>${answered}</b> ${t('of')} <b>${totalQuestions}</b></div>
+            <div>${t('Answered:')} <b>${answered}</b> ${t('of')} <b>${asked.length}</b></div>
             <div><span class="rs-pass">\u2713 ${t('Correct:')} ${data.score}</span>
                &nbsp;|&nbsp;
                <span class="rs-fail">\u2717 ${t('Wrong:')} ${wrong}</span>
