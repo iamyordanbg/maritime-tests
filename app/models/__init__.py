@@ -18,9 +18,10 @@ from .review import Review
 from .review_prompt import ReviewPrompt
 from .all_mistakes_pass import AllMistakesPass
 from .all_mistakes_exclusion import AllMistakesExclusion
+from .test_progress import TestProgress
 from .login_event import LoginEvent
 from .desktop_device import DesktopDevice, DesktopMoveGrant, DesktopPairing, DesktopResult
 
-__all__ = ['DesktopDevice', 'DesktopMoveGrant', 'DesktopPairing', 'DesktopResult', 'User', 'Test', 'TestImage', 'DemoVisit', 'TestResult',
+__all__ = ['TestProgress', 'DesktopDevice', 'DesktopMoveGrant', 'DesktopPairing', 'DesktopResult', 'User', 'Test', 'TestImage', 'DemoVisit', 'TestResult',
            'PromoCode', 'MonthlySnapshot', 'Signal', 'Ticket', 'TicketMessage',
            'Post', 'PostComment', 'PostLike', 'PostCommentLike', 'PostShare', 'PostView', 'Notification', 'Announcement', 'AnnouncementRead', 'GoldGrant', 'PromoGrant', 'PlanGrant', 'Ad', 'FreeSession', 'Review', 'ReviewPrompt', 'AllMistakesPass', 'AllMistakesExclusion', 'LoginEvent']

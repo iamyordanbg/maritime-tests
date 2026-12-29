@@ -13,6 +13,8 @@ const { biggerBody } = require('../site/bigger');
 
 const RETRY_AFTER_MS = 8000;              // after a failed request the offline pages answer at once for this long, then the network is tried again
 const NAV_TIMEOUT_MS = 15000;
+const PROGRESS_WAIT_MS = 4000;            // the page does not wait longer for the unfinished tests of the account
+const PROGRESS_SEND_MS = 1500;            // answers one after another are sent together
 const COOKIE_LIFE_S = 365 * 24 * 3600;
 const SERVER_DOWN = new Set([502, 503, 504]);
 const CDN = new Set(['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com']);      // styles and fonts of the pages: kept for offline
@@ -137,20 +139,53 @@ class Gateway {
     return new Response(NO_BODY.has(res.status) || res.location ? null : biggerBody(headers.get('content-type'), res.body), { status: res.status, headers });
   }
 
-  /** Tests that were not finished: ?test=&type= one of them (GET, POST = save, DELETE), without them the list for Home. */
   /** The menu on the logo (layouts/_program_menu.html): there is no title bar over the pages of the website. */
   _window(method, url) {
     if (method === 'POST') { this.onWindow(url.searchParams.get('do')); return new Response(null, { status: 204 }); }
     return new Response(JSON.stringify({ version: this.version, windowed: this.service.windowed }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   }
 
-  _progress(method, url, body) {
+  /** Tests that were not finished: ?test=&type= one of them (GET, POST = save, DELETE), without them the list for Home. */
+  async _progress(method, url, body) {
     const answer = (v) => new Response(JSON.stringify(v), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     const id = Number(url.searchParams.get('test')), type = url.searchParams.get('type');
-    if (!id) return answer(this.service.unfinished());
-    if (method === 'POST') return answer({ ok: this.service.saveProgress(id, type, JSON.parse(body.toString('utf8'))) });
-    if (method === 'DELETE') { this.service.dropProgress(id, type); return answer({ ok: true }); }
-    return answer(this.service.progressOf(id, type));
+    if (method === 'POST') {
+      const ok = this.service.saveProgress(id, type, JSON.parse(body.toString('utf8')));
+      clearTimeout(this.progressTimer);
+      this.progressTimer = setTimeout(() => this.syncProgress(), PROGRESS_SEND_MS);
+      return answer({ ok });
+    }
+    if (method === 'DELETE') { this.service.dropProgress(id, type); await this._syncSoon(); return answer({ ok: true }); }
+    await this._syncSoon();
+    return answer(id ? this.service.progressOf(id, type) : this.service.unfinished());
+  }
+
+  _syncSoon() { return Promise.race([this.syncProgress(), new Promise((done) => setTimeout(done, PROGRESS_WAIT_MS))]); }
+
+  /** The unfinished tests here and in the account become the same; without internet nothing happens and the next call does it. */
+  syncProgress() {
+    if (this.isOffline) return Promise.resolve();
+    if (!this.progressSync) this.progressSync = this._syncProgress().catch(() => {}).finally(() => { this.progressSync = null; });
+    return this.progressSync;
+  }
+
+  async _syncProgress() {
+    const { save, drop } = this.service.progressToSend();
+    const at = (testId, type) => `/test-progress?test=${testId}&type=${type}`;
+    for (const key of drop) {
+      const [testId, type] = key.split(':');
+      if ((await this._ask('DELETE', at(testId, type))).status === 200) this.service._undrop(key);
+    }
+    const sent = [];
+    for (const p of save) if ((await this._ask('POST', at(p.test_id, p.type), p)).status === 200) sent.push(p);
+    const res = await this._ask('GET', '/test-progress?every=1');
+    if (res.status !== 200) return;
+    const items = JSON.parse(res.body.toString('utf8'));
+    for (const p of sent) {
+      const there = items.find((x) => x.test_id === p.test_id && x.type === p.type);
+      if (there) this.service.progressSent(p.test_id, p.type, p.saved_at, there.saved_at);
+    }
+    this.service.mergeProgress(items);
   }
 
   _keep(key, res) { try { this.service.saveSnapshot(key, { type: res.headers.get('content-type') || 'text/html', body: res.body.toString('base64') }); } catch (err) { /* disk full: only the offline copy is missing */ } }
@@ -168,12 +203,15 @@ class Gateway {
     }
   }
 
-  async _post(p, value) {
-    const args = { method: 'POST', url: this.origin + p, headers: [['Content-Type', 'application/json'], ['X-Requested-With', 'XMLHttpRequest']], body: Buffer.from(JSON.stringify(value)), timeoutMs: NAV_TIMEOUT_MS };
+  /** A request of the program itself with the session of the window. */
+  async _ask(method, p, value) {
+    const args = { method, url: this.origin + p, headers: [['Content-Type', 'application/json'], ['X-Requested-With', 'XMLHttpRequest']], body: value === undefined ? null : Buffer.from(JSON.stringify(value)), timeoutMs: NAV_TIMEOUT_MS };
     let res = await send(this.ses, args);
     if (this._signedOut(new URL(args.url), res) && await this.signIn()) res = await send(this.ses, args);
-    return res.status;
+    return res;
   }
+
+  async _post(p, value) { return (await this._ask('POST', p, value)).status; }
 
   /** Reading settings and All Mistakes choices that were made without internet. */
   async sendChoices() {

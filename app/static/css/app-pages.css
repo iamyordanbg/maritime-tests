@@ -63,3 +63,4 @@ header.dash-header, header.mhdr { background: #1C2541 !important; }
 .pass-scale-track span::before { content: ''; position: absolute; left: 50%; top: -18px; width: 2px; height: 16px; margin-left: -1px; background: #34d399; }
 /* a test that was not finished (js/unfinished-tests.js) */
 .dash-resume { padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); color: #fbbf24; font-size: 12px; font-weight: 700; }
+.dash-hist-main { padding-right: 12px; }          /* a long name does not touch the result */

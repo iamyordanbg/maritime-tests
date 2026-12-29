@@ -114,7 +114,7 @@ const describe = () => {
   ok(!(await win.isVisible('#programAsWindow')), 'the menu offers Full screen then'); await win.click('#programFull'); await pause(900); ok(await bars(), 'Full screen: without the title bar again');
   const lighthouse = (p) => p.evaluate(() => { const b = document.querySelector('.page-scene .beam'), i = document.querySelector('.page-scene .lh-photo'); return !!b && getComputedStyle(b).animationName === 'beamSweep' && b.naturalWidth > 0 && i.naturalWidth > 0; });
   await win.waitForTimeout(500);
-  ok(await lighthouse(win) && !(await (async () => { await site.goto(`${ORIGIN}/dashboard`); return lighthouse(site); })()), 'the lighthouse with its turning beam is behind the pages of the program and not on the website');
+  ok(await lighthouse(win) && (await (async () => { await site.goto(`${ORIGIN}/dashboard`); return lighthouse(site); })()), 'the lighthouse with its turning beam is behind the pages of the program and of the website');
   ok(await win.evaluate(() => window.maradtest === undefined), 'the pages of the website have no door to the program');
 
   const settle = async (p) => { await p.waitForLoadState('load'); await p.waitForTimeout(900); };
@@ -303,7 +303,7 @@ const describe = () => {
   await win.goto(`${ORIGIN}/dashboard`); await app.evaluate(({ app: a, BrowserWindow }) => a.emit('browser-window-focus', {}, BrowserWindow.getAllWindows()[0]));
   await pause(6000);
   await site.goto(`${ORIGIN}/history`); await settle(site);
-  ok(await site.evaluate(() => document.querySelectorAll('.history-row').length) === 3, 'back online: the result is on the website, once');
+  ok(await site.evaluate(() => document.querySelectorAll('.dash-hist-row').length) === 3, 'back online: the result is on the website, once');
   ok((await (await bctx.request.get(`${ORIGIN}/api/test-preferences`)).json()).q_font_size === 3, 'back online: the reading settings are on the website');
 
   // test in progress when the connection drops
@@ -366,6 +366,14 @@ const describe = () => {
   await win.click('#unfinishedList .dash-hist-row'); await win.waitForURL(/resume=1/); await settle(win);
   ok(JSON.stringify(await win.evaluate(() => allQuestions.map((q) => q.id))) === JSON.stringify(order) && await given() === was && await win.evaluate(() => document.querySelectorAll('#questionsContainer input:checked').length) === 2 && (await win.textContent('#answeredCount')).trim() === '2 / 4', 'it goes on with the same questions, order and answers');
   await win.screenshot({ path: path.join(OUT, 'program-resumed.png') });
+  // the same list in the account: started here it goes on on the website, and the other way round
+  const inAccount = async () => (await (await bctx.request.get(`${ORIGIN}/test-progress`)).json()).map((p) => [p.type, Object.keys(p.answers).length].join()).sort().join(' ');
+  await pause(2500); ok(await inAccount() === 'mix,2', `what was started in the program is in the account: ${await inAccount()}`);
+  const onSite = (given) => bctx.request.post(`${ORIGIN}/test-progress?test=${T}&type=mix`, { data: { question_ids: order, answers: given, at: 1, seconds: 50, shuffled: true } });
+  const twoAnswers = JSON.parse(was); await onSite({ ...twoAnswers, [order[2]]: 0 });
+  await win.goto(`${ORIGIN}/dashboard`); await win.waitForSelector('#unfinishedTests:not([hidden])'); ok(/3\/4/.test(await win.textContent('#unfinishedList')), 'went on on the website: the program has the new answer too');
+  await win.click('#unfinishedList .dash-hist-row'); await win.waitForURL(/resume=1/); await settle(win); ok(Object.keys(JSON.parse(await given())).length === 3, 'and goes on from there');
+  await win.goto(`${ORIGIN}/dashboard`); await settle(win); await pause(2500); await onSite(twoAnswers); await win.goto(`${ORIGIN}/dashboard`); await settle(win);
   await stop(srv); await pause(500);
   await win.goto(`${ORIGIN}/test/${T}?shuffle=true`); await settle(win); await win.waitForSelector('#resumeModal', { state: 'visible' }); await win.screenshot({ path: path.join(OUT, 'program-resume-popup.png') });
   ok(/2 от 4/.test(await win.textContent('#resumeCount')), 'without internet: opened again, it asks whether to go on');
@@ -386,7 +394,7 @@ const describe = () => {
   await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); await win.waitForSelector('#resumeModal', { state: 'visible' }); await win.click('#resumeModal .dn-secondary-btn'); await pause(2500);
   ok(!(await win.isVisible('#resumeModal')) && await given() === '{}' && await win.evaluate(() => secondsLeft > 3500), 'Start again: a new simulator with the whole time');
   // a skipped question stays without an answer; when all are answered there is no popup, only the button between the arrows
-  const simState = () => win.evaluate(() => ({ n: Object.keys(answers).length, at: currentIdx, free: questions.map((q, i) => (answers[q.id] === undefined ? i : -1)).filter((i) => i >= 0).join(), popup: document.getElementById('finishConfirmModal').style.display === 'block', button: document.getElementById('btnFinishReview').getClientRects().length > 0, counter: document.getElementById('questionCounter').textContent.trim() }));
+  const simState = () => win.evaluate(() => ({ n: Object.keys(answers).length, at: currentIdx, free: questions.map((q, i) => (answers[q.id] === undefined ? i : -1)).filter((i) => i >= 0).join(), popup: !!document.querySelector('.auth-overlay[style*="block"]'), button: document.getElementById('btnFinishReview').getClientRects().length > 0, counter: document.getElementById('questionCounter').textContent.trim() }));
   for (let i = 0; i < 4; i++) { if (i !== 1) await win.click('#answersContainer button'); if (i < 3) await win.click('#btnNext'); }
   let sim = await simState(); ok(sim.n === 3 && sim.free === '1' && !sim.popup && !sim.button && /^3 \/ 4/.test(sim.counter), 'simulator: the skipped question is not counted at the last one ' + JSON.stringify(sim));
   await win.click('#btnNext', { clickCount: 2 }); sim = await simState(); ok(sim.at === 1 && sim.free === '1' && !sim.popup && !sim.button, 'the arrow goes back to it and gives no answer by itself');

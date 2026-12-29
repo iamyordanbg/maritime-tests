@@ -90,5 +90,5 @@
 }
 
 /* the colour of a right / wrong answer shows at once: the light of the pointer over it must not cover it */
-#mainContent .opt-label.is-correct:hover { background: rgba(16, 185, 129, var(--hi-opacity, 0.16)) !important; }
-#mainContent .opt-label.is-wrong:hover { background: rgba(244, 63, 94, var(--hi-opacity, 0.16)) !important; }
+#mainContent.nd .opt-label.is-correct:hover { background: rgba(16, 185, 129, var(--hi-opacity, 0.16)) !important; }
+#mainContent.nd .opt-label.is-wrong:hover { background: rgba(244, 63, 94, var(--hi-opacity, 0.16)) !important; }

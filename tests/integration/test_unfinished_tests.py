@@ -1,5 +1,11 @@
 """Незавършен тест: прозорецът „Продължи / Започни отначало“, редът на Начало."""
+import json
+from datetime import datetime, timedelta
 from pathlib import Path
+
+import pytest
+
+from app.models.result import TestResult
 
 ROOT = Path(__file__).resolve().parents[2] / 'app'
 
@@ -18,3 +24,71 @@ def test_window_and_script_are_on_both_solving_pages_but_not_in_the_demo():
 def test_home_has_the_row():
     html = _read('templates/user/dashboard.html')
     assert 'id="unfinishedTests" hidden' in html and 'js/unfinished-tests.js' in html
+
+
+QS = json.dumps([{'id': i, 'question': f'Q{i}', 'options': [{'letter': x, 'text': x, 'isCorrect': x == 'A'} for x in 'AB']} for i in range(1, 6)])
+
+
+@pytest.fixture
+def solver(client, db, basic_user):
+    from app.models.plan_grant import PlanGrant
+    from app.models.test import Test
+    from app.models.test_progress import TestProgress
+    test = db.session.get(Test, PlanGrant.query.filter_by(user_id=basic_user.id).first().library_test_id)
+    test.questions_json = QS
+    db.session.commit()
+    client.post('/login', data={'email': basic_user.email, 'password': 'Test123'}, headers={'X-Requested-With': 'XMLHttpRequest'})
+    yield basic_user, test
+    db.session.rollback()
+    TestProgress.query.delete()
+    TestResult.query.filter_by(user_id=basic_user.id).delete()
+    db.session.commit()
+
+
+def test_kept_in_the_account_and_goes_on_with_the_same_order(client, solver):
+    user, test = solver
+    at = f'/test-progress?test={test.id}&type=mix'
+    assert client.get(at).get_json() is None and client.get('/test-progress').get_json() == []
+    body = {'question_ids': [4, 2, 5, 1, 3, 99], 'answers': {'4': 1, '2': 0, '99': 0, '5': 7, '1': 'x'}, 'at': 1, 'seconds': 33, 'shuffled': True}
+    assert client.post(at, json=body).get_json() == {'ok': True}
+    kept = client.get(at).get_json()
+    assert (kept['question_ids'], kept['answers'], kept['at'], kept['seconds'], kept['shuffled']) == ([4, 2, 5, 1, 3], {'4': 1, '2': 0}, 1, 33, True)
+    assert [(p['type'], p['title']) for p in client.get('/test-progress').get_json()] == [('mix', test.title)]
+    page = client.get(f'/test/{test.id}?shuffle=true&resume=1').get_data(as_text=True)
+    assert [page.index(f'Q{n}') for n in (4, 2, 5, 1, 3)] == sorted(page.index(f'Q{n}') for n in (4, 2, 5, 1, 3))
+    client.post(at, json=body | {'answers': {'4': 0}})          # one row for each kind
+    assert client.get(at).get_json()['answers'] == {'4': 0} and len(client.get('/test-progress?every=1').get_json()) == 1
+
+
+def test_finished_or_started_again_is_gone(client, solver):
+    user, test = solver
+    for kind in ('mix', 'simulator'):
+        client.post(f'/test-progress?test={test.id}&type={kind}', json={'question_ids': [1, 2], 'answers': {'1': 0}})
+    client.post(f'/test/{test.id}/submit', json={'answers': {'1': 0, '2': 0}, 'test_type': 'mix', 'question_ids': [1, 2], 'duration': 5})
+    assert [p['type'] for p in client.get('/test-progress').get_json()] == ['simulator']
+    assert client.delete(f'/test-progress?test={test.id}&type=simulator').get_json() == {'ok': True}
+    assert client.get('/test-progress').get_json() == []
+
+
+def test_bad_requests_keep_nothing(client, solver, db):
+    user, test = solver
+    good = {'question_ids': [1], 'answers': {'1': 0}}
+    for where, body in ((f'test={test.id}&type=other', good), (f'test={test.id + 999}&type=mix', good), (f'test={test.id}&type=mix', {}), (f'test={test.id}&type=mix', []),
+                        (f'test={test.id}&type=mix', {'question_ids': [1], 'answers': {}}), (f'test={test.id}&type=all_mistakes_mix', good)):          # Basic has no All Mistakes
+        assert client.post('/test-progress?' + where, json=body).get_json() == {'ok': False}, where
+    assert client.post(f'/test-progress?test={test.id}&type=mix', data=b'x' * 200_001, content_type='application/json').status_code == 413
+    client.get('/logout')
+    assert client.get('/test-progress').status_code in (302, 401)
+
+
+def test_a_result_from_the_program_removes_only_what_was_saved_before_it(app, db, solver):
+    from app.models.test_progress import TestProgress
+    from app.services.test_progress import drop
+    user, test = solver
+    now = datetime.utcnow()
+    db.session.add(TestProgress(user_id=user.id, test_id=test.id, type='test', question_ids_json='[1]', answers_json='{"1": 0}', saved_at=now))
+    db.session.commit()
+    drop(user.id, test.id, 'test', until=now - timedelta(hours=1))
+    assert TestProgress.query.count() == 1
+    drop(user.id, test.id, 'test', until=now)
+    assert TestProgress.query.count() == 0

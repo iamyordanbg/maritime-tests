@@ -127,10 +127,10 @@ function mistakesFor(t, row, type) {
   return t.questions.filter((q) => all.has(String(q.id))).map(clean);
 }
 
-/** What "Choose questions" needs: the order, which ones are off, and those of them that the page does not show. */
+/** What "Choose questions" needs: the order, which ones are off, and those that the page does not show. */
 function choiceFor(mine, row, shown) {
   const off = mine.filter((q) => row.excluded.includes(String(q.id))), here = new Set(shown.map((q) => q.id));
-  return { order: mine.map((q) => q.id), off: off.map((q) => q.id), hidden: off.filter((q) => !here.has(q.id)) };
+  return { order: mine.map((q) => q.id), off: off.map((q) => q.id), hidden: mine.filter((q) => !here.has(q.id)) };
 }
 
 function allMistakes(ctx, rows) { return { name: 'user/all_mistakes.html', endpoint: 'all_mistakes.all_mistakes_page', vars: { user: revive(ctx.user), rows, locked: !rows.length } }; }

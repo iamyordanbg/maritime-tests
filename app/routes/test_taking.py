@@ -15,10 +15,16 @@ from app.utils.images import inject_images
 from app.services.plans import simulator_for
 from app.services.demo import DEMO_ANSWER_LIMIT, DEMO_MODES, public_questions
 from app.services.hyphenation import soften_questions
+from app.services.test_progress import questions_to_resume
 from app.services.simulator_pick import pick_questions, seen_counts
 from app.permissions.roles import user_can_access_test
 
 test_taking = Blueprint("test_taking", __name__)
+
+
+def _kept(user, test, kind):
+    """?resume=1: the questions of the unfinished test, in the order they had; [] = a new one."""
+    return questions_to_resume(user, test, kind) if 'resume' in request.args else []
 
 
 @test_taking.route('/test/<int:test_id>')
@@ -38,14 +44,14 @@ def take_test(test_id):
     locked, _owning_grant = test_access_lock(user, test_id)
     if locked:
         return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
-    questions = test.get_playable_questions()
-    questions = inject_images(test_id, questions)
     shuffle = request.args.get('shuffle') == 'true'
-    if shuffle:
+    test_type = 'mix' if shuffle else 'test'
+    kept = _kept(user, test, test_type)
+    questions = inject_images(test_id, kept or test.get_playable_questions())
+    if shuffle and not kept:
         questions = list(questions)
         rnd.shuffle(questions)
     is_free_plan = not user.is_admin and not user.has_active_plan()
-    test_type = 'mix' if shuffle else 'test'
     return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle, test_type=test_type, is_free_plan=is_free_plan, is_demo=False)
 
 
@@ -68,6 +74,10 @@ def test_mistakes(test_id):
     locked, _owning_grant = test_access_lock(user, test_id)
     if locked:
         return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
+
+    kept = _kept(user, test, 'mistakes')
+    if kept:
+        return render_template('user/test.html', test=test, questions=inject_images(test_id, kept), shuffle=True, test_type='mistakes', is_demo=False)
 
     # Намери grant-а, който притежава ТОЗИ тест — резултатите преди неговата
     # активация не се броят (иначе стар план на същия test_id лъжливо отключва).
@@ -154,11 +164,12 @@ def simulator(test_id):
         if locked:
             return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
 
-    questions = test.get_playable_questions()
-    questions = inject_images(test_id, questions)
+    kept = _kept(user, test, 'simulator')
+    questions = inject_images(test_id, kept or test.get_playable_questions())
     sim = simulator_for(test.level)  # брой въпроси и минути според нивото на теста (plans.py)
     # покриване на целия тест: най-рядко виждани въпроси първи (виж services/simulator_pick.py), разбъркани
-    questions = pick_questions(questions, sim['questions'], seen_counts(user.id, test_id))
+    if not kept:
+        questions = pick_questions(questions, sim['questions'], seen_counts(user.id, test_id))
     if test.administration == 'BG':
         questions = soften_questions(questions)        # soft hyphens: the phone layout breaks long words instead of leaving gaps
     is_free_plan = not user.is_admin and not user.has_active_plan()

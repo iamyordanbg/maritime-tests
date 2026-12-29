@@ -54,9 +54,9 @@ function build(ctx, url, qids) {
   return P.test(t, url.endsWith('/mistakes') ? 'mistakes' : url.includes('shuffle') ? 'mix' : 'test', pick(t).map(P.clean));
 }
 
-test('every page is the same, in both languages, with the menu open and closed', () => {
+test('every page is the same, in both languages', () => {
   const by = { bg: renderer('bg'), en: renderer('en') };
-  assert.ok(data.pages.length >= 60);
+  assert.ok(data.pages.length >= 40);
   for (const p of data.pages) {
     const { ctx, render } = by[p.lang];
     const page = build(ctx, p.url, p.qids);

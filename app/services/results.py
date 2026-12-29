@@ -47,6 +47,8 @@ def save_result(user, test_id, answers, test_type, question_ids, duration, score
     if taken_at is not None:
         result.taken_at = taken_at
     db.session.add(result)
+    from app.services.test_progress import drop
+    drop(user.id, test_id, test_type, until=taken_at)          # the same test is not unfinished any more
 
     if user.is_active and not (user.is_admin or skip_quota):
         if owning_grant:

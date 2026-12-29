@@ -151,5 +151,16 @@ test('unfinished tests: kept for each kind, encrypted, gone with the link and wh
   assert.equal(svc.progressOf(5, 'all_mistakes'), null); assert.equal(svc.progressOf(5, 'all_mistakes_mix').type, 'all_mistakes_mix');
   assert.deepEqual(svc.unfinished().map((x) => x.type), ['all_mistakes_mix']);          // Home shows it
   svc.dropProgress(5, 'all_mistakes_mix'); assert.deepEqual(svc.unfinished(), []);
+  // the same list in the account
+  svc.state.progressDropped = {};
+  svc.saveProgress(5, 'mix', p); const [mine] = svc.progressToSend().save;
+  const there = { test_id: 5, type: 'mix', question_ids: [3, 1, 2], answers: { 1: 2 }, at: 1, seconds: 9, shuffled: true, saved_at: '2026-12-29T10:00:00' };
+  svc.mergeProgress([there]); assert.equal(svc.progressToSend().save.length, 1);                      // not sent yet: what is here stays
+  svc.progressSent(5, 'mix', mine.saved_at, there.saved_at); assert.equal(svc.progressToSend().save.length, 0);
+  svc.mergeProgress([{ ...there, answers: { 1: 2, 2: 1 }, saved_at: '2026-12-29T11:00:00' }]); assert.deepEqual(svc.progressOf(5, 'mix').answers, { 1: 2, 2: 1 });          // went on on the phone
+  svc.mergeProgress([{ ...there, test_id: 77, type: 'test' }]); assert.deepEqual(svc.unfinished(), []);          // finished there; a test that is not on this computer
+  svc.saveProgress(5, 'mix', p); svc.dropProgress(5, 'mix'); assert.deepEqual(svc.progressToSend(), { save: [], drop: ['5:mix'] });
+  svc.mergeProgress([there]); assert.equal(svc.progressOf(5, 'mix'), null);                            // started again here: the old one does not come back
+  svc.saveProgress(5, 'mix', p); assert.deepEqual(svc.progressToSend().drop, []); svc.dropProgress(5, 'mix');
   svc.saveProgress(5, 'simulator', p); svc._wipeLink(); assert.equal(make().progressOf(5, 'simulator'), null);
 });

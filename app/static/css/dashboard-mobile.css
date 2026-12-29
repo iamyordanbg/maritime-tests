@@ -143,30 +143,33 @@
 
     /* ---- Last results: separate rows ---- */
     .dash-history-card { background: transparent; border: none; border-radius: 0; overflow: visible; }
-    #historyList { max-height: none; overflow: visible; display: flex; flex-direction: column; gap: 10px; }
+    #historyList, #unfinishedList { max-height: none; overflow: visible; display: flex; flex-direction: column; gap: 10px; }
     #historyList.divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 0; }
-    #historyList .dash-hist-row {
+    :is(#historyList, #unfinishedList) .dash-hist-row {
         gap: 12px; padding: 12px 14px; min-height: 44px;
         background: rgba(28, 37, 65, 0.55); border: 1px solid rgba(51, 65, 85, 0.5); border-radius: 14px;
     }
-    #historyList .dash-hist-row:hover { background: rgba(28, 37, 65, 0.7); }
+    :is(#historyList, #unfinishedList) .dash-hist-row:hover { background: rgba(28, 37, 65, 0.7); }
     .dash-hist-line1 { gap: 8px; }
     .dash-hist-seq, .dash-hist-title { font-size: 14px; }
     .dash-hist-seq { flex-shrink: 0; color: #fff; }
     .dash-hist-line2 { margin-top: 6px; flex-wrap: nowrap; gap: 8px; align-items: center; }
-    #historyList .dash-hist-date { font-size: 12px; color: #94A3B8; flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    :is(#historyList, #unfinishedList) .dash-hist-date { font-size: 12px; color: #94A3B8; flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .dash-hist-did, .dash-hist-score { display: none; }
     /* every type badge has exactly the same size, whatever the text (TEST / MIX / ALL MISTAKES / SIMULATOR) */
     .dash-hist-kind {
         flex: 0 0 auto; box-sizing: border-box; width: 92px; height: 22px; padding: 0; display: inline-flex; align-items: center; justify-content: flex-start;
         font-size: 10px; line-height: 1; white-space: nowrap; border-radius: 6px; letter-spacing: 0.04em; background: transparent; border: none;
     }
+    .dash-hist-kind--long { width: auto; }
+    #unfinishedList .dash-hist-line2 { flex-wrap: wrap; row-gap: 0; }          /* the button takes room: a long kind goes under the date */
+    #unfinishedTests > div:last-child { background: none; border: none; border-radius: 0; }
     .dash-hist-kind--test { color: #7CB3FF; }
     .dash-hist-kind--mix { color: #D2A8FF; }
     .dash-hist-kind--mistakes { color: #FF9B9B; }
     .dash-hist-kind--simulator { color: #5EEAD4; }
-    #historyList .dash-hist-row > .shrink-0 { align-items: center; }
-    #historyList .dash-hist-pct { font-size: 22px; font-weight: 800; line-height: 1; }
+    :is(#historyList, #unfinishedList) .dash-hist-row > .shrink-0 { align-items: center; }
+    :is(#historyList, #unfinishedList) .dash-hist-pct { font-size: 22px; font-weight: 800; line-height: 1; }
     #historyList .dash-hist-status { display: none; }             /* only the percentage: green = passed, red = failed */
     .dash-history-footer { border-top: none; padding: 0; height: 1px; overflow: hidden; }   /* scroll sentinel: the next cards load by themselves (dashboard.js) */
     #historyLoadMoreBtn { display: none !important; }
@@ -177,11 +180,10 @@
 
 /* Narrow phones (360 / 320): keep the type badge clear of the PASSED/FAILED badge */
 @media (max-width: 360px) {
-    #historyList .dash-hist-row { gap: 8px; padding: 12px; }
-    #historyList .dash-hist-date { font-size: 11px; }
+    :is(#historyList, #unfinishedList) .dash-hist-row { gap: 8px; padding: 12px; }
+    :is(#historyList, #unfinishedList) .dash-hist-date { font-size: 11px; }
     .dash-hist-line2 { gap: 6px; }
     .dash-hist-kind { width: 78px; font-size: 9px; letter-spacing: 0.02em; }
-    .dash-hist-kind--long { width: auto; }
 }
 
 /* ==========================================================================

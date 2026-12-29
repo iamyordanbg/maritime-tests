@@ -98,7 +98,7 @@ class AppService {
     this.vault.remove(CONTEXT_FILE);
     this.vault.remove(PROGRESS_FILE);
     for (const name of this.vault.list(SNAPSHOT_PREFIX)) this.vault.remove(name);
-    Object.assign(this.state, { token: null, publicKey: null, label: null, licence: null, manifest: [], account: null, tests: {}, prefsToSend: null, exclusions: [], renewSecret: null, renewCode: null, renewedUntil: 0 });
+    Object.assign(this.state, { token: null, publicKey: null, label: null, licence: null, manifest: [], account: null, tests: {}, prefsToSend: null, exclusions: [], progressDropped: {}, renewSecret: null, renewCode: null, renewedUntil: 0 });
     this._save();
   }
 
@@ -277,13 +277,49 @@ class AppService {
     if (!SOLVE_TYPES.includes(type) || !this.state.tests[testId] || !Array.isArray(p.question_ids) || !p.question_ids.length || !p.answers) return false;
     const answers = Object.fromEntries(Object.entries(p.answers).filter(([, v]) => Number.isInteger(v)));
     this.vault.writeJson(PROGRESS_FILE, { ...this._progress(), [`${testId}:${type}`]: { test_id: testId, type, question_ids: p.question_ids, answers, at: Number(p.at) || 0, seconds: Number(p.seconds) || 0, shuffled: !!p.shuffled, saved_at: new Date(this.clock()).toISOString() } });
+    this._undrop(`${testId}:${type}`);
     return true;
   }
 
+  /** Finished or started again; the account hears about it at the next connection (progressDropped). */
   dropProgress(testId, type) {
+    this.state.progressDropped = { ...this.state.progressDropped, [`${testId}:${type}`]: new Date(this.clock()).toISOString() };
+    this._save();
     const all = this._progress();
     if (!all[`${testId}:${type}`]) return;
     delete all[`${testId}:${type}`];
+    this.vault.writeJson(PROGRESS_FILE, all);
+  }
+
+  // The account keeps the same list (routes/test_progress.py), so a test goes on there or here. An entry without `server_at` was changed here
+  // and is not in the account yet; with it, it is the copy that the account had at that time.
+  _undrop(key) {
+    if (!(this.state.progressDropped || {})[key]) return;
+    delete this.state.progressDropped[key];
+    this._save();
+  }
+
+  progressToSend() {
+    return { save: Object.values(this._progress()).filter((p) => !p.server_at), drop: Object.keys(this.state.progressDropped || {}) };
+  }
+
+  /** The list of the account after everything from here was sent. */
+  mergeProgress(items) {
+    const all = this._progress(), dropped = this.state.progressDropped || {}, listed = new Map(items.map((p) => [`${p.test_id}:${p.type}`, p]));
+    for (const [key, p] of Object.entries(all)) if (p.server_at && !listed.has(key)) delete all[key];          // finished somewhere else
+    for (const [key, p] of listed) {
+      const mine = all[key];
+      if (dropped[key] || !SOLVE_TYPES.includes(p.type) || !this.state.tests[p.test_id] || (mine && (!mine.server_at || mine.server_at === p.saved_at))) continue;
+      all[key] = { test_id: p.test_id, type: p.type, question_ids: p.question_ids, answers: p.answers, at: p.at, seconds: p.seconds, shuffled: p.shuffled, saved_at: `${p.saved_at}Z`, server_at: p.saved_at };
+    }
+    this.vault.writeJson(PROGRESS_FILE, all);
+  }
+
+  /** The account took this entry as it was at `savedAt`; answers given in the meantime stay to be sent. */
+  progressSent(testId, type, savedAt, serverAt) {
+    const all = this._progress(), p = all[`${testId}:${type}`];
+    if (!p || p.saved_at !== savedAt) return;
+    p.server_at = serverAt;
     this.vault.writeJson(PROGRESS_FILE, all);
   }
 

@@ -17,6 +17,7 @@ from app.services import all_mistakes as svc
 from app.services import all_mistakes_pass as passes
 from app.services.desktop_scope import scope_for_request
 from app.services.plans import ALL_MISTAKES
+from app.services.test_progress import questions_to_resume
 
 all_mistakes_bp = Blueprint("all_mistakes", __name__)
 
@@ -95,7 +96,10 @@ def start_all_mistakes(test_id):
         wrong_ids = all_wrong          # the questions are chosen on this page: it opens with all of them, switched off
     questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
     shuffle = run_type != svc.RUN_TEST
-    if shuffle:
+    kept = questions_to_resume(user, test, run_type) if 'resume' in request.args else []
+    if kept:          # an unfinished run goes on with its own questions
+        questions, wrong_ids = inject_images(test_id, kept), {str(q['id']) for q in kept}
+    elif shuffle:
         random.shuffle(questions)
     # "Choose questions" in the header of the test (js/choose-questions.js)
     mine = [q for q in test.get_playable_questions() if str(q['id']) in all_wrong]
