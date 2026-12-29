@@ -1,5 +1,5 @@
-{# One test on All Mistakes: the test card of Home with Test / Mix (solve the mistakes) and Mistakes (see them
-   with the right answers). Expects `row` (services/all_mistakes.summary) and `dept`. #}
+{# One test on All Mistakes: the test card of Home with Test / Mix (solve the mistakes) and Mistakes (the ones
+   that were wrong again). Expects `row` (services/all_mistakes.summary) and `dept`. #}
 <div class="dash-testcard">
     <div class="dash-testcard-head">
         <div class="dash-testcard-head-left">
@@ -35,9 +35,9 @@
             {% set solve_open = row.wrong_count and not (in_program and row.mode == 'review') %}
             {% set answers = url_for('all_mistakes.review_all_mistakes', test_id=row.test.id) %}
             {% set none_yet = _('No mistakes yet') %}
-            {# in the program Mistakes = what was wrong again in the last runs of All Mistakes; the answers, as on the website, only when nothing can be solved any more #}
+            {# Mistakes = what was wrong again in the last runs of All Mistakes; the right answers only when the plan has ended (review) #}
             {% set again = answers %}{% set again_open = row.wrong_count %}{% set again_why = none_yet %}
-            {% if in_program and row.mode != 'review' %}
+            {% if row.mode != 'review' %}
             {% set again = url_for('all_mistakes.start_all_mistakes', test_id=row.test.id, order='mistakes') %}
             {% set again_open = solve_open and row.again_count %}
             {% set again_why = _('No mistakes in your last All Mistakes runs') if row.again_runs else _('First solve All Mistakes once with Test or Mix') %}

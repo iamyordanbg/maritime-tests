@@ -295,43 +295,19 @@ function selectAnswer(qId, oIdx) {
     const lastOne = !completeBefore && everyQuestionAnswered();       // this answer completed the test
     if (isDemo) demoAfterAnswer();
     else if (!lastOne && adDueAfterAnswer(answeredBefore, Object.keys(answers).length)) showAdInterstitial(currentIdx);
-    if (lastOne && !examFinished) onAllAnswered();                                  // the popup comes before any ad
+    if (lastOne && !examFinished) onAllAnswered();
 }
 
 // ============================================================
-// ВСИЧКИ ВЪПРОСИ СА ОТГОВОРЕНИ: попъп Finish / Go back to the test
+// ВСИЧКИ ВЪПРОСИ СА ОТГОВОРЕНИ: без попъп
 // ============================================================
-// Finish -> finishExam() (result is calculated and the result popup is shown). Go back -> the test stays open for checking the answers and a
-// Finish button shows between the arrows (#btnFinishReview); it ends the test directly.
+// A Finish button shows between the arrows (#btnFinishReview): the test stays open for checking the answers and the user ends it when he wants to.
 let reviewMode = false;
 
-// In the Windows program there is no popup: only the Finish button between the arrows shows, the user ends the test when he wants to.
 function onAllAnswered() {
-    if (window.IN_PROGRAM) backToReview();
-    else openFinishPrompt();
-}
-
-function openFinishPrompt() {
-    const modal = document.getElementById('finishConfirmModal');
-    if (modal) modal.style.display = 'block';
-}
-function closeFinishConfirm() {
-    const modal = document.getElementById('finishConfirmModal');
-    if (modal) modal.style.display = 'none';
-}
-function confirmFinish() {
-    closeFinishConfirm();
-    finishExam();
-}
-function backToReview() {
-    closeFinishConfirm();
     reviewMode = true;
     renderQuestion(currentIdx, true);
 }
-document.addEventListener('keydown', function (e) {
-    const modal = document.getElementById('finishConfirmModal');
-    if (e.key === 'Escape' && modal && modal.style.display === 'block') backToReview();
-});
 
 // ============================================================
 // НАВИГАЦИЯ

@@ -55,7 +55,7 @@ def test_bg_phone_header_timer_left_counter_middle_ready_state_and_confirm_popup
     assert "counterReady = isBgSim() && everyQuestionAnswered()" in JS
     assert "' ✓'" in JS and "classList.toggle('is-ready', counterReady)" in JS
     assert 'data-on-click=\'[["onCounterTap"]]\'' in HTML
-    assert 'function onCounterTap' in MENU_JS and 'openFinishPrompt()' in MENU_JS and "classList.contains('is-ready')" in MENU_JS
+    assert 'function onCounterTap' in MENU_JS and 'finishExam()' in MENU_JS and "classList.contains('is-ready')" in MENU_JS
 
 
 def test_bg_phone_cards_text_is_left_aligned_with_soft_hyphens_and_equal_spacing():

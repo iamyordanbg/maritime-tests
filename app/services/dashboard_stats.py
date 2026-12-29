@@ -239,7 +239,7 @@ def compute_dashboard_view_data(user, scope=None):
 
     mistakes_unlocked_by_test = {}
     mistakes_runs = {}       # solved Test / Mix runs that count for Mistakes
-    mistakes_clean = {}      # (the program) nothing to solve now: no mistakes in the last two runs
+    mistakes_clean = {}      # nothing to solve now: no mistakes in the last two runs
     if user.has_active_plan() or free_cards:
         for tid, info in test_grant_info.items():
             grant_activated_at = info.get('activated_at')
@@ -254,7 +254,7 @@ def compute_dashboard_view_data(user, scope=None):
             cnt = runs.count()
             mistakes_runs[tid] = cnt
             mistakes_unlocked_by_test[tid] = cnt >= 2
-            if scope and cnt >= 2:
+            if cnt >= 2:
                 from app.services.mistakes import wrong_in
                 last_two = runs.order_by(TestResult.taken_at.desc()).limit(2).all()
                 mistakes_clean[tid] = not wrong_in(db.session.get(Test, tid).get_playable_questions(), last_two)

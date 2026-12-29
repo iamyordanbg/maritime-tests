@@ -1,4 +1,4 @@
-// app/static/js/choose-questions.js - only in the Windows program, while All Mistakes is solved: the tick "Choose questions" in the header.
+// app/static/js/choose-questions.js - while All Mistakes is solved: the tick "Choose questions" in the header.
 // With it every question has a switch: on = it is asked, off = it is not (now and in the next runs). The ones that were switched off before
 // come into the page too, so they can be switched on again. Without the tick only the questions that are asked are in the page.
 (function () {

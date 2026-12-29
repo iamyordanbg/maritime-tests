@@ -114,7 +114,7 @@ def test_name_of_the_test_on_its_kind_while_solving(client, two_codes, program):
     _open(client, world, program)
     for path in (f'/test/{a.id}', f'/test/{a.id}?shuffle=true', f'/test/{a.id}/simulator'):
         page = client.get(path, headers={'X-Maradtest-Nav': 'inside'}).get_data(as_text=True)
-        assert ('data-test-name="OFFLINE-A"' in page) is program, path
+        assert 'data-test-name="OFFLINE-A"' in page, path
 
 
 @pytest.mark.parametrize('program', [True, False])
@@ -147,9 +147,10 @@ def test_mistakes_are_dimmed_when_there_is_nothing_to_solve(client, two_codes, d
         assert (client.get(f'/test/{a.id}/mistakes').status_code == 200) is opens, runs          # the same answer as the page itself
 
 
-def test_home_and_history_of_the_program(client, two_codes):
+@pytest.mark.parametrize('program', [True, False])
+def test_home_and_history(client, two_codes, program):
     world, a, b = two_codes
-    _open(client, world, True)
+    _open(client, world, program)
     nav = {'X-Maradtest-Nav': 'inside'}
     home, history = (client.get(p, headers=nav).get_data(as_text=True) for p in ('/dashboard', '/history'))
     assert 'Available Tests<' not in home and 'Last Results<' not in home and 'Last Result<' in home and 'data-only-last' in home and 'historyLoadMoreBtn' not in home
@@ -157,9 +158,9 @@ def test_home_and_history_of_the_program(client, two_codes):
 
 
 @pytest.mark.parametrize('program', [True, False])
-def test_unfinished_tests_are_only_in_the_program(client, two_codes, program):
+def test_unfinished_tests_are_kept_everywhere(client, two_codes, program):
     world, a, b = two_codes
     _open(client, world, program)
     nav = {'X-Maradtest-Nav': 'inside'}
     for path, sign in (('/dashboard', 'unfinished-tests.js'), (f'/test/{a.id}', 'test-progress.js'), (f'/test/{a.id}/simulator', 'test-progress.js')):
-        assert (sign in client.get(path, headers=nav).get_data(as_text=True)) is program, path
+        assert sign in client.get(path, headers=nav).get_data(as_text=True), path

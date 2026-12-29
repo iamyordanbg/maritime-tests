@@ -98,3 +98,20 @@ button.am-btn--off { cursor: pointer; }
 
 /* "Not active / not included on this plan": only the title and the button - room between them */
 #amUnlockModal .auth-title:has(+ .am-unlock-link), #amNotActiveModal .auth-title { margin-bottom: 20px; }
+
+/* All Mistakes: the weights of Home. Segoe UI has nothing between 700 and 900, so 800 comes out as the heaviest one */
+.am-main .am-title { font-weight: 600; }
+.am-main .dash-testrow-info p { font-weight: 500; }
+.am-main :is(.dash-plan-label, .dash-sub-code, .dash-tests-count, .dash-action-btn) { font-weight: 600; }
+.am-main :is(.dash-days-left, .dash-tests-label) { font-weight: 400; }
+/* All Mistakes while solving: the tick in the header and the switch on every question (js/choose-questions.js) */
+.test-hdr .am-showall { order: 2; margin-left: auto; min-height: 36px; font-size: 12px; font-weight: 600; color: inherit; }
+.test-hdr .am-showall:hover { color: inherit; opacity: 0.75; }
+#mainContent:is([data-theme="white"], [data-theme="light"], [data-theme="ink"]) .test-hdr .am-showall { color: #334155; }
+#amTotal { order: 1; margin: 0; white-space: nowrap; }
+@media (max-width: 480px) { .test-hdr:has(.am-showall) .test-hdr-answered { position: static; transform: none; order: 1; } }          /* no room for a counter in the middle */
+.test-hdr .am-showall-box { flex: none; }
+#mainContent .nd-bar > header.test-hdr .am-showall + .sim-menu-btn.phone-menu-only { margin-left: 4px; }
+#questionsContainer .am-qtools { margin-bottom: 8px; }
+#questionsContainer [id^="qbox_"]:has(.am-switch[aria-pressed="true"]) > :not(.am-qtools) { opacity: 0.3; pointer-events: none; }
+#questionsContainer .am-switch:disabled { opacity: 0.45; cursor: not-allowed; }

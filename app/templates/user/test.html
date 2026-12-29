@@ -24,7 +24,7 @@
 
     <!-- STICKY HEADER -->
     <div class="nd-bar">
-    <header class="bg-[#1C2541] border-b border-slate-700/40 px-6 py-3 flex items-center justify-between shrink-0 sticky top-0 z-20 test-hdr{{ ' am-solve-header' if test_type == 'all_mistakes' }}">
+    <header class="bg-[#1C2541] border-b border-slate-700/40 px-6 py-3 flex items-center justify-between shrink-0 sticky top-0 z-20 test-hdr">
         <div class="flex items-center gap-3 test-hdr-left">
             <a href="{{ '/demo' if is_demo else url_for('dashboard.user_dashboard') }}" id="backArrowIcon" class="text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-arrow-left text-xl"></i>
@@ -33,13 +33,13 @@
                 <h1 class="text-[14px] font-black text-white uppercase tracking-wider">{{ test.title }} <span class="test-hdr-id" style="font-size:10px;font-family:monospace;color:rgba(148,163,184,0.5);text-transform:none;font-weight:500">{{ _('test #') }}{{ test.id }}</span></h1>
                 <p class="text-[11px] text-slate-500"><span class="test-hdr-meta">{{ test.level }} — {{ questions|length }} {{ _('questions') }}</span>
                     {% if test_type == 'mistakes' %}
-                    &nbsp;<span class="font-bold test-hdr-type"{% if in_program %} data-test-name="{{ test.title }}"{% endif %} style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('MISTAKES') }}</span>
+                    &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('MISTAKES') }}</span>
                     {% elif test_type == 'all_mistakes' %}
-                    &nbsp;<span class="font-bold test-hdr-type"{% if in_program %} data-test-name="{{ test.title }}"{% endif %} style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('ALL MISTAKES') }}</span>{% if choice %}<span id="amTotal" class="rr-qnum" style="display:none"></span>{% endif %}
+                    &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('ALL MISTAKES') }}</span>{% if choice %}<span id="amTotal" class="rr-qnum" style="display:none"></span>{% endif %}
                     {% elif test_type == 'mix' %}
-                    &nbsp;<span class="font-bold test-hdr-type"{% if in_program %} data-test-name="{{ test.title }}"{% endif %} style="color:#c084fc"><i class="fa-solid fa-shuffle text-[9px]"></i> {{ _('MIX') }}</span>
+                    &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#c084fc"><i class="fa-solid fa-shuffle text-[9px]"></i> {{ _('MIX') }}</span>
                     {% elif test_type == 'test' %}
-                    &nbsp;<span class="font-bold test-hdr-type"{% if in_program %} data-test-name="{{ test.title }}"{% endif %} style="color:#60a5fa"><i class="fa-solid fa-graduation-cap text-[9px]"></i> {{ _('TEST') }}</span>
+                    &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#60a5fa"><i class="fa-solid fa-graduation-cap text-[9px]"></i> {{ _('TEST') }}</span>
                     {% endif %}
                 </p>
             </div>
@@ -49,12 +49,6 @@
                 <span class="text-[10px] text-slate-500 block">{{ _('Answered') }}</span>
                 <span id="answeredCount" class="text-[14px] font-black text-white">0 / {{ questions|length }}</span>
             </div>
-            {% if test_type == 'all_mistakes' and not in_program %}
-            <a href="{{ url_for('all_mistakes.start_all_mistakes', test_id=test.id, order='mix') }}" id="amShuffle" aria-label="{{ _('Shuffle') }}" title="{{ _('Shuffle the questions (available until you answer the first one)') }}"
-                class="am-shuffle-btn font-black py-2 px-5 rounded-lg text-[12px] uppercase tracking-wider transition shadow-md">
-                <i class="fa-solid fa-shuffle mr-1"></i><span class="am-shuffle-label">{{ _('Shuffle') }}</span>
-            </a>
-            {% endif %}
             <button data-on-click='[["submitTest"]]' id="submitBtn"
                 class="js-submit-btn font-black py-2 px-5 rounded-lg text-[12px] uppercase tracking-wider transition shadow-md cursor-not-allowed"
                 style="background:rgba(16,185,129,0.05);color:rgba(52,211,153,0.3);border:1px solid rgba(16,185,129,0.1)">
@@ -73,7 +67,7 @@
                 class="test-hdr-exit w-[36px] h-[36px] bg-red-500/10 hover:bg-red-500 border border-red-500/30 rounded-lg flex items-center justify-center text-red-400 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-base"></i>
             </a>
-            <!-- Phone menu (phones only - css/test-page.css): Settings, [Shuffle], Exit. The name, back arrow and exit button are not shown in the phone header. -->
+            <!-- Phone menu (phones only - css/test-page.css): Settings, Exit. The name, back arrow and exit button are not shown in the phone header. -->
             {% if choice %}{# which of the mistakes are asked: a switch on every question (js/choose-questions.js) #}
             <label class="am-showall" data-tip-below="{{ _('Choose questions') }}">
                 <input type="checkbox" id="amChoose" aria-label="{{ _('Choose questions') }}">
@@ -86,9 +80,6 @@
             </button>
             <div id="simMenu" class="prefs-panel sim-menu phone-menu-only" style="display:none" role="menu">
                 <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
-                {% if test_type == 'all_mistakes' and not in_program %}
-                <a href="{{ url_for('all_mistakes.start_all_mistakes', test_id=test.id, order='mix') }}" class="sim-menu-item" role="menuitem"><i class="fa-solid fa-shuffle"></i> {{ _('Shuffle') }}</a>
-                {% endif %}
                 <a href="{{ '/demo' if is_demo else url_for('dashboard.user_dashboard') }}" class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
             </div>
         </div>
@@ -194,7 +185,6 @@ window.TEST_DATA = {
 {% include 'layouts/_image_lightbox.html' %}
 <script src="{{ static_url('js/image-lightbox.js') }}"></script>
 <script src="{{ static_url('js/option-image.js') }}"></script>
-{% if test_type == 'all_mistakes' %}<script src="{{ static_url('js/all-mistakes-solve.js') }}"></script>{% endif %}
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/upgrade-ad.js') }}"></script>
 <script src="{{ static_url('js/phone-menu.js') }}"></script>

@@ -19,3 +19,7 @@
   #singleNav button i { font-size: 22px; }
   #singleNav #singleFinish { flex: 0 0 92px; }
 }
+
+/* One question at a time: Check is pale while questions are left (it leads to them) and turns green when everything is answered (js/test.js) */
+#singleNav #singleFinish:not(.is-ready) { background: rgba(16, 185, 129, 0.06) !important; color: rgba(5, 150, 105, 0.45) !important; border-color: rgba(16, 185, 129, 0.16); }
+#singleNav #singleFinish.is-ready { background: rgba(16, 185, 129, 0.34) !important; color: #047857 !important; border-color: #10b981; }

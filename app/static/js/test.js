@@ -54,7 +54,7 @@ const isShuffleJs = window.TEST_DATA.isShuffleJs;
 const optionsMap = {};
 allQuestions.forEach(q => { optionsMap[q.id] = q.options; });
 
-// Questions that are in the page but are not asked (All Mistakes in the Windows program: js/choose-questions.js).
+// Questions that are in the page but are not asked (All Mistakes: js/choose-questions.js).
 const leftOut = new Set();
 function askedQuestions() { return leftOut.size ? allQuestions.filter(q => !leftOut.has(q.id)) : allQuestions; }
 
@@ -396,7 +396,7 @@ function updateProgress() {
     // логиката в simulator.js (СЪЩИЯ принцип, не дублирана произволно -
     // и двете места пастелно зелено вместо плътен bg-emerald-500).
     const allAnswered = asked > 0 && count >= asked;
-    document.getElementById('singleFinish').classList.toggle('is-ready', allAnswered);          // css/program.css
+    document.getElementById('singleFinish').classList.toggle('is-ready', allAnswered);          // css/test-single.css
     // Бутонът в хедъра и този под последния въпрос са синхронизирани (клас js-submit-btn).
     document.querySelectorAll('.js-submit-btn').forEach(submitBtn => {
         if (allAnswered) {

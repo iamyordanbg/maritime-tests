@@ -28,12 +28,12 @@
                 <h1 class="text-[13px] font-black text-white uppercase tracking-wider truncate sim-hdr-title">
                     {{ test.title }} <span class="sim-hdr-id" style="font-size:10px;font-family:monospace;color:rgba(148,163,184,0.5);text-transform:none;font-weight:500">{{ _('test #') }}{{ test.id }}</span>
                 </h1>
-                <p class="text-[10px] text-slate-500 truncate"><span class="sim-hdr-info">{{ test.level }} — {{ questions|length }} {{ _('questions /') }} {{ time_limit }} {{ _('minutes') }}</span> &nbsp;<span class="font-bold sim-hdr-type"{% if in_program %} data-test-name="{{ test.title }}"{% endif %} style="color:#34d399"><i class="fa-solid fa-flag-checkered text-[9px]"></i> {{ _('SIM') }}</span></p>
+                <p class="text-[10px] text-slate-500 truncate"><span class="sim-hdr-info">{{ test.level }} — {{ questions|length }} {{ _('questions /') }} {{ time_limit }} {{ _('minutes') }}</span> &nbsp;<span class="font-bold sim-hdr-type" data-test-name="{{ test.title }}" style="color:#34d399"><i class="fa-solid fa-flag-checkered text-[9px]"></i> {{ _('SIM') }}</span></p>
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0 sim-hdr-right">
             <!-- Таймер -->
-            <div class="flex items-center gap-2 bg-[#0B132B] border border-slate-700/60 rounded-lg px-3 py-1.5 sim-hdr-timer"{% if in_program %} data-test-name="{{ test.title }}"{% endif %}>{# BG tests have no "SIM" at the top: there the timer shows the name #}
+            <div class="flex items-center gap-2 bg-[#0B132B] border border-slate-700/60 rounded-lg px-3 py-1.5 sim-hdr-timer" data-test-name="{{ test.title }}">{# BG tests have no "SIM" at the top: there the timer shows the name #}
                 <i class="fa-solid fa-clock text-amber-400 text-sm"></i>
                 <span id="timerDisplay" class="text-[14px] font-black text-amber-400 font-mono">{{ '%02d'|format(time_limit) }}:00</span>
             </div>
@@ -179,18 +179,6 @@
         </div>
     </div>
 
-</div>
-
-<!-- All questions answered (every layout): compact popup, Go back / Finish; going back leaves the test open for checking the answers (then a Finish button appears between the arrows).
-     Opens by itself after the last answer and again from the green counter on phones; js/simulator.js. Shared popup design, text in the interface language. -->
-<div id="finishConfirmModal" class="auth-overlay" data-on-click='[["!ifSelf","backToReview"]]'>
-  <div class="auth-panel narrow center fin-compact" role="alertdialog" aria-modal="true" aria-labelledby="finishConfirmTitle">
-    <h2 id="finishConfirmTitle" class="auth-title">{{ _('Do you want to finish the test?') }}</h2>
-    <div class="fin-compact-btns">
-      <button type="button" class="auth-submit-btn fin-back" data-on-click='[["backToReview"]]'>{{ _('Go back') }}</button>
-      <button type="button" class="auth-submit-btn" data-on-click='[["confirmFinish"]]'>{{ _('Finish test') }}</button>
-    </div>
-  </div>
 </div>
 
 <!-- FULL REVIEW SECTION -->

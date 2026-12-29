@@ -265,7 +265,7 @@ def test_page_lists_test_with_count_and_two_actions(client, env):
     env.unlock(u)
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
-    assert 'AM Test' in html and '>2</span>' in html and f'/all-mistakes/{env.test.id}/review' in html and f'/test/{env.test.id}/all-mistakes?order=mix' in html
+    assert 'AM Test' in html and '>2</span>' in html and f'/all-mistakes/{env.test.id}/review' not in html and f'/test/{env.test.id}/all-mistakes?order=mix' in html
 
 
 def test_page_requires_login(client):
@@ -318,30 +318,27 @@ def test_mistakes_of_all_mistakes(client, env):
     assert svc.again(u.id, env.test, ent()) == (2, {'2'})
     svc.set_excluded(u.id, env.test, ent(), 2, True)
     row = svc.summary(u)[0]
-    assert row['again_count'] == 0 and client.get(url).status_code == 302          # left out of solving
+    assert row['again_count'] == 0          # left out of solving
+    assert '"off": [2]' in client.get(url).get_data(as_text=True)          # its page opens with it switched off
     svc.set_excluded(u.id, env.test, ent(), 2, False)
 
 
-def test_card_and_menu_in_the_program(app, client, env, monkeypatch):
+def test_card_and_menu(client, env):
     u = env.make_user('amprog')
     env.plan_grant(u, 'plus')
     env.add_result(u, {'1': 1})
     env.unlock(u)
     _login(client, u)
     review, again = f'/all-mistakes/{env.test.id}/review', f'/test/{env.test.id}/all-mistakes?order=mistakes'
-    site = client.get('/all-mistakes').get_data(as_text=True)
-    assert review in site and 'Choose questions' not in site and 'order=mistakes' not in site
-    assert 'id="amShuffle"' in client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
-    monkeypatch.setitem(app.template_context_processors, None, app.template_context_processors[None] + [lambda: {'in_program': True}])
     card = client.get('/all-mistakes').get_data(as_text=True)
     assert review not in card and again not in card and 'First solve All Mistakes once' in card
     page = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
-    assert 'order=mix' not in page and review not in page and 'amShuffle' not in page
+    assert 'order=mix' not in page and review not in page and 'id="amChoose"' in page
     env.add_result(u, {'1': 1}, test_type='all_mistakes_test')
     assert again in client.get('/all-mistakes').get_data(as_text=True)
 
 
-def test_choice_of_questions_in_the_program(client, env, monkeypatch):
+def test_choice_of_questions(client, env):
     u = env.make_user('amchoice')
     env.plan_grant(u, 'plus')
     env.add_result(u, {'1': 1, '2': 1})
@@ -350,11 +347,8 @@ def test_choice_of_questions_in_the_program(client, env, monkeypatch):
     page = lambda: client.get(f'/test/{env.test.id}/all-mistakes')
     send = lambda q, off: client.post(f'/all-mistakes/{env.test.id}/exclude', json={'question_id': q, 'excluded': off}).get_json()
     choice = lambda html: json.loads(re.search(r'MISTAKES_CHOICE = (.*);</script>', html).group(1))
-    assert 'amChoose' not in page().get_data(as_text=True)
     assert send(1, True)['included'] == 1 and send(2, True)['included'] == 0
-    assert page().status_code == 302          # the website: back, with the way to "View answers"
-    monkeypatch.setattr('app.routes.all_mistakes.is_program', lambda: True)
-    html = page().get_data(as_text=True)          # the program: all of them, switched off
+    html = page().get_data(as_text=True)          # all of them, switched off
     assert 'id="amChoose"' in html and 'totalQuestions: 2' in html and choice(html) == {'order': [1, 2], 'off': [1, 2], 'hidden': []}
     assert send(1, False)['included'] == 1
     html = page().get_data(as_text=True)
@@ -487,7 +481,7 @@ def test_basic_offer_page_and_purchase_opens_without_ten_runs(db, client, env):
     assert ent['mode'] == 'pass' and svc.is_open(u.id, env.test.id, ent)   # платил е - без 10-те решени
     assert client.get(f'/all-mistakes/{env.test.id}/review').status_code == 200
     page = client.get('/all-mistakes').get_data(as_text=True)
-    assert f'/all-mistakes/{env.test.id}/review' in page and f'/test/{env.test.id}/all-mistakes' in page and 'left</span>' in page
+    assert f'/test/{env.test.id}/all-mistakes' in page and 'left</span>' in page
     resp = _submit(client, env.test.id, {'1': 0})
     assert resp.status_code == 200
 
@@ -674,7 +668,7 @@ def test_review_no_check_icon_no_shuffle_has_exclude(client, env):
     _login(client, u)
     html = client.get(f'/all-mistakes/{env.test.id}/review').get_data(as_text=True)
     assert 'fa-circle-check' not in html
-    assert 'id="amShuffle"' not in html and html.count('js-am-exclude') == 2 and 'id="amShowAll"' in html
+    assert html.count('js-am-exclude') == 2 and 'id="amShowAll"' in html
 
 
 def test_exclude_question_removes_it_from_solving_only(client, env):
@@ -688,7 +682,7 @@ def test_exclude_question_removes_it_from_solving_only(client, env):
     assert r.get_json() == {'success': True, 'included': 1, 'total': 2}
     start = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
     assert 'totalQuestions: 1' in start
-    assert 'id="amShuffle"' in start and 'all-mistakes-solve.js' in start
+    assert 'id="amChoose"' in start and 'choose-questions.js' in start
     review = client.get(f'/all-mistakes/{env.test.id}/review').get_data(as_text=True)
     assert review.count('am-q--off') >= 1 and 'qbox_1' in review
     r = client.post(url, json={'question_id': '1', 'excluded': False})
@@ -777,7 +771,7 @@ def test_offer_payment_records_offer_price(db, env, monkeypatch):
 
 
 def test_cards_like_home_with_test_mix_and_mistakes(client, env):
-    """The cards of Home: subscription code, then Test (in order), Mix (shuffled) and Mistakes (the answers)."""
+    """The cards of Home: subscription code, then Test (in order), Mix (shuffled) and Mistakes (wrong again)."""
     u = env.make_user('likehome')
     env.plan_grant(u, 'plus')
     env.add_result(u, {'1': 1, '2': 1, '3': 0})
@@ -788,4 +782,3 @@ def test_cards_like_home_with_test_mix_and_mistakes(client, env):
     ordered = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
     mixed = client.get(f'/test/{env.test.id}/all-mistakes?order=mix').get_data(as_text=True)
     assert 'isShuffleJs: false' in ordered and 'isShuffleJs: true' in mixed
-    assert f'/test/{env.test.id}/all-mistakes?order=mix' in ordered      # the Shuffle button of the solve page shuffles

@@ -15,7 +15,7 @@ from app.utils.images import inject_images
 from app.utils.grants import test_access_lock
 from app.services import all_mistakes as svc
 from app.services import all_mistakes_pass as passes
-from app.services.desktop_scope import is_program, scope_for_request
+from app.services.desktop_scope import scope_for_request
 from app.services.plans import ALL_MISTAKES
 
 all_mistakes_bp = Blueprint("all_mistakes", __name__)
@@ -92,19 +92,15 @@ def start_all_mistakes(test_id):
     excluded = svc.excluded_ids(user.id, test_id)
     wrong_ids = all_wrong - excluded
     if not wrong_ids:
-        if not is_program():
-            flash('All your mistakes are removed from solving - add some back in "View answers".', 'warning')
-            return redirect(url_for(PAGE))
-        wrong_ids = all_wrong          # the program chooses the questions on this page: it opens with all of them, switched off
+        wrong_ids = all_wrong          # the questions are chosen on this page: it opens with all of them, switched off
     questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
     shuffle = run_type != svc.RUN_TEST
     if shuffle:
         random.shuffle(questions)
-    choice = None
-    if is_program():          # "Choose questions" in the header of the test (js/choose-questions.js)
-        mine = [q for q in test.get_playable_questions() if str(q['id']) in all_wrong]
-        choice = {'order': [q['id'] for q in mine], 'off': [q['id'] for q in mine if str(q['id']) in excluded],
-                  'hidden': inject_images(test_id, [q for q in mine if str(q['id']) not in wrong_ids])}
+    # "Choose questions" in the header of the test (js/choose-questions.js)
+    mine = [q for q in test.get_playable_questions() if str(q['id']) in all_wrong]
+    choice = {'order': [q['id'] for q in mine], 'off': [q['id'] for q in mine if str(q['id']) in excluded],
+              'hidden': inject_images(test_id, [q for q in mine if str(q['id']) not in wrong_ids])}
     return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle,
                            test_type=svc.TEST_TYPE, run_type=run_type, choice=choice, is_demo=False)
 
