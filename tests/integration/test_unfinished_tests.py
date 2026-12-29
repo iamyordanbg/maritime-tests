@@ -24,6 +24,7 @@ def test_window_and_script_are_on_both_solving_pages_but_not_in_the_demo():
 def test_home_has_the_row():
     html = _read('templates/user/dashboard.html')
     assert 'id="unfinishedTests" hidden' in html and 'js/unfinished-tests.js' in html
+    assert '#unfinishedList { display: flex; flex-direction: column; gap: 10px; }' in _read('static/css/app-pages.css')          # separate cards
 
 
 QS = json.dumps([{'id': i, 'question': f'Q{i}', 'options': [{'letter': x, 'text': x, 'isCorrect': x == 'A'} for x in 'AB']} for i in range(1, 6)])
