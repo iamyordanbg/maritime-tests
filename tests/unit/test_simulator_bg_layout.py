@@ -97,7 +97,7 @@ def test_answer_pictures_magnifier_two_by_two_and_bigger_letters():
     assert "container.classList.toggle('has-opt-images'" in JS
     wide = oi_css.split('@media (min-width: 768px)')[1]
     assert 'grid-template-columns: 1fr 1fr' in wide and '#answersContainer.has-opt-images' in wide
-    assert '.opt-letter { font-size: 22px; }' in oi_css
+    assert '.opt-letter { font-size: 24px; }' in oi_css
     for f in ('simulator.js', 'test.js'):
         src = (ROOT / 'app/static/js' / f).read_text()
         assert 'opt-letter' in src and 'text-[17px] font-black shrink-0' not in src
@@ -118,7 +118,7 @@ def test_settings_panel_fits_the_visible_screen_and_locks_the_page_behind():
 
 def test_phone_question_number_is_inside_the_text_faded_and_spacing_is_tight():
     phone = CSS
-    assert '#qNumber { font-size: 16px !important; font-weight: 800; opacity: 0.55;' in phone
+    assert '#qNumber { font-size: 18px !important; font-weight: 800; opacity: 0.55;' in phone
     assert '#qNumber, #simContent[data-admin="BG"] #qText { display: inline; }' in phone
     assert '.sim-progress { display: none; }' in phone and 'min-height: 44px' in phone
     assert 'var(--q-img-scale, 0.7)' in phone                      # the Image Size slider still works on phones
@@ -143,7 +143,7 @@ def test_phone_header_is_a_card_with_the_same_rounding_as_the_question_card():
 
 def test_bg_simulator_laptop_header_is_bigger_and_the_question_card_is_the_classic_one():
     desk = CSS.split('@media (min-width: 768px)')[1]
-    assert 'min-height: 64px' in desk and '#timerDisplay { font-size: 20px; }' in desk and '#questionCounter { font-size: 23px; }' in desk
+    assert 'min-height: 64px' in desk and '#timerDisplay { font-size: 22px; }' in desk and '#questionCounter { font-size: 25px; }' in desk
     assert '#qBox { padding: 14px; }' in desk and '#answersContainer > button { padding: 9px 14px; gap: 12px; }' in desk
     assert '#qBox::before' not in desk and 'grid-row' not in desk          # the question is one card with the answers inside, as before
 
@@ -151,4 +151,4 @@ def test_bg_simulator_laptop_header_is_bigger_and_the_question_card_is_the_class
 def test_bg_simulator_answers_are_white_cards_with_even_shadows_and_the_counter_is_bold_like_the_clock():
     assert 'background: #ffffff !important' in CSS and '0 -3px 8px -3px rgba(30, 41, 90, 0.12), 0 3px 8px -3px rgba(30, 41, 90, 0.12)' in CSS
     assert '#questionCounter, #simContent[data-admin="BG"] #timerDisplay { font-weight: 700; }' in CSS
-    assert '#qNumber { font-size: 16px !important;' in CSS
+    assert '#qNumber { font-size: 18px !important;' in CSS

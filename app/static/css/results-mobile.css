@@ -14,8 +14,8 @@
 /* No solved test: the clock and a line; on a phone without a chosen test the green book instead (css/library-cta.css) */
 .history-none { display: flex; flex: 1 0 auto; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 50vh; padding: 16px; text-align: center; }
 .history-none svg { width: 96px; height: 96px; color: #06D6A0; }
-.history-none p { font-size: 16px; font-weight: 600; color: #e2e8f0; }
-.history-none a { font-size: 14px; color: #06D6A0; }
+.history-none p { font-size: 18px; font-weight: 600; color: #e2e8f0; }
+.history-none a { font-size: 16px; color: #06D6A0; }
 @media (max-width: 767px), (max-height: 500px) {
     .history-scroll:has(> .history-empty) { display: flex; flex-direction: column; }
     .history-page.history-empty { flex: 1 0 auto; display: flex; flex-direction: column; }

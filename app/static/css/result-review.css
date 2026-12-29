@@ -10,7 +10,7 @@
   .rr-left, .rr-right, .rr-text { display: contents; }
   #rrBack { grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
   .rr-titlerow { grid-column: 2; grid-row: 1; min-width: 0; }
-  .rr-titlerow h1 { min-width: 0; font-size: 14px; }
+  .rr-titlerow h1 { min-width: 0; font-size: 16px; }
   .rr-meta { display: none; }
   #mistakeBtn { grid-column: 3; grid-row: 1; }
   .rr-prefs { grid-column: 4; grid-row: 1; }
@@ -18,9 +18,9 @@
   #mistakeBtn, #prefsBtn, #mainContent .nd-bar > header.rr-hdr a[title="Close"] { width: 40px; height: 40px; border-radius: 10px; }
   .rr-result { grid-column: 2 / 4; grid-row: 2; display: flex; align-items: baseline; gap: 8px; text-align: left; }
   .rr-result > span { display: inline; }
-  .rr-result > span:first-child { font-size: 11px; color: #94a3b8; }
+  .rr-result > span:first-child { font-size: 13px; color: #94a3b8; }
   .rr-badge { display: none; }                      /* Passed / Failed: the green / red result already says it */
-  .rr-meta-phone { display: block; margin: 4px 0 0; font-size: 11px; line-height: 1.4; color: #94a3b8; }
+  .rr-meta-phone { display: block; margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: #94a3b8; }
 }
 
 /* Very narrow phones: the title needs the space; the type (TEST / MIX ...) is in the line below instead */

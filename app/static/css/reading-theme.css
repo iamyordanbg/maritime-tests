@@ -96,7 +96,7 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 #simContent[data-theme="light"] header #questionCounter,
 #simContent[data-theme="light"] header span.text-white, #mainContent[data-theme="light"] header span.text-white { color: #2d2b26 !important; }
 #simContent[data-theme="light"] header .text-slate-400, #mainContent[data-theme="light"] header .text-slate-400 { color: #8b8578 !important; }
-#simContent[data-theme="light"] header i.fa-graduation-cap { color: #2d2b26 !important; font-size: 18px !important; }
+#simContent[data-theme="light"] header i.fa-graduation-cap { color: #2d2b26 !important; font-size: 20px !important; }
 #simContent[data-theme="light"] #backArrowIcon, #mainContent[data-theme="light"] #backArrowIcon,
 #fullReview[data-theme="light"] #backArrowIcon { color: #6b7d54 !important; }
 #simContent[data-theme="light"] #prefsBtn, #simContent[data-theme="light"] #simMenuBtn, #mainContent[data-theme="light"] #prefsBtn, #mainContent[data-theme="light"] #simMenuBtn,
@@ -105,7 +105,7 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 #fullReview[data-theme="light"] #frMistakeBtn, #mainContent[data-theme="light"] #mistakeBtn { color: #6b7d54 !important; background: rgba(163,177,138,0.12) !important; border-color: #c3cdb3 !important; }
 #simContent[data-theme="light"] #qBox { background: #fdfcf9 !important; border-color: #e8e5dd !important; }
 #simContent[data-theme="light"] #qBox p, #simContent[data-theme="light"] #qText { color: #2d2b26 !important; }
-#simContent[data-theme="light"] #qNumber { color: #2d2b26 !important; font-size: 17px !important; }
+#simContent[data-theme="light"] #qNumber { color: #2d2b26 !important; font-size: 19px !important; }
 #simContent[data-theme="light"] #answersContainer button { background: #f4f2ec !important; color: #3d3a34 !important; }
 #simContent[data-theme="light"] #answersContainer button:hover,
 #mainContent[data-theme="light"] .opt-label:hover { background: rgba(60,50,35,0.03) !important; }
@@ -138,7 +138,7 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 #simContent[data-theme="white"] header #questionCounter,
 #simContent[data-theme="white"] header span.text-white, #mainContent[data-theme="white"] header span.text-white { color: #0a0a0a !important; }
 #simContent[data-theme="white"] header .text-slate-400, #mainContent[data-theme="white"] header .text-slate-400 { color: #8a8a8a !important; }
-#simContent[data-theme="white"] header i.fa-graduation-cap { color: #0a0a0a !important; font-size: 18px !important; }
+#simContent[data-theme="white"] header i.fa-graduation-cap { color: #0a0a0a !important; font-size: 20px !important; }
 #simContent[data-theme="white"] #backArrowIcon, #mainContent[data-theme="white"] #backArrowIcon,
 #fullReview[data-theme="white"] #backArrowIcon { color: #0a0a0a !important; }
 #simContent[data-theme="white"] #prefsBtn, #simContent[data-theme="white"] #simMenuBtn, #mainContent[data-theme="white"] #prefsBtn, #mainContent[data-theme="white"] #simMenuBtn,
@@ -147,7 +147,7 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 #fullReview[data-theme="white"] #frMistakeBtn, #mainContent[data-theme="white"] #mistakeBtn { color: #0a0a0a !important; background: rgba(10,10,10,0.06) !important; border-color: #e4e4e7 !important; }
 #simContent[data-theme="white"] #qBox { background: #ffffff !important; border-color: #e4e4e7 !important; }
 #simContent[data-theme="white"] #qBox p, #simContent[data-theme="white"] #qText { color: #0a0a0a !important; }
-#simContent[data-theme="white"] #qNumber { color: #0a0a0a !important; font-size: 17px !important; }
+#simContent[data-theme="white"] #qNumber { color: #0a0a0a !important; font-size: 19px !important; }
 #simContent[data-theme="white"] #answersContainer button { background: #f4f4f5 !important; border-color: #e4e4e7 !important; color: #0a0a0a !important; }
 #simContent[data-theme="white"] #answersContainer button:hover,
 #mainContent[data-theme="white"] .opt-label:hover { background: rgba(10,10,10,0.03) !important; }
@@ -181,7 +181,7 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 #simContent[data-theme="ink"] header #questionCounter,
 #simContent[data-theme="ink"] header span.text-white, #mainContent[data-theme="ink"] header span.text-white { color: #2b2620 !important; }
 #simContent[data-theme="ink"] header .text-slate-400, #mainContent[data-theme="ink"] header .text-slate-400 { color: #8a8171 !important; }
-#simContent[data-theme="ink"] header i.fa-graduation-cap { color: #2b2620 !important; font-size: 18px !important; }
+#simContent[data-theme="ink"] header i.fa-graduation-cap { color: #2b2620 !important; font-size: 20px !important; }
 #simContent[data-theme="ink"] #backArrowIcon, #mainContent[data-theme="ink"] #backArrowIcon,
 #fullReview[data-theme="ink"] #backArrowIcon { color: #6b6250 !important; }
 #simContent[data-theme="ink"] #prefsBtn, #simContent[data-theme="ink"] #simMenuBtn, #mainContent[data-theme="ink"] #prefsBtn, #mainContent[data-theme="ink"] #simMenuBtn,
@@ -191,7 +191,7 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 /* Самата рамка/кутия на въпроса - премахната изцяло. */
 #simContent[data-theme="ink"] #qBox { background: transparent !important; border: none !important; box-shadow: none !important; padding-left: 4px !important; padding-right: 4px !important; }
 #simContent[data-theme="ink"] #qBox p, #simContent[data-theme="ink"] #qText { color: #2b2620 !important; }
-#simContent[data-theme="ink"] #qNumber { color: #2b2620 !important; font-size: 17px !important; }
+#simContent[data-theme="ink"] #qNumber { color: #2b2620 !important; font-size: 19px !important; }
 /* Отговорите (simulator pattern) - без кутия/рамка, само деликатна
    разделителна линия между тях - усещане на списък в книга, не форма. */
 #simContent[data-theme="ink"] #answersContainer button {
@@ -264,7 +264,7 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 /* The panel scrolls inside itself (its own max-height is set by js/reading-prefs.js); the page behind it never scrolls while it is open */
 .prefs-panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 html.prefs-open #simMain { overflow: hidden !important; overscroll-behavior: none; }
-.prefs-label { font-size:10px; font-weight:700; color:var(--pp-label); text-transform:uppercase; letter-spacing:0.05em; margin:0 0 6px; }
+.prefs-label { font-size:12px; font-weight:700; color:var(--pp-label); text-transform:uppercase; letter-spacing:0.05em; margin:0 0 6px; }
 .prefs-label.m8 { margin-bottom:8px; }
 .prefs-label span { color:var(--pp-accent); }
 .prefs-range { width:100%; margin-bottom:14px; accent-color:var(--pp-accent); }
@@ -273,15 +273,15 @@ html.prefs-open #simMain { overflow: hidden !important; overscroll-behavior: non
 .prefs-theme-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:14px; }
 .prefs-panel .pref-opt-btn { background:transparent; color:var(--pp-btn-text); border-color:var(--pp-btn-border); cursor:pointer; }
 .prefs-panel .pref-opt-btn.is-active { background:var(--pp-accent); color:var(--pp-btn-active-text); border-color:var(--pp-accent); }
-.prefs-select { width:100%; background:var(--pp-field); border:1px solid var(--pp-field-border); border-radius:8px; padding:7px 8px; color:var(--pp-text); font-size:12px; margin-bottom:8px; }
-.prefs-reset { width:100%; background:rgba(239,68,68,0.1); color:#dc2626; border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:8px 0; font-size:11px; font-weight:700; cursor:pointer; }
+.prefs-select { width:100%; background:var(--pp-field); border:1px solid var(--pp-field-border); border-radius:8px; padding:7px 8px; color:var(--pp-text); font-size:14px; margin-bottom:8px; }
+.prefs-reset { width:100%; background:rgba(239,68,68,0.1); color:#dc2626; border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:8px 0; font-size:13px; font-weight:700; cursor:pointer; }
 [data-theme="dark"] .prefs-reset { color:#f87171; border-color:rgba(239,68,68,0.25); }
 
 /* Reading settings panel: collapsible sections (<details class="prefs-acc">) - the colours follow the .prefs-panel theme variables */
 .prefs-acc { border:1px solid var(--pp-border); border-radius:12px; margin-bottom:8px; overflow:hidden; }
-.prefs-acc > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 12px; min-height:40px; font-size:12px; font-weight:700; color:var(--pp-text); }
+.prefs-acc > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 12px; min-height:40px; font-size:14px; font-weight:700; color:var(--pp-text); }
 .prefs-acc > summary::-webkit-details-marker { display:none; }
-.prefs-acc > summary::after { content:"\25BE"; color:var(--pp-label); font-size:12px; transition:transform .15s; }
+.prefs-acc > summary::after { content:"\25BE"; color:var(--pp-label); font-size:14px; transition:transform .15s; }
 .prefs-acc[open] > summary::after { transform:rotate(180deg); }
 .prefs-acc[open] > summary { border-bottom:1px solid var(--pp-border); }
 .prefs-acc-body { padding:12px 12px 2px; }

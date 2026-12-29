@@ -1,6 +1,7 @@
 {% extends 'layouts/base.html' %}
 {% from 'layouts/_option_image.html' import option_body %}
 {% block title %}All Mistakes - {{ test.title }} | MARADTEST.COM{% endblock %}
+{% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
 
 {% block head %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,7 +57,7 @@
 
     <!-- NOTICE -->
     <div style="background:rgba(67,158,178,0.08);border-bottom:0.5px solid rgba(67,158,178,0.2);padding:8px;text-align:center">
-        <p style="font-size:11px;color:#439EB2"><i class="fa-solid fa-eye" style="margin-right:6px"></i>{{ _('Review mode — correct answers are marked ·') }} <span id="amIncluded">{{ questions|length - excluded|length }}</span> {{ _('of') }} {{ questions|length }} {{ _('questions will be used when you solve') }}{% if mode == 'review' %} {{ _('· your subscription has ended, review is available until') }} {{ ends_at.strftime('%d.%m.%Y') }}{% endif %}</p>
+        <p style="font-size:13px;color:#439EB2"><i class="fa-solid fa-eye" style="margin-right:6px"></i>{{ _('Review mode — correct answers are marked ·') }} <span id="amIncluded">{{ questions|length - excluded|length }}</span> {{ _('of') }} {{ questions|length }} {{ _('questions will be used when you solve') }}{% if mode == 'review' %} {{ _('· your subscription has ended, review is available until') }} {{ ends_at.strftime('%d.%m.%Y') }}{% endif %}</p>
     </div>
 
     <!-- QUESTIONS: като при решаване, но всеки отговор е верният (удебелен, маркиран) -->

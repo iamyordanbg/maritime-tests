@@ -25,12 +25,12 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 .lib-dml { display: flex; align-items: center; gap: 12px; padding: 11px 16px; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background 0.15s; cursor: pointer; }
 .lib-dml:hover { background: rgba(232, 160, 32, 0.1); }
 .lib-dml.dim { opacity: 0.35; cursor: default; pointer-events: none; }
-.lib-dmi { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
-.lib-dmt { font-size: 13px; font-weight: 600; color: #fff; margin: 0; }
-.lib-dms { font-size: 10px; color: rgba(255, 255, 255, 0.4); margin: 2px 0 0; }
+.lib-dmi { font-size: 20px; width: 24px; text-align: center; flex-shrink: 0; }
+.lib-dmt { font-size: 15px; font-weight: 600; color: #fff; margin: 0; }
+.lib-dms { font-size: 12px; color: rgba(255, 255, 255, 0.4); margin: 2px 0 0; }
 
 .lib-badge {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 20px;
@@ -80,7 +80,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 }
 
 .lib-title {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   color: #fff;
   /* one line; the rest is hidden behind an ellipsis until the title is tapped (.is-expanded) */
@@ -107,7 +107,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 .lib-btn {
   width: 110px;
   padding: 8px 0;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   border-radius: 8px;
@@ -137,7 +137,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 
 /* ── Общи текстови елементи на картите ── */
 .lib-question-count {
-  font-size: 11px;
+  font-size: 13px;
   color: rgba(232, 237, 242, 0.4);
   margin-top: 3px;
 }
@@ -152,7 +152,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
   text-align: center;
   padding: 20px;
   color: rgba(232, 237, 242, 0.3);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 /* ── buildLibDD() dropdown контейнер ── */
@@ -179,7 +179,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 }
 
 .lib-ddm-header-title {
-  font-size: 9px;
+  font-size: 11px;
   color: rgba(232, 160, 32, 0.75);
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -195,13 +195,13 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 }
 
 .lib-rank-title {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: #fff;
 }
 
 .lib-rank-subtitle {
-  font-size: 11px;
+  font-size: 13px;
   color: rgba(232, 237, 242, 0.4);
   margin-top: 2px;
 }
@@ -211,7 +211,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 }
 
 .lib-ratings-divider-row {
-  font-size: 11px;
+  font-size: 13px;
   color: rgba(255, 255, 255, 0.3);
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -234,7 +234,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 }
 
 .lib-rating-icon {
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(232, 160, 32, 0.6);
 }
 
@@ -269,20 +269,20 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 
 .lib-toast-icon {
   color: #635BFF;
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 1px;
   flex-shrink: 0;
 }
 
 .lib-toast-title {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: #e8edf2;
   margin: 0 0 2px;
 }
 
 .lib-toast-text {
-  font-size: 10px;
+  font-size: 12px;
   color: rgba(232, 237, 242, 0.55);
   margin: 0;
 }
@@ -295,12 +295,12 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 
 .lib-search-empty {
   color: rgba(232, 237, 242, 0.4);
-  font-size: 13px;
+  font-size: 15px;
   padding: 8px;
 }
 
 .lib-search-badge {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 10px;
@@ -334,12 +334,12 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 
 .lib-search-item-title {
   color: #fff;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .lib-search-item-count {
   color: rgba(232, 237, 242, 0.3);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* ── Mistakes dropdown "no errors yet" state ── */
@@ -406,7 +406,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 }
 
 .lib-dept-header-title {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
   color: #fff;
 }
@@ -423,7 +423,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 22px;
   margin: 0 auto 16px;
 }
 
@@ -444,19 +444,19 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: 26px;
   margin: 0 auto 16px;
 }
 
 .lib-modal-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   color: #1a1a2e;
   margin-bottom: 10px;
 }
 
 .lib-modal-text {
-  font-size: 13px;
+  font-size: 15px;
   color: #555;
   line-height: 1.6;
   margin-bottom: 20px;
@@ -472,7 +472,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
   align-items: flex-start;
   gap: 8px;
   text-align: left;
-  font-size: 12.5px;
+  font-size: 14.5px;
   line-height: 1.5;
   color: #5b6372;
   background: #f4f6fa;
@@ -481,10 +481,10 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
   padding: 9px 12px;
   margin: 0 0 18px;
 }
-.lib-modal-device-note i { color: #E8A020; font-size: 14px; margin-top: 2px; flex-shrink: 0; }
+.lib-modal-device-note i { color: #E8A020; font-size: 16px; margin-top: 2px; flex-shrink: 0; }
 
 .lib-modal-eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   color: #9aa0ab;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -492,7 +492,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 }
 
 .lib-modal-confirm-text {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: #1a1a2e;
   line-height: 1.5;
@@ -516,7 +516,7 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
   flex: 1;
   border-radius: 10px;
   padding: 11px 0;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   border: none;

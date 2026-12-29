@@ -9,7 +9,7 @@
     #userSidebar .sidebar-nav-link svg { width: 28px; height: 28px; }
     #userSidebar #sidebarLogo { width: 40px; height: 40px; border-radius: 8px; }
     #userSidebar #sidebarLogo:not([data-on-click]) { cursor: default; }
-    #userSidebar .sidebar-avatar-circle { width: 38px; height: 38px; }
+    #userSidebar .sidebar-avatar-circle { width: 38px; height: 38px; font-size: 13px; }
 }
 
 /* The faded lighthouse behind the pages (computers and tablets; the program also in a narrow window). It is made by js/lighthouse-scene.js; the lamp and the turning beam are the ones of the landing page (lighthouse-beam.css) */
@@ -44,7 +44,7 @@ header.dash-header, header.mhdr { background: #1C2541 !important; }
 .dash-ready.is-ok { --scale: #34d399; }
 /* Home: the scale of every test, between its name and its buttons */
 .dash-ready { flex: 0 0 240px; display: flex; align-items: flex-start; gap: 12px; margin: 0 14px; }
-.dash-ready b { flex: 0 0 46px; text-align: right; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--scale); }
+.dash-ready b { flex: 0 0 46px; text-align: right; font-size: 16px; line-height: 20px; font-weight: 600; color: var(--scale); }
 .dash-ready .pass-scale-track { flex: 1 1 auto; height: 6px; margin: 7px 0 13px; }
 .dash-ready .pass-scale-track i { height: 6px; }
 .dash-ready .pass-scale-track span { top: 9px; }
@@ -59,8 +59,10 @@ header.dash-header, header.mhdr { background: #1C2541 !important; }
 @media (max-width: 767px) { .dash-ready, .dash-dept-grid.grid .dash-ready { margin: 0 0 18px; } .dash-ready b { flex-basis: auto; } }
 .pass-scale-track { position: relative; height: 8px; margin: 14px 0 24px; border-radius: 4px; background: #26314f; }
 .pass-scale-track i { display: block; height: 8px; border-radius: 4px; background: var(--scale); }
-.pass-scale-track span { position: absolute; top: 14px; transform: translateX(-50%); font-size: 12px; line-height: 18px; color: #34d399; }
+.pass-scale-track span { position: absolute; top: 14px; transform: translateX(-50%); font-size: 14px; line-height: 18px; color: #34d399; }
 .pass-scale-track span::before { content: ''; position: absolute; left: 50%; top: -18px; width: 2px; height: 16px; margin-left: -1px; background: #34d399; }
 /* a test that was not finished (js/unfinished-tests.js) */
-.dash-resume { padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); color: #fbbf24; font-size: 12px; font-weight: 700; }
+.dash-resume { padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); color: #fbbf24; font-size: 14px; font-weight: 700; }
 .dash-hist-main { padding-right: 12px; }          /* a long name does not touch the result */
+/* the menus of the account and of the program */
+:is(#userMenuPopup, #programMenu) :is(.um-item, a, button, p) { font-size: 16px; }

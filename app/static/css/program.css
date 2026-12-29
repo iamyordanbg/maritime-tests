@@ -1,7 +1,7 @@
 /* Only in the Windows program (loaded by layouts/base.html when in_program): the refresh button, the menu of the program
    and what the website has and the program does not. The website in a browser never loads this file. */
 .dash-header-actions { display: flex; align-items: center; gap: 8px; }
-.program-refresh { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; border-radius: 8px; border: 1px solid rgba(51, 65, 85, 0.6); background: #1C2541; color: #cbd5e1; font-size: 14px; cursor: pointer; }
+.program-refresh { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; border-radius: 8px; border: 1px solid rgba(51, 65, 85, 0.6); background: #1C2541; color: #cbd5e1; font-size: 16px; cursor: pointer; }
 .program-refresh:hover { background: rgba(58, 80, 107, 0.4); color: #fff; }
 .program-refresh.is-busy i { animation: programSpin 0.8s linear infinite; }
 .mhdr .program-refresh { margin-left: auto; }
@@ -15,7 +15,7 @@ body .lib-bg-image, body .lib-bg-overlay { display: none; }
 /* computers: with the profile gone "General" is empty (the language is in the list of the settings); phones keep it for the e-mail and the language */
 @media (min-width: 768px) { #stab-general { display: none !important; } }
 /* the menu of the Library: the arrow turns when it is open */
-.lib-dd-arrow { display: inline-block; margin-left: 4px; font-size: 12px; transition: transform 0.2s; }
+.lib-dd-arrow { display: inline-block; margin-left: 4px; font-size: 14px; transition: transform 0.2s; }
 .is-open .lib-dd-arrow { transform: rotate(180deg); }
 /* the menu on the logo (layouts/_program_menu.html) */
 #programMenu.user-menu-popup { top: 52px; bottom: auto; }

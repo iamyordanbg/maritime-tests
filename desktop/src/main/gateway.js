@@ -9,7 +9,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isSnapshot, snapshotKey, SNAPSHOTS } = require('../site/offline');
 const { LOCAL_ID } = require('../site/pages');
-const { biggerBody } = require('../site/bigger');
 
 const RETRY_AFTER_MS = 8000;              // after a failed request the offline pages answer at once for this long, then the network is tried again
 const NAV_TIMEOUT_MS = 15000;
@@ -136,7 +135,7 @@ class Gateway {
     if (req.method === 'POST' && res.status === 200 && /^\/(test\/\d+\/submit|library\/|all-mistakes\/|api\/test-preferences|set-language)/.test(url.pathname)) this.onSolved();
     const headers = new Headers(res.headers);
     headers.delete('content-length');
-    return new Response(NO_BODY.has(res.status) || res.location ? null : biggerBody(headers.get('content-type'), res.body), { status: res.status, headers });
+    return new Response(NO_BODY.has(res.status) || res.location ? null : res.body, { status: res.status, headers });
   }
 
   /** The menu on the logo (layouts/_program_menu.html): there is no title bar over the pages of the website. */
@@ -237,7 +236,7 @@ class Gateway {
     if (out.renew) { this.onRenew(); return new Response(null, { status: 204 }); }
     if (out.cookie) await this.setCookie(out.cookie.name, out.cookie.value);
     if (out.location) return new Response(null, { status: out.status, headers: { Location: out.location } });
-    return new Response(biggerBody(out.type, out.body), { status: out.status, headers: { 'Content-Type': out.type, 'Cache-Control': out.cache ? 'max-age=86400' : 'no-store' } });
+    return new Response(out.body, { status: out.status, headers: { 'Content-Type': out.type, 'Cache-Control': out.cache ? 'max-age=86400' : 'no-store' } });
   }
 
   // ---- other hosts: pictures of questions, fonts and icons of the pages -----------------------------------

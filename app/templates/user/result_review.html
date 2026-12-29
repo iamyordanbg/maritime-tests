@@ -1,6 +1,7 @@
 {% extends 'layouts/base.html' %}
 {% from 'layouts/_option_image.html' import option_body %}
 {% block title %}Review — {{ test.title }} | maradtest.com{% endblock %}
+{% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
 {% block head %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,11 +25,11 @@
             <div style="min-width:0" class="rr-text">
                 <div class="flex items-center gap-2 rr-titlerow">
                     <h1 class="text-[15px] font-black text-white uppercase tracking-wider truncate">{{ test.title }}</h1>
-                    <span class="rr-type" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;background:rgba(67,158,178,0.15);color:#439EB2;text-transform:uppercase;letter-spacing:0.04em;shrink:0">{{ test_type_label }}</span>
+                    <span class="rr-type" style="font-size:12px;font-weight:700;padding:2px 7px;border-radius:4px;background:rgba(67,158,178,0.15);color:#439EB2;text-transform:uppercase;letter-spacing:0.04em;shrink:0">{{ test_type_label }}</span>
                 </div>
                 <div class="flex items-center gap-2 rr-meta" style="margin-top:3px">
                     <span class="text-[11px] text-slate-500">{{ test.level }} · {{ questions|length }} {{ _('questions ·') }} {{ result.taken_at.strftime('%d.%m.%Y %H:%M') }}</span>
-                    <span style="font-size:10px;font-family:monospace;color:rgba(148,163,184,0.45)">#{{ user_seq }} · {{ result.display_id }}</span>
+                    <span style="font-size:12px;font-family:monospace;color:rgba(148,163,184,0.45)">#{{ user_seq }} · {{ result.display_id }}</span>
                 </div>
             </div>
         </div>
@@ -67,7 +68,7 @@
 
     <!-- NOTICE -->
     <div class="rr-notice" style="background:rgba(67,158,178,0.08);border-bottom:0.5px solid rgba(67,158,178,0.2);padding:8px;text-align:center">
-        <p style="font-size:11px;color:#439EB2"><i class="fa-solid fa-eye" style="margin-right:6px"></i>{{ _('Review mode — answers cannot be changed') }}</p>
+        <p style="font-size:13px;color:#439EB2"><i class="fa-solid fa-eye" style="margin-right:6px"></i>{{ _('Review mode — answers cannot be changed') }}</p>
         {# Phones: the header keeps only title and result; the details moved here #}
         <p class="rr-meta-phone">{{ test_type_label }} · {{ test.level }} · {{ questions|length }} {{ _('questions ·') }} {{ result.taken_at.strftime('%d.%m.%Y %H:%M') }} · #{{ user_seq }} · {{ result.display_id }}</p>
     </div>

@@ -2,7 +2,7 @@
    .auth-subtitle, .auth-submit-btn, .dn-icon): white panel, 22px title, 14px text, 12px small. Basic is plain, Plus indigo (the one advertised most), the overview shows all plans. */
 .ad-slot, #adInterstitial { text-align: center; border: 1px solid rgba(148,163,184,0.25); border-radius: 16px; padding: 16px; }
 .ad-slot { margin: 8px 0; }
-.ad-slot > p, #adInterstitial > p { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; color: rgba(232,237,242,0.35); }
+.ad-slot > p, #adInterstitial > p { font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px; color: rgba(232,237,242,0.35); }
 
 .upg-card {
     position: relative; max-width: 520px; margin: 0 auto; padding: 32px 28px; background: #fff; text-align: left;
@@ -10,11 +10,11 @@
 }
 .upg-card .dn-icon { margin-bottom: 12px; }
 .upg-card .auth-title { text-align: center; }
-.upg-card .auth-subtitle { text-align: center; font-size: 14px; margin-bottom: 14px; }
-.upg-price { text-align: center; font-size: 22px; font-weight: 800; color: #111827; margin-bottom: 14px; }
-.upg-price-note { font-size: 12px; font-weight: 600; color: #6b7280; }
+.upg-card .auth-subtitle { text-align: center; font-size: 16px; margin-bottom: 14px; }
+.upg-price { text-align: center; font-size: 24px; font-weight: 800; color: #111827; margin-bottom: 14px; }
+.upg-price-note { font-size: 14px; font-weight: 600; color: #6b7280; }
 .upg-features { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.upg-features li { position: relative; padding-left: 26px; font-size: 14px; color: #374151; line-height: 1.4; }
+.upg-features li { position: relative; padding-left: 26px; font-size: 16px; color: #374151; line-height: 1.4; }
 .upg-features li::before { content: "\2713"; position: absolute; left: 0; top: 0; font-weight: 800; color: #6b7280; }
 .upg-cta { display: block; width: 100%; box-sizing: border-box; text-align: center; text-decoration: none; min-height: 44px; line-height: 20px; }
 .upg-ad-image { display: block; max-width: 100%; max-height: 140px; margin: 0 auto 14px; border-radius: 10px; }
@@ -25,22 +25,22 @@
 .upg-plus .upg-features li::before { color: #635BFF; }
 .upg-badge {
     position: absolute; top: 14px; right: -34px; width: 140px; padding: 4px 0; text-align: center; transform: rotate(40deg);
-    background: #635BFF; color: #fff; font-size: 12px; font-weight: 700;
+    background: #635BFF; color: #fff; font-size: 14px; font-weight: 700;
 }
 
 /* Overview: the three plans side by side (stacked on a phone); Plus is the highlighted one */
 .upg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
 .upg-col { position: relative; padding: 14px 8px; text-align: center; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; }
 .upg-col-plus { background: #eef2ff; border: 2px solid #635BFF; }
-.upg-col-name { font-size: 14px; font-weight: 700; color: #111827; }
-.upg-col-price { font-size: 22px; font-weight: 800; color: #111827; margin: 4px 0; }
-.upg-col-note { font-size: 12px; color: #6b7280; line-height: 1.4; }
-.upg-col-badge { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; color: #635BFF; }
+.upg-col-name { font-size: 16px; font-weight: 700; color: #111827; }
+.upg-col-price { font-size: 24px; font-weight: 800; color: #111827; margin: 4px 0; }
+.upg-col-note { font-size: 14px; color: #6b7280; line-height: 1.4; }
+.upg-col-badge { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 700; color: #635BFF; }
 .upg-overview .dn-icon { background: #eef2ff; color: #635BFF; border-color: #c7d2fe; }
 
 /* Plus against Basic */
 .upg-table { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-bottom: 20px; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
-.upg-cell { padding: 10px 8px; text-align: center; font-size: 14px; color: #374151; border-top: 1px solid #e5e7eb; }
+.upg-cell { padding: 10px 8px; text-align: center; font-size: 16px; color: #374151; border-top: 1px solid #e5e7eb; }
 .upg-head { font-weight: 700; color: #111827; background: #f9fafb; border-top: none; }
 .upg-win { background: #eef2ff; color: #4338ca; font-weight: 700; }
 .upg-head.upg-win { background: #635BFF; color: #fff; }

@@ -77,13 +77,13 @@ def test_desktop_reader_has_a_title_search_in_its_header():
     assert re.search(r'\.dnr-search-input \{[^}]*height: 40px', css)
 
 
-def test_dashboard_news_title_is_18px_on_every_screen():
-    """Заглавието на новината в таблото е 18px (на компютър и на телефон); не се връща към 13/14/15px."""
+def test_dashboard_news_title_is_20px_on_every_screen():
+    """Заглавието на новината в таблото е 20px (на компютър и на телефон); не се връща към 13/14/15px."""
     desk = (Path(__file__).resolve().parents[2] / 'app' / 'static' / 'css' / 'dashboard.css').read_text(encoding='utf-8')
     desktop = desk[desk.index('@media (min-width: 768px)'):]
-    assert re.search(r'\.dash-news-item-title \{[^}]*font-size: 18px', desktop)
-    assert len(re.findall(r'\.dash-news-item-title \{[^}]*font-size: 18px', CSS)) == 2          # phone + small phone
-    assert not re.search(r'\.dash-news-item-title \{[^}]*font-size: 1[345]px', CSS)
+    assert re.search(r'\.dash-news-item-title \{[^}]*font-size: 20px', desktop)
+    assert len(re.findall(r'\.dash-news-item-title \{[^}]*font-size: 20px', CSS)) == 2          # phone + small phone
+    assert not re.search(r'\.dash-news-item-title \{[^}]*font-size: 1[3457]px', CSS)
 
 
 def test_dashboard_news_modal_image_is_whole_and_uncapped_on_every_screen():

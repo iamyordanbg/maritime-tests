@@ -1,0 +1,20 @@
+/* app/static/css/app-text.css - the text of the pages for signed-in users and of the solving pages is 2px larger than the Tailwind classes say.
+   Loaded right after output.css (block app_css in layouts/base.html), so every other style sheet still has the last word. output.css itself
+   stays as it is: the admin panel and the landing page use the same classes. A new text-[..] size in these pages needs a line here
+   (tests/unit/test_app_text.py). */
+.text-\[8px\] { font-size: 10px; }
+.text-\[9px\] { font-size: 11px; }
+.text-\[10px\] { font-size: 12px; }
+.text-\[10\.5px\] { font-size: 12.5px; }
+.text-\[11px\] { font-size: 13px; }
+.text-\[12px\] { font-size: 14px; }
+.text-\[13px\] { font-size: 15px; }
+.text-\[14px\] { font-size: 16px; }
+.text-\[15px\] { font-size: 17px; }
+.text-\[16px\] { font-size: 18px; }
+.text-\[17px\] { font-size: 19px; }
+.text-xs { font-size: calc(0.75rem + 2px); }
+.text-sm { font-size: calc(0.875rem + 2px); }
+.text-base { font-size: calc(1rem + 2px); }
+.text-xl { font-size: calc(1.25rem + 2px); }
+.text-2xl { font-size: calc(1.5rem + 2px); }

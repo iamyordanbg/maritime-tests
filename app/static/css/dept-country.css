@@ -2,4 +2,4 @@
    Administration badge in the top-right corner of the Maritime card (layouts/_tonnage_flow.html): the initials (BG ...) of the
    administration the tests belong to. Static: no animation, not clickable, no language switching. Colour = the card's ship icon. */
 .dept-btn { position: relative; }
-.dept-badge { position: absolute; top: 12px; right: 12px; color: #439EB2; font-size: 14px; font-weight: 700; letter-spacing: .06em; line-height: 1; pointer-events: none; user-select: none; }
+.dept-badge { position: absolute; top: 12px; right: 12px; color: #439EB2; font-size: 16px; font-weight: 700; letter-spacing: .06em; line-height: 1; pointer-events: none; user-select: none; }

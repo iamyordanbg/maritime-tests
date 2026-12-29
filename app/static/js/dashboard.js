@@ -66,7 +66,7 @@ window.addEventListener('pageshow', function(event) {
     if (!window.DASHBOARD_DATA || !window.DASHBOARD_DATA.libraryRefreshed) return;
     var t = document.createElement('div');
     t.style.cssText = 'position:fixed;top:70px;right:20px;z-index:9000;background:#1C362A;border:1px solid rgba(81,159,149,0.4);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,0.4);cursor:pointer;opacity:0;transition:opacity 0.4s ease;max-width:280px';
-    t.innerHTML = '<i class="fa-solid fa-rotate" style="color:#519F95;font-size:14px;flex-shrink:0"></i><div><p style="font-size:12px;font-weight:600;color:#519F95;margin:0 0 2px">' + t('New 7-day cycle!') + '</p><p style="font-size:11px;color:rgba(81,159,149,0.7);margin:0">' + t('Choose a new test from the Library ↑') + '</p></div>';
+    t.innerHTML = '<i class="fa-solid fa-rotate" style="color:#519F95;font-size:16px;flex-shrink:0"></i><div><p style="font-size:14px;font-weight:600;color:#519F95;margin:0 0 2px">' + t('New 7-day cycle!') + '</p><p style="font-size:13px;color:rgba(81,159,149,0.7);margin:0">' + t('Choose a new test from the Library ↑') + '</p></div>';
     document.body.appendChild(t);
     requestAnimationFrame(() => requestAnimationFrame(() => { t.style.opacity = '1'; }));
     var timer = setTimeout(fade, 5000);
@@ -139,7 +139,7 @@ document.addEventListener('click', function(e) {
             const res = await fetch('/feed/latest?limit=50', { cache: 'no-store' });
             allPosts = applyOrder(await res.json()); renderPosts();
         } catch (e) {
-            document.getElementById('dashNewsFeed').innerHTML = '<p style="color:#475569;font-size:10px;text-align:center;padding:20px 0">—</p>';
+            document.getElementById('dashNewsFeed').innerHTML = '<p style="color:#475569;font-size:12px;text-align:center;padding:20px 0">—</p>';
         }
     }
     window.pinDashNews = id => { firstId = id; };   // called when a post is opened; the tiles are redrawn when the reader closes (refreshDashNews)
@@ -163,7 +163,7 @@ document.addEventListener('click', function(e) {
     }
     function renderPosts() {
         const el = document.getElementById('dashNewsFeed');
-        if (!allPosts.length) { el.innerHTML = '<p style="color:#475569;font-size:10px;text-align:center;padding:20px 0">' + t('No news yet') + '</p>'; return; }
+        if (!allPosts.length) { el.innerHTML = '<p style="color:#475569;font-size:12px;text-align:center;padding:20px 0">' + t('No news yet') + '</p>'; return; }
         // Всички заредени новини - картата се скролва с мишката (#dashNewsFeed има overflow-y:auto).
         const left = el.scrollLeft, top = el.scrollTop;                      // keep the place when refreshed after the News Center closes
         el.innerHTML = allPosts.map(postHTML).join('');

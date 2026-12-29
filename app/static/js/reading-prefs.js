@@ -176,16 +176,16 @@ function applyPrefs(prefs) {
     styleEl.textContent = `
         :root { --hi-opacity: ${rowOpacity}; --q-img-scale: ${imgScale}; }
         /* Simulator pattern */
-        #simContent #qBox p, #simContent #qText { font-size: calc(${qPx}px * var(--q-font-scale, 1)) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
-        #simContent #answersContainer button span:last-child { font-size: calc(${aPx}px * var(--a-font-scale, 1)) !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
+        #simContent #qBox p, #simContent #qText { font-size: calc(calc(${qPx}px * var(--q-font-scale, 1)) + 2px) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
+        #simContent #answersContainer button span:last-child { font-size: calc(calc(${aPx}px * var(--a-font-scale, 1)) + 2px) !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
         #simContent #answersContainer button span:first-child { font-family: ${aFont} !important; }
-        #fullReview .qbox_review p { font-size: ${qPx}px !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
-        #fullReview .opt-label .opt-text { font-size: ${aPx}px !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
+        #fullReview .qbox_review p { font-size: calc(${qPx}px + 2px) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
+        #fullReview .opt-label .opt-text { font-size: calc(${aPx}px + 2px) !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
         #fullReview .opt-label.is-correct { background: rgba(16,185,129,${rowOpacity}) !important; }
         #fullReview .opt-label.is-wrong { background: rgba(244,63,94,${rowOpacity}) !important; }
         /* List pattern (test.html, result_review.html) */
-        #mainContent [id^="qbox_"] > p { font-size: calc(${qPx}px * var(--q-font-scale, 1)) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
-        #mainContent .opt-label span:last-child { font-size: calc(${aPx}px * var(--a-font-scale, 1)) !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
+        #mainContent [id^="qbox_"] > p { font-size: calc(calc(${qPx}px * var(--q-font-scale, 1)) + 2px) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
+        #mainContent .opt-label span:last-child { font-size: calc(calc(${aPx}px * var(--a-font-scale, 1)) + 2px) !important; font-family: ${aFont} !important; font-weight: ${aWeight} !important; }
         #mainContent .opt-label.is-correct { background: rgba(16,185,129,${rowOpacity}) !important; }
         #mainContent .opt-label.is-wrong { background: rgba(244,63,94,${rowOpacity}) !important; }
         ${fwOverride ? `

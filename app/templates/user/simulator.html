@@ -1,5 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% block title %}Exam Simulator | {{ test.title }}{% endblock %}
+{% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
 {% block head %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +27,7 @@
             </a>
             <div class="min-w-0 sim-hdr-text">
                 <h1 class="text-[13px] font-black text-white uppercase tracking-wider truncate sim-hdr-title">
-                    {{ test.title }} <span class="sim-hdr-id" style="font-size:10px;font-family:monospace;color:rgba(148,163,184,0.5);text-transform:none;font-weight:500">{{ _('test #') }}{{ test.id }}</span>
+                    {{ test.title }} <span class="sim-hdr-id" style="font-size:12px;font-family:monospace;color:rgba(148,163,184,0.5);text-transform:none;font-weight:500">{{ _('test #') }}{{ test.id }}</span>
                 </h1>
                 <p class="text-[10px] text-slate-500 truncate"><span class="sim-hdr-info">{{ test.level }} — {{ questions|length }} {{ _('questions /') }} {{ time_limit }} {{ _('minutes') }}</span> &nbsp;<span class="font-bold sim-hdr-type" data-test-name="{{ test.title }}" style="color:#34d399"><i class="fa-solid fa-flag-checkered text-[9px]"></i> {{ _('SIM') }}</span></p>
             </div>

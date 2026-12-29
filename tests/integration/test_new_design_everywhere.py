@@ -62,8 +62,8 @@ def test_css_is_scoped_and_header_and_cards_share_the_rounding():
 
 def test_reading_settings_font_sizes_are_scalable_on_the_review_page():
     js = (ROOT / 'app/static/js/reading-prefs.js').read_text(encoding='utf-8')
-    assert 'calc(${qPx}px * var(--q-font-scale, 1)) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }\n        #mainContent .opt-label' in js
-    assert '#mainContent .opt-label span:last-child { font-size: calc(${aPx}px * var(--a-font-scale, 1))' in js
+    assert 'calc(calc(${qPx}px * var(--q-font-scale, 1)) + 2px) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }\n        #mainContent .opt-label' in js
+    assert '#mainContent .opt-label span:last-child { font-size: calc(calc(${aPx}px * var(--a-font-scale, 1)) + 2px)' in js
 
 
 def test_solving_pages_have_the_phone_header_with_the_shared_menu():

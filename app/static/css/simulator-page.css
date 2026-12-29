@@ -11,8 +11,8 @@
   .sim-hdr-left, .sim-hdr-right, .sim-hdr-text, .sim-hdr-text p { display: contents; }
   .sim-hdr-id, .sim-hdr-info, .sim-hdr-counter > span:first-child { display: none; }
   #backArrowIcon { grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
-  .sim-hdr-title { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.25; }
-  .sim-hdr-type { grid-column: 2; grid-row: 2; justify-self: start; white-space: nowrap; font-size: 11px; line-height: 1.2; }
+  .sim-hdr-title { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.25; }
+  .sim-hdr-type { grid-column: 2; grid-row: 2; justify-self: start; white-space: nowrap; font-size: 13px; line-height: 1.2; }
   .sim-hdr-timer { grid-column: 3; grid-row: 1; padding: 6px 8px; gap: 6px; white-space: nowrap; }
   .sim-hdr-counter { grid-column: 4; grid-row: 1; white-space: nowrap; }
   .sim-hdr-prefs { grid-column: 5; grid-row: 1; }

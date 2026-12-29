@@ -10,6 +10,7 @@
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/favicon-192.png') }}">
     <link rel="stylesheet" href="{{ static_url('css/output.css') }}">
+    {% block app_css %}{% endblock %}{# pages of the signed-in user: css/app-text.css #}
     <link rel="stylesheet" href="{{ static_url('css/user-layout.css') }}">
     <link rel="stylesheet" href="{{ static_url('css/settings-modal.css') }}">
     <link rel="stylesheet" href="{{ static_url('css/login-history.css') }}">
