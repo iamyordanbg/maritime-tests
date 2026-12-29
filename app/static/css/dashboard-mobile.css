@@ -13,12 +13,6 @@
     .dash-scroll-area { flex: none; overflow: visible; padding: 0 16px 16px; }
 
     /* ---- Stats: three boxes in one row (label above the number), short labels so they fit from 320px ---- */
-    .dash-stats { gap: 8px; }
-    .dash-stats > div { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px 2px; min-width: 0; }
-    .dash-stat-label { max-width: 100%; font-size: 14px; letter-spacing: 0; text-transform: none; line-height: 1.25; overflow-wrap: anywhere; }
-    .dash-stat-value { margin-top: 2px; font-size: 28px; line-height: 1.2; }
-    .dash-stat-label .dash-wide { display: none; }
-    .dash-stat-label .dash-narrow { display: inline; }
 
     /* ---- News: first block under the header; with news it takes about half of the screen ---- */
     #newsWidget {
@@ -37,8 +31,6 @@
         flex: 0 0 auto; height: 50vh; height: 50dvh; min-height: 0; margin-left: -16px; margin-right: -16px; margin-bottom: 12px;
         background: none; border: none; border-radius: 0; overflow: hidden;
     }
-    .dash-results-label, .dash-history-card { display: none; }
-    #newsWidget + .dash-stats { margin-top: 0; }      /* the news block above is exactly half of the visible screen; the stats follow directly */
     .dash-scroll-area > main > #tests { margin-top: 12px; }
     /* swipeable slides */
     #dashNewsFeed {
@@ -70,7 +62,7 @@
     /* ---- Deck / Engine sections ---- */
     .dash-dept-grid.grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .dash-dept { padding: 0; background: transparent; border: none; }
-    .dash-tests-head, .dash-dept-name { display: none; }          /* "Available tests" / "Deck" / "Engine" labels: the cards speak for themselves */
+    .dash-dept-name { display: none; }          /* "Available tests" / "Deck" / "Engine" labels: the cards speak for themselves */
     .dash-dept-head { display: none; }                             /* the icon now lives inside each test card */
     /* department icon sits between the code and the plan label, inside the first row (does not make the card taller) */
     .dash-testcard-head-left { display: flex; align-items: center; }
@@ -151,7 +143,6 @@
 
     /* ---- Last results: separate rows ---- */
     .dash-history-card { background: transparent; border: none; border-radius: 0; overflow: visible; }
-    .dash-history-head { display: none; }
     #historyList { max-height: none; overflow: visible; display: flex; flex-direction: column; gap: 10px; }
     #historyList.divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 0; }
     #historyList .dash-hist-row {
@@ -207,8 +198,6 @@
     .dash-news-item-head { padding: 6px 12px; }
     .dash-news-item-title { font-size: 18px; }
     .dash-news-item-meta { padding: 6px 12px 4px; }
-    .dash-stats { gap: 6px; }
-    .dash-stats > div { padding: 4px 2px; }
     .dash-testcard { padding: 10px; margin-bottom: 0; }
     .dash-testcard-head { row-gap: 6px; margin-bottom: 8px; padding-bottom: 8px; }
     .dash-sub-code { min-height: 32px; }
@@ -222,10 +211,8 @@
 
 /* No test chosen on a phone (upright or sideways): no stats; only the green book with "To the Library", in the middle of the free space */
 @media (max-width: 767px), (max-height: 500px) {
-    .dash-no-test > .dash-stats,
     .dash-no-test > .dash-results-label,
     .dash-no-test > .dash-history-card,
-    .dash-no-test .dash-tests-head,
     .dash-no-test .dash-empty-tests .dash-wide { display: none; }
     .dash-no-test > #tests { flex: 1 0 auto; display: flex; flex-direction: column; }
     .dash-no-test .dash-empty-tests { flex: 1 0 auto; justify-content: center; align-content: center; background: none; border: none; padding: 16px 0; }

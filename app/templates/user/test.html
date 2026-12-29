@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="{{ static_url('css/test-page.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/list-new-design.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/test-single.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/tips.css') }}">
 {% if choice %}<link rel="stylesheet" href="{{ static_url('css/all-mistakes.css') }}">{% endif %}
 {% endblock %}
 {% block body %}
@@ -199,6 +200,7 @@ window.TEST_DATA = {
 <script src="{{ static_url('js/phone-menu.js') }}"></script>
 <script src="{{ static_url('js/test.js') }}"></script>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
+<script src="{{ static_url('js/tips.js') }}"></script>
 {% if in_program %}{% include 'user/_resume_modal.html' %}{% endif %}
 {% if choice %}<script>window.MISTAKES_CHOICE = {{ choice|tojson }};</script>
 <script src="{{ static_url('js/choose-questions.js') }}"></script>{% endif %}

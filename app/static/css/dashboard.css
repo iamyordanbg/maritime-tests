@@ -11,7 +11,6 @@
 .dash-news-item-text, .dash-quota-bar, .dash-d-long, .dash-q-long { display: none; }
 
 /* Stats */
-.dash-stat-value { font-size: 22px; font-weight: 300; color: #fff; letter-spacing: -1px; display: block; margin-top: 4px; }
 
 /* Department section (Deck/Engine) */
 .dash-dept-grid { align-items: start; }
@@ -116,7 +115,6 @@
 #historyLoadMoreBtn:hover { background: rgba(67,158,178,0.2); }
 
 /* News widget (fixed right panel). It is the first child of <main>, so stop space-y-* adding a gap above the stats. */
-#newsWidget + .dash-stats { margin-top: 0; }
 #newsWidget {
     position: fixed; top: 72px; right: 24px; bottom: 16px; width: 22vw;   /* 72px = хедър 56 + mt-4: на нивото на статистическите карти */
     background: rgba(28,37,65,0.4); border: 1px solid rgba(51,65,85,0.4); border-radius: 12px;   /* както картите на дашборда: bg-[#1C2541]/40 + border-slate-700/40 */

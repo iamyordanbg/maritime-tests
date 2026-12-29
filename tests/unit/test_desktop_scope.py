@@ -45,7 +45,7 @@ def test_pages(client, two_codes, program):
     world, a, b = two_codes
     _open(client, world, program)
     nav = {'X-Maradtest-Nav': 'inside', 'Referer': 'http://localhost/library'}
-    for path in ('/dashboard', '/all-mistakes', '/api/history') + (() if program else ('/history',)):          # History of the program is filled from /api/history
+    for path in ('/dashboard', '/all-mistakes', '/api/history'):          # /history is filled from /api/history
         text = client.get(path, headers=nav).get_data(as_text=True)
         assert 'OFFLINE-A' in text, path
         assert ('ONLINE-B' in text) is (not program), path

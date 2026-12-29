@@ -1,0 +1,4 @@
+/* app/static/css/tips.css - the label beside what the pointer rests on, or what is touched on a phone (js/tips.js) */
+[data-test-name] { cursor: default; }
+.tip.prefs-panel { position: fixed; right: auto; width: auto; max-width: min(520px, calc(100vw - 16px)); padding: 10px 14px; background: var(--pp-bg, #1C2541); border: 1px solid var(--pp-border, rgba(255, 255, 255, 0.12)); border-radius: 12px; box-shadow: 0 8px 30px var(--pp-shadow, rgba(0, 0, 0, 0.5)); color: var(--pp-text, #e2e8f0); font-size: 14px; font-weight: 600; line-height: 1.4; z-index: 10000; pointer-events: none; animation: tipShows 0.15s ease; }
+@keyframes tipShows { from { opacity: 0; } }

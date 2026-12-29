@@ -51,7 +51,6 @@ function dashboard(ctx, pending, testOf) {
   const rows = allResults(ctx, pending);
   for (const r of pending) {
     d.total_tests += 1;
-    if (r.passed) d.passed_tests += 1;
     // one run is counted by the plan / code that owns the test: the card with the test that has attempts left
     const card = cardsOf(d).find((c) => c.tests.some((t) => t.id === r.test_id) && (c.per_test ? c.per_test[r.test_id].remaining : c.tests_remaining) > 0);
     if (card) {

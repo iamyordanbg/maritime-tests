@@ -14,36 +14,12 @@ body .lib-bg-image, body .lib-bg-overlay { display: none; }
 .not-in-program { display: none !important; }
 /* computers: with the profile gone "General" is empty (the language is in the list of the settings); phones keep it for the e-mail and the language */
 @media (min-width: 768px) { #stab-general { display: none !important; } }
-@media (min-width: 768px) {
-    /* the larger text needs a little more room */
-    .dash-testrow-actions .dash-action-btn { padding: 6px 9px; }
-    .rr-left { margin-right: 16px; }
-    .rr-meta { flex-wrap: wrap; row-gap: 0; }          /* the code of the result on a line of its own */
-    .rr-meta > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dash-dept-grid.grid .dash-testrow { flex-direction: column; align-items: stretch; }          /* deck and engine side by side: the buttons under the name */
-    .history-row .w-8 { width: auto; margin-left: 4px; }
-}
-/* a narrow window: one department under the other, the History table without the long code */
-@media (min-width: 768px) and (max-width: 1099px) {
-    .dash-dept-grid.grid { grid-template-columns: minmax(0, 1fr); }
-    .dash-dept-grid.grid .dash-testrow { flex-direction: row; align-items: center; }
-    .history-thead th:first-child { width: 32%; }
-    .history-thead th:nth-child(2), .history-row > td:nth-child(2) { display: none; }
-}
-/* labels: the name of the test on TEST / MIX / MISTAKES / SIM while solving, the e-mail on the icon of the side menu (js/program.js) */
-[data-test-name], #userMenuBtn { cursor: default; }
-.program-tip.prefs-panel { position: fixed; right: auto; width: auto; max-width: min(520px, calc(100vw - 16px)); padding: 10px 14px; background: var(--pp-bg, #1C2541); border: 1px solid var(--pp-border, rgba(255, 255, 255, 0.12)); border-radius: 12px; box-shadow: 0 8px 30px var(--pp-shadow, rgba(0, 0, 0, 0.5)); color: var(--pp-text, #e2e8f0); font-size: 14px; font-weight: 600; line-height: 1.4; z-index: 10000; pointer-events: none; animation: programTip 0.15s ease; }
-@keyframes programTip { from { opacity: 0; } }
 /* the menu of the Library: the arrow turns when it is open */
 .lib-dd-arrow { display: inline-block; margin-left: 4px; font-size: 12px; transition: transform 0.2s; }
 .is-open .lib-dd-arrow { transform: rotate(180deg); }
 /* the colour of a right / wrong answer shows at once: the light of the pointer over it must not cover it */
 #mainContent .opt-label.is-correct:hover { background: rgba(16, 185, 129, var(--hi-opacity, 0.16)) !important; }
 #mainContent .opt-label.is-wrong:hover { background: rgba(244, 63, 94, var(--hi-opacity, 0.16)) !important; }
-/* History: the rows of Home without a box of their own to scroll in; Home itself shows only the last one */
-.history-page #historyList, #historyList[data-only-last] { max-height: none; }
-@media (max-width: 767px) { body .dash-results-label { display: flex; } body .dash-history-card { display: block; } }
-.history-page .dash-history-footer:has(#historyLoadMoreBtn[style*="none"]) { display: none; }          /* everything is loaded */
 /* a test that was not finished (js/unfinished-tests.js) */
 .program-resume { padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.1); color: #fbbf24; font-size: 12px; font-weight: 700; }
 
@@ -55,9 +31,6 @@ body .lib-bg-image, body .lib-bg-overlay { display: none; }
 .am-main .dash-testrow-info p { font-weight: 500; }
 .am-main :is(.dash-plan-label, .dash-sub-code, .dash-tests-count, .dash-action-btn) { font-weight: 600; }
 .am-main :is(.dash-days-left, .dash-tests-label) { font-weight: 400; }
-/* The header has the colour of the side menu */
-header.dash-header, header.mhdr { background: #1C2541 !important; }
-header :is(.program-refresh) { background: rgba(11, 19, 43, 0.4); }
 /* the menu on the logo (layouts/_program_menu.html) */
 #programMenu.user-menu-popup { top: 52px; bottom: auto; }
 #userSidebar #sidebarLogo:hover { background: rgba(255, 255, 255, 0.08); }
@@ -72,30 +45,5 @@ header :is(.program-refresh) { background: rgba(11, 19, 43, 0.4); }
 #questionsContainer .am-qtools { margin-bottom: 8px; }
 #questionsContainer [id^="qbox_"]:has(.am-switch[aria-pressed="true"]) > :not(.am-qtools) { opacity: 0.3; pointer-events: none; }
 #questionsContainer .am-switch:disabled { opacity: 0.45; cursor: not-allowed; }
-/* The scale with the pass mark: red under 70%, yellow, green from 90% (services/readiness.py) */
-.dash-ready { --scale: #94a3b8; }
-.dash-ready.is-low { --scale: #fb7185; }
-.dash-ready.is-mid { --scale: #fbbf24; }
-.dash-ready.is-ok { --scale: #34d399; }
-/* Home: the scale of every test, between its name and its buttons */
-.dash-ready { flex: 0 0 240px; display: flex; align-items: flex-start; gap: 12px; margin: 0 14px; }
-.dash-ready b { flex: 0 0 46px; text-align: right; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--scale); }
-.dash-ready .pass-scale-track { flex: 1 1 auto; height: 6px; margin: 7px 0 13px; }
-.dash-ready .pass-scale-track i { height: 6px; }
-.dash-ready .pass-scale-track span { top: 9px; }
-.dash-ready .pass-scale-track span::before { top: -12px; height: 12px; }
-.dash-dept-grid.grid .dash-ready { flex: none; margin: 0; }          /* on a line of its own: from the left edge, with room for the mark */
-.dash-dept-grid.grid .dash-ready b { flex-basis: auto; }
-@media (min-width: 768px) and (max-width: 1099px) {
-    .dash-dept .dash-testrow { flex-wrap: wrap; }
-    .dash-dept .dash-ready, .dash-dept-grid.grid .dash-ready { order: 3; flex: 1 0 100%; margin: 0; }
-    .dash-dept .dash-ready b { flex-basis: auto; }
-}
-@media (max-width: 767px) { .dash-ready, .dash-dept-grid.grid .dash-ready { margin: 0 0 18px; } .dash-ready b { flex-basis: auto; } }
-.pass-scale-track { position: relative; height: 8px; margin: 14px 0 24px; border-radius: 4px; background: #26314f; }
-.pass-scale-track i { display: block; height: 8px; border-radius: 4px; background: var(--scale); }
-.pass-scale-track span { position: absolute; top: 14px; transform: translateX(-50%); font-size: 12px; line-height: 18px; color: #34d399; }
-.pass-scale-track span::before { content: ''; position: absolute; left: 50%; top: -18px; width: 2px; height: 16px; margin-left: -1px; background: #34d399; }
-/* Library: every card of the steps (Maritime, tonnage, Deck / Engine) has the size of "500 GT or more", and none moves up under the pointer */
-.lib-dept-btn.dept-btn { height: 203px; padding-top: 0; padding-bottom: 0; }
-.lib-dept-btn.dept-btn:hover { transform: none; }
+header :is(.program-refresh) { background: rgba(11, 19, 43, 0.4); }
+#userMenuBtn { cursor: default; }          /* no menu there: it only shows the e-mail */

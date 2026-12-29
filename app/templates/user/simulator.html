@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="{{ static_url('css/ad-theme.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/upgrade-ad.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/simulator-page.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/tips.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/phone-menu.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/simulator-bg.css') }}">
 {% endblock %}
@@ -262,5 +263,6 @@ window.SIMULATOR_DATA = {
 {% if test.administration == 'BG' %}<script src="{{ static_url('js/phone-menu.js') }}"></script><script src="{{ static_url('js/simulator-menu.js') }}"></script>{% endif %}
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
+<script src="{{ static_url('js/tips.js') }}"></script>
 {% if in_program %}{% include 'user/_resume_modal.html' %}{% endif %}
 {% endblock %}

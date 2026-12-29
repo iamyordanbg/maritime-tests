@@ -128,17 +128,6 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 /* History страница (list от минали резултати - обобщителни карти + таблица,
    не съдържание на въпроси) - същите цветови токени като останалата LIGHT
    тема, приложени към history-специфичните семантични класове. */
-#mainContent[data-theme="light"] .history-card,
-#mainContent[data-theme="light"] .history-table-wrap { background: #fdfcf9 !important; border-color: #e8e5dd !important; }
-#mainContent[data-theme="light"] .history-card-label { color: #8b8578 !important; }
-#mainContent[data-theme="light"] .history-card .text-white,
-#mainContent[data-theme="light"] .history-row-title { color: #2d2b26 !important; }
-#mainContent[data-theme="light"] .history-row-muted { color: #8b8578 !important; }
-#mainContent[data-theme="light"] .history-thead { background: #f0eee6 !important; color: #8b8578 !important; border-color: #e8e5dd !important; }
-#mainContent[data-theme="light"] .history-table-wrap tbody tr { border-color: #e8e5dd !important; }
-#mainContent[data-theme="light"] .history-table-wrap tbody tr:hover { background: rgba(60,50,35,0.03) !important; }
-#mainContent[data-theme="light"] .history-action-btn { background: rgba(163,177,138,0.12) !important; border-color: #c3cdb3 !important; color: #6b7d54 !important; }
-#mainContent[data-theme="light"] .history-action-btn:hover { background: rgba(163,177,138,0.25) !important; }
 
 /* ==== WHITE тема ==== */
 #simContent[data-theme="white"], #mainContent[data-theme="white"] { background: #f4f4f5 !important; }
@@ -179,17 +168,6 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 #simContent[data-theme="white"] .bg-emerald-400 { background-color: #8a8a8a !important; }
 
 /* History страница - WHITE */
-#mainContent[data-theme="white"] .history-card,
-#mainContent[data-theme="white"] .history-table-wrap { background: #ffffff !important; border-color: #e4e4e7 !important; }
-#mainContent[data-theme="white"] .history-card-label { color: #8a8a8a !important; }
-#mainContent[data-theme="white"] .history-card .text-white,
-#mainContent[data-theme="white"] .history-row-title { color: #0a0a0a !important; }
-#mainContent[data-theme="white"] .history-row-muted { color: #8a8a8a !important; }
-#mainContent[data-theme="white"] .history-thead { background: #ffffff !important; color: #8a8a8a !important; border-color: #e4e4e7 !important; }
-#mainContent[data-theme="white"] .history-table-wrap tbody tr { border-color: #e4e4e7 !important; }
-#mainContent[data-theme="white"] .history-table-wrap tbody tr:hover { background: rgba(10,10,10,0.03) !important; }
-#mainContent[data-theme="white"] .history-action-btn { background: rgba(10,10,10,0.06) !important; border-color: #e4e4e7 !important; color: #0a0a0a !important; }
-#mainContent[data-theme="white"] .history-action-btn:hover { background: rgba(10,10,10,0.12) !important; }
 
 /* ==== INK тема - "книжен" режим за максимално четене без умора на очите:
    без кутийки/рамки около въпроса и отговорите (само чист текст, като
@@ -246,18 +224,6 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 #simContent[data-theme="ink"] .bg-emerald-400 { background-color: #7a8a6a !important; }
 
 /* History страница - INK ("книжен" режим - минимални рамки, само деликатна разделителна линия) */
-#mainContent[data-theme="ink"] .history-card,
-#mainContent[data-theme="ink"] .history-table-wrap { background: transparent !important; border-color: rgba(60,50,35,0.10) !important; }
-#mainContent[data-theme="ink"] .history-card-label { color: #8a8171 !important; }
-#mainContent[data-theme="ink"] .history-card .text-white,
-#mainContent[data-theme="ink"] .history-row-title { color: #2b2620 !important; }
-#mainContent[data-theme="ink"] .history-row-muted { color: #8a8171 !important; }
-#mainContent[data-theme="ink"] .history-thead { background: transparent !important; color: #8a8171 !important; border-color: rgba(60,50,35,0.10) !important; }
-#mainContent[data-theme="ink"] .history-table-wrap tbody tr { border-color: rgba(60,50,35,0.10) !important; }
-#mainContent[data-theme="ink"] .history-table-wrap tbody tr:hover { background: rgba(60,50,35,0.03) !important; }
-#mainContent[data-theme="ink"] .history-action-btn { background: transparent !important; border-color: rgba(60,50,35,0.15) !important; color: #6b6250 !important; }
-#mainContent[data-theme="ink"] .history-action-btn:hover { background: rgba(60,50,35,0.06) !important; }
-.history-id-copied { color: #34d399 !important; }
 
 /* ==========================================================================
    Simulator - responsive за малки viewport височини (напр. Small Laptop

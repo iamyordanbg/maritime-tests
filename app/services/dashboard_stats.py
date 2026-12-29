@@ -13,6 +13,7 @@ from datetime import datetime
 from flask import current_app
 from app.extensions import db
 from app.models.test import Test
+from app.services.readiness import scale_of
 from app.services.results import PASS_PERCENT
 from app.models.result import TestResult
 from app.services.all_mistakes import quota_used
@@ -46,12 +47,7 @@ def compute_dashboard_view_data(user, scope=None):
     from app.utils.grant_cache import fetch_all_grants
     from app.utils.grants import grant_plan_label
 
-    _stats_row = (db.session.query(
-                    db.func.count(TestResult.id),
-                    db.func.sum(db.case((TestResult.passed == True, 1), else_=0))
-                  ).filter(TestResult.user_id == user.id).first())
-    total_tests = _stats_row[0] or 0
-    passed_tests = _stats_row[1] or 0
+    total_tests = TestResult.query.filter_by(user_id=user.id).count()
 
     _all_gold_grants, _all_promo_grants, _all_plan_grants = fetch_all_grants(user.id)
     _now = datetime.utcnow()
@@ -61,8 +57,7 @@ def compute_dashboard_view_data(user, scope=None):
 
     if scope:
         _all_gold_grants, _all_promo_grants, _all_plan_grants = ([g for g in kind if scope.accepts(g)] for kind in (_all_gold_grants, _all_promo_grants, _all_plan_grants))
-        _shown = [r for r in TestResult.query.filter_by(user_id=user.id).all() if scope.shows_result(r)]
-        total_tests, passed_tests = len(_shown), sum(1 for r in _shown if r.passed)
+        total_tests = sum(1 for r in TestResult.query.filter_by(user_id=user.id).all() if scope.shows_result(r))
 
     results = []
     result_code_by_id = {}
@@ -264,18 +259,16 @@ def compute_dashboard_view_data(user, scope=None):
                 last_two = runs.order_by(TestResult.taken_at.desc()).limit(2).all()
                 mistakes_clean[tid] = not wrong_in(db.session.get(Test, tid).get_playable_questions(), last_two)
 
-    readiness = {}      # (the program) the scale of every test: services/readiness.py
-    if scope:
-        from app.services.readiness import scale_of
-        for tid in test_grant_info:
-            solved = TestResult.query.filter_by(user_id=user.id, test_id=tid).order_by(TestResult.taken_at.desc()).all()
-            readiness[tid] = scale_of([r for r in solved if scope.shows_result(r)])
+    readiness = {}      # the scale of every test: services/readiness.py
+    for tid in test_grant_info:
+        solved = TestResult.query.filter_by(user_id=user.id, test_id=tid).order_by(TestResult.taken_at.desc()).all()
+        readiness[tid] = scale_of([r for r in solved if not scope or scope.shows_result(r)])
 
     return {
         'readiness': readiness, 'pass_percent': PASS_PERCENT,
         'refreshed': refreshed,
         'user': user, 'results': results,
-        'total_tests': total_tests, 'passed_tests': passed_tests, 'tests': tests,
+        'total_tests': total_tests, 'tests': tests,
         'library_state': library_state,
         'plan_days_left': plan_days_left, 'mistakes_unlocked_by_test': mistakes_unlocked_by_test,
         'mistakes_runs': mistakes_runs, 'mistakes_clean': mistakes_clean,

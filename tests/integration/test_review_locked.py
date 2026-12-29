@@ -41,7 +41,8 @@ def test_paid_user_still_opens_the_review(client, db, basic_user):
     client.post('/login', data={'email': 'basic@test.bg', 'password': 'Test123'}, headers=AJAX)
     assert client.get(f'/result/{r.id}').status_code == 200
     html = client.get('/history').get_data(as_text=True)
-    assert f'/result/{r.id}' in html and 'openReviewLocked' not in html.split('id="reviewLockedModal"')[0]          # a normal Review link for a paid plan
+    assert 'id="historyList"' in html and 'data-review-locked' not in html          # a paid plan: the rows open the review
+    assert r.id in [i['result_id'] for i in client.get('/api/history?offset=0&limit=5').get_json()['items']]
     db.session.delete(r)
     db.session.commit()
 
@@ -65,8 +66,7 @@ def test_free_users_review_link_opens_the_popup_in_place(client, db, free_user, 
     r = _result(db, free_user, regular_test)
     client.post('/login', data={'email': 'free@test.bg', 'password': 'Test123'}, headers=AJAX)
     html = client.get('/history').get_data(as_text=True)
-    assert f'/result/{r.id}' in html, 'the Free user\'s solved simulator must be listed'
-    link = html.split(f'/result/{r.id}')[1].split('>')[0]
-    assert '[["openReviewLocked"],["!prevent"]]' in link
+    assert r.id in [i['result_id'] for i in client.get('/api/history?offset=0&limit=5').get_json()['items']], 'the Free user\'s solved simulator must be listed'
+    assert 'data-review-locked' in html and 'openReviewLocked()' in (ROOT / 'app/static/js/result-list.js').read_text(encoding='utf-8')
     db.session.delete(r)
     db.session.commit()

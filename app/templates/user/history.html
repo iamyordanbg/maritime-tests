@@ -1,6 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% block title %}History | MARADTEST.COM{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ static_url('css/library-cta.css') }}">{% if in_program %}<link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}">{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static_url('css/library-cta.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}">{% endblock %}
 {% block body %}
 <div class="h-screen flex overflow-hidden">
     {% include "layouts/user_sidebar.html" %}
@@ -12,130 +12,22 @@
         <div class="history-scroll flex-1 overflow-y-auto px-6 pb-4">
 
         <main class="history-page flex-1 mt-4 space-y-4{{ '' if results else ' history-empty' }}">
-            {% if not in_program %}
-            <!-- Обобщение -->
-            <div class="history-stats grid grid-cols-4 gap-3">
-                <div class="history-card bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3 text-center">
-                    <span class="history-card-label text-[9px] uppercase font-bold text-slate-400 tracking-wider block">{{ _('Total') }}</span>
-                    <span class="text-2xl font-black text-white">{{ results|length }}</span>
-                </div>
-                <div class="history-card bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3 text-center">
-                    <span class="history-card-label text-[9px] uppercase font-bold text-slate-400 tracking-wider block">{{ _('Passed') }}</span>
-                    <span class="text-2xl font-black text-emerald-400">{{ results|selectattr('passed')|list|length }}</span>
-                </div>
-                <div class="history-card bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3 text-center">
-                    <span class="history-card-label text-[9px] uppercase font-bold text-slate-400 tracking-wider block">{{ _('Failed') }}</span>
-                    <span class="text-2xl font-black text-rose-400">{{ results|rejectattr('passed')|list|length }}</span>
-                </div>
-                <div class="history-card bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3 text-center">
-                    <span class="history-card-label text-[9px] uppercase font-bold text-slate-400 tracking-wider block">{{ _('Avg %') }}</span>
-                    <span class="text-2xl font-black text-[#06D6A0]">
-                        {% if results %}{{ (results|sum(attribute='percent') / results|length)|round|int }}%{% else %}—{% endif %}
-                    </span>
-                </div>
-            </div>
-
-            {% endif %}
-
-            {% if in_program and results %}
-            {# the program: the same rows as on Home, a click opens the review (js/result-list.js) #}
+            {% if results %}
+            {# the same rows as on Home, a click opens the review (js/result-list.js) #}
             <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden dash-history-card">
-                <div id="historyList" class="divide-y divide-slate-700/20" data-limit="20">
+                <div id="historyList" class="divide-y divide-slate-700/20" data-limit="20"{% if review_locked %} data-review-locked{% endif %}>
                     <div id="historyLoadingSpinner"><i class="fa-solid fa-spinner fa-spin"></i> {{ _('Loading...') }}</div>
                 </div>
                 <div class="dash-history-footer"><button id="historyLoadMoreBtn" data-on-click='[["loadMoreHistory"]]'>{{ _('Load more') }}</button></div>
             </div>
             {% else %}
-            <!-- Таблица с история -->
-            <div class="history-table-wrap bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden">
-                <table class="w-full text-left">
-                    <thead>
-                        <tr class="history-thead bg-[#0B132B]/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-700/50">
-                            <th class="p-3 pl-4">{{ _('Test') }}</th>
-                            <th class="p-3">{{ _('ID') }}</th>
-                            <th class="p-3">{{ _('Score') }}</th>
-                            <th class="p-3 w-40">{{ _('Progress') }}</th>
-                            <th class="p-3">{{ _('Status') }}</th>
-                            <th class="p-3">{{ _('Date') }}</th>
-                            <th class="p-3 text-right pr-4">{{ _('Action') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-700/30 text-[11px]">
-                        {% for r in results %}
-                        <tr class="history-row hover:bg-[#1C2541]/20 transition">
-                            <td class="history-cell-test p-3 pl-4">
-                                <p class="history-row-title font-bold text-white">{{ r.test.title[:45] }}{% if r.test.title|length > 45 %}...{% endif %}</p>
-                                <p class="history-row-muted text-[9px] text-slate-500 mt-0.5">{{ r.test.level }}</p>
-                            </td>
-                            <td class="p-3">
-                                <span class="history-id-copy text-slate-400 font-mono text-[10px] cursor-pointer" data-copy="{{ r.display_id }}" title="{{ _('Click to copy') }}">
-                                    {{ r.display_id }}
-                                </span>
-                            </td>
-                            <td class="p-3 font-bold {% if r.passed %}text-emerald-400{% else %}text-rose-400{% endif %}">
-                                {{ r.score }} / {{ r.total }}
-                            </td>
-                            <td class="p-3">
-                                <div class="flex items-center gap-2">
-                                    <div class="flex-1 bg-[#0B132B] rounded-full h-1.5">
-                                        <div class="h-1.5 rounded-full {% if r.passed %}bg-emerald-500{% else %}bg-rose-500{% endif %}"
-                                            style="width: {{ r.percent }}%"></div>
-                                    </div>
-                                    <span class="{% if r.passed %}text-emerald-400{% else %}text-rose-400{% endif %} font-bold text-[10px] w-8 text-right">{{ r.percent }}%</span>
-                                </div>
-                            </td>
-                            <td class="p-3">
-                                {% if r.passed %}
-                                <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">{{ _('Passed') }}</span>
-                                {% else %}
-                                <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase">{{ _('Failed') }}</span>
-                                {% endif %}
-                            </td>
-                            <td class="history-row-muted p-3 text-slate-500">{{ r.taken_at.strftime('%d.%m.%Y %H:%M') }}</td>
-                            {# Phones: the whole card is one link to the solved test (css/results-mobile.css); the other cells are for desktop #}
-                            <td class="history-cell-mobile">
-                                <a href="{{ url_for('tests.view_result', result_id=r.id) }}" class="history-card-link"{% if review_locked %} data-on-click='[["openReviewLocked"],["!prevent"]]'{% endif %}>
-                                    <span class="history-mark {{ 'history-mark--pass' if r.passed else 'history-mark--fail' }}" role="img" aria-label="{{ _('Passed') if r.passed else _('Failed') }}">{{ '✓' if r.passed else '✕' }}</span>
-                                    <span class="history-card-main">
-                                        <span class="history-row-title">{{ r.test.title[:45] }}{% if r.test.title|length > 45 %}...{% endif %}</span>
-                                        <span class="history-row-muted">{{ r.taken_at.strftime('%d.%m.%Y %H:%M') }}</span>
-                                    </span>
-                                    <span class="history-card-score">
-                                        <span class="history-card-pct {{ 'text-emerald-400' if r.passed else 'text-rose-400' }}">{{ '%g'|format(r.percent) }}%</span>
-                                        <span class="history-row-muted">{{ r.score }}/{{ r.total }}</span>
-                                    </span>
-                                </a>
-                            </td>
-                            <td class="history-cell-action p-3 text-right pr-4">
-                                <div class="flex items-center justify-end gap-1.5">
-                                    <a href="{{ url_for('tests.view_result', result_id=r.id) }}" title="{{ _('Review') }}"{% if review_locked %} data-on-click='[["openReviewLocked"],["!prevent"]]'{% endif %}
-                                        class="history-action-btn bg-[#3A506B]/50 hover:bg-[#3A506B] text-slate-200 font-bold py-1 px-2 rounded text-[9px] border border-slate-600/40 transition">
-                                        <i class="fa-solid fa-eye text-[9px] text-[#4CC9F0]"></i>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="7" class="p-10 text-center">
-                                <i class="fa-solid fa-file-circle-xmark text-3xl text-slate-700 mb-3 block"></i>
-                                <p class="text-slate-500 text-[11px]">{{ _('No completed tests yet') }}</p>
-                                <a href="{{ url_for('dashboard.user_dashboard') }}#tests" class="text-[#06D6A0] text-[10px] hover:underline mt-1 block">{{ _('Start your first test →') }}</a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% endif %}
-            {% if not results %}
-            {% if has_test %}
-            {# phones only (css/results-mobile.css); desktop shows the empty table above #}
-            <div class="history-none">
+            <div class="history-none{{ '' if has_test else ' history-none--wide' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                 <p>{{ _('You have no solved tests yet') }}</p>
+                <a href="{{ url_for('dashboard.user_dashboard') }}#tests">{{ _('Start your first test →') }}</a>
             </div>
-            {% else %}{% include 'user/_library_cta.html' %}{% endif %}
+            {# phones without a chosen test: the green book instead of the clock #}
+            {% if not has_test %}{% include 'user/_library_cta.html' %}{% endif %}
             {% endif %}
         </main>
         </div>
@@ -151,6 +43,7 @@
   </div>
 </div>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
-{% if in_program %}<script src="{{ static_url('js/copy-ref.js') }}"></script><script src="{{ static_url('js/result-list.js') }}"></script>{% endif %}
+<script src="{{ static_url('js/copy-ref.js') }}"></script>
 <script src="{{ static_url('js/history.js') }}"></script>
+<script src="{{ static_url('js/result-list.js') }}"></script>
 {% endblock %}

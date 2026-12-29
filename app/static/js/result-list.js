@@ -1,6 +1,6 @@
 // app/static/js/result-list.js
-// The list of solved tests (#historyList): Home, and in the Windows program the History page too. Each row opens its review.
-// data-limit = rows of one load; data-only-last = just the last one (Home of the program).
+// The list of solved tests (#historyList): Home and the History page. Each row opens its review.
+// data-limit = rows of one load; data-only-last = just the last one (Home).
 const historyBox = document.getElementById('historyList');
 let historyOffset = 0;
 const HISTORY_KINDS = ['Mix', 'Mistakes', 'Simulator', 'Test'];   // colours live in dashboard.css (.dash-hist-kind--*)
@@ -44,6 +44,7 @@ async function loadMoreHistory() {
                         ? '<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase dash-hist-status">' + t('Passed') + '</span>'
                         : '<span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase dash-hist-status">' + t('Failed') + '</span>'}
                 </div>`;
+            if (historyBox.hasAttribute('data-review-locked')) div.addEventListener('click', e => { e.preventDefault(); openReviewLocked(); });          // js/history.js
             historyBox.appendChild(div);
         });
         historyOffset += data.items.length;

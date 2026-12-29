@@ -1,7 +1,7 @@
 """
 app/services/readiness.py
 =========================
-The scale with the pass mark in the Windows program: how ready the user is for the exam.
+The scale with the pass mark: how ready the user is for the exam.
 Home shows it for every test, from its last READY_RUNS runs.
 Mistakes and All Mistakes do not count: they ask only what was wrong before, so they say nothing about the whole test.
 The same rules without internet: desktop/src/core/exam.js scaleOf().

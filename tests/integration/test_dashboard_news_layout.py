@@ -3,7 +3,7 @@ tests/integration/test_dashboard_news_layout.py
 ===============================================
 Регресия: на телефон новинарският блок на dashboard трябва да е с ФИКСИРАНО поле за снимката,
 което заема цялата свободна височина - така лентата с гледания/коментари/харесвания е винаги на
-едно и също място над картите Tests Completed / Passed / Success Rate, независимо от пропорциите
+едно и също място над картите на тестовете, независимо от пропорциите
 на снимката (преди това широка снимка оставяше до 300px празно място под лентата).
 Пълният браузърен тест (320/360/390/393/412/430px, снимки квадратна/широка/висока/без снимка)
 е пуснат ръчно с Playwright.
@@ -20,11 +20,10 @@ def _rule(selector_start):
     return m.group(1)
 
 
-def test_news_block_is_half_of_the_visible_screen_and_stats_follow_directly():
+def test_news_block_is_half_of_the_visible_screen():
     news = _rule('#newsWidget:has(.dash-news-item)')
     assert 'height: 50vh; height: 50dvh' in news and 'flex: 0 0 auto' in news        # 50vh е резерва за стари браузъри
     assert 'min-height: 230px' not in news
-    assert 'margin-top: auto' not in _rule('#newsWidget + .dash-stats')
 
 
 def test_picture_is_laid_over_a_fixed_field_and_fills_it_cropped():

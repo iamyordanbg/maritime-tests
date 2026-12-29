@@ -12,16 +12,15 @@
 {% endif %}
 <div class="bg-[#0B132B]/40 rounded-lg p-2.5 hover:bg-[#0B132B]/60 transition dash-testrow">
     <div class="dash-testrow-info">
-        <p class="text-[12px] font-medium text-white truncate"{% if in_program %} data-tip-below="{{ test.title }}"{% endif %}>{{ test.title }}</p>
+        <p class="text-[12px] font-medium text-white truncate" data-tip-below="{{ test.title }}">{{ test.title }}</p>
         <span class="text-[11px] text-slate-500">{{ test.question_count }} <span class="dash-q-short">{{ _('q') }}</span><span class="dash-q-long">{{ _('questions') }}</span> · <span class="text-slate-400">{{ test.level }}</span></span>
     </div>
-    {% if in_program %}{# how ready the user is for this test: the average of its last runs (services/readiness.py) #}
+    {# how ready the user is for this test: the average of its last runs (services/readiness.py) #}
     {% set scale = readiness.get(test.id, none) %}
     <div class="dash-ready {{ 'is-' ~ scale.level if scale else '' }}" data-tip-below="{{ _('Average of the last 5 runs: Test, Mix and Simulator') }}">
         <b>{{ scale.percent ~ '%' if scale else 'N/A' }}</b>
         {% include 'user/_pass_track.html' %}
     </div>
-    {% endif %}
     <div class="dash-testrow-actions">
         {% if (library_state.is_premium and row_remaining <= 0) or card.plan_label == 'Free' %}
         <!-- Планът е активен, но лимитът от тестове е изчерпан (0 оставащи) -
