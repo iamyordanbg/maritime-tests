@@ -4,9 +4,19 @@
    pickQuestions() = services/simulator_pick.py. The server scores every result again when it is sent. */
 
 const PASS_PERCENT = 90;
+// services/readiness.py
+const LOW_PERCENT = 70, READY_RUNS = 5, READY_TYPES = ['test', 'mix', 'simulator'];
 const round1 = (x) => Number(x.toFixed(1));
 /** Python's round() to a whole number: halves go to the even one. */
 function roundEven(x) { const f = Math.floor(x); return x - f === 0.5 ? (f % 2 === 0 ? f : f + 1) : Math.round(x); }
+
+/** services/readiness.py scale_of(): results newest first; null when nothing counts. */
+function scaleOf(results, last = Infinity) {
+  const counted = results.filter((r) => READY_TYPES.includes(r.test_type)).slice(0, last).map((r) => Number(r.percent));
+  if (!counted.length) return null;
+  const percent = roundEven(counted.reduce((a, b) => a + b, 0) / counted.length);
+  return { percent, level: percent >= PASS_PERCENT ? 'ok' : percent < LOW_PERCENT ? 'low' : 'mid' };
+}
 
 function score(questions, answers, type) {
   let right = 0;
@@ -72,4 +82,4 @@ function seenCounts(simulatorRuns) {
   return counts;
 }
 
-module.exports = { PASS_PERCENT, score, mistakeIds, wrongIn, shuffle, pickQuestions, seenCounts };
+module.exports = { PASS_PERCENT, READY_RUNS, scaleOf, score, mistakeIds, wrongIn, shuffle, pickQuestions, seenCounts };

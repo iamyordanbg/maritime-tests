@@ -85,19 +85,37 @@ header :is(.program-refresh) { background: rgba(11, 19, 43, 0.4); }
 #questionsContainer .am-qtools { margin-bottom: 8px; }
 #questionsContainer [id^="qbox_"]:has(.am-switch[aria-pressed="true"]) > :not(.am-qtools) { opacity: 0.3; pointer-events: none; }
 #questionsContainer .am-switch:disabled { opacity: 0.45; cursor: not-allowed; }
+/* The scale with the pass mark: red under 70%, yellow, green from 90% (services/readiness.py) */
+.pass-scale, .dash-ready { --scale: #94a3b8; }
+.pass-scale.is-low, .dash-ready.is-low { --scale: #fb7185; }
+.pass-scale.is-mid, .dash-ready.is-mid { --scale: #fbbf24; }
+.pass-scale.is-ok, .dash-ready.is-ok { --scale: #34d399; }
+/* Home: the scale of every test, between its name and its buttons */
+.dash-ready { flex: 0 0 240px; display: flex; align-items: flex-start; gap: 12px; margin: 0 14px; }
+.dash-ready b { flex: 0 0 46px; text-align: right; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--scale); }
+.dash-ready .pass-scale-track { flex: 1 1 auto; height: 6px; margin: 7px 0 13px; }
+.dash-ready .pass-scale-track i { height: 6px; }
+.dash-ready .pass-scale-track span { top: 9px; }
+.dash-ready .pass-scale-track span::before { top: -12px; height: 12px; }
+.dash-dept-grid.grid .dash-ready { flex: none; margin: 0; }          /* on a line of its own: from the left edge, with room for the mark */
+.dash-dept-grid.grid .dash-ready b { flex-basis: auto; }
+@media (min-width: 768px) and (max-width: 1099px) {
+    .dash-dept .dash-testrow { flex-wrap: wrap; }
+    .dash-dept .dash-ready, .dash-dept-grid.grid .dash-ready { order: 3; flex: 1 0 100%; margin: 0; }
+    .dash-dept .dash-ready b { flex-basis: auto; }
+}
+@media (max-width: 767px) { .dash-ready, .dash-dept-grid.grid .dash-ready { margin: 0 0 18px; } .dash-ready b { flex-basis: auto; } }
 /* History: the average result on a scale with the pass mark (user/_pass_scale.html); desktop/src/site/bigger.js adds 2px to every size */
 .pass-scale { display: flex; align-items: center; gap: 40px; padding: 18px 22px; }
 .pass-scale p { margin: 0; }
 .pass-scale-main { flex: 1 1 auto; min-width: 0; }
 .pass-scale-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 14px; color: #e2e8f0; }
-.pass-scale-head b { font-size: 26px; line-height: 32px; font-weight: 600; color: #fbbf24; }
+.pass-scale-head b { font-size: 26px; line-height: 32px; font-weight: 600; color: var(--scale); }
 .pass-scale-head small { font-size: 12px; color: #94a3b8; }
 .pass-scale-track { position: relative; height: 8px; margin: 14px 0 24px; border-radius: 4px; background: #26314f; }
-.pass-scale-track i { display: block; height: 8px; border-radius: 4px; background: #fbbf24; }
+.pass-scale-track i { display: block; height: 8px; border-radius: 4px; background: var(--scale); }
 .pass-scale-track span { position: absolute; top: 14px; transform: translateX(-50%); font-size: 12px; line-height: 18px; color: #34d399; }
 .pass-scale-track span::before { content: ''; position: absolute; left: 50%; top: -18px; width: 2px; height: 16px; margin-left: -1px; background: #34d399; }
-.pass-scale--ok .pass-scale-head b { color: #34d399; }
-.pass-scale--ok .pass-scale-track i { background: #34d399; }
 .pass-scale-counts { display: flex; gap: 28px; padding-left: 40px; border-left: 1px solid #26314f; }
 .pass-scale-counts p { font-size: 12px; color: #94a3b8; white-space: nowrap; }
 .pass-scale-counts b { display: block; font-size: 26px; line-height: 32px; font-weight: 300; color: #fff; }

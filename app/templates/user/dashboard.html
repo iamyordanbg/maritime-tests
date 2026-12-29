@@ -30,6 +30,7 @@
             </div>
             {% endif %}
 
+            {% if not in_program %}{# the program: a scale for every test instead (user/_dash_testcard.html) #}
             <!-- Статистики -->
             <div class="grid grid-cols-3 gap-3 dash-stats">
                 <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3">
@@ -47,6 +48,8 @@
                     </span>
                 </div>
             </div>
+
+            {% endif %}
 
             {% if in_program %}
             {# started and not finished on this computer: js/unfinished-tests.js fills it #}

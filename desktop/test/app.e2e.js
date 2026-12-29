@@ -284,7 +284,16 @@ const describe = () => {
   await win.click('#historyList .dash-hist-row .dash-hist-pct'); await win.waitForURL(/\/result\/9\d{12}$/); ok(true, 'a click on the row opens the review'); await win.goto(`${ORIGIN}/history`); await settle(win);
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); ok(await win.evaluate(() => document.querySelectorAll('#historyList .dash-hist-row').length) === 1, 'Home shows only the last result'); await win.goto(`${ORIGIN}/history`); await settle(win);
   await win.screenshot({ path: path.join(OUT, 'offline-history3-app.png') });
-  ok(await win.evaluate(() => { const r = [...document.querySelectorAll('.dash-hist-pct')].map((e) => parseFloat(e.textContent)), a = document.querySelector('.pass-scale-head b').textContent; return Math.abs(parseInt(a, 10) - r.reduce((x, y) => x + y, 0) / r.length) <= 0.51 && document.querySelector('.pass-scale-track span').textContent === '90%'; }), 'History: the average of the rows stands on the scale with the pass mark');
+  const scaleIs = () => win.evaluate(() => {          // the scale against the rows of History: Test, Mix and Simulator only; the last five on Home
+    const rows = [...document.querySelectorAll('#historyList .dash-hist-row')].map((e) => ({ kind: e.querySelector('.dash-hist-kind').className, pct: parseFloat(e.querySelector('.dash-hist-pct').textContent) }));
+    const all = rows.filter((x) => /--(test|mix|simulator)/.test(x.kind)).map((x) => x.pct), avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    return { all: avg(all), five: avg(all.slice(0, 5)) };
+  });
+  const want = await scaleIs(), stands = parseInt(await win.textContent('.pass-scale-head b'), 10);
+  ok(Math.abs(stands - want.all) <= 0.51 && (await win.textContent('.pass-scale-track span')) === '90%', `History: the average stands on the scale with the pass mark ${stands} ${want.all}`);
+  await win.goto(`${ORIGIN}/dashboard`); await settle(win); const ready = await win.evaluate(() => [...document.querySelectorAll('.dash-ready')].map((e) => [e.className.replace('dash-ready', '').trim(), e.querySelector('b').textContent.trim()]));
+  ok(ready.some(([level, x]) => Math.abs(parseInt(x, 10) - want.five) <= 0.51 && level === (parseInt(x, 10) >= 90 ? 'is-ok' : parseInt(x, 10) < 70 ? 'is-low' : 'is-mid')) && !(await win.$('.dash-stats')), `Home: the scale of the test has its last runs ${JSON.stringify(ready)}`);
+  await win.goto(`${ORIGIN}/history`); await settle(win);
   await checkLibrary('offline'); await checkIcon('offline');
   await win.goto(`${ORIGIN}/activate/department`).catch(() => {}); await settle(win);
   ok((await win.textContent('#flash-container')).includes('Няма връзка'), 'a page that needs the server says so with the message card of the website');

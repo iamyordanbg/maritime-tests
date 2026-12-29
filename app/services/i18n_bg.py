@@ -39,6 +39,8 @@ BG = {
     'Avatar': 'Снимка',
     'Avg %': 'Ср. %',
     'average result': 'среден резултат',
+    'Test, Mix and Simulator. Mistakes and All Mistakes do not count.': 'Тест, Микс и Симулатор. „Грешки“ и „Всички грешки“ не се броят.',
+    'Average of the last 5 runs: Test, Mix and Simulator': 'Средно от последните 5 решавания: Тест, Микс и Симулатор',
     'another': 'още',
     'to pass': 'до издържан',
     'solved': 'решени',

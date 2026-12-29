@@ -1,13 +1,9 @@
 {# Windows program, History: the average result on a scale with the pass mark, and the three counts (css/program.css) #}
-{% set average = (results|sum(attribute='percent') / results|length)|round|int if results else none %}
-<div class="pass-scale bg-[#1C2541]/40 border border-slate-700/40 rounded-xl{{ ' pass-scale--ok' if results and average >= pass_percent else '' }}">
+<div class="pass-scale {{ 'is-' ~ scale.level if scale else '' }} bg-[#1C2541]/40 border border-slate-700/40 rounded-xl">
     <div class="pass-scale-main">
-        <p class="pass-scale-head"><b>{{ average ~ '%' if results else 'N/A' }}</b> <span>{{ _('average result') }}</span>
-            {% if results and average < pass_percent %}<small>{{ _('another') }} {{ pass_percent - average }}% {{ _('to pass') }}</small>{% endif %}</p>
-        <div class="pass-scale-track" aria-hidden="true">
-            {% if results %}<i style="width: {{ average }}%"></i>{% endif %}
-            <span style="left: {{ pass_percent }}%">{{ pass_percent }}%</span>
-        </div>
+        <p class="pass-scale-head"><b>{{ scale.percent ~ '%' if scale else 'N/A' }}</b> <span data-tip-below="{{ _('Test, Mix and Simulator. Mistakes and All Mistakes do not count.') }}">{{ _('average result') }}</span>
+            {% if scale and scale.percent < pass_percent %}<small>{{ _('another') }} {{ pass_percent - scale.percent }}% {{ _('to pass') }}</small>{% endif %}</p>
+        {% include 'user/_pass_track.html' %}
     </div>
     <div class="pass-scale-counts">
         <p><b>{{ results|length }}</b> {{ _('solved') }}</p>
