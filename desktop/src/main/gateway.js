@@ -128,6 +128,8 @@ class Gateway {
     }
     const sent = req.method === 'POST' && res.status === 200 && url.pathname.match(/^\/test\/(\d+)\/submit$/);
     if (sent) this.service.dropProgress(Number(sent[1]), JSON.parse(body.toString('utf8')).test_type);          // finished
+    const chosen = req.method === 'POST' && res.status === 200 && url.pathname.match(/^\/all-mistakes\/(\d+)\/exclude$/);
+    if (chosen) { const b = JSON.parse(body.toString('utf8')); this.offline.keepExclusions(Number(chosen[1]), b.changes || [b]); }
     if (req.method === 'POST' && res.status === 200 && /^\/(test\/\d+\/submit|library\/|all-mistakes\/|api\/test-preferences|set-language)/.test(url.pathname)) this.onSolved();
     const headers = new Headers(res.headers);
     headers.delete('content-length');

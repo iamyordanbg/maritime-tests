@@ -48,6 +48,7 @@ BG_JS = {
     'Search...': 'Търси...',
     'Search news': 'Търси в новините',
     'Close': 'Затвори',
+    'Could not save. Try again.': 'Не се запази. Опитай пак.',
     'Send comment': 'Изпрати коментар',
     'Send reply': 'Изпрати отговор',
     'News': 'Новини',

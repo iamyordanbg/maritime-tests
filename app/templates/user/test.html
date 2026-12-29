@@ -79,8 +79,8 @@
             <div id="simMenu" class="prefs-panel sim-menu phone-menu-only" style="display:none" role="menu">
                 <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
                 {% if test_type == 'all_mistakes' %}
-                {% if in_program %}{# Mix is a button of its own; here: which questions are used #}
-                <a href="{{ url_for('all_mistakes.review_all_mistakes', test_id=test.id) }}" class="sim-menu-item" role="menuitem"><i class="fa-solid fa-list-check"></i> {{ _('Choose questions') }}</a>
+                {% if in_program %}{# Mix is a button of its own; here: which questions are asked #}
+                <button data-on-click='[["openChoice"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-list-check"></i> {{ _('Choose questions') }}</button>
                 {% else %}
                 <a href="{{ url_for('all_mistakes.start_all_mistakes', test_id=test.id, order='mix') }}" class="sim-menu-item" role="menuitem"><i class="fa-solid fa-shuffle"></i> {{ _('Shuffle') }}</a>
                 {% endif %}
@@ -197,4 +197,5 @@ window.TEST_DATA = {
 <script src="{{ static_url('js/test.js') }}"></script>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 {% if in_program %}{% include 'user/_resume_modal.html' %}{% endif %}
+{% if choice %}{% include 'user/_choose_questions.html' %}{% endif %}
 {% endblock %}

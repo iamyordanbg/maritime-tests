@@ -38,5 +38,10 @@ class ProgramScope:
         return not any(isinstance(g, PromoGrant) and not self.accepts(g) for g in covering) or any(self.accepts(g) for g in covering)
 
 
+def is_program():
+    """True in the window of the Windows program (services/desktop_site.py), False in a browser."""
+    return bool(session.get('desktop_device'))
+
+
 def scope_for_request(user):
-    return ProgramScope(user) if session.get('desktop_device') else None
+    return ProgramScope(user) if is_program() else None

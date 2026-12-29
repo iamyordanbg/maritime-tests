@@ -359,10 +359,11 @@ const describe = () => {
   await win.click(`#lbl_${order[2]}_0`); await win.click('#singleNext'); await win.click(`#lbl_${order[3]}_0`); await pause(500); chk = await check(); ok(chk.ready && /0\.34\)$/.test(chk.back), 'all answered: it is green');
   await win.evaluate(() => { window._testPrefs = { ...window._testPrefs, test_layout: 'list' }; applyLayout(); }); await pause(300); await win.click('.js-submit-btn:visible'); await win.waitForSelector('#resultModal:not(.hidden)');
   await win.goto(`${ORIGIN}/dashboard`); await settle(win); ok(!(await win.isVisible('#unfinishedTests')), 'finished: it is not in the list any more');
-  await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); const simOrder = await win.evaluate(() => questions.map((q) => q.id)); await win.click('#answersContainer button'); await pause(300);
+  await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); const simOrder = await win.evaluate(() => questions.map((q) => q.id)); const simLook = () => win.evaluate(() => [document.getElementById('simContent').dataset.admin, [...document.querySelectorAll('#simContent header *, .sim-menu *')].map((e) => { const r = e.getBoundingClientRect(); return `${e.tagName}.${e.id}.${Math.round(r.y)}.${Math.round(r.height)}`; }).join()].join()); await win.click('#answersContainer button'); await pause(400); const look = await simLook(); await win.click('#answersContainer button'); await pause(300);
   await win.evaluate(() => { secondsLeft = 1234; }); await pause(11000); await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); await win.waitForSelector('#resumeModal', { state: 'visible' });
   await win.click('#resumeModal .auth-submit-btn'); await win.waitForURL(/resume=1/); await settle(win);
   ok(JSON.stringify(await win.evaluate(() => questions.map((q) => q.id))) === JSON.stringify(simOrder) && await win.evaluate(() => Object.keys(answers).length === 1 && secondsLeft < 1235 && secondsLeft > 1200), 'the simulator goes on with its questions and the time that was left');
+  await win.click('#answersContainer button'); await pause(400); ok(look.startsWith('BG,') && look.length > 200 && await simLook() === look, 'and looks the same as when it was opened for the first time');
   await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); await win.waitForSelector('#resumeModal', { state: 'visible' }); await win.click('#resumeModal .dn-secondary-btn'); await pause(2500);
   ok(!(await win.isVisible('#resumeModal')) && await given() === '{}' && await win.evaluate(() => secondsLeft > 3500), 'Start again: a new simulator with the whole time');
   // a skipped question stays without an answer; when all are answered there is no popup, only the button between the arrows
@@ -373,6 +374,26 @@ const describe = () => {
   await win.click('#answersContainer button'); await pause(300); sim = await simState(); ok(sim.n === 4 && !sim.popup && sim.button, 'all answered: no popup, only the button between the arrows ' + JSON.stringify(sim));
   await win.screenshot({ path: path.join(OUT, 'program-sim-finish.png') });
   await win.click('#btnFinishReview'); await win.waitForSelector('#resultModal:not(.hidden)', { timeout: 15000 }); ok(true, 'the button ends the simulator');
+
+  // All Mistakes: which questions are asked is chosen inside the test, and the test goes on at once
+  await (await fetch(`${ORIGIN}/_e2e/plus`)).text(); await solve(win, `/test/${T}`, 1); await solve(win, `/test/${T}?shuffle=true`, 1); await pause(4000); await win.goto(`${ORIGIN}/all-mistakes`); await settle(win);
+  ok(await win.evaluate(() => document.querySelectorAll('.am-main .dash-action-btn').length === 3 && !document.querySelector('.am-main a[href*="/review"]')), 'All Mistakes: Test, Mix and Mistakes, nothing else');
+  await win.screenshot({ path: path.join(OUT, 'program-am.png') });
+  const amState = () => win.evaluate(() => ({ ids: allQuestions.map((q) => q.id).join(), answers: JSON.stringify(answers), type: TEST_DATA.testType, popup: document.getElementById('choiceModal').style.display === 'block' }));
+  const choose = async (id) => { await win.click('#simMenuBtn'); await pause(150); await win.click('#simMenu [data-on-click*="openChoice"]'); await pause(200); await win.click(`.choice-row:has(input[value="${id}"])`); };
+  for (const when of ['online', 'offline']) {
+    if (when === 'offline') { await stop(srv); await pause(500); }
+    await win.goto(`${ORIGIN}/dashboard`); await settle(win); if (when === 'offline') { ok(/ВСИЧКИ ГРЕШКИ · ТЕСТ/i.test(await win.textContent('#unfinishedList')), 'Home shows an unfinished run of All Mistakes'); await win.screenshot({ path: path.join(OUT, 'program-am-unfinished.png') }); }
+    await forget(); await win.click('a[href="/all-mistakes"]:visible'); await settle(win); await win.click('.am-main .dash-action-btn.blue'); await win.waitForURL(/all-mistakes$/); await settle(win);
+    await win.click('#lbl_2_1'); await pause(300); await choose(3); await win.screenshot({ path: path.join(OUT, `program-am-choice-${when}.png`) });
+    ok((await win.textContent('#choiceCount')) === '3 / 4', `${when}: the list opens from the menu of the test`);
+    await win.click('#choiceSave'); await win.waitForURL(/resume=1/); await settle(win); let s = await amState();
+    ok(s.ids === '1,2,4' && s.answers === '{"2":1}' && s.type === 'all_mistakes_test' && !s.popup, `${when}: the test goes on without the question, the answer is kept ${JSON.stringify(s)}`);
+    await choose(3); await win.click('#choiceSave'); await win.waitForFunction(() => document.readyState === 'complete' && window.TEST_DATA && allQuestions.length === 4); await settle(win); s = await amState();
+    ok(s.ids === '1,2,3,4' && s.answers === '{"2":1}', `${when}: switched on again, it is back in its place ${JSON.stringify(s)}`);
+    await win.click('#simMenuBtn'); await win.click('#simMenu [data-on-click*="openChoice"]'); await win.click('.choice-all'); ok(await win.isDisabled('#choiceSave') && await win.isVisible('#choiceNone'), `${when}: at least one has to stay`); await win.keyboard.press('Escape'); await pause(200); ok(!(await amState()).popup, `${when}: Escape closes it`);
+  }
+  srv = await serve(db, 'keep'); await pause(9000);
 
   // too long without internet: a warning, then the screen for renewing, with the reply from the phone
   await stop(srv);

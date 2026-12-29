@@ -113,8 +113,8 @@ def create_app(config_name=None):
 
     @app.context_processor
     def inject_in_program():
-        from flask import session      # True in the window of the Windows program (services/desktop_site.py), False in a browser
-        return dict(in_program=bool(session.get('desktop_device')))
+        from app.services.desktop_scope import is_program
+        return dict(in_program=is_program())
 
     @app.context_processor
     def inject_cf_beacon_token():

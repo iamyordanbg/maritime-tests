@@ -243,9 +243,14 @@ def sign_licence(user, device, entries, now=None):
 # What may be taken offline
 # ---------------------------------------------------------------------------
 
+PAYLOAD_FORMAT = 2          # +1 when test_payload() gets something new: the copies kept in the programs are renewed
+
+
 def test_version(test):
-    """Changes whenever a question, an answer or a picture of the test changes (the program then downloads it again)."""
+    """Changes whenever anything of test_payload() changes: a question, an answer, a picture, the name, the level, the administration
+    (it decides how the simulator looks) or the payload itself (PAYLOAD_FORMAT). The program then downloads the test again."""
     h = hashlib.sha256((test.questions_json or '').encode())
+    h.update(repr((PAYLOAD_FORMAT, test.title, test.category, test.level, test.administration)).encode())
     rows = (db.session.query(TestImage.question_id, TestImage.format, TestImage.storage, TestImage.r2_key,
                              func.length(TestImage.image_data))
             .filter(TestImage.test_id == test.id).order_by(TestImage.question_id).all())

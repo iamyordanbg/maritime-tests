@@ -15,7 +15,7 @@ from app.utils.images import inject_images
 from app.utils.grants import test_access_lock
 from app.services import all_mistakes as svc
 from app.services import all_mistakes_pass as passes
-from app.services.desktop_scope import scope_for_request
+from app.services.desktop_scope import is_program, scope_for_request
 from app.services.plans import ALL_MISTAKES
 
 all_mistakes_bp = Blueprint("all_mistakes", __name__)
@@ -82,27 +82,29 @@ def start_all_mistakes(test_id):
         if locked:
             return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
 
-    all_wrong = svc.mistakes_of(user.id, test, ent)
-    wrong_ids = svc.solve_ids(user.id, test, ent)
-    if not wrong_ids:
-        if all_wrong:
-            flash('All your mistakes are removed from solving - add some back in "View answers".', 'warning')
-        else:
-            flash('No mistakes yet - questions you answer wrongly will appear here.', 'success')
-        return redirect(url_for(PAGE))
     # "Test" keeps the order of the test, "Mix" shuffles, "Mistakes" = only what was wrong in the last runs of All Mistakes
     run_type = {'mix': svc.RUN_MIX, 'mistakes': svc.RUN_WRONG}.get(request.args.get('order'), svc.RUN_TEST)
-    if run_type == svc.RUN_WRONG:
-        wrong_ids = svc.again(user.id, test, ent)[1]
-        if not wrong_ids:
-            flash('No mistakes in your last All Mistakes runs.', 'success')
+    all_wrong = svc.again(user.id, test, ent)[1] if run_type == svc.RUN_WRONG else svc.mistakes_of(user.id, test, ent)
+    if not all_wrong:
+        flash('No mistakes in your last All Mistakes runs.' if run_type == svc.RUN_WRONG
+              else 'No mistakes yet - questions you answer wrongly will appear here.', 'success')
+        return redirect(url_for(PAGE))
+    excluded = svc.excluded_ids(user.id, test_id)
+    wrong_ids = all_wrong - excluded
+    if not wrong_ids:
+        if not is_program():
+            flash('All your mistakes are removed from solving - add some back in "View answers".', 'warning')
             return redirect(url_for(PAGE))
+        wrong_ids = all_wrong          # the program chooses the questions on this page: it opens with the list on top
+    # the list "Choose questions" of the program (user/_choose_questions.html)
+    choice = [{'id': q['id'], 'question': q['question'], 'on': str(q['id']) not in excluded}
+              for q in test.get_playable_questions() if str(q['id']) in all_wrong] if is_program() else []
     questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
     shuffle = run_type != svc.RUN_TEST
     if shuffle:
         random.shuffle(questions)
     return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle,
-                           test_type=svc.TEST_TYPE, run_type=run_type, is_demo=False)
+                           test_type=svc.TEST_TYPE, run_type=run_type, choice=choice, is_demo=False)
 
 
 @all_mistakes_bp.route('/all-mistakes/<int:test_id>/exclude', methods=['POST'])
@@ -115,7 +117,8 @@ def exclude_question(test_id):
     if ent is None or ent['mode'] == 'offer' or not svc.is_open(user.id, test_id, ent):
         return jsonify({'success': False, 'message': 'Not available.'}), 403
     data = request.get_json(silent=True) or {}
-    if 'question_id' not in data or not svc.set_excluded(user.id, test, ent, data['question_id'], bool(data.get('excluded'))):
+    changes = data.get('changes') or ([data] if 'question_id' in data else [])          # one question (website) or several at once (program)
+    if not changes or not svc.set_excluded_many(user.id, test, ent, {str(c['question_id']): bool(c.get('excluded')) for c in changes}):
         return jsonify({'success': False, 'message': 'Unknown question.'}), 400
     return jsonify({'success': True, 'included': len(svc.solve_ids(user.id, test, ent)),
                     'total': len(svc.mistakes_of(user.id, test, ent))})

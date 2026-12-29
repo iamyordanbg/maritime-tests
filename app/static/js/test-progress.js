@@ -77,6 +77,22 @@
     };
     window.restartTest = function () { fetch(address, { method: 'DELETE' }).finally(() => window.location.reload()); };
 
+    /** The same test with other questions (js/choose-questions.js): the kept ones in their order with their answers, then the new ones. */
+    window.goOnWith = async function (ids) {
+        const url = new URL(window.location.href);
+        const had = list.map(q => q.id).filter(id => ids.includes(id));
+        const order = window.TEST_DATA.isShuffleJs ? had.concat(ids.filter(id => !had.includes(id))) : ids;
+        const given = Object.fromEntries(had.filter(id => answers[id] !== undefined).map(id => [id, answers[id]]));
+        const goesOn = Object.keys(given).length > 0;
+        waiting = true;          // this page saves nothing more
+        await fetch(address, goesOn ? {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question_ids: order, answers: given, at: Math.max(0, order.indexOf(list[lastIdx].id)), seconds: seconds(), shuffled: window.TEST_DATA.isShuffleJs }),
+        } : { method: 'DELETE' });
+        if (goesOn) url.searchParams.set('resume', '1'); else url.searchParams.delete('resume');
+        window.location.replace(url.href);
+    };
+
     async function start() {
         const res = await fetch(address);
         const p = res.ok ? await res.json() : null;

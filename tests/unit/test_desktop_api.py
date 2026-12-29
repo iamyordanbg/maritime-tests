@@ -209,6 +209,16 @@ def test_version_changes_when_a_question_changes(client, world, db):
     assert client.get('/api/desktop/manifest', headers=h).get_json()['tests'][0]['version'] != before
 
 
+def test_version_changes_when_the_administration_changes(client, world, db):
+    """It decides how the simulator looks: a copy kept in the program with the old one has to be renewed."""
+    _d, h = world['link']()
+    version = lambda: client.get('/api/desktop/manifest', headers=h).get_json()['tests'][0]['version']
+    before = version()
+    world['test'].administration = 'BG'
+    db.session.commit()
+    assert version() != before
+
+
 # ---------------------------------------------------------------- download
 
 def test_download_has_the_questions_and_correct_answers(client, world):

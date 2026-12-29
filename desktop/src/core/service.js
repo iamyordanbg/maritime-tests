@@ -244,7 +244,10 @@ class AppService {
     if (!t) return null;
     const url = (ref) => `/qimage/local/${Number(testId)}/${ref}`;
     const picture = (x) => { const c = { ...x }; if (c.imageRef) c.image = url(c.imageRef); delete c.imageRef; return c; };
-    return { ...t, questions: t.questions.map((q) => ({ ...picture(q), options: q.options.map(picture) })) };
+    // what the test is comes from the list of the server: the kept copy may be older (its administration decides how the simulator looks)
+    const now = this.state.manifest.find((e) => e.id === Number(testId)) || {};
+    const about = Object.fromEntries(['title', 'category', 'level', 'administration'].filter((k) => now[k] !== undefined).map((k) => [k, now[k]]));
+    return { ...t, ...about, questions: t.questions.map((q) => ({ ...picture(q), options: q.options.map(picture) })) };
   }
 
   /** May the test be started now without internet? '' or the reason (licence.js). */
@@ -287,7 +290,7 @@ class AppService {
   /** What can go on now, newest first. */
   unfinished() {
     return Object.values(this._progress()).map((p) => ({ ...p, title: (this.state.manifest.find((e) => e.id === p.test_id) || {}).title }))
-      .filter((p) => p.title && this.state.tests[p.test_id] && !['not_licensed', 'expired', p.type.startsWith('all_mistakes') ? '' : 'no_attempts'].includes(this.accessProblem(p.test_id)))
+      .filter((p) => p.title && this.state.tests[p.test_id] && !['not_licensed', 'expired', ...(p.type.startsWith('all_mistakes') ? [] : ['no_attempts'])].includes(this.accessProblem(p.test_id)))
       .sort((a, b) => (a.saved_at < b.saved_at ? 1 : -1));
   }
 

@@ -1,0 +1,17 @@
+{# Windows program, All Mistakes: which of the mistakes are asked. Opened from the menu of the test (js/choose-questions.js, css/program.css) #}
+<div id="choiceModal" class="auth-overlay" data-test-id="{{ test.id }}">
+  <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="choiceTitle">
+    <button type="button" class="auth-close-btn" data-on-click='[["closeChoice"]]' aria-label="{{ _('Close') }}"><i class="fa-solid fa-xmark"></i></button>
+    <h2 id="choiceTitle" class="auth-title">{{ _('Choose questions') }}</h2>
+    <p class="auth-subtitle dn-text">{{ _('Switch off the questions you do not want to solve. You can switch them on again here.') }}</p>
+    <label class="choice-row choice-all"><span>{{ _('All questions') }} · <span id="choiceCount"></span></span><input type="checkbox" id="choiceAll"><span class="choice-switch"></span></label>
+    <div class="choice-list">
+      {% for q in choice %}
+      <label class="choice-row"><span class="choice-text"><b>#{{ q.id }}</b> {{ q.question }}</span><input type="checkbox" class="js-choice" value="{{ q.id }}"{% if q.on %} checked{% endif %}><span class="choice-switch"></span></label>
+      {% endfor %}
+    </div>
+    <p id="choiceNone" class="choice-none" style="display:none">{{ _('Leave at least one question on.') }}</p>
+    <button type="button" id="choiceSave" class="auth-submit-btn" data-on-click='[["saveChoice"]]'>{{ _('Save') }}</button>
+  </div>
+</div>
+<script src="{{ static_url('js/choose-questions.js') }}"></script>

@@ -46,7 +46,11 @@ function build(ctx, url, qids) {
   if (url.startsWith('/result/')) { const row = P.allResults(ctx, []).find((r) => r.id === Number(m[1])); return P.review(ctx, data.tests[row.test_id], row); }
   const t = data.tests[m[1]];
   if (url.endsWith('/simulator')) return P.simulator(t, pick(t));
-  return P.test(t, url.includes('/all-mistakes') ? `all_mistakes_${{ mix: 'mix', mistakes: 'wrong' }[url.split('order=')[1]] || 'test'}` : url.endsWith('/mistakes') ? 'mistakes' : url.includes('shuffle') ? 'mix' : 'test', pick(t).map(P.clean), url.includes('all-mistakes') ? url.includes('order=') : undefined);
+  if (url.includes('/all-mistakes')) {
+    const type = `all_mistakes_${{ mix: 'mix', mistakes: 'wrong' }[url.split('order=')[1]] || 'test'}`;
+    return P.test(t, type, pick(t).map(P.clean), url.includes('order='), P.mistakesFor(t, rows().find((r) => r.test.id === t.id), type).choice);
+  }
+  return P.test(t, url.endsWith('/mistakes') ? 'mistakes' : url.includes('shuffle') ? 'mix' : 'test', pick(t).map(P.clean));
 }
 
 test('every page is the same, in both languages, with the menu open and closed', () => {
@@ -114,7 +118,17 @@ test('the offline site: addresses, All Mistakes, submit, access and messages', (
   assert.deepEqual(JSON.parse(resumed.match(/allQuestions: (.*),\n/)[1]).map((q) => q.id), [gone]);
   assert.match(resumed, /testType: 'all_mistakes_mix'/);
   assert.match(get('/result/' + (P.LOCAL_ID + 2)).body, /All Mistakes · Mix/);
-  runs.length = 0; service.progress = null;
+  service.progress = null;
+  // the list on the page: several at once; everything switched off -> the page opens with all of them and the list on top
+  const boxes = (p) => [...get(p).body.matchAll(/js-choice" value="(\d+)"( checked)?/g)].map((x) => [Number(x[1]), !!x[2]]);
+  assert.deepEqual(boxes('/test/1/all-mistakes').filter((x) => !x[1]), [[mine[0], false]]);
+  assert.deepEqual(boxes('/test/1/all-mistakes?order=mistakes').map((x) => x[0]), [first[1], first[2]]);
+  const off = (excluded) => post('/all-mistakes/1/exclude', { changes: mine.map((id) => ({ question_id: id, excluded })) });
+  assert.deepEqual([off(true).included, queued.length], [0, mine.length + 1]);
+  assert.ok(boxes('/test/1/all-mistakes').every((x) => !x[1]) && get('/test/1/all-mistakes').status === 200);
+  assert.equal(post('/all-mistakes/1/exclude', { changes: [{ question_id: mine[0], excluded: false }, { question_id: 99999, excluded: true }] }).success, false);
+  assert.equal(off(false).included, mine.length);
+  runs.length = 0;
 
   const answers = Object.fromEntries(data.tests[1].questions.map((q) => [q.id, q.id % 4]));
   const res = post('/test/1/submit', { answers, question_ids: data.tests[1].questions.map((q) => q.id), test_type: 'test', duration: 9 });

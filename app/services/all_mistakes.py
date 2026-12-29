@@ -236,24 +236,29 @@ def solve_ids(user_id, test, ent):
 
 
 def again(user_id, test, ent):
-    """(number of the last runs of All Mistakes that count, ids answered wrongly in them without the ones left out of solving)."""
+    """(number of the last runs of All Mistakes that count, ids answered wrongly in them, also the ones left out of solving)."""
     query = TestResult.query.filter(TestResult.user_id == user_id, TestResult.test_id == test.id, TestResult.test_type.in_(AGAIN_TYPES))
     if ent['start']:
         query = query.filter(TestResult.taken_at >= ent['start'])
     runs = query.order_by(TestResult.taken_at.desc()).limit(AGAIN_RUNS).all()
-    return len(runs), wrong_in(test.get_playable_questions(), runs) - excluded_ids(user_id, test.id)
+    return len(runs), wrong_in(test.get_playable_questions(), runs)
 
 
 def set_excluded(user_id, test, ent, question_id, excluded):
     """Маха/връща въпрос от решаването. False, ако въпросът не е сред грешките по теста."""
-    qid = str(question_id)
-    if qid not in mistakes_of(user_id, test, ent):
+    return set_excluded_many(user_id, test, ent, {str(question_id): excluded})
+
+
+def set_excluded_many(user_id, test, ent, changes):
+    """changes = {id: True (out of solving) | False (back)}. False and nothing changed when one of them is not among the mistakes."""
+    if not set(changes) <= mistakes_of(user_id, test, ent):
         return False
-    row = AllMistakesExclusion.query.filter_by(user_id=user_id, test_id=test.id, question_id=qid).first()
-    if excluded and not row:
-        db.session.add(AllMistakesExclusion(user_id=user_id, test_id=test.id, question_id=qid))
-    elif not excluded and row:
-        db.session.delete(row)
+    rows = {r.question_id: r for r in AllMistakesExclusion.query.filter_by(user_id=user_id, test_id=test.id)}
+    for qid, excluded in changes.items():
+        if excluded and qid not in rows:
+            db.session.add(AllMistakesExclusion(user_id=user_id, test_id=test.id, question_id=qid))
+        elif not excluded and qid in rows:
+            db.session.delete(rows[qid])
     db.session.commit()
     return True
 
@@ -310,7 +315,7 @@ def summary(user, now=None, scope=None):
                      'test': test, 'mode': ent['mode'], 'unlocked': unlocked,
                      'tests_to_go': max(0, needed - solved), 'solved': solved, 'needed': needed,
                      'wrong_count': len(mistakes_of(user.id, test, ent)),
-                     'again_runs': again_runs, 'again_count': len(again_ids),
+                     'again_runs': again_runs, 'again_count': len(again_ids - excluded_ids(user.id, test.id)),
                      'ends_at': ent['ends_at'], 'offer': ent['mode'] == 'offer',
                      'pass_left': max(0, p.quota - pass_runs_used(user.id, p)) if p else None,
                      'pass_quota': p.quota if p else None})

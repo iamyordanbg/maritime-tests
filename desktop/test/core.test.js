@@ -142,9 +142,14 @@ test('unfinished tests: kept for each kind, encrypted, gone with the link and wh
   assert.deepEqual(svc.unfinished().map((x) => [x.title, x.type, x.seconds]), [['Deck', 'mix', 40]]);
   assert.ok(!fs.readFileSync(path.join(dir, 'progress.bin')).includes('question_ids'));
   svc.dropProgress(5, 'mix'); assert.deepEqual(svc.unfinished(), []);
+  // a copy of the test from before the server told whose rules it follows: the list of the server says it, so the page is never the old one
+  svc.vault.writeJson(svc._testFile(5), { id: 5, title: 'Old', questions: [question(1)] });
+  svc.state.manifest = svc.state.manifest.map((e) => ({ ...e, administration: 'BG' }));
+  assert.deepEqual([svc.test(5).administration, svc.test(5).title], ['BG', 'Deck']);
   // All Mistakes kept by 0.6.7, before its Test and Mix were told apart: goes on as the right one
   svc.vault.writeJson('progress.bin', { '5:all_mistakes': { ...p, test_id: 5, type: 'all_mistakes', shuffled: true, saved_at: '2026-12-28T10:00:00Z' } });
   assert.equal(svc.progressOf(5, 'all_mistakes'), null); assert.equal(svc.progressOf(5, 'all_mistakes_mix').type, 'all_mistakes_mix');
+  assert.deepEqual(svc.unfinished().map((x) => x.type), ['all_mistakes_mix']);          // Home shows it
   svc.dropProgress(5, 'all_mistakes_mix'); assert.deepEqual(svc.unfinished(), []);
   svc.saveProgress(5, 'simulator', p); svc._wipeLink(); assert.equal(make().progressOf(5, 'simulator'), null);
 });

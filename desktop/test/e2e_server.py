@@ -49,6 +49,14 @@ def e2e_renew(code):
     with app.app_context():
         return json.dumps({'reply': renew_reply(db.session.get(User, ids['user_id']), code)[0]})
 
+@app.route('/_e2e/plus')
+def e2e_plus():          # a plan with All Mistakes
+    with app.app_context():
+        PlanGrant.query.update({'plan': 'plus'})
+        db.session.get(User, ids['user_id']).plan = 'plus'
+        db.session.commit()
+    return 'ok'
+
 @app.route('/_e2e/reset/<int:quota>')
 def e2e_reset(quota):
     from app.models.result import TestResult

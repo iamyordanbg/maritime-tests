@@ -106,8 +106,8 @@ function mistakeRows(ctx, pending, testOf) {
     if (t) {          // services/all_mistakes.py again()
       const last = results.filter((r) => r.test_id === row.test.id && AGAIN_TYPES.includes(r.test_type) && r.taken_at.iso >= since).slice(0, AGAIN_RUNS);
       row.again_runs = last.length;
-      row.again_ids = [...wrongIn(t.questions, last)].filter((id) => !row.excluded.includes(id));
-      row.again_count = row.again_ids.length;
+      row.again_ids = [...wrongIn(t.questions, last)];
+      row.again_count = row.again_ids.filter((id) => !row.excluded.includes(id)).length;
     }
     if (t && mine.length) {
       const byId = new Map(t.questions.map((q) => [String(q.id), q]));
@@ -120,6 +120,13 @@ function mistakeRows(ctx, pending, testOf) {
   return rows;
 }
 
+/** The questions of a way of All Mistakes (routes/all_mistakes.py start_all_mistakes) and the list "Choose questions": which of them are asked. */
+function mistakesFor(t, row, type) {
+  const all = new Set(type === 'all_mistakes_wrong' ? row.again_ids : row.wrong_ids);
+  const questions = t.questions.filter((q) => all.has(String(q.id)));
+  return { questions, choice: questions.map((q) => ({ id: q.id, question: q.question, on: !row.excluded.includes(String(q.id)) })) };
+}
+
 function allMistakes(ctx, rows) { return { name: 'user/all_mistakes.html', endpoint: 'all_mistakes.all_mistakes_page', vars: { user: revive(ctx.user), rows, locked: !rows.length } }; }
 
 function allMistakesReview(ctx, t, row) {
@@ -130,10 +137,10 @@ function allMistakesReview(ctx, t, row) {
 const testView = (t) => ({ id: t.id, title: t.title, level: t.level, category: t.category, administration: t.administration || null });
 
 /** Test (in order), Mix, Mistakes or All Mistakes (all_mistakes_test, _mix, _wrong), with the questions in the order they are shown. */
-function test(t, type, questions, shuffled = type !== 'test') {
+function test(t, type, questions, shuffled = type !== 'test', choice = []) {
   const all = isAllMistakes(type);
   const vars = { test: testView(t), questions, shuffle: shuffled, test_type: all ? 'all_mistakes' : type, is_demo: false };
-  if (all) vars.run_type = type;
+  if (all) Object.assign(vars, { run_type: type, choice });
   if (type === 'test' || type === 'mix') vars.is_free_plan = false;
   return { name: 'user/test.html', endpoint: all ? 'all_mistakes.start_all_mistakes' : type === 'mistakes' ? 'test_taking.test_mistakes' : 'test_taking.take_test', vars };
 }
@@ -163,4 +170,4 @@ function review(ctx, t, row) {
   return { name: 'user/result_review.html', endpoint: 'tests.view_result', vars: { test: testView(t), result: row, user_seq: row.review_seq, questions, test_type_label: ctx.type_labels[row.test_type] || 'Test' } };
 }
 
-module.exports = { LOCAL_ID, allResults, solveState, dashboard, history, historyApi, mistakeRows, allMistakes, allMistakesReview, test, simulator, review, runsOf, clean, score, mistakeIds, shuffle, pickQuestions, seenCounts };
+module.exports = { LOCAL_ID, allResults, solveState, dashboard, history, historyApi, mistakeRows, mistakesFor, allMistakes, allMistakesReview, test, simulator, review, runsOf, clean, score, mistakeIds, shuffle, pickQuestions, seenCounts };
