@@ -1,12 +1,5 @@
-/* Only in the Windows program (loaded by layouts/base.html when in_program): the faded lighthouse behind the pages with the side menu
-   and the refresh button. The website in a browser never loads this file. */
-/* the scene is made by js/program.js; the lamp and the turning beam are the ones of the landing page (lighthouse-beam.css) */
-.program-scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0.2; }
-.program-scene .lh-photo { position: absolute; max-width: none; height: auto; }
-.program-scene .lh-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7, 26, 46, 0.1) 0%, rgba(7, 26, 46, 0.55) 40%, rgba(7, 26, 46, 0.93) 70%), linear-gradient(0deg, rgba(7, 26, 46, 0.55), rgba(7, 26, 46, 0) 45%); }
-.program-scene .lamp-pivot { transform-origin: 0 0; }
-/* the Library has a still lighthouse of its own on the website: in the program it gets the same turning one as the other pages */
-.lib-bg-image, .lib-bg-overlay { display: none; }
+/* Only in the Windows program (loaded by layouts/base.html when in_program): the refresh button, the menu of the program
+   and what the website has and the program does not. The website in a browser never loads this file. */
 .dash-header-actions { display: flex; align-items: center; gap: 8px; }
 .program-refresh { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; border-radius: 8px; border: 1px solid rgba(51, 65, 85, 0.6); background: #1C2541; color: #cbd5e1; font-size: 14px; cursor: pointer; }
 .program-refresh:hover { background: rgba(58, 80, 107, 0.4); color: #fff; }
@@ -14,6 +7,9 @@
 .mhdr .program-refresh { margin-left: auto; }
 @keyframes programSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .program-refresh.is-busy i { animation: none; } }
+/* a narrow window of the program keeps the turning lighthouse behind the pages (css/app-pages.css) */
+body .page-scene { display: block; }
+body .lib-bg-image, body .lib-bg-overlay { display: none; }
 /* What belongs to the website and not to the program: payments, support, account (class on the element in the shared templates) */
 .not-in-program { display: none !important; }
 /* computers: with the profile gone "General" is empty (the language is in the list of the settings); phones keep it for the e-mail and the language */

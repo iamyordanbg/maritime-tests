@@ -39,7 +39,7 @@ const describe = () => {
   const clock = document.getElementById('smUsageUtcClock'); if (clock) clock.style.display = 'none';       // its width changes with the seconds and moves the row
   const walk = (n) => {
     for (const c of n.children) {
-      if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || c.matches('.program-scene, .lib-bg-image, .lib-bg-overlay, .dash-header-actions, .mhdr') || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
+      if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || c.matches('.page-scene, .lib-bg-image, .lib-bg-overlay, .dash-header-actions, .mhdr') || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
       const r = c.getBoundingClientRect();
       const s = getComputedStyle(c);
       const own = [...c.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).filter(Boolean).join('|');
@@ -112,7 +112,7 @@ const describe = () => {
   await win.click('#sidebarLogo'); await win.click('#programAsWindow'); await pause(900); ok(!(await bars()), 'Show as a window: the title bar is back');
   await win.goto(`${ORIGIN}/history`); await pause(900); ok(!(await bars()), 'and stays on the next page'); await win.click('#sidebarLogo'); await win.waitForSelector('#programFull', { state: 'visible' }); await win.screenshot({ path: path.join(OUT, 'program-menu-window.png') });
   ok(!(await win.isVisible('#programAsWindow')), 'the menu offers Full screen then'); await win.click('#programFull'); await pause(900); ok(await bars(), 'Full screen: without the title bar again');
-  const lighthouse = (p) => p.evaluate(() => { const b = document.querySelector('.program-scene .beam'), i = document.querySelector('.program-scene .lh-photo'); return !!b && getComputedStyle(b).animationName === 'beamSweep' && b.naturalWidth > 0 && i.naturalWidth > 0; });
+  const lighthouse = (p) => p.evaluate(() => { const b = document.querySelector('.page-scene .beam'), i = document.querySelector('.page-scene .lh-photo'); return !!b && getComputedStyle(b).animationName === 'beamSweep' && b.naturalWidth > 0 && i.naturalWidth > 0; });
   await win.waitForTimeout(500);
   ok(await lighthouse(win) && !(await (async () => { await site.goto(`${ORIGIN}/dashboard`); return lighthouse(site); })()), 'the lighthouse with its turning beam is behind the pages of the program and not on the website');
   ok(await win.evaluate(() => window.maradtest === undefined), 'the pages of the website have no door to the program');

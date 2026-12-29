@@ -11,3 +11,12 @@
     #userSidebar #sidebarLogo:not([data-on-click]) { cursor: default; }
     #userSidebar .sidebar-avatar-circle { width: 38px; height: 38px; }
 }
+
+/* The faded lighthouse behind the pages (computers and tablets; the program also in a narrow window). It is made by js/lighthouse-scene.js; the lamp and the turning beam are the ones of the landing page (lighthouse-beam.css) */
+.page-scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0.2; }
+.page-scene .lh-photo { position: absolute; max-width: none; height: auto; }
+.page-scene .lh-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7, 26, 46, 0.1) 0%, rgba(7, 26, 46, 0.55) 40%, rgba(7, 26, 46, 0.93) 70%), linear-gradient(0deg, rgba(7, 26, 46, 0.55), rgba(7, 26, 46, 0) 45%); }
+.page-scene .lamp-pivot { transform-origin: 0 0; }
+/* the Library has a still lighthouse of its own for phones; the others get the same turning one as the other pages */
+@media (min-width: 768px) { .lib-bg-image, .lib-bg-overlay { display: none; } }
+@media (max-width: 767px) { .page-scene { display: none; } }
