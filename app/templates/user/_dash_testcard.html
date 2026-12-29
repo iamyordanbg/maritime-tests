@@ -16,16 +16,11 @@
         <span class="text-[11px] text-slate-500">{{ test.question_count }} <span class="dash-q-short">{{ _('q') }}</span><span class="dash-q-long">{{ _('questions') }}</span> · <span class="text-slate-400">{{ test.level }}</span></span>
     </div>
     {% if in_program %}{# how ready the user is for this test: the average of its last runs (services/readiness.py) #}
-    {% for choice in readiness.get(test.id, []) %}{# one for every choice; css/program.css shows the chosen one #}
-    {% set scale = choice.scale %}
-    <div class="dash-ready {{ 'is-' ~ scale.level if scale else '' }}" data-runs="{{ choice.runs }}">
-        <div class="dash-ready-scale" data-tip-below="{% if choice.runs %}{{ _('Average of the last {n} runs: Test, Mix and Simulator')|replace('{n}', choice.runs) }}{% else %}{{ _('Average of all runs: Test, Mix and Simulator') }}{% endif %}">
-            <b>{{ scale.percent ~ '%' if scale else 'N/A' }}</b>
-            {% include 'user/_pass_track.html' %}
-        </div>
-        <button type="button" class="dash-ready-runs" aria-haspopup="menu" aria-label="{{ _('Settings') }}" data-on-click='[["toggleReadyMenu","$this"]]'><i class="fa-solid fa-chevron-down"></i></button>
+    {% set scale = readiness.get(test.id, none) %}
+    <div class="dash-ready {{ 'is-' ~ scale.level if scale else '' }}" data-tip-below="{{ _('Average of the last 5 runs: Test, Mix and Simulator') }}">
+        <b>{{ scale.percent ~ '%' if scale else 'N/A' }}</b>
+        {% include 'user/_pass_track.html' %}
     </div>
-    {% endfor %}
     {% endif %}
     <div class="dash-testrow-actions">
         {% if (library_state.is_premium and row_remaining <= 0) or card.plan_label == 'Free' %}

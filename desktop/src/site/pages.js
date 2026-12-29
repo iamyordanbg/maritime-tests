@@ -2,7 +2,7 @@
 /* The view functions of the pages that work without internet (routes/dashboard.py, test_taking.py, tests.py):
    they collect the variables; the page itself is the website's template. */
 const { revive, PyDate, PyFloat } = require('./templates');
-const { PASS_PERCENT, READY_CHOICES, scalesOf, score, mistakeIds, wrongIn, shuffle, pickQuestions, seenCounts } = require('../core/exam');
+const { PASS_PERCENT, scaleOf, score, mistakeIds, wrongIn, shuffle, pickQuestions, seenCounts } = require('../core/exam');
 
 const LOCAL_ID = 9e12;                    // address numbers of results that the server has not received yet: /result/9000000000001
 const pad = (n, w) => String(n).padStart(w, '0');
@@ -69,8 +69,8 @@ function dashboard(ctx, pending, testOf) {
       if (t) d.mistakes_clean[r.test_id] = !mistakeIds(t.questions, runs).size;
     }
   }
-  d.pass_percent = PASS_PERCENT; d.ready_choices = READY_CHOICES;
-  d.readiness = Object.fromEntries(Object.keys(d.test_grant_info).map((id) => [id, scalesOf(rows.filter((r) => r.test_id === Number(id)))]));
+  d.pass_percent = PASS_PERCENT;
+  d.readiness = Object.fromEntries(Object.keys(d.test_grant_info).map((id) => [id, scaleOf(rows.filter((r) => r.test_id === Number(id)))]));
   return { name: 'user/dashboard.html', endpoint: 'dashboard.user_dashboard', vars: { user: revive(ctx.user), ...d } };
 }
 

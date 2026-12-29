@@ -36,39 +36,6 @@ document.addEventListener('keydown', function (e) {
     if (menu && e.key === 'Escape') menu.classList.add('hidden');
 });
 
-// Home: from how many of the last runs the scales are counted (user/_dash_testcard.html has one for every choice, css/program.css shows the chosen
-// one). Kept on this computer, so it is the same with and without internet. Set before the page is drawn: no jump from one number to another.
-const READY_KEY = 'program_ready_runs';
-function markReady(runs) {
-    if (/^(5|10|15|0)$/.test(runs || '')) document.documentElement.dataset.readyRuns = runs;
-}
-try { markReady(localStorage.getItem(READY_KEY)); } catch (e) { /* no storage: the first choice */ }
-
-function chooseReady(runs) {
-    markReady(runs);
-    try { localStorage.setItem(READY_KEY, runs); } catch (e) { /* only until the page is closed */ }
-    document.getElementById('readyMenu').classList.add('hidden');
-}
-
-function toggleReadyMenu(btn) {
-    const menu = document.getElementById('readyMenu'), GAP = 18;          // under the 90% mark
-    if (!menu.classList.toggle('hidden')) {
-        const now = btn.closest('.dash-ready').dataset.runs, r = btn.getBoundingClientRect();
-        menu.querySelectorAll('[data-runs]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.runs === now)));
-        const below = r.bottom + GAP + menu.offsetHeight <= window.innerHeight;
-        menu.style.left = `${Math.max(0, r.right - menu.offsetWidth)}px`;
-        menu.style.top = `${below ? r.bottom + GAP : Math.max(GAP, r.top - GAP - menu.offsetHeight)}px`;
-    }
-}
-function closeReadyMenu() {
-    const menu = document.getElementById('readyMenu');
-    if (menu) menu.classList.add('hidden');
-}
-document.addEventListener('click', (e) => { if (!e.target.closest('#readyMenu, .dash-ready-runs')) closeReadyMenu(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeReadyMenu(); });
-window.addEventListener('scroll', closeReadyMenu, true);
-window.addEventListener('resize', closeReadyMenu);
-
 // The faded lighthouse with its turning beam behind the pages with the side menu. Same place of the lamp as on the first screen of the
 // program (desktop/renderer/lighthouse.js): the lamp follows the photo for any window size.
 (function () {

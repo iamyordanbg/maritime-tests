@@ -287,17 +287,11 @@ const describe = () => {
   const scaleIs = () => win.evaluate(() => {          // the scale against the rows of History: Test, Mix and Simulator only; the last five on Home
     const rows = [...document.querySelectorAll('#historyList .dash-hist-row')].map((e) => ({ kind: e.querySelector('.dash-hist-kind').className, pct: parseFloat(e.querySelector('.dash-hist-pct').textContent) }));
     const all = rows.filter((x) => /--(test|mix|simulator)/.test(x.kind)).map((x) => x.pct), avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-    return { five: avg(all.slice(0, 5)), all: avg(all) };
+    return { five: avg(all.slice(0, 5)) };
   });
   const want = await scaleIs(); ok(!(await win.$('.history-stats, .pass-scale-track')), 'History is only the list of results');
-  await win.goto(`${ORIGIN}/dashboard`); await settle(win); const ready = await win.evaluate(() => [...document.querySelectorAll('.dash-ready')].filter((e) => e.offsetParent).map((e) => [e.className.replace('dash-ready', '').trim(), e.querySelector('b').textContent.trim()]));
+  await win.goto(`${ORIGIN}/dashboard`); await settle(win); const ready = await win.evaluate(() => [...document.querySelectorAll('.dash-ready')].map((e) => [e.className.replace('dash-ready', '').trim(), e.querySelector('b').textContent.trim()]));
   ok(ready.some(([level, x]) => Math.abs(parseInt(x, 10) - want.five) <= 0.51 && level === (parseInt(x, 10) >= 90 ? 'is-ok' : parseInt(x, 10) < 70 ? 'is-low' : 'is-mid')) && !(await win.$('.dash-stats')), `Home: the scale of the test has its last runs ${JSON.stringify(ready)}`);
-  const shownReady = () => win.evaluate(() => [...document.querySelectorAll('.dash-ready')].filter((e) => e.offsetParent).map((e) => [e.dataset.runs, e.querySelector('b').textContent.trim(), e.querySelector('.dash-ready-scale').dataset.tipBelow]));
-  ok((await shownReady()).every(([n]) => n === '5'), 'the scales start with the last 5 runs');
-  await win.click('.dash-ready-runs >> visible=true'); await win.screenshot({ path: path.join(OUT, 'ready-menu.png') });
-  await win.click('#readyMenu [data-runs="0"]'); await win.reload(); await settle(win);
-  const allRuns = await shownReady();
-  ok(allRuns.every(([n, , t]) => n === '0' && t.includes('всички')) && allRuns.some(([, x]) => Math.abs(parseInt(x, 10) - want.all) <= 0.51), `the choice "all" stays after a reload, without internet too ${JSON.stringify(allRuns)}`);
   await win.goto(`${ORIGIN}/history`); await settle(win);
   await checkLibrary('offline'); await checkIcon('offline');
   await win.goto(`${ORIGIN}/activate/department`).catch(() => {}); await settle(win);
