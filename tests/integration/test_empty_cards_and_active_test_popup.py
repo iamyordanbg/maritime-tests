@@ -208,6 +208,6 @@ def test_every_test_of_a_code_has_its_own_counter(client, db, free_user):
     assert test_access_lock(free_user, b.id)[0] is False       # ... B still has its own 2
     _login(client, free_user.email)
     html = client.get('/dashboard').get_data(as_text=True)
-    assert html.count('OWNCNT1') >= 1 and '0/2' in html and '2/2' in html     # one card, a counter on each test row
+    assert html.count('OWNCNT1') >= 1 and '<b>0</b>/2' in html and '<b>2</b>/2' in html     # one card, a counter on each test row
     TestResult.query.delete()
     db.session.commit()

@@ -8,7 +8,7 @@
 @media (min-width: 768px) { .dash-scroll-area.dash-no-news { padding-right: 24px; } }   /* the news card is switched off (config DASHBOARD_NEWS_CARD): no room kept for it; phones have their own padding */
 
 /* Phone-only pieces - hidden here, shown by dashboard-mobile.css */
-.dash-news-item-text, .dash-d-long, .dash-q-long { display: none; }
+.dash-news-item-text, .dash-d-long { display: none; }
 
 /* Stats */
 
@@ -33,17 +33,24 @@
 .dash-days-left { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.6); }
 .dash-days-left.low { color: #ef4444; }
 .dash-tests-meta { display: flex; align-items: center; gap: 6px; }
-/* A code with several tests: each test sits in its own faint frame, its counter above the row */
-.dash-testgroup { border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 6px; }
-.dash-testgroup + .dash-testgroup { margin-top: 8px; }
-.dash-testgroup-count { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 4px 6px; }
 .dash-tests-label { font-size: 11px; color: rgba(255,255,255,0.35); font-weight: 500; }
-.dash-tests-count { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.7); }
-.dash-tests-count.low { color: #ef4444; }
+.dash-tests-count { flex: none; font-size: 16px; color: #94a3b8; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dash-tests-count b { font-weight: 400; color: #e2e8f0; }
+.dash-tests-count.low b { color: #ef4444; }
 
 /* Test row inside card */
 .dash-testrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .dash-testrow-info { min-width: 0; flex: 1; }
+.dash-testrow-info p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; }          /* one line; the whole name: js/tips.js */
+.dash-testrow-meta { font-size: 14px; color: #94a3b8; }
+/* Home: every test in a frame of its own - name and tests left, then the scale and the buttons (under each other when there is no room) */
+#tests .dash-testrow { flex-wrap: wrap; gap: 10px 22px; padding: 12px 14px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; }
+#tests .dash-testrow + .dash-testrow { margin-top: 8px; }
+#tests .dash-testrow-info { flex: 1 0 100%; width: 100%; }
+.dash-testrow-top { display: flex; align-items: center; gap: 14px; }
+.dash-testrow-top p { flex: 1; min-width: 0; }
+.dash-testrow-top .dash-tests-count { display: inline-flex; align-items: center; min-height: 36px; margin: -7px 0; }          /* room for a finger */
+#tests .dash-testrow-actions { flex: 1 1 320px; gap: 8px; }
 .dash-testrow-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 
 /* Action buttons (Test/Mix/Sim; Load/Mistakes of All Mistakes) - shared base, color variants */

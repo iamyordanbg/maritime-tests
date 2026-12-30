@@ -1,5 +1,5 @@
 // app/static/js/unfinished-tests.js - Home: the tests that were started and not finished, as rows like the results.
-// A click goes on from the same question. The list: js/test-progress.js.
+// A click goes on from the same question. The list: js/test-progress.js. Computers and tablets: date and button; phones: a thin line, how far it is.
 (async function () {
     const box = document.getElementById('unfinishedTests');
     if (!box) return;
@@ -17,19 +17,21 @@
         const path = `/test/${p.test_id}${ADDRESS[p.type]}`;
         const done = Object.keys(p.answers).length, all = p.question_ids.length;
         a.href = path + (path.includes('?') ? '&' : '?') + 'resume=1';
-        a.className = 'flex items-center justify-between p-3 hover:bg-[#1C2541]/20 transition dash-hist-row';
+        a.className = 'dash-hist-row unf-row';
         a.innerHTML = `
-            <div class="dash-hist-main">
-                <div class="dash-hist-line1"><p class="text-white truncate dash-hist-title">${escapeHtml(p.title)}</p></div>
-                <div class="dash-hist-line2">
-                    <span class="text-[9px] text-slate-500 dash-hist-date">${p.saved_at.replace(/^(\d+)-(\d+)-(\d+)T(\d+:\d+).*$/, '$3.$2.$1 $4')}</span>
-                    <span class="dash-hist-kind dash-hist-kind--${isAll(p.type) ? 'mistakes dash-hist-kind--long' : p.type}">${kindText(p.type)}</span>
-                </div>
+            <p class="unf-title" data-tip-below="${escapeHtml(p.title)}">${escapeHtml(p.title)}</p>
+            <div class="unf-meta">
+                <span class="unf-date">${p.saved_at.replace(/^(\d+)-(\d+)-(\d+).*$/, '$3.$2.$1')}</span>
+                <span class="dash-hist-kind dash-hist-kind--${isAll(p.type) ? 'mistakes' : p.type}">${kindText(p.type)}</span>
             </div>
-            <div class="flex items-center gap-3 shrink-0">
-                <div class="text-right"><span class="font-black text-sm dash-hist-pct text-amber-400">${done}/${all}</span></div>
-                <span class="dash-resume">${t('Continue')}</span>
-            </div>`;
+            <span class="unf-count">${done}/${all}</span>
+            <span class="dash-resume">${t('Continue')}</span>
+            <i class="fa-solid fa-chevron-right unf-go" aria-hidden="true"></i>
+            <div class="unf-line" aria-hidden="true"><i style="width:${100 * done / all}%"></i></div>`;
+        // a touch on a name that is cut shows all of it (js/tips.js); anywhere else on the card the test goes on
+        a.querySelector('.unf-title').addEventListener('click', (e) => {
+            if (window.matchMedia('(hover: none)').matches && e.currentTarget.scrollWidth > e.currentTarget.clientWidth) e.preventDefault();
+        });
         list.appendChild(a);
     });
     if (items.length > 1) document.getElementById('unfinishedLabel').textContent = t('Unfinished tests');

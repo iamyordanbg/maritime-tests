@@ -404,7 +404,7 @@ def test_every_solve_costs_one_credit(client, env):
         assert _submit(client, env.test.id, answers).status_code == 200
     assert _used_credits(u, env, g) == before + 2
     assert PlanGrant.query.get(g.id).tests_used == 2
-    assert f'>{50 - before - 2}/50<' in client.get('/dashboard').get_data(as_text=True)
+    assert f'<b>{50 - before - 2}</b>/50<' in client.get('/dashboard').get_data(as_text=True)
 
 
 def test_all_mistakes_blocked_when_quota_exhausted(db, client, env):

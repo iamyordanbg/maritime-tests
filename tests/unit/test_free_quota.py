@@ -61,9 +61,9 @@ def test_dashboard_free_card_shows_30_of_30(db, free_user, regular_test, app):
     with c.session_transaction() as s:
         s['user_id'] = free_user.id
     html = c.get('/dashboard').get_data(as_text=True)
-    assert '30/30' in html
+    assert '<b>30</b>/30' in html
     _add_results(db, free_user, regular_test, 30)
     html = c.get('/dashboard').get_data(as_text=True)
-    assert '0/30' in html and 'All tests used.' in html
+    assert '<b>0</b>/30' in html and 'All tests used.' in html
     r = c.get(f'/test/{regular_test.id}/simulator')
     assert r.status_code == 302 and 'quota_exceeded=1' in r.headers['Location']

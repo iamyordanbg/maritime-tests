@@ -6,12 +6,11 @@
 /* the cards are those of Home; here their texts are readable (14 / 16px) */
 .am-main .dash-testcard { padding: 12px; }
 .am-main :is(.dash-sub-code, .dash-plan-label, .dash-days-left, .dash-meta-dot, .dash-tests-label, .dash-tests-count) { font-size: 16px; }
+.am-main .am-count { color: #e2e8f0; }
 .am-main .am-offer-status { color: #f59e0b; }
 .am-main .am-pass-left { white-space: nowrap; }
 .am-main .am-pass-left.low { color: #ef4444; }
 .am-main .dash-testrow { padding: 14px 16px; }
-.am-main .dash-testrow-info p { font-size: 18px; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }   /* long titles wrap, never cut */
-.am-main .dash-testrow-info span { font-size: 16px; }
 .am-main .dash-action-btn { font-size: 16px; min-height: 2.5rem; gap: 8px; border-radius: 8px; white-space: nowrap; }
 .am-main .dash-action-btn.disabled { width: auto; cursor: pointer; }
 .am-main span.dash-action-btn.disabled { cursor: default; }
@@ -99,7 +98,6 @@ button.am-btn--off { cursor: pointer; }
 
 /* All Mistakes: the weights of Home. Segoe UI has nothing between 700 and 900, so 800 comes out as the heaviest one */
 .am-main .am-title { font-weight: 600; }
-.am-main .dash-testrow-info p { font-weight: 500; }
 .am-main :is(.dash-plan-label, .dash-sub-code, .dash-tests-count, .dash-action-btn) { font-weight: 600; }
 .am-main :is(.dash-days-left, .dash-tests-label) { font-weight: 400; }
 /* All Mistakes while solving: the tick in the header and the switch on every question (js/choose-questions.js) */

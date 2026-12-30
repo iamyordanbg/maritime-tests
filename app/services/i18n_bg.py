@@ -505,6 +505,6 @@ BG = {
     'This file is not a supported image (use JPG, PNG or WebP).': 'Този файл не е поддържано изображение (ползвай JPG, PNG или WebP).',
     'Please fill in all fields': 'Попълни всички полета',
     'Empty message': 'Празно съобщение',
-    'q': 'въпр.',
+    'Solved {a} of {b} tests, {c} left': 'Решени {a} от {b} теста, остават {c}',
     'd': 'д',
 }

@@ -1,5 +1,6 @@
 """Незавършен тест: прозорецът „Продължи / Започни отначало“, редът на Начало."""
 import json
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -25,6 +26,18 @@ def test_home_has_the_row():
     html = _read('templates/user/dashboard.html')
     assert 'id="unfinishedTests" hidden' in html and 'js/unfinished-tests.js' in html
     assert '#unfinishedList { display: flex; flex-direction: column; gap: 10px; }' in _read('static/css/app-pages.css')          # separate cards
+
+
+def test_cards_have_no_level_and_the_tests_left_say_how_many_are_solved(client, basic_user):
+    """Home, All Mistakes and the demo: no level of the test; beside the name only 'left/quota', the label (js/tips.js) says how many are solved."""
+    with client.session_transaction() as s:
+        s['user_id'] = basic_user.id
+    html = client.get('/dashboard').get_data(as_text=True)
+    left, quota = map(int, re.search(r'class="dash-tests-count[^>]*><b>(\d+)</b>/(\d+)</span>', html).groups())
+    assert html.count('class="dash-tests-count') == 1 and f'data-tip-below="Solved {quota - left} of {quota} tests, {left} left"' in html
+    assert ' Level</' not in html.split('id="tests"')[1].split('historyList')[0]
+    assert 'test.level' not in _read('templates/user/_dash_testcard.html') + _read('templates/user/_all_mistakes_card.html')
+    assert "' · '+r.level" not in _read('static/js/demo.js')
 
 
 QS = json.dumps([{'id': i, 'question': f'Q{i}', 'options': [{'letter': x, 'text': x, 'isCorrect': x == 'A'} for x in 'AB']} for i in range(1, 6)])

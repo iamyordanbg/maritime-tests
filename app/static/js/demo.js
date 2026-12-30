@@ -59,7 +59,7 @@ function renderDeckRanks(){
           <div class="epaulette">${stripes(r.stripes)}</div>
           <div>
             <div class="rank-title">${window.t(r.bg)}</div>
-            <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}${r.level?' · '+r.level:''}</div>
+            <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}</div>
           </div>
         </div>
         <div class="chevron">▾</div>
@@ -84,7 +84,7 @@ function renderEngineRanks(){
           <div class="epaulette">${stripes(r.stripes)}</div>
           <div>
             <div class="rank-title">${window.t(r.bg)}</div>
-            <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}${r.level?' · '+r.level:''}</div>
+            <div style="font-size:11px;color:rgba(232,237,242,0.4);margin-top:2px">${r.en}</div>
           </div>
         </div>
         <div class="chevron">▾</div>

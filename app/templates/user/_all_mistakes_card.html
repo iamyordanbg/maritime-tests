@@ -24,8 +24,8 @@
     </div>
     <div class="bg-[#0B132B]/40 rounded-lg p-2.5 dash-testrow">
         <div class="dash-testrow-info">
-            <p class="text-[12px] font-medium text-white truncate">{{ row.test.title }}</p>
-            <span class="text-[11px] text-slate-500">{{ row.test.question_count }} <span class="dash-q-short">{{ _('q') }}</span><span class="dash-q-long">{{ _('questions') }}</span> · <span class="text-slate-400">{{ row.test.level }}</span></span>
+            <p class="text-white truncate" data-tip-below="{{ row.test.title }}">{{ row.test.title }}</p>
+            <span class="dash-testrow-meta">{{ row.test.question_count }} {{ _('questions') }}</span>
         </div>
         <div class="dash-testrow-actions">
             {# colour, icon, text, address, can be opened now, why not #}
