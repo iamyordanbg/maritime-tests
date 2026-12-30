@@ -1,25 +1,17 @@
-// app/static/js/billing_plans.js
-// Billing Plans tooltip — извлечена от app/templates/billing/plans.html (Правило 1).
+// app/static/js/billing_plans.js - the window with the plans (templates/billing/plans.html).
 
-(function(){
-  var tip = document.getElementById('plansTooltip');
-  document.querySelectorAll('.plansTipLabel[data-tooltip]').forEach(function(label){
-    label.addEventListener('mouseenter', function(){
-      tip.textContent = label.getAttribute('data-tooltip');
-      tip.style.display = 'block';
-      var r = label.getBoundingClientRect();
-      var tw = tip.offsetWidth;
-      var th = tip.offsetHeight;
-      var left = Math.max(8, r.left);
-      var top = Math.max(8, r.top - th - 8);
-      tip.style.left = left + 'px';
-      tip.style.top = top + 'px';
-    });
-    label.addEventListener('mouseleave', function(){
-      tip.style.display = 'none';
-    });
+// Phones: a tap on a ticket opens it in its place and closes the other one; a tap on the head of the open one closes it.
+function togglePlanCard(el) {
+  var plan = el.closest('.pl-plan'), list = document.getElementById('plansList'), open = !plan.classList.contains('is-open');
+  list.querySelectorAll('.pl-plan').forEach(function (p) {
+    p.classList.toggle('is-open', open && p === plan);
+    p.querySelector('.pl-ticket').setAttribute('aria-expanded', String(open && p === plan));
   });
-})();
+  list.classList.toggle('has-open', open);
+  if (open) plan.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function newPlanNotice(btn) { btn.nextElementSibling.hidden = false; }
+
 function openPlansModal() {
   document.getElementById('plansModal').style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -41,9 +33,8 @@ function closePlansModal() {
   }
   document.getElementById('plansModal').style.display = 'none';
   document.body.style.overflow = '';
-  var tip = document.getElementById('plansTooltip');
-  if (tip) tip.style.display = 'none';
 }
+// Not called while the new plans are only shown (newPlanNotice): the button "Choose" gets it back together with their logic.
 function checkoutFromModal(plan) {
   if (window.BILLING_PLANS_DATA.isLoggedIn) {
   const form = document.createElement('form');

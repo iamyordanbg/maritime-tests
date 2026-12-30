@@ -189,7 +189,8 @@ def create_app(config_name=None):
         # на много страници, не само от /billing/plans route-а, затова трябва да е
         # глобално достъпна, а не подавана ръчно от всеки отделен route.
         from app.services.plans import PLANS, FREE_PLAN, simulator_summary, simulator_summary_bg
-        return dict(plans=PLANS, free_plan=FREE_PLAN, simulator_summary=simulator_summary(), simulator_summary_bg=simulator_summary_bg())
+        from app.services.plan_cards import shown_plans
+        return dict(plans=PLANS, shown_plans=shown_plans, free_plan=FREE_PLAN, simulator_summary=simulator_summary(), simulator_summary_bg=simulator_summary_bg())
 
     @app.context_processor
     def inject_now_and_usage():

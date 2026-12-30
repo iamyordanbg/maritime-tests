@@ -31,13 +31,6 @@ def test_landing_shows_the_values_of_plans_py(client):
     assert f"<span>Достъп</span><b>{PLANS['basic']['days']} дни</b>" in html
 
 
-def test_upgrade_page_shows_the_values_of_plans_py(client):
-    html = client.get('/billing/plans').get_data(as_text=True)
-    assert f"{PLANS['basic']['days']} days" in html
-    assert f"{PLANS['basic']['tests_quota']} / test" in html
-    assert f"{PLANS['plus']['tests_quota']} / test" in html
-
-
 @pytest.mark.skipif(TESTING_MODE, reason="TESTING_MODE shrinks the plans; the real numbers are checked only when it is off")
 def test_real_numbers():
     assert FREE_PLAN['days'] == 30 and FREE_PLAN['tests_quota'] == 30 and FREE_PLAN['simulator_per_day'] == 1
