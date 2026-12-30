@@ -21,8 +21,6 @@
                 <span class="dash-tests-count am-count">{{ row.wrong_count }}</span>
             </span>
         </div>
-        {# phones: how many of the questions of the test are among the mistakes #}
-        <meter class="dash-quota-bar am-bar" min="0" max="{{ row.test.question_count or 1 }}" value="{{ row.wrong_count }}" aria-label="{{ _('Mistakes') }}"></meter>
     </div>
     <div class="bg-[#0B132B]/40 rounded-lg p-2.5 dash-testrow">
         <div class="dash-testrow-info">

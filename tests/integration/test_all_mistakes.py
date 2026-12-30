@@ -778,7 +778,7 @@ def test_cards_like_home_with_test_mix_and_mistakes(client, env):
     env.unlock(u)
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
-    assert 'dash-sub-code' in html and 'dash-plan-label' in html and 'dash-quota-bar am-bar' in html
+    assert 'dash-sub-code' in html and 'dash-plan-label' in html and '<meter' not in html
     ordered = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
     mixed = client.get(f'/test/{env.test.id}/all-mistakes?order=mix').get_data(as_text=True)
     assert 'isShuffleJs: false' in ordered and 'isShuffleJs: true' in mixed

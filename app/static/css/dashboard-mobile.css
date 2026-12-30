@@ -100,16 +100,6 @@
     .dash-tests-count { font-size: 16px; }
     .dash-d-short, .dash-q-short { display: none; }
     .dash-d-long, .dash-q-long { display: inline; }
-    /* All Mistakes: how many of the questions are mistakes (user/_all_mistakes_card.html) */
-    .dash-quota-bar {
-        display: block; grid-column: 1 / -1; grid-row: 3; width: 100%; height: 6px;
-        -webkit-appearance: none; appearance: none; border: none; border-radius: 3px;
-        background: rgba(255, 255, 255, 0.08);
-    }
-    .dash-quota-bar::-webkit-meter-bar { height: 6px; border: none; border-radius: 3px; background: rgba(255, 255, 255, 0.08); }
-    .dash-quota-bar::-webkit-meter-optimum-value,
-    .dash-quota-bar::-webkit-meter-suboptimum-value { background: #06D6A0; border-radius: 3px; }
-    .dash-quota-bar::-moz-meter-bar { background: #06D6A0; border-radius: 3px; }
 
     /* Test row: title above, 2x2 action buttons below */
     .dash-testrow { display: block; padding: 12px; }

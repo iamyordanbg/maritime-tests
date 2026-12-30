@@ -8,7 +8,7 @@
 @media (min-width: 768px) { .dash-scroll-area.dash-no-news { padding-right: 24px; } }   /* the news card is switched off (config DASHBOARD_NEWS_CARD): no room kept for it; phones have their own padding */
 
 /* Phone-only pieces - hidden here, shown by dashboard-mobile.css */
-.dash-news-item-text, .dash-quota-bar, .dash-d-long, .dash-q-long { display: none; }
+.dash-news-item-text, .dash-d-long, .dash-q-long { display: none; }
 
 /* Stats */
 

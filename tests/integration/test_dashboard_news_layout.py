@@ -162,9 +162,9 @@ def test_news_center_post_picture_is_full_width_not_a_200px_crop():
     assert 'width: 100%' in rule and 'height: auto' in rule and 'max-height: none' in rule
 
 
-def test_the_card_of_a_plan_has_no_time_bar():
-    """Оставащите дни са само текст; лентата е само във „Всички грешки“ (броят на грешките)."""
+def test_the_heads_of_the_cards_have_no_bar():
+    """Оставащите дни (Начало) и броят на грешките („Всички грешки“) са само текст."""
     root = Path(__file__).resolve().parents[2] / 'app' / 'templates' / 'user'
     head = (root / '_dash_cardhead.html').read_text(encoding='utf-8')
     assert '<meter' not in head and 'dash-days-left' in head
-    assert 'dash-quota-bar am-bar' in (root / '_all_mistakes_card.html').read_text(encoding='utf-8')
+    assert '<meter' not in (root / '_all_mistakes_card.html').read_text(encoding='utf-8')
