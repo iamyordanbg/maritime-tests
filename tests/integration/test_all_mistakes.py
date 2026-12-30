@@ -258,14 +258,14 @@ def test_page_locked_for_basic(client, env):
     assert f'/all-mistakes/{env.test.id}/review' not in html and f'/test/{env.test.id}/all-mistakes' not in html
 
 
-def test_page_lists_test_with_count_and_two_actions(client, env):
+def test_page_lists_test_with_count_and_load(client, env):
     u = env.make_user('listplus')
     env.plan_grant(u, 'plus')
     env.add_result(u, {'1': 1, '2': 1, '3': 0})
     env.unlock(u)
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
-    assert 'AM Test' in html and '>2</span>' in html and f'/all-mistakes/{env.test.id}/review' not in html and f'/test/{env.test.id}/all-mistakes?order=mix' in html
+    assert 'AM Test' in html and '>2</span>' in html and f'/all-mistakes/{env.test.id}/review' not in html and f'/test/{env.test.id}/all-mistakes" class="dash-action-btn blue js-am-load"' in html and 'data-am-order="mix"' in html
 
 
 def test_page_requires_login(client):
