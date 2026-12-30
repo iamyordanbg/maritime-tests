@@ -53,12 +53,14 @@
       <input type="text" name="code" placeholder="{{ _('Premium code') }}" aria-label="{{ _('Premium code') }}" required>
       <button type="submit">{{ _('Activate') }}</button>
     </form>
-    {# what Stripe takes for us (docs.stripe.com/payments/cards; Discover and Diners are not available to accounts in Bulgaria). The second
-       row only makes the movement endless. #}
-    {% set cards = [('cc-visa', 'Visa'), ('cc-mastercard', 'Mastercard'), ('cc-amex', 'American Express'), ('cc-jcb', 'JCB'), ('cc-apple-pay', 'Apple Pay'), ('google-pay', 'Google Pay')] %}
+    {# the cards Stripe takes online (docs.stripe.com/payments/cards); Revolut and Wise cards are Visa / Mastercard. The second row only makes
+       the movement endless. (file, name, name written beside the sign) #}
+    {% set cards = [('visa', 'Visa', false), ('mastercard', 'Mastercard', false), ('amex', 'American Express', false), ('revolut', 'Revolut', true),
+                    ('unionpay', 'UnionPay', false), ('jcb', 'JCB', false), ('wise', 'Wise', true), ('discover', 'Discover', false), ('diners', 'Diners Club', false),
+                    ('apple-pay', 'Apple Pay', false), ('google-pay', 'Google Pay', false), ('cartes-bancaires', 'Cartes Bancaires', false)] %}
     <div class="pl-cards" role="img" aria-label="{{ cards|map(attribute=1)|join(', ') }}">
       <div class="pl-cards-track">
-      {% for n in range(4) %}{% for icon, name in cards %}<i class="fa-brands fa-{{ icon }}" aria-hidden="true"></i>{% endfor %}{% endfor %}
+      {% for n in range(2) %}{% for file, name, written in cards %}<span class="pl-card pl-card--{{ file }}{{ ' is-wide' if written }}"><img src="{{ static_url('img/pay/' ~ file ~ '.svg') }}" alt="">{{ name if written }}</span>{% endfor %}{% endfor %}
       </div>
     </div>
     <p class="pl-foot"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ _('Payments are processed by') }} <strong>{{ _('Stripe') }}</strong> {{ _('— secure and encrypted.') }} {{ _('No auto-renewal!') }}</p>

@@ -48,5 +48,12 @@ def test_premium_code_form_is_kept(client):
     assert 'name="code"' in form and 'method="get"' in form
 
 
+def test_cards_have_their_files(client):
+    names = set(re.findall(r'img/pay/([a-z-]+)\.svg', page(client)))
+    assert len(names) == 12
+    for n in names:
+        assert client.get(f'/static/img/pay/{n}.svg').status_code == 200
+
+
 def test_money():
     assert money(19.9, 'bg') == '19,90 €' and money(19.9, 'en') == '€19.90' and money(299.0, 'bg') == '299 €'
