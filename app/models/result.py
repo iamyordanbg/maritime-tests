@@ -13,6 +13,7 @@ class TestResult(db.Model):
     answers_json = db.Column(db.Text, default='{}')       # Запазени отговори
     test_type = db.Column(db.String(20), default='test')
     duration = db.Column(db.Integer, default=0)  # секунди
+    revealed = db.Column(db.Boolean, default=False)       # верните отговори са се показвали по време на решаването - не влиза в скалата на Начало
     question_ids_json = db.Column(db.Text, default='[]')  # ID-та на въпросите
     taken_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
     user_seq = db.Column(db.Integer, nullable=True)  # #N ЗАПИСАН ВЕДНЪЖ при създаване (user.lifetime_test_count в момента на решаването) -

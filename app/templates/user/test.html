@@ -21,13 +21,15 @@
 {% if choice %}<link rel="stylesheet" href="{{ static_url('css/all-mistakes.css') }}">{% endif %}
 {% endblock %}
 {% block body %}
+{% set back_url = url_for('dashboard.user_dashboard') %}          {# js/last-page.js #}
+{% if is_demo %}{% set back_url = '/demo' %}{% elif test_type == 'all_mistakes' %}{% set back_url = url_for('all_mistakes.all_mistakes_page') %}{% endif %}
 <div class="min-h-screen bg-[#0B132B] flex flex-col no-copy nd" id="mainContent" data-theme="{{ user_pref_theme }}" style="opacity:0;transition:opacity 0.3s ease">
 
     <!-- STICKY HEADER -->
     <div class="nd-bar">
     <header class="bg-[#1C2541] border-b border-slate-700/40 px-6 py-3 flex items-center justify-between shrink-0 sticky top-0 z-20 test-hdr">
         <div class="flex items-center gap-3 test-hdr-left">
-            <a href="{{ '/demo' if is_demo else url_for('dashboard.user_dashboard') }}" id="backArrowIcon" class="text-slate-400 hover:text-white transition">
+            <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} id="backArrowIcon" class="text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-arrow-left text-xl"></i>
             </a>
             <div class="test-hdr-text">
@@ -65,7 +67,7 @@
                 {% set mistakes_order = run_type == 'all_mistakes_test' %}   {# Load of All Mistakes: by number or shuffled #}
                 {% include "layouts/_reading_prefs_panel.html" %}
             </div>
-            <a href="{{ url_for('dashboard.user_dashboard') }}" title="{{ _('Exit') }}"
+            <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} title="{{ _('Exit') }}"
                 class="test-hdr-exit w-[36px] h-[36px] bg-red-500/10 hover:bg-red-500 border border-red-500/30 rounded-lg flex items-center justify-center text-red-400 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-base"></i>
             </a>
@@ -82,7 +84,7 @@
             </button>
             <div id="simMenu" class="prefs-panel sim-menu phone-menu-only" style="display:none" role="menu">
                 <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
-                <a href="{{ '/demo' if is_demo else url_for('dashboard.user_dashboard') }}" class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
+                <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
             </div>
         </div>
     </header>
@@ -160,7 +162,7 @@
         <p id="resultScore" class="rs-score"></p>
         <div id="resultStats" class="rs-stats"></div>
         <div class="rs-actions">
-            <a href="{{ url_for('dashboard.user_dashboard') }}" class="rs-btn">&larr; {{ _('Back') }}</a>
+            <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} class="rs-btn">&larr; {{ _('Back') }}</a>
             <a href="#" id="viewMistakesBtn" class="rs-btn primary">{{ _('View Mistakes') }}</a>
         </div>
     </div>
@@ -192,6 +194,7 @@ window.TEST_DATA = {
 <script src="{{ static_url('js/phone-menu.js') }}"></script>
 <script src="{{ static_url('js/test.js') }}"></script>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
+<script src="{{ static_url('js/last-page.js') }}"></script>
 <script src="{{ static_url('js/tips.js') }}"></script>
 {% if not is_demo %}{% include 'user/_resume_modal.html' %}{% endif %}
 {% if choice %}<script>window.MISTAKES_CHOICE = {{ choice|tojson }};</script>

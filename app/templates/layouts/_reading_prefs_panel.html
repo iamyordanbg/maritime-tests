@@ -30,6 +30,7 @@
                                 <button data-on-click='[["setPref","reveal_answers",true]]' data-pref-btn="reveal_answers" data-pref-val="true" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Show right after choosing') }}</button>
                                 <button data-on-click='[["setPref","reveal_answers",false]]' data-pref-btn="reveal_answers" data-pref-val="false" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Hide until the end') }}</button>
                             </div>
+                            {% if not is_demo and test_type in ['test', 'mix'] %}<p class="prefs-note" data-pref-note="reveal_answers" hidden>{{ _('Tests solved with the correct answers shown are not counted in your statistics.') }}</p>{% endif %}
                         </div>
                     </details>
                     {% endif %}

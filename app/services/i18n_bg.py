@@ -190,6 +190,7 @@ BG = {
     'Load': 'Зареди',
     'In order': 'По ред',
     'Shuffled': 'Разбъркано',
+    'Tests solved with the correct answers shown are not counted in your statistics.': 'Тестове, решавани с показани верни отговори, не се отчитат в статистиката.',
     'Order of the questions': 'Ред на въпросите',
     'Choose questions': 'Избери въпроси',
     'Minimize': 'Скрий прозореца',

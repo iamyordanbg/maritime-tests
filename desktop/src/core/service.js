@@ -276,7 +276,7 @@ class AppService {
   saveProgress(testId, type, p) {
     if (!SOLVE_TYPES.includes(type) || !this.state.tests[testId] || !Array.isArray(p.question_ids) || !p.question_ids.length || !p.answers) return false;
     const answers = Object.fromEntries(Object.entries(p.answers).filter(([, v]) => Number.isInteger(v)));
-    this.vault.writeJson(PROGRESS_FILE, { ...this._progress(), [`${testId}:${type}`]: { test_id: testId, type, question_ids: p.question_ids, answers, at: Number(p.at) || 0, seconds: Number(p.seconds) || 0, shuffled: !!p.shuffled, saved_at: new Date(this.clock()).toISOString() } });
+    this.vault.writeJson(PROGRESS_FILE, { ...this._progress(), [`${testId}:${type}`]: { test_id: testId, type, question_ids: p.question_ids, answers, at: Number(p.at) || 0, seconds: Number(p.seconds) || 0, shuffled: !!p.shuffled, revealed: !!p.revealed, saved_at: new Date(this.clock()).toISOString() } });
     this._undrop(`${testId}:${type}`);
     return true;
   }
@@ -310,7 +310,7 @@ class AppService {
     for (const [key, p] of listed) {
       const mine = all[key];
       if (dropped[key] || !SOLVE_TYPES.includes(p.type) || !this.state.tests[p.test_id] || (mine && (!mine.server_at || mine.server_at === p.saved_at))) continue;
-      all[key] = { test_id: p.test_id, type: p.type, question_ids: p.question_ids, answers: p.answers, at: p.at, seconds: p.seconds, shuffled: p.shuffled, saved_at: `${p.saved_at}Z`, server_at: p.saved_at };
+      all[key] = { test_id: p.test_id, type: p.type, question_ids: p.question_ids, answers: p.answers, at: p.at, seconds: p.seconds, shuffled: p.shuffled, revealed: !!p.revealed, saved_at: `${p.saved_at}Z`, server_at: p.saved_at };
     }
     this.vault.writeJson(PROGRESS_FILE, all);
   }
@@ -333,13 +333,13 @@ class AppService {
   runByLocalId(localId) { return this.state.results.find((r) => r.local_id === localId) || null; }
 
   /** Saves a finished run on this computer; it is sent at the next connection. */
-  recordRun(testId, { answers, question_ids, test_type, duration, ...result }) {
+  recordRun(testId, { answers, question_ids, test_type, duration, revealed = false, ...result }) {
     const parsed = this._parsedLicence();
     const entry = this.state.manifest.find((e) => e.id === testId) || {};
     this.state.lastLocalId = this.state.lastLocalId + 1;
     const run = {
       client_id: crypto.randomUUID(), local_id: this.state.lastLocalId, status: 'pending', user_id: parsed ? parsed.user_id : null, test_id: testId,
-      title: entry.title || '', level: entry.level || '', answers, question_ids, test_type, duration,
+      title: entry.title || '', level: entry.level || '', answers, question_ids, test_type, duration, revealed,
       taken_at: new Date(this.clock()).toISOString().replace(/\.\d+Z$/, 'Z'), ...result,
     };
     this.state.results.push(run);
@@ -385,7 +385,7 @@ class AppService {
     let sent = 0;
     for (let i = 0; i < mine.length; i += 50) {
       const batch = mine.slice(i, i + 50);
-      const wire = batch.map(({ client_id, test_id, test_type, answers, question_ids, duration, taken_at }) => ({ client_id, test_id, test_type, answers, question_ids, duration, taken_at }));
+      const wire = batch.map(({ client_id, test_id, test_type, answers, question_ids, duration, taken_at, revealed }) => ({ client_id, test_id, test_type, answers, question_ids, duration, taken_at, revealed }));
       const res = await this._guard(this.api.sendResults(wire));
       for (const row of res.results) {
         const local = this.state.results.find((r) => r.client_id === row.client_id);

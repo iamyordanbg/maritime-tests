@@ -12,7 +12,7 @@ function roundEven(x) { const f = Math.floor(x); return x - f === 0.5 ? (f % 2 =
 
 /** services/readiness.py scale_of(): results newest first; null when nothing counts. */
 function scaleOf(results) {
-  const counted = results.filter((r) => READY_TYPES.includes(r.test_type)).slice(0, READY_RUNS).map((r) => Number(r.percent));
+  const counted = results.filter((r) => READY_TYPES.includes(r.test_type) && !r.revealed).slice(0, READY_RUNS).map((r) => Number(r.percent));
   if (!counted.length) return null;
   const percent = roundEven(counted.reduce((a, b) => a + b, 0) / counted.length);
   return { percent, level: percent >= PASS_PERCENT ? 'ok' : percent < LOW_PERCENT ? 'low' : 'mid' };

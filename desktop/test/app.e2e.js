@@ -164,6 +164,7 @@ const describe = () => {
   for (const [url, name, act] of PAGES) if (!['all-mistakes', 'library', 'dashboard', 'history'].includes(name)) await both(url, `online-${name}`, act);
   await win.goto(`${ORIGIN}/all-mistakes`); await settle(win); await win.screenshot({ path: path.join(OUT, 'program-all-mistakes.png') });
   ok(await win.isVisible('#amNotActiveModal') && !(await win.$('.am-offer-btn')), 'All Mistakes that is not in the plan: a window says so, nothing is offered for money');
+  for (const p of [site, win]) { await p.goto(`${ORIGIN}/history`); await settle(p); }          // the arrow of the review leads to the last page: the same one in both
   await both(firstResult.slice(ORIGIN.length), 'online-review');
   for (const [w, h] of [[390, 844], [768, 1000], [1580, 960]]) {
     await size(w, h);
@@ -405,6 +406,7 @@ const describe = () => {
     if (when === 'offline') { await stop(srv); await pause(500); }
     await win.goto(`${ORIGIN}/dashboard`); await settle(win); if (when === 'offline') { ok(/ВСИЧКИ ГРЕШКИ/i.test(await win.textContent('#unfinishedList')), 'Home shows an unfinished run of All Mistakes'); await win.screenshot({ path: path.join(OUT, 'program-am-unfinished.png') }); }
     await forget(); await win.click('a[href="/all-mistakes"]:visible'); await settle(win); await win.click('.am-main .dash-action-btn.blue'); await win.waitForURL(/test\/\d+\/all-mistakes$/); await settle(win);
+    ok(await win.evaluate(() => [...document.querySelectorAll('[data-back]')].length === 4 && [...document.querySelectorAll('[data-back]')].every((x) => x.getAttribute('href') === '/all-mistakes')), `${when}: leaving the test goes back to All Mistakes`);
     let s = await amState(); ok(s.ids === '1,2,3,4' && s.switches === '' && s.count === '0 / 4' && s.total === '', `${when}: All Mistakes opens without switches ${JSON.stringify(s)}`);
     const order = async (v) => { await win.evaluate((x) => setPref('mistakes_order', x), v); await pause(500); };
     await win.click('#simMenuBtn'); await win.click('#simMenu button'); await pause(200); ok(await win.isVisible('[data-pref-btn="mistakes_order"][data-pref-val="mix"]'), `${when}: the order is chosen in the settings of the test`); await win.screenshot({ path: path.join(OUT, `program-am-order-${when}.png`) });

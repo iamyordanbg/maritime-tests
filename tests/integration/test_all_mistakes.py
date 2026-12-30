@@ -811,5 +811,6 @@ def test_order_of_load_is_a_setting_inside_the_test(client, env):
     orders = {tuple(ids(client.get(load).get_data(as_text=True))) for _ in range(30)}
     assert len(orders) > 1 and all(sorted(o) == [1, 2, 3] for o in orders)
     assert "testType: 'all_mistakes_test'" in client.get(load).get_data(as_text=True)
+    assert html.count('href="/all-mistakes" data-back') == 4 and 'href="/dashboard"' not in html and 'js/last-page.js' in html          # leaving goes back here
     client.post('/api/test-preferences', json={'reset': True})
     assert ids(client.get(load).get_data(as_text=True)) == [1, 2, 3]

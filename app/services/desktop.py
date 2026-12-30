@@ -18,8 +18,6 @@ import hashlib
 import hmac
 import json
 import secrets
-import time
-from collections import deque
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
@@ -35,6 +33,7 @@ from app.models.user import User
 from app.services import desktop_devices as devices
 from app.services.plans import DESKTOP_RULES, plan_offline, simulator_for
 from app.services.results import save_result, score_answers
+from app.utils.brake import blocked
 from app.utils.grants import find_active_grant_for_test, find_result_grant, grant_real_used
 
 PROTOCOL = 1
@@ -125,14 +124,7 @@ _exchange_tries = {}
 
 def exchange_blocked(key, now=None):
     """True when this address has used up its attempts (in-memory per worker: a brake, the code itself is the secret)."""
-    now = now if now is not None else time.time()
-    q = _exchange_tries.setdefault(key, deque())
-    while q and q[0] <= now - EXCHANGE_WINDOW_SECONDS:
-        q.popleft()
-    if len(q) >= EXCHANGE_MAX_TRIES:
-        return True
-    q.append(now)
-    return False
+    return blocked(_exchange_tries, key, EXCHANGE_MAX_TRIES, EXCHANGE_WINDOW_SECONDS, now)
 
 
 class PairRefused(Exception):
@@ -356,7 +348,7 @@ def _clean_item(item, now):
             or not 0 <= duration <= MAX_DURATION_SECONDS):
         return None
     return dict(client_id=client_id, test_id=test_id, test_type=test_type, duration=duration, answers=answers,
-                question_ids=question_ids, taken_at=taken_at)
+                question_ids=question_ids, taken_at=taken_at, revealed=bool(item.get('revealed')))
 
 
 def _import_one(user, device, it, now):
@@ -392,7 +384,8 @@ def _import_one(user, device, it, now):
         questions = all_questions
     score, total, percent, passed = score_answers(questions, it['answers'], it['test_type'])
     result = save_result(user, test.id, it['answers'], it['test_type'], it['question_ids'], it['duration'],
-                         score, total, percent, passed, owning_grant=None if skip_quota else grant, skip_quota=skip_quota, taken_at=it['taken_at'])
+                         score, total, percent, passed, owning_grant=None if skip_quota else grant, skip_quota=skip_quota, taken_at=it['taken_at'],
+                         revealed=it['revealed'])
     db.session.flush()
     return 'saved', result
 

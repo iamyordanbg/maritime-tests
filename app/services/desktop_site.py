@@ -182,7 +182,7 @@ def _result_rows(user, scope):
     for r in TestResult.query.filter_by(user_id=user.id).order_by(TestResult.taken_at.desc()).all():
         if r.id in items:
             rows.append({'id': r.id, 'test': r.test, 'test_id': r.test_id, 'score': r.score, 'total': r.total, 'percent': r.percent,
-                         'passed': r.passed, 'test_type': r.test_type, 'taken_at': r.taken_at, 'display_id': r.display_id,
+                         'passed': r.passed, 'test_type': r.test_type, 'revealed': bool(r.revealed), 'taken_at': r.taken_at, 'display_id': r.display_id,
                          'review_seq': seq[r.id], 'answers': json.loads(r.answers_json or '{}'),
                          'question_ids': json.loads(r.question_ids_json or '[]'), 'api_item': items[r.id]})
     return rows

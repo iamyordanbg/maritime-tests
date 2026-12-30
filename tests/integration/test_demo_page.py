@@ -61,3 +61,22 @@ def test_demo_test_pages_do_not_load_the_regular_test_submit_or_need_login(clien
     _demo_with_questions(db, demo_test)
     assert client.get(f'/test/{demo_test.id}').status_code == 302          # обикновеният тест още иска вход
     assert client.get(f'/demo/test/{demo_test.id}?mode=test').status_code == 200
+
+
+def test_demo_gives_the_correct_answer_of_one_question_only(client, db, regular_test, monkeypatch):
+    """Setting "Correct answer: right after choosing" in the demo: asked for the question that was just answered, with a limit for an address."""
+    from app.services import demo
+    monkeypatch.setattr(demo, '_shown', {})
+    regular_test.questions_json = json.dumps([{'id': i, 'question': f'Q{i}', 'options': [{'letter': c, 'text': c, 'isCorrect': c == 'b'} for c in 'abc']} for i in (1, 2)])
+    db.session.commit()
+    ask = lambda q: client.post(f'/demo/test/{regular_test.id}/answer', json={'question_id': q})
+    assert ask(2).get_json() == {'correct': 1}
+    assert ask(99).status_code == 404 and client.post(f'/demo/test/{regular_test.id}/answer').status_code == 404
+    monkeypatch.setattr(demo, 'SHOWN_MAX', 3)
+    assert ask(1).status_code == 429
+
+
+def test_leaving_goes_to_the_demo_page(client, db, regular_test):
+    for mode in ('test', 'mix', 'simulator'):
+        html = client.get(f'/demo/test/{regular_test.id}?mode={mode}').get_data(as_text=True)
+        assert 'data-back' not in html and 'href="/demo"' in html and 'href="/dashboard"' not in html, mode

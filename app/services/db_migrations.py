@@ -202,6 +202,13 @@ def migrate_db(app):
             # pref_q_font_family / pref_a_font_family - настройки за четене
             # на тестовете (менюто с 3-те чертички в хедъра), отделни
             # слайдери (0-10) и шрифтове за въпрос vs отговори
+            # a run in which the correct answers were shown (services/readiness.py)
+            for table in ('test_result', 'test_progress'):
+                if 'revealed' not in {c['name'] for c in inspector.get_columns(table)}:
+                    with db.engine.connect() as conn:
+                        conn.execute(text(f'ALTER TABLE {table} ADD COLUMN revealed BOOLEAN DEFAULT FALSE'))
+                        conn.commit()
+
             user_cols_prefs = [c['name'] for c in inspector.get_columns('user')]
             with db.engine.connect() as conn:
                 for col, sql in [

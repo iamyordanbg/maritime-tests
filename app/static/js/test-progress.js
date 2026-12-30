@@ -27,7 +27,7 @@
         const at = Math.max(0, asked.findIndex(q => q.id === lastId));
         fetch(address, {
             method: 'POST', keepalive: !!leaving, headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ question_ids: asked.map(q => q.id), answers, at, seconds: seconds(), shuffled: sim || window.TEST_DATA.isShuffleJs }),
+            body: JSON.stringify({ question_ids: asked.map(q => q.id), answers, at, seconds: seconds(), shuffled: sim || window.TEST_DATA.isShuffleJs, revealed: !sim && answersSeen }),
         }).catch(() => {});
     }
 
@@ -53,6 +53,7 @@
             return;
         }
         earlier = window.EARLIER_SECONDS = p.seconds;
+        answersSeen = answersSeen || !!p.revealed;
         paintAnswers(0, nextRenderIdx);
         renderUpTo(go + 5);          // with something under it, so the question can stand in the middle of the screen
         updateProgress();

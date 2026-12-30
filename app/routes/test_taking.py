@@ -13,7 +13,7 @@ from app.models.result import TestResult
 from app.utils.decorators import login_required
 from app.utils.images import inject_images
 from app.services.plans import simulator_for
-from app.services.demo import DEMO_ANSWER_LIMIT, DEMO_MODES, public_questions
+from app.services.demo import DEMO_ANSWER_LIMIT, DEMO_MODES, answers_blocked, correct_index, public_questions
 from app.services.hyphenation import soften_questions
 from app.services.test_progress import questions_to_resume
 from app.services.simulator_pick import pick_questions, seen_counts
@@ -208,6 +208,17 @@ def demo_test(test_id):
         rnd.shuffle(questions)
     return render_template('user/test.html', test=test, questions=public_questions(questions), shuffle=(mode == 'mix'), test_type=mode,
                            is_free_plan=DEMO_SHOWS_ADS, is_demo=True, demo_limit=DEMO_ANSWER_LIMIT)
+
+
+@test_taking.route('/demo/test/<int:test_id>/answer', methods=['POST'])
+def demo_answer(test_id):
+    """The correct answer of the question that was just answered in the demo (setting "Correct answer": right after the choice)."""
+    from app.services.turnstile import client_ip
+    test = Test.query.get_or_404(test_id)
+    if answers_blocked(client_ip()):
+        return jsonify({'correct': None}), 429
+    correct = correct_index(test, (request.get_json(silent=True) or {}).get('question_id'))
+    return jsonify({'correct': correct}), 200 if correct is not None else 404
 
 
 @test_taking.route('/qimage/<int:test_id>/<path:filename>')

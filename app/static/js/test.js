@@ -186,6 +186,7 @@ function onAnswer(radio) {
 
 // ==== Correct answer shown right after the choice (setting "Correct answer": shown at once / hidden until the end) ====
 let testSubmitted = false;
+let answersSeen = false;          // a correct answer was shown while solving: the run is not counted in the scale of Home (services/readiness.py)
 
 function revealOn() {
     return !!(window._testPrefs && window._testPrefs.reveal_answers) && !testSubmitted;
@@ -193,6 +194,11 @@ function revealOn() {
 
 // Colours the question: the correct answer green, a wrong chosen answer red, the rest neutral - and locks the choice.
 function revealQuestion(qId) {
+    if (isDemo && !demoKnowsCorrect(qId)) {          // demo-limit.js: the page has no correct answers, it asks for this one
+        demoLoadCorrect(qId).then(known => { if (known && revealOn()) revealQuestion(qId); });
+        return;
+    }
+    answersSeen = true;
     const opts = optionsMap[qId] || [];
     const chosen = answers[qId];
     opts.forEach((opt, oIdx) => {
@@ -461,7 +467,8 @@ async function submitTest() {
                 answers: payload,
                 question_ids: questionIds,
                 test_type: window.TEST_DATA.testType,
-                duration: duration
+                duration: duration,
+                revealed: answersSeen
             })
         });
         // БЪГ ФИКС: преди тук изобщо не се проверяваше res.ok/data.error -

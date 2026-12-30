@@ -7,7 +7,7 @@ from app.services.readiness import scale_of
 
 
 def runs(*rows):
-    return [R(percent=p, test_type=k) for p, k in rows]
+    return [R(percent=p, test_type=k, revealed=False) for p, k in rows]
 
 
 @pytest.mark.parametrize('percent,level', [(0, 'low'), (69, 'low'), (70, 'mid'), (89, 'mid'), (90, 'ok'), (100, 'ok')])

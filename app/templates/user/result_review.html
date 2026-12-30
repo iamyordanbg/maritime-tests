@@ -19,7 +19,7 @@
     <div class="nd-bar">
     <header class="bg-[#1C2541] border-b border-slate-700/40 px-6 py-3 flex items-center justify-between shrink-0 sticky top-0 z-20 rr-hdr">
         <div class="flex items-center gap-3 rr-left" style="min-width:0">
-            <a href="{{ url_for('dashboard.user_dashboard') }}" id="rrBack" class="text-slate-400 hover:text-white transition shrink-0">
+            <a href="{{ url_for('dashboard.user_dashboard') }}" data-back id="rrBack" class="text-slate-400 hover:text-white transition shrink-0">
                 <i class="fa-solid fa-arrow-left text-xl"></i>
             </a>
             <div style="min-width:0" class="rr-text">
@@ -58,7 +58,7 @@
                 </button>
                 {% include "layouts/_reading_prefs_panel.html" %}
             </div>
-            <a href="{{ url_for('dashboard.user_dashboard') }}" title="{{ _('Close') }}"
+            <a href="{{ url_for('dashboard.user_dashboard') }}" data-back title="{{ _('Close') }}"
                 class="w-[36px] h-[36px] bg-rose-500/10 hover:bg-rose-500 border border-rose-500/30 rounded-lg flex items-center justify-center text-rose-400 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-base"></i>
             </a>
@@ -111,4 +111,5 @@
 
 <script src="{{ static_url('js/result_review.js') }}"></script>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
+<script src="{{ static_url('js/last-page.js') }}"></script>
 {% endblock %}

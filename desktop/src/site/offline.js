@@ -248,7 +248,7 @@ class OfflineSite {
     const answers = Object.fromEntries(Object.entries(body.answers || {}).map(([k, v]) => [String(k), Number(v)]));
     const type = body.test_type || 'test';
     const result = P.score(questions, answers, type);
-    const run = this.service.recordRun(id, { answers, question_ids: body.question_ids || [], test_type: type, duration: Number(body.duration) || 0, ...result });
+    const run = this.service.recordRun(id, { answers, question_ids: body.question_ids || [], test_type: type, duration: Number(body.duration) || 0, revealed: !!body.revealed, ...result });
     this.service.dropProgress(id, type);          // finished
     return json({ ...result, result_id: P.LOCAL_ID + run.local_id });
   }

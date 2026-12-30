@@ -41,7 +41,7 @@ def save(user, test_id, kind, data):
     if not kept or not _allowed(user, test, kind):
         return False
     values = dict(question_ids_json=json.dumps(kept[0]), answers_json=json.dumps(kept[1]), at=min(_number(data.get('at')), len(kept[0]) - 1),
-                  seconds=_number(data.get('seconds')), shuffled=bool(data.get('shuffled')), saved_at=datetime.utcnow())
+                  seconds=_number(data.get('seconds')), shuffled=bool(data.get('shuffled')), revealed=bool(data.get('revealed')), saved_at=datetime.utcnow())
     mine = TestProgress.query.filter_by(user_id=user.id, test_id=test_id, type=kind)
     if not mine.update(values):
         try:
@@ -57,7 +57,7 @@ def save(user, test_id, kind, data):
 
 def _as_dict(p):
     return {'test_id': p.test_id, 'type': p.type, 'question_ids': json.loads(p.question_ids_json), 'answers': json.loads(p.answers_json),
-            'at': p.at, 'seconds': p.seconds, 'shuffled': p.shuffled, 'saved_at': p.saved_at.isoformat()}
+            'at': p.at, 'seconds': p.seconds, 'shuffled': p.shuffled, 'revealed': bool(p.revealed), 'saved_at': p.saved_at.isoformat()}
 
 
 def of(user, test_id, kind):

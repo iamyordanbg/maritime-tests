@@ -33,7 +33,7 @@ function pendingRows(ctx, pending) {
     const id = `BG${ctx.free_code}${taken.strftime('%d%m%y')}-${pad(seq, 3)}`;
     return {
       id: LOCAL_ID + r.local_id, local: true, test: { id: r.test_id, title, level: r.level || '' }, test_id: r.test_id, score: r.score, total: r.total,
-      percent: new PyFloat(r.percent), passed: r.passed, test_type: r.test_type, taken_at: taken, display_id: id, review_seq: ctx.results.length + i + 1,
+      percent: new PyFloat(r.percent), passed: r.passed, test_type: r.test_type, revealed: !!r.revealed, taken_at: taken, display_id: id, review_seq: ctx.results.length + i + 1,
       answers: r.answers, question_ids: r.question_ids,
       api_item: { title: title.slice(0, 45) + (title.length > 45 ? '...' : ''), taken_at: taken.strftime('%d.%m.%Y %H:%M'), percent: r.percent, score: r.score, total: r.total, passed: r.passed, test_type: ctx.type_labels[r.test_type] || 'Test', result_id: LOCAL_ID + r.local_id, display_seq: seq, display_id: `${own.code}${taken.strftime('%d%m%y')}-${pad(own.n, 3)}`, test_id: r.test_id },
     };

@@ -21,4 +21,5 @@ class TestProgress(db.Model):
     at = db.Column(db.Integer, default=0)          # последният отговорен въпрос (пореден номер от 0)
     seconds = db.Column(db.Integer, default=0)          # минало време; за симулатора - оставащо
     shuffled = db.Column(db.Boolean, default=False)
+    revealed = db.Column(db.Boolean, default=False)          # вече са показвани верни отговори (TestResult.revealed)
     saved_at = db.Column(db.DateTime, default=datetime.utcnow)

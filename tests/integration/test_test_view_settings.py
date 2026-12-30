@@ -56,3 +56,27 @@ def test_single_mode_css_shows_only_the_active_question_and_js_has_no_inline_han
     js = (ROOT / 'app/static/js/test.js').read_text(encoding='utf-8')
     for name in ('function revealQuestion', 'function showSingle', 'function applyLayout', 'function renderUpTo'):
         assert name in js
+
+
+def test_the_note_about_the_statistics_is_only_where_a_run_counts(client, db, admin_user, demo_test):
+    assert 'data-pref-note' not in client.get(f'/demo/test/{demo_test.id}?mode=test').get_data(as_text=True)          # the demo keeps nothing
+    _login(client, admin_user)
+    html = client.get(f'/test/{demo_test.id}').get_data(as_text=True)
+    assert 'data-pref-note="reveal_answers" hidden' in html and 'are not counted in your statistics' in html
+
+
+def test_a_run_with_shown_answers_is_kept_but_not_counted_in_the_scale(client, db, admin_user, demo_test):
+    from app.models.result import TestResult
+    from app.services.readiness import scale_of
+    _login(client, admin_user)
+    TestResult.query.filter_by(user_id=admin_user.id).delete()
+    db.session.commit()
+    qs = demo_test.get_playable_questions()
+    body = {'answers': {str(q['id']): 0 for q in qs}, 'question_ids': [q['id'] for q in qs], 'test_type': 'test', 'duration': 5}
+    assert 'result_id' in client.post(f'/test/{demo_test.id}/submit', json={**body, 'revealed': True}).get_json()
+    runs = lambda: TestResult.query.filter_by(user_id=admin_user.id).order_by(TestResult.id.desc()).all()
+    assert len(runs()) == 1 and runs()[0].revealed is True and scale_of(runs()) is None
+    client.post(f'/test/{demo_test.id}/submit', json={**body, 'test_type': 'mix'})
+    assert len(runs()) == 2 and runs()[0].revealed is False and scale_of(runs()) == scale_of(runs()[:1]) and scale_of(runs())
+    TestResult.query.filter_by(user_id=admin_user.id).delete()          # the fixtures delete the user and the test
+    db.session.commit()

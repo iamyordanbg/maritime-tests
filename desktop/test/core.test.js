@@ -164,3 +164,9 @@ test('unfinished tests: kept for each kind, encrypted, gone with the link and wh
   svc.saveProgress(5, 'mix', p); assert.deepEqual(svc.progressToSend().drop, []); svc.dropProgress(5, 'mix');
   svc.saveProgress(5, 'simulator', p); svc._wipeLink(); assert.equal(make().progressOf(5, 'simulator'), null);
 });
+
+test('exam: a run in which the correct answers were shown is not counted in the scale of Home', () => {
+  const run = (percent, revealed) => ({ test_type: 'test', percent, revealed });
+  assert.deepEqual(exam.scaleOf([run(100, true), run(60, false)]), { percent: 60, level: 'low' });
+  assert.equal(exam.scaleOf([run(100, true)]), null);
+});

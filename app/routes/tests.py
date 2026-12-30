@@ -183,7 +183,7 @@ def _submit_test_impl(test_id):
     # преизчислява от оцелелите редове по-късно, за да не се разбърква при триене на стари резултати.
     from app.services.results import save_result
     result = save_result(user, test_id, answers_normalized, test_type, question_ids, duration, score, total, percent,
-                         passed, owning_grant=owning_grant, skip_quota=skip_quota)
+                         passed, owning_grant=owning_grant, skip_quota=skip_quota, revealed=bool(request.json.get('revealed')))
 
     db.session.commit()
 

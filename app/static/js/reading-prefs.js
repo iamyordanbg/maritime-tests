@@ -223,6 +223,8 @@ function applyPrefs(prefs) {
         b.classList.toggle('is-active', chosen[b.dataset.prefBtn] === b.dataset.prefVal);
     });
 
+    document.querySelectorAll('[data-pref-note]').forEach(function(n) { n.hidden = chosen[n.dataset.prefNote] !== 'true'; });          // what the choice means
+
     // Page-specific довършителни действия (напр. симулаторът преизчертава
     // текущия въпрос, test.js преоцветява вече избрания отговор) - вижте
     // коментара в началото на файла за реда на <script> таговете.
