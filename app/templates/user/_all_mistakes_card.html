@@ -1,5 +1,5 @@
-{# One test on All Mistakes: the test card of Home with Test / Mix (solve the mistakes) and Mistakes (the ones
-   that were wrong again). Expects `row` (services/all_mistakes.summary) and `dept`. #}
+{# One test on All Mistakes: the test card of Home with Load (all the mistakes, in order or shuffled) and Mistakes (only what was
+   wrong again while solving them, always shuffled). Expects `row` (services/all_mistakes.summary) and `dept`. #}
 <div class="dash-testcard">
     <div class="dash-testcard-head">
         <div class="dash-testcard-head-left">
@@ -38,10 +38,15 @@
             {% if row.mode != 'review' %}
             {% set again = url_for('all_mistakes.start_all_mistakes', test_id=row.test.id, order='mistakes') %}
             {% set again_open = solve_open and row.again_count %}
-            {% set again_why = _('No mistakes in your last All Mistakes runs') if row.again_runs else _('First solve All Mistakes once with Test or Mix') %}
+            {% set again_why = _('No mistakes in your last All Mistakes runs') if row.again_runs else _('First load your mistakes and solve them once') %}
             {% endif %}
-            {% set buttons = [('blue', 'graduation-cap', _('Test'), solve, solve_open, none_yet),
-                              ('purple', 'shuffle', _('Mix'), url_for('all_mistakes.start_all_mistakes', test_id=row.test.id, order='mix'), solve_open, none_yet),
+            {% if row.unlocked and solve_open and not row.offer and row.mode != 'review' %}{# js/all-mistakes.js: the same choice for all cards, remembered in the browser #}
+            <div class="am-order" role="radiogroup" aria-label="{{ _('Order of the questions') }}">
+                <button type="button" role="radio" aria-checked="true" data-am-order="">{{ _('In order') }}</button>
+                <button type="button" role="radio" aria-checked="false" data-am-order="mix">{{ _('Shuffled') }}</button>
+            </div>
+            {% endif %}
+            {% set buttons = [('blue', 'folder-open', _('Load'), solve, solve_open, none_yet),
                               ('red', 'circle-xmark', _('Mistakes'), again, again_open, again_why)] %}
             {% for colour, icon, label, href, is_open, why in buttons %}
             {% if row.offer %}
@@ -49,7 +54,7 @@
             {% elif not row.unlocked %}
             <button type="button" class="dash-action-btn {{ colour }} disabled js-am-locked" data-solved="{{ row.solved }}" data-needed="{{ row.needed }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</button>
             {% elif is_open %}
-            <a href="{{ href }}" class="dash-action-btn {{ colour }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
+            <a href="{{ href }}" class="dash-action-btn {{ colour }}{{ ' js-am-load' if href == solve }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
             {% else %}
             <span class="dash-action-btn {{ colour }} disabled am-none" title="{{ why }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</span>
             {% endif %}

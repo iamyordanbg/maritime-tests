@@ -233,7 +233,7 @@ def compute_dashboard_view_data(user, scope=None):
         tests_used = 0
         tests_remaining = 0
 
-    mistakes_unlocked_by_test = {}
+    mistakes_unlocked_by_test = {}       # not on Home any more; the engine of the program still writes in it (desktop/src/site/pages.js)
     mistakes_runs = {}       # solved Test / Mix runs that count for Mistakes
     mistakes_clean = {}      # nothing to solve now: no mistakes in the last two runs
     if user.has_active_plan() or free_cards:

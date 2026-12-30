@@ -101,13 +101,13 @@
     .dash-d-short, .dash-q-short { display: none; }
     .dash-d-long, .dash-q-long { display: inline; }
 
-    /* Test row: title above, 2x2 action buttons below */
+    /* Test row: title above, the three buttons below */
     .dash-testrow { display: block; padding: 12px; }
     .dash-testrow + .dash-testrow { margin-top: 8px; }
     .dash-testrow-info { margin-bottom: 12px; }
     .dash-testrow-info p { white-space: normal; font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
     .dash-testrow-info span { font-size: 15px; }
-    .dash-testrow-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .dash-testrow-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .dash-action-btn, .dash-grey-btn {
         min-height: 48px; width: 100%; padding: 0 8px; gap: 8px;
         font-size: 14px; letter-spacing: 0.05em; border-radius: 12px;

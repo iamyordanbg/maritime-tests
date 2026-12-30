@@ -83,7 +83,7 @@ def start_all_mistakes(test_id):
         if locked:
             return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
 
-    # "Test" keeps the order of the test, "Mix" shuffles, "Mistakes" = only what was wrong in the last runs of All Mistakes
+    # Load asks all the mistakes, by number or shuffled (?order=mix); "Mistakes" = only what was wrong in its last runs, always shuffled
     run_type = {'mix': svc.RUN_MIX, 'mistakes': svc.RUN_WRONG}.get(request.args.get('order'), svc.RUN_TEST)
     all_wrong = svc.again(user.id, test, ent)[1] if run_type == svc.RUN_WRONG else svc.mistakes_of(user.id, test, ent)
     if not all_wrong:

@@ -16,15 +16,26 @@
 .am-main .dash-action-btn.disabled { width: auto; cursor: pointer; }
 .am-main span.dash-action-btn.disabled { cursor: default; }
 .am-main button.dash-action-btn { font-family: inherit; }
-/* computers and tablets: the three buttons in one row beside the title */
+/* in which order Load asks the mistakes */
+.am-order { display: flex; padding: 3px; gap: 3px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; background: rgba(11, 19, 43, 0.5); }
+.am-order button { flex: 1 1 0; min-height: 36px; padding: 0 12px; border-radius: 7px; font-size: 14px; font-weight: 500; white-space: nowrap; color: #94a3b8; cursor: pointer; }
+.am-order button:hover { color: #fff; }
+.am-order button[aria-checked="true"] { background: rgba(76, 201, 240, 0.16); color: #4cc9f0; }
+/* computers and tablets: everything in one row beside the title */
 @media (min-width: 768px) {
-  .am-main .dash-testrow-actions { display: flex; flex: 0 0 auto; gap: 8px; }
+  .am-main .dash-testrow-actions { display: flex; align-items: center; flex: 0 0 auto; gap: 8px; }
   .am-main .dash-action-btn { min-width: 108px; padding: 0 16px; }
 }
-/* phones (the layout itself: dashboard-mobile.css): Test and Mix side by side, Mistakes on the whole row */
+/* tablets and phones on their side: the title keeps the whole width, the buttons go under it */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .am-main .dash-testrow { flex-wrap: wrap; row-gap: 10px; }
+  .am-main .dash-testrow-info { flex: 1 1 100%; }
+}
+/* phones (the layout itself: dashboard-mobile.css): the order on the whole row, Load and Mistakes side by side under it */
 @media (max-width: 767px) {
   .am-main .dash-testrow { padding: 12px; }
-  .am-main .dash-testrow-actions > :nth-child(3) { grid-column: 1 / -1; }
+  .am-main .dash-testrow-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .am-order { grid-column: 1 / -1; }
   .am-main .dash-action-btn { min-height: 48px; border-radius: 12px; }
   .am-main .dash-action-btn.disabled { width: 100%; }
   .am-main .dash-days-left { min-width: 0; white-space: normal; }

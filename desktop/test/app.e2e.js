@@ -397,13 +397,14 @@ const describe = () => {
 
   // All Mistakes: which questions are asked is chosen inside the test, and the test goes on at once
   await (await fetch(`${ORIGIN}/_e2e/plus`)).text(); await solve(win, `/test/${T}`, 1); await solve(win, `/test/${T}?shuffle=true`, 1); await pause(4000); await win.goto(`${ORIGIN}/all-mistakes`); await settle(win);
-  ok(await win.evaluate(() => document.querySelectorAll('.am-main .dash-action-btn').length === 3 && !document.querySelector('.am-main a[href*="/review"]')), 'All Mistakes: Test, Mix and Mistakes, nothing else');
+  ok(await win.evaluate(() => document.querySelectorAll('.am-main .dash-action-btn').length === 2 && !document.querySelector('.am-main a[href*="/review"]')), 'All Mistakes: Load and Mistakes, nothing else');
+  await win.click('[data-am-order="mix"]'); await win.reload(); await settle(win); ok(await win.evaluate(() => document.querySelector('.js-am-load').getAttribute('href').endsWith('?order=mix') && document.querySelector('[data-am-order="mix"]').getAttribute('aria-checked') === 'true'), 'the chosen order stays'); await win.click('[data-am-order=""]');
   await win.screenshot({ path: path.join(OUT, 'program-am.png') });
   const amState = () => win.evaluate(() => ({ ids: allQuestions.map((q) => q.id).join(), answers: JSON.stringify(answers), type: TEST_DATA.testType, count: document.getElementById('answeredCount').textContent, total: document.getElementById('amTotal').getClientRects().length ? document.getElementById('amTotal').textContent : '', switches: [...document.querySelectorAll('.js-choose')].map((b) => (b.disabled ? 'x' : b.getAttribute('aria-pressed') === 'true' ? 0 : 1)).join('') }));
   const flip = async (id) => { await win.click(`.js-choose[data-id="${id}"]`); await pause(500); };
   for (const when of ['online', 'offline']) {
     if (when === 'offline') { await stop(srv); await pause(500); }
-    await win.goto(`${ORIGIN}/dashboard`); await settle(win); if (when === 'offline') { ok(/ВСИЧКИ ГРЕШКИ · ТЕСТ/i.test(await win.textContent('#unfinishedList')), 'Home shows an unfinished run of All Mistakes'); await win.screenshot({ path: path.join(OUT, 'program-am-unfinished.png') }); }
+    await win.goto(`${ORIGIN}/dashboard`); await settle(win); if (when === 'offline') { ok(/ВСИЧКИ ГРЕШКИ/i.test(await win.textContent('#unfinishedList')), 'Home shows an unfinished run of All Mistakes'); await win.screenshot({ path: path.join(OUT, 'program-am-unfinished.png') }); }
     await forget(); await win.click('a[href="/all-mistakes"]:visible'); await settle(win); await win.click('.am-main .dash-action-btn.blue'); await win.waitForURL(/test\/\d+\/all-mistakes$/); await settle(win);
     let s = await amState(); ok(s.ids === '1,2,3,4' && s.switches === '' && s.count === '0 / 4' && s.total === '', `${when}: All Mistakes opens without switches ${JSON.stringify(s)}`);
     await win.click('#lbl_2_1'); await win.click('#lbl_3_0'); await win.click('.am-showall'); await pause(400); await flip(3); s = await amState();

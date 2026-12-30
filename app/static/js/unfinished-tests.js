@@ -6,7 +6,8 @@
     const KINDS = { test: 'Test', mix: 'Mix', mistakes: 'Mistakes', simulator: 'Simulator' };
     const ADDRESS = { test: '', mix: '?shuffle=true', mistakes: '/mistakes', simulator: '/simulator',
         all_mistakes_test: '/all-mistakes', all_mistakes_mix: '/all-mistakes?order=mix', all_mistakes_wrong: '/all-mistakes?order=mistakes' };
-    const WAY = { all_mistakes_test: 'Test', all_mistakes_mix: 'Mix', all_mistakes_wrong: 'Mistakes' };
+    const isAll = (type) => type.startsWith('all_mistakes');
+    const kindText = (type) => (!isAll(type) ? t(KINDS[type]) : t('All Mistakes') + (type === 'all_mistakes_wrong' ? ' · ' + t('Mistakes') : ''));
     const res = await fetch('/test-progress').catch(() => null);
     const items = res && res.ok ? await res.json() : [];
     if (!items.length) return;
@@ -22,7 +23,7 @@
                 <div class="dash-hist-line1"><p class="text-white truncate dash-hist-title">${escapeHtml(p.title)}</p></div>
                 <div class="dash-hist-line2">
                     <span class="text-[9px] text-slate-500 dash-hist-date">${p.saved_at.replace(/^(\d+)-(\d+)-(\d+)T(\d+:\d+).*$/, '$3.$2.$1 $4')}</span>
-                    <span class="dash-hist-kind dash-hist-kind--${WAY[p.type] ? 'mistakes dash-hist-kind--long' : p.type}">${WAY[p.type] ? t('All Mistakes') + ' · ' + t(WAY[p.type]) : t(KINDS[p.type])}</span>
+                    <span class="dash-hist-kind dash-hist-kind--${isAll(p.type) ? 'mistakes dash-hist-kind--long' : p.type}">${kindText(p.type)}</span>
                 </div>
             </div>
             <div class="flex items-center gap-3 shrink-0">

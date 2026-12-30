@@ -289,7 +289,7 @@ def test_way_of_solving_is_kept_and_shown_in_the_results(client, env):
     env.unlock(u)
     _login(client, u)
     before = _used_credits(u, env, g)
-    for n, (order, kind, label) in enumerate((('', 'all_mistakes_test', 'All Mistakes · Test'), ('?order=mix', 'all_mistakes_mix', 'All Mistakes · Mix'),
+    for n, (order, kind, label) in enumerate((('', 'all_mistakes_test', 'All Mistakes'), ('?order=mix', 'all_mistakes_mix', 'All Mistakes'),
                                               ('?order=mistakes', 'all_mistakes_wrong', 'All Mistakes · Mistakes'))):
         html = client.get(f'/test/{env.test.id}/all-mistakes{order}').get_data(as_text=True)
         assert f"testType: '{kind}'" in html and 'ALL MISTAKES' in html
@@ -331,7 +331,7 @@ def test_card_and_menu(client, env):
     _login(client, u)
     review, again = f'/all-mistakes/{env.test.id}/review', f'/test/{env.test.id}/all-mistakes?order=mistakes'
     card = client.get('/all-mistakes').get_data(as_text=True)
-    assert review not in card and again not in card and 'First solve All Mistakes once' in card
+    assert review not in card and again not in card and 'First load your mistakes and solve them once' in card
     page = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
     assert 'order=mix' not in page and review not in page and 'id="amChoose"' in page
     env.add_result(u, {'1': 1}, test_type='all_mistakes_test')
@@ -770,8 +770,8 @@ def test_offer_payment_records_offer_price(db, env, monkeypatch):
     assert ok and Payment.query.filter_by(user_id=u.id).one().amount == ALL_MISTAKES['price_offer']
 
 
-def test_cards_like_home_with_test_mix_and_mistakes(client, env):
-    """The cards of Home: subscription code, then Test (in order), Mix (shuffled) and Mistakes (wrong again)."""
+def test_cards_have_load_with_its_order_and_mistakes(client, env):
+    """The cards of Home: subscription code, then Load (by number or shuffled) and Mistakes (wrong again)."""
     u = env.make_user('likehome')
     env.plan_grant(u, 'plus')
     env.add_result(u, {'1': 1, '2': 1, '3': 0})
@@ -779,6 +779,8 @@ def test_cards_like_home_with_test_mix_and_mistakes(client, env):
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
     assert 'dash-sub-code' in html and 'dash-plan-label' in html and '<meter' not in html
+    assert html.count('data-am-order=') == 2 and html.count('js-am-load') == 1 and html.count('dash-action-btn ') == 2          # Load, Mistakes
+    assert '> Load</a>' in html and '> Test</' not in html and '> Mix</' not in html
     ordered = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
     mixed = client.get(f'/test/{env.test.id}/all-mistakes?order=mix').get_data(as_text=True)
     assert 'isShuffleJs: false' in ordered and 'isShuffleJs: true' in mixed

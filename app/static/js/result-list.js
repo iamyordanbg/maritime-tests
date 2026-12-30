@@ -19,7 +19,7 @@ async function loadMoreHistory() {
             const div = document.createElement('a');
             div.href = `/result/${r.result_id}`;
             div.className = 'flex items-center justify-between p-3 hover:bg-[#1C2541]/20 transition dash-hist-row';
-            // "All Mistakes · Mix": a run of All Mistakes and how it was solved
+            // "All Mistakes · Mistakes": a run of All Mistakes and how it was solved
             const [base, way] = r.test_type.split(' · ');
             const kind = base === 'All Mistakes' ? 'Mistakes' : HISTORY_KINDS.includes(base) ? base : 'Test';
             const kindText = base === 'All Mistakes' ? t(base) + (way ? ' · ' + t(way) : '') : t(kind);

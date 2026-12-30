@@ -133,7 +133,7 @@ def _runs(db, world, test, *answers):
     db.session.commit()
 
 
-def test_mistakes_are_dimmed_when_there_is_nothing_to_solve(client, two_codes, db):
+def test_home_has_no_mistakes_and_the_library_dims_them_when_there_is_nothing_to_solve(client, two_codes, db):
     world, a, b = two_codes
     right, wrong = {'1': 0, '2': 0, '3': 0}, {'1': 0, '2': 1, '3': 0}
     _open(client, world, True)
@@ -142,8 +142,8 @@ def test_mistakes_are_dimmed_when_there_is_nothing_to_solve(client, two_codes, d
         solve = _library(client)[2]['solve'][str(a.id)]
         assert (solve['runs'], solve['clean']) == state, runs
         home = client.get('/dashboard', headers={'X-Maradtest-Nav': 'inside'}).get_data(as_text=True)
-        opens = f'/test/{a.id}/mistakes"' in home
-        assert opens is (len(runs) >= 2 and not state[1]), runs
+        assert f'/test/{a.id}/mistakes' not in home and f'/test/{a.id}/simulator"' in home
+        opens = len(runs) >= 2 and not state[1]
         assert (client.get(f'/test/{a.id}/mistakes').status_code == 200) is opens, runs          # the same answer as the page itself
 
 

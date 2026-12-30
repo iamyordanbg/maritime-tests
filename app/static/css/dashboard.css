@@ -44,9 +44,9 @@
 /* Test row inside card */
 .dash-testrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .dash-testrow-info { min-width: 0; flex: 1; }
-.dash-testrow-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.dash-testrow-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 
-/* Action buttons (Test/Mix/Mistakes/Sim) - shared base, color variants */
+/* Action buttons (Test/Mix/Sim; Load/Mistakes of All Mistakes) - shared base, color variants */
 .dash-action-btn {
     font-size: 11px; font-weight: 700; padding: 4px 4px; border-radius: 6px; border: 1px solid;
     display: flex; align-items: center; justify-content: center; gap: 4px;

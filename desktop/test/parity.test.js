@@ -118,7 +118,7 @@ test('the offline site: addresses, All Mistakes, submit, access and messages', (
   const resumed = get('/test/1/all-mistakes?order=mix&resume=1').body;
   assert.deepEqual(JSON.parse(resumed.match(/allQuestions: (.*),\n/)[1]).map((q) => q.id), [gone]);
   assert.match(resumed, /testType: 'all_mistakes_mix'/);
-  assert.match(get('/result/' + (P.LOCAL_ID + 2)).body, /All Mistakes · Mix/);
+  assert.match(get('/result/' + (P.LOCAL_ID + 2)).body, /All Mistakes/);
   service.progress = null;
   // the switches of the page: what is off, with the questions themselves; everything off -> the page opens with all of them
   const choice = (p) => JSON.parse(get(p).body.match(/MISTAKES_CHOICE = (.*);<\/script>/)[1]);

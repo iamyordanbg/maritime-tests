@@ -50,7 +50,7 @@ UNLOCK_TEST_TYPES = ('test', 'mix')
 # Етикети на типовете решаване - единствено място (ползва се от History, Result review, Dashboard).
 TEST_TYPE_LABELS = {
     'test': 'Test', 'mix': 'Mix', 'mistakes': 'Mistakes',
-    'all_mistakes': 'All Mistakes', RUN_TEST: 'All Mistakes · Test', RUN_MIX: 'All Mistakes · Mix',
+    'all_mistakes': 'All Mistakes', RUN_TEST: 'All Mistakes', RUN_MIX: 'All Mistakes',          # Load, in order / shuffled
     RUN_WRONG: 'All Mistakes · Mistakes', 'simulator': 'Simulator',
 }
 
