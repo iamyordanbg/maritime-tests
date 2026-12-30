@@ -279,7 +279,7 @@ def test_start_renders_only_wrong_questions(client, env):
     env.unlock(u)
     _login(client, u)
     html = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
-    assert "testType: 'all_mistakes_test'" in html and 'ALL MISTAKES' in html and 'totalQuestions: 2' in html
+    assert "testType: 'all_mistakes_test'" in html and 'id="amTotal"' in html and 'totalQuestions: 2' in html
 
 
 def test_way_of_solving_is_kept_and_shown_in_the_results(client, env):
@@ -292,7 +292,7 @@ def test_way_of_solving_is_kept_and_shown_in_the_results(client, env):
     for n, (order, kind, label) in enumerate((('', 'all_mistakes_test', 'All Mistakes'), ('?order=mix', 'all_mistakes_mix', 'All Mistakes'),
                                               ('?order=mistakes', 'all_mistakes_wrong', 'All Mistakes · Mistakes'))):
         html = client.get(f'/test/{env.test.id}/all-mistakes{order}').get_data(as_text=True)
-        assert f"testType: '{kind}'" in html and 'ALL MISTAKES' in html
+        assert f"testType: '{kind}'" in html and 'id="amTotal"' in html
         r = client.post(f'/test/{env.test.id}/submit', json={'answers': {'1': 1, '2': 0, '3': n}, 'test_type': kind, 'question_ids': [1, 2, 3], 'duration': 5})
         assert r.status_code == 200
         assert client.get('/api/history?offset=0&limit=1').get_json()['items'][0]['test_type'] == label
@@ -323,8 +323,8 @@ def test_mistakes_of_all_mistakes(client, env):
     svc.set_excluded(u.id, env.test, ent(), 2, False)
     page = client.get(url).get_data(as_text=True)          # which questions are asked is chosen only in Load
     assert 'totalQuestions: 1' in page and 'amChoose' not in page and 'MISTAKES_CHOICE' not in page and 'choose-questions.js' not in page
-    assert 'id="qNow"' in page and 'class="sim-menu-title"' in page          # phones: the number in the header, the name in the menu
-    assert 'id="qNow"' not in client.get(f'/test/{env.test.id}').get_data(as_text=True)
+    for html in (page, client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)):          # the header: how many are collected, the name in the label
+        assert re.search(r'id="amTotal"[^>]*data-test-name="All Mistakes · AM Test">#3</span>', html) and 'test-hdr-type' not in html
 
 
 def test_card_and_menu(client, env):

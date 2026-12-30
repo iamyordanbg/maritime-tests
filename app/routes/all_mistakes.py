@@ -85,7 +85,8 @@ def start_all_mistakes(test_id):
 
     # Load asks all the mistakes, by number or shuffled (setting in the test, js/mistakes-order.js; ?order=mix = runs left before it); "Mistakes" = only what was wrong in its last runs, always shuffled
     run_type = {'mix': svc.RUN_MIX, 'mistakes': svc.RUN_WRONG}.get(request.args.get('order'), svc.RUN_TEST)
-    all_wrong = svc.again(user.id, test, ent)[1] if run_type == svc.RUN_WRONG else svc.mistakes_of(user.id, test, ent)
+    collected = svc.mistakes_of(user.id, test, ent)
+    all_wrong = svc.again(user.id, test, ent)[1] if run_type == svc.RUN_WRONG else collected
     excluded = svc.excluded_ids(user.id, test_id)
     if run_type == svc.RUN_WRONG:
         all_wrong -= excluded          # the questions are chosen only in Load
@@ -109,7 +110,7 @@ def start_all_mistakes(test_id):
         'order': [q['id'] for q in mine], 'off': [q['id'] for q in mine if str(q['id']) in excluded],
         'hidden': inject_images(test_id, [q for q in mine if str(q['id']) not in wrong_ids])}
     return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle,
-                           test_type=svc.TEST_TYPE, run_type=run_type, choice=choice, is_demo=False)
+                           test_type=svc.TEST_TYPE, run_type=run_type, choice=choice, collected=len(collected), is_demo=False)
 
 
 @all_mistakes_bp.route('/all-mistakes/<int:test_id>/exclude', methods=['POST'])

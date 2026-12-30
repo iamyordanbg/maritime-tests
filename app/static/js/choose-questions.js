@@ -18,13 +18,6 @@
             aria-label="${t('Use this question when solving All Mistakes')}"><span class="am-switch-track"><span class="am-switch-thumb"></span></span></button></div>`;
     };
 
-    // "#8" beside ALL MISTAKES: how many questions there are in all, only while some of them are switched off (the counter has the others)
-    function showTotal() {
-        const el = document.getElementById('amTotal');
-        el.textContent = '#' + choice.order.length;
-        el.style.display = leftOut.size ? '' : 'none';
-    }
-
     function drawSwitches() {
         container.querySelectorAll('.js-choose').forEach(b => { b.parentElement.outerHTML = questionTools(known.get(Number(b.dataset.id))); });
     }
@@ -61,7 +54,6 @@
             }
         }
         drawSwitches();
-        showTotal();
         updateProgress();
     }
 
@@ -78,6 +70,5 @@
         keepProgress();
     });
 
-    showTotal();
     if (!askedQuestions().length) { tick.checked = true; replaceQuestions(everyQuestion(), 0); }          // everything was switched off before
 }());

@@ -148,7 +148,6 @@ function replaceQuestions(list, idx) {
     if (isSingle()) showSingle(idx);
     else if (idx) document.getElementById('qbox_' + idx).scrollIntoView({ block: 'center' });
     else window.scrollTo(0, 0);
-    if (window.showQuestionNumber) window.showQuestionNumber();
 }
 
 function renderRemainingQuestions() {
@@ -261,7 +260,6 @@ function showSingle(i) {
     }
     updateSingleNav();
     window.scrollTo(0, 0);
-    if (window.showQuestionNumber) window.showQuestionNumber();          // js/current-question.js
 }
 
 function singleNext() { if (singleIdx < totalQuestions - 1) showSingle(singleIdx + 1); }
@@ -281,7 +279,6 @@ function applyLayout() {
         document.querySelectorAll('#mainContent .q-active').forEach(el => el.classList.remove('q-active'));
         const box = document.getElementById('qbox_' + singleIdx);
         if (box) box.scrollIntoView({ block: 'start' });
-        if (window.showQuestionNumber) window.showQuestionNumber();
     }
 }
 

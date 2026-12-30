@@ -38,7 +38,8 @@
                     {% if test_type == 'mistakes' %}
                     &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('MISTAKES') }}</span>
                     {% elif test_type == 'all_mistakes' %}
-                    &nbsp;<span class="font-bold test-hdr-type test-hdr-type--am" data-test-name="{{ test.title }}" style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('ALL MISTAKES') }}</span><span id="qNow" class="rr-qnum test-hdr-now" data-test-name="{{ test.title }}"></span>{# phones: the number of the shown question instead of the name (js/current-question.js); the name is in the menu #}{% if choice %}<span id="amTotal" class="rr-qnum" style="display:none"></span>{% endif %}
+                    {# how many questions are collected in All Mistakes; a touch or the pointer says what it is (js/tips.js). Without `collected`: the program before its next version #}
+                    <span id="amTotal" class="rr-qnum" data-test-name="{{ _('All Mistakes') }} · {{ test.title }}">{% if collected %}#{{ collected }}{% elif choice %}#{{ choice.order|length }}{% else %}<i class="fa-solid fa-circle-xmark"></i>{% endif %}</span>
                     {% elif test_type == 'mix' %}
                     &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#c084fc"><i class="fa-solid fa-shuffle text-[9px]"></i> {{ _('MIX') }}</span>
                     {% elif test_type == 'test' %}
@@ -83,7 +84,6 @@
                 <i class="fa-solid fa-bars text-base"></i>
             </button>
             <div id="simMenu" class="prefs-panel sim-menu phone-menu-only" style="display:none" role="menu">
-                {% if test_type == 'all_mistakes' %}<p class="sim-menu-title"><i class="fa-solid fa-circle-xmark"></i> {{ _('All Mistakes') }}</p>{% endif %}
                 <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
                 <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
             </div>
@@ -194,7 +194,6 @@ window.TEST_DATA = {
 <script src="{{ static_url('js/upgrade-ad.js') }}"></script>
 <script src="{{ static_url('js/phone-menu.js') }}"></script>
 <script src="{{ static_url('js/test.js') }}"></script>
-{% if test_type == 'all_mistakes' %}<script src="{{ static_url('js/current-question.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 <script src="{{ static_url('js/last-page.js') }}"></script>
 <script src="{{ static_url('js/tips.js') }}"></script>

@@ -20,12 +20,6 @@
 .test-hdr-answered { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; white-space: nowrap; }
 #answeredCount { font-size: 17px; }
 #mainContent .nd-bar > header.test-hdr .sim-menu-btn.phone-menu-only { order: 3; display: flex; width: 36px; height: 36px; margin-left: auto; border-radius: 12px; }
-/* All Mistakes on a phone: first the number of the shown question, the name is on top of the menu */
-.test-hdr-now, .sim-menu-title { display: none; }
-@media (max-width: 767px) {
-  .test-hdr-type--am, .test-hdr #amTotal { display: none !important; }
-  .test-hdr-now { display: block; order: 1; margin: 0; font-size: 16px; white-space: nowrap; }
-  .sim-menu-title { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; padding: 10px 12px; border-bottom: 1px solid var(--pp-border); font-size: 16px; font-weight: 700; color: #ef4444; }
-  .sim-menu-title i { width: 18px; text-align: center; }
-}
-#mainContent:is([data-theme="white"], [data-theme="light"], [data-theme="ink"]) .test-hdr-now { color: #334155 !important; }
+/* All Mistakes: instead of the name only how many questions are collected; big enough for a finger */
+#amTotal { order: 1; display: inline-flex; align-items: center; min-width: 36px; min-height: 36px; margin: 0; font-size: 16px; white-space: nowrap; }
+#mainContent:is([data-theme="white"], [data-theme="light"], [data-theme="ink"]) #amTotal { color: #334155 !important; }
