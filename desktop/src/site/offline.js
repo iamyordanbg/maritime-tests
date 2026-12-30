@@ -210,10 +210,10 @@ class OfflineSite {
     if (why === 'no_attempts' && row.mode !== 'pass') return { status: 302, location: '/dashboard?quota_exceeded=1' };
     if (why === 'check_needed') return RENEW;
     if (why && why !== 'no_attempts') return this._go('/all-mistakes', TEXT.en[why] ? why : 'offline', req);
-    const mix = type !== 'all_mistakes_test';
+    const mix = type !== 'all_mistakes_test' || (this._prefs() || {}).mistakes_order === 'mix';          // the setting in the test: js/mistakes-order.js
     const out = new Set(row.excluded), wrongOnly = type === 'all_mistakes_wrong';
     const mine = P.mistakesFor(t, row, type).filter((q) => !wrongOnly || !out.has(String(q.id)));          // the questions are chosen only in Load
-    const page = (questions, shuffled) => this._page(P.test(t, type, questions, shuffled, wrongOnly ? null : P.choiceFor(mine, row, questions)), req);
+    const page = (questions, shuffled) => this._page(P.test(t, type, questions, shuffled, wrongOnly ? null : P.choiceFor(mine, row, questions), row.wrong_ids.length), req);
     if (!mine.length) return back(wrongOnly ? 'No mistakes in your last All Mistakes runs.' : 'No mistakes yet - questions you answer wrongly will appear here.', 'success');
     const saved = this._saved(t, type, url);
     const left = saved ? saved.questions.filter((q) => !out.has(String(q.id))) : [];          // left out of solving in the meantime

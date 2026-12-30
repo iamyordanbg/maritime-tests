@@ -38,7 +38,7 @@ const describe = () => {
   const clock = document.getElementById('smUsageUtcClock'); if (clock) clock.style.display = 'none';       // its width changes with the seconds and moves the row
   const walk = (n) => {
     for (const c of n.children) {
-      if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || c.matches('.page-scene, .lib-bg-image, .lib-bg-overlay, .dash-header-actions, .mhdr') || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
+      if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || c.matches('.page-scene, .dash-header-actions, .mhdr') || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
       const r = c.getBoundingClientRect();
       const s = getComputedStyle(c);
       const own = [...c.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).filter(Boolean).join('|');
@@ -404,12 +404,12 @@ const describe = () => {
   const flip = async (id) => { await win.click(`.js-choose[data-id="${id}"]`); await pause(500); };
   for (const when of ['online', 'offline']) {
     if (when === 'offline') { await stop(srv); await pause(500); }
-    await win.goto(`${ORIGIN}/dashboard`); await settle(win); if (when === 'offline') { ok(/ВСИЧКИ ГРЕШКИ/i.test(await win.textContent('#unfinishedList')), 'Home shows an unfinished run of All Mistakes'); await win.screenshot({ path: path.join(OUT, 'program-am-unfinished.png') }); }
+    await win.goto(`${ORIGIN}/dashboard`); await settle(win); if (when === 'offline') { ok(/ВСИЧКИ ГРЕШКИ/i.test(await win.textContent('#unfinishedList')), 'Home shows an unfinished run of All Mistakes'); ok(await win.evaluate(() => { const r = document.querySelector('.unf-row'), v = (s) => r.querySelector(s).getClientRects().length > 0; return v('.dash-resume') && v('.unf-date') && !v('.unf-line') && getComputedStyle(r.querySelector('.unf-count')).fontWeight === '400' && !/ Level/.test(document.querySelector('main').innerText); }), 'without internet: the cards with less text'); await win.hover('#tests .dash-tests-count'); await win.waitForSelector('.tip'); ok(/^Решени \d+ от \d+ теста, остават \d+$/.test(await win.textContent('.tip')), 'and the label of the tests left'); await win.mouse.move(640, 1); await win.screenshot({ path: path.join(OUT, 'program-home-offline.png') }); await win.screenshot({ path: path.join(OUT, 'program-am-unfinished.png') }); }
     await forget(); await win.click('a[href="/all-mistakes"]:visible'); await settle(win); await win.click('.am-main .dash-action-btn.blue'); await win.waitForURL(/test\/\d+\/all-mistakes$/); await settle(win);
     ok(await win.evaluate(() => [...document.querySelectorAll('[data-back]')].length === 4 && [...document.querySelectorAll('[data-back]')].every((x) => x.getAttribute('href') === '/all-mistakes')), `${when}: leaving the test goes back to All Mistakes`);
-    let s = await amState(); ok(s.ids === '1,2,3,4' && s.switches === '' && s.count === '0 / 4' && s.total === '', `${when}: All Mistakes opens without switches ${JSON.stringify(s)}`);
+    let s = await amState(); ok(s.ids === '1,2,3,4' && s.switches === '' && s.count === '0 / 4' && s.total === '#4', `${when}: All Mistakes opens without switches ${JSON.stringify(s)}`);
     const order = async (v) => { await win.evaluate((x) => setPref('mistakes_order', x), v); await pause(500); };
-    ok(!(await win.isVisible('#qNow')) && await win.isVisible('.test-hdr-type'), `${when}: on a computer the header keeps the name`);
+    await win.hover('#amTotal'); await win.waitForSelector('.tip'); ok(/^Всички грешки · ./.test(await win.textContent('.tip')) && !(await win.$('.test-hdr-type')), `${when}: the header has only the number, its label says what it is`); await win.mouse.move(5, 500);
     await win.click('#simMenuBtn'); await win.click('#simMenu button'); await pause(200); ok(await win.isVisible('[data-pref-btn="mistakes_order"][data-pref-val="mix"]'), `${when}: the order is chosen in the settings of the test`); await win.screenshot({ path: path.join(OUT, `program-am-order-${when}.png`) });
     await win.click('[data-pref-btn="mistakes_order"][data-pref-val="mix"]'); await pause(500); s = await amState(); ok(s.ids !== '1,2,3,4' && s.ids.split(',').sort().join() === '1,2,3,4', `${when}: shuffled at once ${s.ids}`);
     await win.reload(); await settle(win); await pause(300); ok((await amState()).ids !== '1,2,3,4', `${when}: the choice is remembered`);
@@ -419,7 +419,7 @@ const describe = () => {
     await win.screenshot({ path: path.join(OUT, `program-am-choose-${when}.png`) });
     await win.click('.am-showall'); await pause(400); s = await amState(); ok(s.ids === '1,2,4' && s.switches === '' && s.total === '#4' && s.answers === '{"2":1}' && await win.evaluate(() => document.querySelector('#lbl_2_1 input').checked), `${when}: without the tick it is gone, the answer of the other one is kept`);
     await win.goto(`${ORIGIN}/dashboard`); await settle(win); await win.click('#unfinishedList .dash-hist-row'); await win.waitForURL(/resume=1/); await settle(win); s = await amState(); ok(s.ids === '1,2,4' && s.answers === '{"2":1}', `${when}: closed and opened again it goes on without it ${JSON.stringify(s)}`);
-    await win.click('.am-showall'); await pause(400); await flip(3); await win.click('.am-showall'); await pause(400); s = await amState(); ok(s.ids === '1,2,3,4' && s.count === '1 / 4' && s.total === '', `${when}: switched on again, it is back in its place`);
+    await win.click('.am-showall'); await pause(400); await flip(3); await win.click('.am-showall'); await pause(400); s = await amState(); ok(s.ids === '1,2,3,4' && s.count === '1 / 4' && s.total === '#4', `${when}: switched on again, it is back in its place`);
     await win.click('.am-showall'); await pause(400); await flip(1); await flip(2); await flip(3); s = await amState(); ok(s.switches === '000x' && s.count === '0 / 1', `${when}: the last one has to stay ${JSON.stringify(s)}`);
     await win.evaluate(() => { window._testPrefs = { ...window._testPrefs, test_layout: 'single' }; applyLayout(); }); await pause(200); await win.click('.am-showall'); await pause(400); ok(await win.evaluate(() => singleIdx === 0 && document.querySelectorAll('.q-active').length === 1 && allQuestions[0].id === 4), `${when}: one question at a time: stands on the one that is left`);
     await win.click('.am-showall'); await pause(400); for (const id of [1, 2, 3]) { await win.evaluate((i) => showSingle(allQuestions.findIndex((q) => q.id === i)), id); await flip(id); } ok((await amState()).switches === '1111', `${when}: all of them are back`);

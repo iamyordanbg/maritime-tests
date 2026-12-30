@@ -142,11 +142,12 @@ function allMistakesReview(ctx, t, row) {
 
 const testView = (t) => ({ id: t.id, title: t.title, level: t.level, category: t.category, administration: t.administration || null });
 
-/** Test (in order), Mix, Mistakes or All Mistakes (all_mistakes_test, _mix, _wrong), with the questions in the order they are shown. */
-function test(t, type, questions, shuffled = type !== 'test', choice = null) {
+/** Test (in order), Mix, Mistakes or All Mistakes (all_mistakes_test, _mix, _wrong), with the questions in the order they are shown.
+    collected: how many questions there are in All Mistakes. */
+function test(t, type, questions, shuffled = type !== 'test', choice = null, collected = 0) {
   const all = isAllMistakes(type);
   const vars = { test: testView(t), questions, shuffle: shuffled, test_type: all ? 'all_mistakes' : type, is_demo: false };
-  if (all) Object.assign(vars, { run_type: type, choice });
+  if (all) Object.assign(vars, { run_type: type, choice, collected });
   if (type === 'test' || type === 'mix') vars.is_free_plan = false;
   return { name: 'user/test.html', endpoint: all ? 'all_mistakes.start_all_mistakes' : type === 'mistakes' ? 'test_taking.test_mistakes' : 'test_taking.take_test', vars };
 }

@@ -38,8 +38,8 @@
                     {% if test_type == 'mistakes' %}
                     &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('MISTAKES') }}</span>
                     {% elif test_type == 'all_mistakes' %}
-                    {# how many questions are collected in All Mistakes; a touch or the pointer says what it is (js/tips.js). Without `collected`: the program before its next version #}
-                    <span id="amTotal" class="rr-qnum" data-test-name="{{ _('All Mistakes') }} · {{ test.title }}">{% if collected %}#{{ collected }}{% elif choice %}#{{ choice.order|length }}{% else %}<i class="fa-solid fa-circle-xmark"></i>{% endif %}</span>
+                    {# how many questions are collected in All Mistakes; a touch or the pointer says what it is (js/tips.js). #}
+                    <span id="amTotal" class="rr-qnum" data-test-name="{{ _('All Mistakes') }} · {{ test.title }}">{% if collected %}#{{ collected }}{% endif %}</span>
                     {% elif test_type == 'mix' %}
                     &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#c084fc"><i class="fa-solid fa-shuffle text-[9px]"></i> {{ _('MIX') }}</span>
                     {% elif test_type == 'test' %}

@@ -49,7 +49,7 @@ function build(ctx, url, qids) {
   if (url.includes('/all-mistakes')) {
     const type = `all_mistakes_${{ mix: 'mix', mistakes: 'wrong' }[url.split('order=')[1]] || 'test'}`;
     const row = rows().find((r) => r.test.id === t.id), shown = pick(t).map(P.clean);
-    return P.test(t, type, shown, url.includes('order='), type === 'all_mistakes_wrong' ? null : P.choiceFor(P.mistakesFor(t, row, type), row, shown));
+    return P.test(t, type, shown, url.includes('order='), type === 'all_mistakes_wrong' ? null : P.choiceFor(P.mistakesFor(t, row, type), row, shown), row.wrong_ids.length);
   }
   return P.test(t, url.endsWith('/mistakes') ? 'mistakes' : url.includes('shuffle') ? 'mix' : 'test', pick(t).map(P.clean));
 }
