@@ -409,6 +409,7 @@ const describe = () => {
     ok(await win.evaluate(() => [...document.querySelectorAll('[data-back]')].length === 4 && [...document.querySelectorAll('[data-back]')].every((x) => x.getAttribute('href') === '/all-mistakes')), `${when}: leaving the test goes back to All Mistakes`);
     let s = await amState(); ok(s.ids === '1,2,3,4' && s.switches === '' && s.count === '0 / 4' && s.total === '', `${when}: All Mistakes opens without switches ${JSON.stringify(s)}`);
     const order = async (v) => { await win.evaluate((x) => setPref('mistakes_order', x), v); await pause(500); };
+    ok(!(await win.isVisible('#qNow')) && await win.isVisible('.test-hdr-type'), `${when}: on a computer the header keeps the name`);
     await win.click('#simMenuBtn'); await win.click('#simMenu button'); await pause(200); ok(await win.isVisible('[data-pref-btn="mistakes_order"][data-pref-val="mix"]'), `${when}: the order is chosen in the settings of the test`); await win.screenshot({ path: path.join(OUT, `program-am-order-${when}.png`) });
     await win.click('[data-pref-btn="mistakes_order"][data-pref-val="mix"]'); await pause(500); s = await amState(); ok(s.ids !== '1,2,3,4' && s.ids.split(',').sort().join() === '1,2,3,4', `${when}: shuffled at once ${s.ids}`);
     await win.reload(); await settle(win); await pause(300); ok((await amState()).ids !== '1,2,3,4', `${when}: the choice is remembered`);

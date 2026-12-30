@@ -86,11 +86,13 @@ def start_all_mistakes(test_id):
     # Load asks all the mistakes, by number or shuffled (setting in the test, js/mistakes-order.js; ?order=mix = runs left before it); "Mistakes" = only what was wrong in its last runs, always shuffled
     run_type = {'mix': svc.RUN_MIX, 'mistakes': svc.RUN_WRONG}.get(request.args.get('order'), svc.RUN_TEST)
     all_wrong = svc.again(user.id, test, ent)[1] if run_type == svc.RUN_WRONG else svc.mistakes_of(user.id, test, ent)
+    excluded = svc.excluded_ids(user.id, test_id)
+    if run_type == svc.RUN_WRONG:
+        all_wrong -= excluded          # the questions are chosen only in Load
     if not all_wrong:
         flash('No mistakes in your last All Mistakes runs.' if run_type == svc.RUN_WRONG
               else 'No mistakes yet - questions you answer wrongly will appear here.', 'success')
         return redirect(url_for(PAGE))
-    excluded = svc.excluded_ids(user.id, test_id)
     wrong_ids = all_wrong - excluded
     if not wrong_ids:
         wrong_ids = all_wrong          # the questions are chosen on this page: it opens with all of them, switched off
@@ -101,10 +103,11 @@ def start_all_mistakes(test_id):
         questions, wrong_ids = inject_images(test_id, kept), {str(q['id']) for q in kept}
     elif shuffle:
         random.shuffle(questions)
-    # "Choose questions" in the header of the test (js/choose-questions.js)
+    # Load has "Choose questions" in the header of the test (js/choose-questions.js), Mistakes does not
     mine = [q for q in test.get_playable_questions() if str(q['id']) in all_wrong]
-    choice = {'order': [q['id'] for q in mine], 'off': [q['id'] for q in mine if str(q['id']) in excluded],
-              'hidden': inject_images(test_id, [q for q in mine if str(q['id']) not in wrong_ids])}
+    choice = None if run_type == svc.RUN_WRONG else {
+        'order': [q['id'] for q in mine], 'off': [q['id'] for q in mine if str(q['id']) in excluded],
+        'hidden': inject_images(test_id, [q for q in mine if str(q['id']) not in wrong_ids])}
     return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle,
                            test_type=svc.TEST_TYPE, run_type=run_type, choice=choice, is_demo=False)
 

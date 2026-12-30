@@ -319,8 +319,12 @@ def test_mistakes_of_all_mistakes(client, env):
     svc.set_excluded(u.id, env.test, ent(), 2, True)
     row = svc.summary(u)[0]
     assert row['again_count'] == 0          # left out of solving
-    assert '"off": [2]' in client.get(url).get_data(as_text=True)          # its page opens with it switched off
+    assert client.get(url).status_code == 302          # nothing is left to ask
     svc.set_excluded(u.id, env.test, ent(), 2, False)
+    page = client.get(url).get_data(as_text=True)          # which questions are asked is chosen only in Load
+    assert 'totalQuestions: 1' in page and 'amChoose' not in page and 'MISTAKES_CHOICE' not in page and 'choose-questions.js' not in page
+    assert 'id="qNow"' in page and 'class="sim-menu-title"' in page          # phones: the number in the header, the name in the menu
+    assert 'id="qNow"' not in client.get(f'/test/{env.test.id}').get_data(as_text=True)
 
 
 def test_card_and_menu(client, env):

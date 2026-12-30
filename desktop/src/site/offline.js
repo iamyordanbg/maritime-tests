@@ -211,9 +211,10 @@ class OfflineSite {
     if (why === 'check_needed') return RENEW;
     if (why && why !== 'no_attempts') return this._go('/all-mistakes', TEXT.en[why] ? why : 'offline', req);
     const mix = type !== 'all_mistakes_test';
-    const mine = P.mistakesFor(t, row, type), out = new Set(row.excluded);
-    const page = (questions, shuffled) => this._page(P.test(t, type, questions, shuffled, P.choiceFor(mine, row, questions)), req);
-    if (!mine.length) return back(type === 'all_mistakes_wrong' ? 'No mistakes in your last All Mistakes runs.' : 'No mistakes yet - questions you answer wrongly will appear here.', 'success');
+    const out = new Set(row.excluded), wrongOnly = type === 'all_mistakes_wrong';
+    const mine = P.mistakesFor(t, row, type).filter((q) => !wrongOnly || !out.has(String(q.id)));          // the questions are chosen only in Load
+    const page = (questions, shuffled) => this._page(P.test(t, type, questions, shuffled, wrongOnly ? null : P.choiceFor(mine, row, questions)), req);
+    if (!mine.length) return back(wrongOnly ? 'No mistakes in your last All Mistakes runs.' : 'No mistakes yet - questions you answer wrongly will appear here.', 'success');
     const saved = this._saved(t, type, url);
     const left = saved ? saved.questions.filter((q) => !out.has(String(q.id))) : [];          // left out of solving in the meantime
     if (left.length) return page(left.map(P.clean), saved.shuffled);

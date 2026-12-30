@@ -49,7 +49,7 @@ function build(ctx, url, qids) {
   if (url.includes('/all-mistakes')) {
     const type = `all_mistakes_${{ mix: 'mix', mistakes: 'wrong' }[url.split('order=')[1]] || 'test'}`;
     const row = rows().find((r) => r.test.id === t.id), shown = pick(t).map(P.clean);
-    return P.test(t, type, shown, url.includes('order='), P.choiceFor(P.mistakesFor(t, row, type), row, shown));
+    return P.test(t, type, shown, url.includes('order='), type === 'all_mistakes_wrong' ? null : P.choiceFor(P.mistakesFor(t, row, type), row, shown));
   }
   return P.test(t, url.endsWith('/mistakes') ? 'mistakes' : url.includes('shuffle') ? 'mix' : 'test', pick(t).map(P.clean));
 }
@@ -123,7 +123,7 @@ test('the offline site: addresses, All Mistakes, submit, access and messages', (
   // the switches of the page: what is off, with the questions themselves; everything off -> the page opens with all of them
   const choice = (p) => JSON.parse(get(p).body.match(/MISTAKES_CHOICE = (.*);<\/script>/)[1]);
   assert.deepEqual([choice('/test/1/all-mistakes').off, choice('/test/1/all-mistakes').hidden.map((q) => q.id)], [[mine[0]], [mine[0]]]);
-  assert.deepEqual(choice('/test/1/all-mistakes?order=mistakes').order, [first[1], first[2]]);
+  assert.doesNotMatch(get('/test/1/all-mistakes?order=mistakes').body, /MISTAKES_CHOICE|amChoose/);          // only Load has them
   for (const id of mine.slice(1)) post('/all-mistakes/1/exclude', { question_id: id, excluded: true });
   assert.deepEqual([choice('/test/1/all-mistakes').off, choice('/test/1/all-mistakes').hidden], [mine, []]);
   assert.equal(post('/all-mistakes/1/exclude', { question_id: 99999, excluded: true }).success, false);

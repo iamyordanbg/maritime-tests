@@ -107,7 +107,6 @@ button.am-btn--off { cursor: pointer; }
 .test-hdr .am-showall:hover { color: inherit; opacity: 0.75; }
 #mainContent:is([data-theme="white"], [data-theme="light"], [data-theme="ink"]) .test-hdr .am-showall { color: #334155; }
 #amTotal { order: 1; margin: 0; white-space: nowrap; }
-@media (max-width: 480px) { .test-hdr:has(.am-showall) .test-hdr-answered { position: static; transform: none; order: 1; } }          /* no room for a counter in the middle */
 .test-hdr .am-showall-box { flex: none; }
 #mainContent .nd-bar > header.test-hdr .am-showall + .sim-menu-btn.phone-menu-only { margin-left: 4px; }
 #questionsContainer .am-qtools { margin-bottom: 8px; }
