@@ -25,5 +25,5 @@ def shown_plans():
         cards.append({'key': key, 'name': p['name'], 'days': None, 'months': p['months'], 'people': p['people'], 'total': money(p['price'], lang),
                       'monthly': money(round(monthly[key], 2), lang), 'bar': round(100 * monthly[key] / dearest),
                       'saving': round(100 - 100 * monthly[key] / dearest) if key == 'plus' else None,          # the one that is recommended
-                      'solves': p['solves_per_test'], 'offline': p['offline_tests']})
+                      'solves': p['solves_per_test'], 'offline': p['offline_tests'], 'activation': p.get('activation_months')})
     return cards

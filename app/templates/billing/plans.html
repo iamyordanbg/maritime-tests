@@ -7,14 +7,18 @@
       <button type="button" class="pl-close" data-on-click='[["closePlansModal"]]' aria-label="{{ _('Close') }}"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
-    <div class="pl-list" id="plansList">
+    <div class="pl-list has-open" id="plansList">{# the recommended plan is open at once (phones) #}
     {% for p in shown_plans() %}
       {% set per = _('per person/mo.') if p.people > 1 else _('per month') %}
       {% set calendar %}<span class="pl-cal"><i>{{ _('days') if p.days else _('mo.') }}</i><b>{{ p.days or p.months }}</b></span>{% endset %}
-      <article class="pl-plan pl-plan--{{ p.key }}">
-        <button type="button" class="pl-ticket" data-on-click='[["togglePlanCard","$this"]]' aria-expanded="false">
+      {% if p.key == 'free' %}{% set brief = _('1 test, {n} solves')|replace('{n}', p.solves) %}
+      {% elif p.people > 1 %}{% set brief = _('{n} accounts, no limit')|replace('{n}', p.people) %}
+      {% elif p.solves %}{% set brief = _('All tests, {n} per test')|replace('{n}', p.solves) %}
+      {% else %}{% set brief = _('All tests, no limit') %}{% endif %}
+      <article class="pl-plan pl-plan--{{ p.key }}{{ ' is-open' if p.saving }}">
+        <button type="button" class="pl-ticket" data-on-click='[["togglePlanCard","$this"]]' aria-expanded="{{ 'true' if p.saving else 'false' }}">
           <span class="pl-stub"><b>{{ p.monthly }}</b><small>{{ per }}</small><span class="pl-bar"><i style="width:{{ p.bar }}%"></i></span></span>
-          <span class="pl-name">{{ p.name }}{% if p.saving %}<em>−{{ p.saving }}%</em>{% endif %}</span>
+          <span class="pl-name">{{ p.name }}{% if p.saving %}<em>−{{ p.saving }}%</em>{% endif %}<small>{{ brief }}</small></span>
           {{ calendar }}
           <span class="pl-term">{% if p.days %}{{ p.days }} {{ _('days') }}{% else %}{{ p.months }} {{ _('month') if p.months == 1 else _('months') }}{% endif %}</span>
         </button>
@@ -23,14 +27,17 @@
           {# (text, included, strong) #}
           {% if p.key == 'free' %}
             {% set lines = [(_('1 test of your choice'), true, false), (_('Limit: {n} solves')|replace('{n}', p.solves), true, false),
-                            (_('{n} simulator a day')|replace('{n}', p.simulators), true, false), (_('All Mistakes'), false, false), (_('Offline program'), false, false)] %}
+                            (_('{n} simulator a day')|replace('{n}', p.simulators), true, false), (_('All Mistakes'), false, false), (_('Offline program'), false, false),
+                            (_('With ads'), false, false)] %}
           {% elif p.key == 'gold' %}
             {% set lines = [(_('Everything in Plus'), true, false), (_('{n} accounts for {n} people')|replace('{n}', p.people), true, false),
-                            (_('{n} months for every account')|replace('{n}', p.months), true, false), (_('All Mistakes'), true, false), (_('Offline: all tests'), true, false)] %}
+                            (_('{n} months for every account')|replace('{n}', p.months), true, false),
+                            (_('Validity: {n} mo. to activate')|replace('{n}', p.activation), true, false), (_('All Mistakes'), true, false), (_('Offline: all tests'), true, false),
+                            (_('No ads'), true, false)] %}
           {% else %}
             {% set lines = [(_('All tests'), true, false), (_('Limit: {n} solves per test')|replace('{n}', p.solves) if p.solves else _('No limit on solving'), true, true),
                             (_('Test, Mix and Simulator'), true, false), (_('All Mistakes'), true, false),
-                            (_('Offline: up to {n} tests')|replace('{n}', p.offline) if p.offline else _('Offline: all tests'), true, false)] %}
+                            (_('Offline: up to {n} tests')|replace('{n}', p.offline) if p.offline else _('Offline: all tests'), true, false), (_('No ads'), true, false)] %}
           {% endif %}
           <ul class="pl-lines">
           {% for text, has, strong in lines %}

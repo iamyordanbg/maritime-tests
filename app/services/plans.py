@@ -206,7 +206,8 @@ PLANS = {
 NEW_PLANS = {
     'basic': {'name': 'Basic', 'price': 19.90, 'months': 1, 'people': 1, 'solves_per_test': 100, 'offline_tests': 6},
     'plus': {'name': 'Plus', 'price': 49.90, 'months': 6, 'people': 1, 'solves_per_test': None, 'offline_tests': None},
-    'gold': {'name': 'Gold', 'price': 299.00, 'months': 12, 'people': 10, 'solves_per_test': None, 'offline_tests': None},      # people = кодове
+    # people = акаунти (кодове); activation_months = докога след плащането може да се активира всеки от тях
+    'gold': {'name': 'Gold', 'price': 299.00, 'months': 6, 'people': 10, 'solves_per_test': None, 'offline_tests': None, 'activation_months': 12},
 }
 
 
