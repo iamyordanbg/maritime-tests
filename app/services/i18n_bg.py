@@ -215,7 +215,6 @@ BG = {
     'Passed': 'Издържани',
     'Password': 'Парола',
     'Payments are processed by': 'Плащанията се обработват от',
-    'Plan time remaining': 'Оставащо време по плана',
     'Playfair Display': 'Playfair Display',
     'Plus': 'Plus',
     'Poppins': 'Poppins',

@@ -17,7 +17,6 @@ from app.services.readiness import scale_of
 from app.services.results import PASS_PERCENT
 from app.models.result import TestResult
 from app.services.all_mistakes import quota_used
-from app.services.usage import time_pct_remaining
 from app.services.plans import simulator_label
 from app.utils.codes import get_or_create_subscription_code, free_code
 from app.utils.grants import code_picks_left, grant_test_usage
@@ -156,7 +155,6 @@ def compute_dashboard_view_data(user, scope=None):
                 'per_test': per_test if len(g_tests) > 1 else None,      # several tests under one code: a counter on every test row
                 'department': g.department, 'plan_label': g_plan_label,
                 'subscription_code': g_code,
-                'pct_remaining': time_pct_remaining(g.activated_at, g.expires_at, now),
             })
             for t in g_tests:
                 test_grant_info[t.id] = {
@@ -191,7 +189,6 @@ def compute_dashboard_view_data(user, scope=None):
             'tests_remaining': g_remaining, 'tests_quota': g.quota,
             'department': (g_test.category or '').lower(), 'plan_label': g.plan.capitalize(),
             'subscription_code': g_code,
-            'pct_remaining': time_pct_remaining(g.activated_at, g.expires_at, now),
         })
         test_grant_info[g_test.id] = {
             'days_left': g_days_left, 'tests_remaining': g_remaining,
@@ -218,7 +215,6 @@ def compute_dashboard_view_data(user, scope=None):
                 'department': (free_test.category or '').lower(), 'plan_label': 'Free',
                 'subscription_code': f"BG{free_code(user.id)}",
                 'sim_available': user.library_simulator_available() and free_remaining > 0,
-                'pct_remaining': time_pct_remaining(user.library_selected_at or now, user.library_window_expires_at(), now),
             })
             test_grant_info[free_test.id] = {
                 'days_left': free_days_left, 'tests_remaining': free_remaining,
@@ -287,7 +283,6 @@ def _empty_card(grant, plan_label, code, days_left, now, picks_left=None):
         'grant': grant, 'tests': [], 'days_left': days_left,
         'tests_remaining': grant.quota, 'tests_quota': grant.quota,
         'department': None, 'plan_label': plan_label, 'subscription_code': code,
-        'pct_remaining': time_pct_remaining(grant.activated_at, grant.expires_at, now),
         'picks_left': picks_left,      # set when some tests of the code are already chosen and the rest are still to pick
     }
 

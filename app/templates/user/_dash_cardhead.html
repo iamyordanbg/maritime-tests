@@ -1,4 +1,4 @@
-{# Head of a test card (subscription code, department icon, plan, days left, tests left, time bar). Expects `card`. A card with no department (a plan that has no test yet) has no icon. #}
+{# Head of a test card (subscription code, department icon, plan, days left, tests left). Expects `card`. A card with no department (a plan that has no test yet) has no icon. #}
     <div class="dash-testcard-head">
         <div class="dash-testcard-head-left">
             <span data-code="{{ card.subscription_code }}" data-on-click='[["copyResultRef","$event","$data:code"]]' title="{{ _('Click to copy') }}"
@@ -17,6 +17,4 @@
             </span>
             {% endif %}
         </div>
-        {# Bar = time left of the plan period (same value and colours as Settings > Usage), not tests left #}
-        <meter class="dash-quota-bar" min="0" max="100" value="{{ card.pct_remaining }}" aria-label="{{ _('Plan time remaining') }}"{% if card.pct_remaining <= 20 %} data-low{% elif card.pct_remaining <= 50 %} data-mid{% endif %}></meter>
     </div>
