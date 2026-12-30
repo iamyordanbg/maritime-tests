@@ -33,7 +33,7 @@ def test_the_agreed_numbers(client):
     html = page(client, 'bg')
     assert '19,90 €' in card(html, 'basic') and 'Лимит: 100 решавания на тест' in card(html, 'basic') and 'до 6 теста' in card(html, 'basic')
     assert '8,32 €' in card(html, 'plus') and '−58%' in card(html, 'plus') and 'Без лимит на решаванията' in card(html, 'plus')
-    assert '4,98 €' in card(html, 'gold') and '6 месеца за всеки акаунт' in card(html, 'gold') and 'Валидност: 12 м. за активация' in card(html, 'gold') and '10 акаунта за 10 човека' in card(html, 'gold') and '299 €' in card(html, 'gold')
+    assert '3,33 €' in card(html, 'gold') and '9 месеца за всеки акаунт' in card(html, 'gold') and 'Валидност: 12 м. за активация' in card(html, 'gold') and '10 акаунта за 10 човека' in card(html, 'gold') and '299,90 €' in card(html, 'gold')
     assert 'С реклами' in card(html, 'free') and all('Без реклами' in card(html, k) for k in NEW_PLANS)
     assert html.count('pl-plan--plus is-open') == 1 and html.count(' is-open"') == 1          # phones: the recommended one is open at once
     assert html.count('−58%') == 2          # the ticket and the open card of Plus only
@@ -42,6 +42,16 @@ def test_the_agreed_numbers(client):
 def test_choose_does_not_lead_to_a_payment(client):
     html = page(client)
     assert 'checkoutFromModal' not in html and '/billing/checkout' not in html
+    assert len(re.findall('newPlanNotice', html)) == len(NEW_PLANS)
+
+
+@pytest.mark.parametrize('url,lang', [('/', 'bg'), ('/en', 'en')])
+def test_the_public_page_shows_the_same_plans(client, url, lang):
+    html = client.get(url).get_data(as_text=True)
+    for key, p in NEW_PLANS.items():
+        assert money(p['price'], lang) in card(html, key) and money(round(p['price'] / p['months'] / p['people'], 2), lang) in card(html, key)
+    assert 'openRegisterModal' in card(html, 'free')                      # a guest registers from "Start"
+    assert '/billing/checkout' not in html and 'cmp-' not in html and 'name="code"' not in html
     assert len(re.findall('newPlanNotice', html)) == len(NEW_PLANS)
 
 

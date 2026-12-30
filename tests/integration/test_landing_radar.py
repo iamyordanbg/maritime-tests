@@ -311,7 +311,8 @@ def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
 
 def test_bulgarian_landing_has_exactly_one_h1(client):
     bg = client.get('/').get_data(as_text=True)
-    assert bg.count('<h1') == 1 and '<h2 class="cmp-h1">Избери плана' in bg
+    assert bg.count('<h1') == 1 and '<h2>Планове</h2>' in bg
+    assert client.get('/en').get_data(as_text=True).count('<h1') == 1
 
 
 def test_bridge_slogans_carry_keywords_in_bulgarian_and_stay_short(client):

@@ -1,17 +1,5 @@
 // app/static/js/billing_plans.js - the window with the plans (templates/billing/plans.html).
 
-// Phones: a tap on a ticket opens it in its place and closes the other one; a tap on the head of the open one closes it.
-function togglePlanCard(el) {
-  var plan = el.closest('.pl-plan'), list = document.getElementById('plansList'), open = !plan.classList.contains('is-open');
-  list.querySelectorAll('.pl-plan').forEach(function (p) {
-    p.classList.toggle('is-open', open && p === plan);
-    p.querySelector('.pl-ticket').setAttribute('aria-expanded', String(open && p === plan));
-  });
-  list.classList.toggle('has-open', open);
-  if (open) plan.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-}
-function newPlanNotice(btn) { btn.nextElementSibling.hidden = false; }
-
 function openPlansModal() {
   document.getElementById('plansModal').style.display = 'flex';
   document.body.style.overflow = 'hidden';

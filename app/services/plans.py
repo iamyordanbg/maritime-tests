@@ -199,7 +199,7 @@ PLANS = {
 
 
 # ---------------------------------------------------------------------------
-# Новите планове (решение от 30.12.2026) - засега САМО се показват в прозореца с планове (services/plan_cards.py). Плащането и правата още са
+# Новите планове (решение от 30.12.2026) - засега САМО се показват: в прозореца с планове и на началната страница (services/plan_cards.py). Плащането и правата още са
 # по PLANS горе, затова бутонът „Избери“ не води към плащане. Когато логиката е готова, тези числа влизат в PLANS и този речник отпада.
 # None = без лимит.
 # ---------------------------------------------------------------------------
@@ -207,7 +207,7 @@ NEW_PLANS = {
     'basic': {'name': 'Basic', 'price': 19.90, 'months': 1, 'people': 1, 'solves_per_test': 100, 'offline_tests': 6},
     'plus': {'name': 'Plus', 'price': 49.90, 'months': 6, 'people': 1, 'solves_per_test': None, 'offline_tests': None},
     # people = акаунти (кодове); activation_months = докога след плащането може да се активира всеки от тях
-    'gold': {'name': 'Gold', 'price': 299.00, 'months': 6, 'people': 10, 'solves_per_test': None, 'offline_tests': None, 'activation_months': 12},
+    'gold': {'name': 'Gold', 'price': 299.90, 'months': 9, 'people': 10, 'solves_per_test': None, 'offline_tests': None, 'activation_months': 12},
 }
 
 

@@ -1,34 +1,10 @@
 """
 tests/integration/test_plans_displayed.py
 =========================================
-Планове: landing страницата и страницата за ъпгрейд четат числата от app/services/plans.py (единствен източник на истина),
-не от твърдо написан текст. Реални стойности: Free 30 дни; Basic 7 дни и 30 теста.
+Реалните стойности на плановете, по които се плаща сега (app/services/plans.py). Показваните нови планове: test_plans_window.py.
 """
-import re
 import pytest
 from app.services.plans import PLANS, FREE_PLAN, TESTING_MODE
-
-
-def _cell(html, plan, row):
-    m = re.search(rf'cmp-c-{plan} cmp-row-{row}"[^>]*>([^<]*)<', html)
-    assert m, (plan, row)
-    return m.group(1).strip()
-
-
-def test_landing_shows_the_values_of_plans_py(client):
-    html = client.get('/').get_data(as_text=True)
-    assert _cell(html, 'free', 'access') == f"{FREE_PLAN['days']} дни"
-    assert _cell(html, 'free', 'tests') == f"{FREE_PLAN['tests_quota']} (Симулатор)"
-    assert f"<span>Тестове</span><b>{FREE_PLAN['tests_quota']} (Симулатор)</b>" in html
-    assert _cell(html, 'basic', 'access') == f"{PLANS['basic']['days']} дни"
-    assert _cell(html, 'basic', 'tests') == str(PLANS['basic']['tests_quota'])
-    assert _cell(html, 'plus', 'access') == f"{PLANS['plus']['days']} дни"
-    assert _cell(html, 'plus', 'tests') == str(PLANS['plus']['tests_quota'])
-    assert _cell(html, 'gold', 'access') == f"{PLANS['gold']['valid_days_per_code']} дни (на код)"
-    assert _cell(html, 'gold', 'tests') == f"{PLANS['gold']['tests_quota']} / код"
-    # the phone cards (mrow) show the same numbers
-    assert f"<span>Тестове</span><b>{PLANS['basic']['tests_quota']}</b>" in html
-    assert f"<span>Достъп</span><b>{PLANS['basic']['days']} дни</b>" in html
 
 
 @pytest.mark.skipif(TESTING_MODE, reason="TESTING_MODE shrinks the plans; the real numbers are checked only when it is off")
