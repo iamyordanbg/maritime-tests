@@ -7,9 +7,8 @@
 .mhdr .program-refresh { margin-left: auto; }
 @keyframes programSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .program-refresh.is-busy i { animation: none; } }
-/* a narrow window of the program keeps the turning lighthouse behind the pages (css/app-pages.css) */
-body .page-scene { display: block; }
-body .lib-bg-image, body .lib-bg-overlay { display: none; }
+/* a narrow window of the program keeps the turning beam (css/app-pages.css) */
+body .page-scene .lamp-pivot { display: block; }
 /* What belongs to the website and not to the program: payments, support, account (class on the element in the shared templates) */
 .not-in-program { display: none !important; }
 /* computers: with the profile gone "General" is empty (the language is in the list of the settings); phones keep it for the e-mail and the language */

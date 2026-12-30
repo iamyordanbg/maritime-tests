@@ -27,6 +27,7 @@
   .am-main .dash-action-btn { min-height: 48px; border-radius: 12px; }
   .am-main .dash-action-btn.disabled { width: 100%; }
   .am-main .dash-days-left { min-width: 0; white-space: normal; }
+  .am-main .dash-testcard-head-right:not(:has(.dash-days-left)) .dash-tests-meta { grid-column: 1; justify-self: start; }
 }
 .am-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; margin-top: 6px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; color: #071a2e; background: #e8a020; }   /* same gold as the landing's "Try free demo" */
 .am-btn:hover { background: #f5b942; }

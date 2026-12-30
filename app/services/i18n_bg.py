@@ -34,7 +34,6 @@ BG = {
     'Arial': 'Arial',
     'At least 6 characters': 'Поне 6 символа',
     'Available Tests': 'Налични тестове',
-    'Available until': 'Наличен до',
     'Available with an active paid plan.': 'Достъпно с активен платен план.',
     'Avatar': 'Снимка',
     'Avg %': 'Ср. %',

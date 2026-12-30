@@ -8,13 +8,14 @@
         </div>
         <div class="dash-testcard-head-right">
             <span class="dash-plan-label">{{ row.plan_label }}</span>
+            {% if row.offer or row.mode in ['review', 'pass'] %}
             <span class="dash-meta-dot">·</span>
             <span class="dash-days-left{% if row.offer %} am-offer-status{% endif %}">
                 {% if row.mode == 'review' %}{{ _('Subscription ended · review until') }} {{ row.ends_at.strftime('%d.%m.%Y') }}
                 {% elif row.mode == 'pass' %}{{ _('Extra access until') }} {{ row.ends_at.strftime('%d.%m.%Y') }} · <span class="am-pass-left{% if row.pass_left <= 10 %} low{% endif %}">{{ row.pass_left }}/{{ row.pass_quota }} {{ _('left') }}</span>
-                {% elif row.offer %}<i class="fa-solid fa-lock" aria-hidden="true"></i> {{ _('Not included in your plan') }}
-                {% else %}{{ _('Available until') }} {{ row.ends_at.strftime('%d.%m.%Y') }}{% endif %}
+                {% else %}<i class="fa-solid fa-lock" aria-hidden="true"></i> {{ _('Not included in your plan') }}{% endif %}
             </span>
+            {% endif %}
             <span class="dash-meta-dot">·</span>
             <span class="dash-tests-meta">
                 <span class="dash-tests-label">{{ _('Mistakes') }}</span>

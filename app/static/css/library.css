@@ -353,25 +353,6 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
   display: none;
 }
 
-.lib-bg-image {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background-size: cover;
-  background-position: center;
-  filter: blur(4px) brightness(0.4);
-  transform: scale(1.05);
-  /* background-image URL-ът е Jinja-템plated (static_url) - остава inline
-     в HTML-а, защото пътят е динамично генериран от Flask, не статичен. */
-}
-
-.lib-bg-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background: rgba(7, 26, 46, 0.65);
-}
-
 .lib-z1 {
   position: relative;
   z-index: 1;
