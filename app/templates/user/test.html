@@ -62,6 +62,7 @@
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
                 {% set test_options = true %}   {# the two solving-page settings: how the questions are shown, the correct answer #}
+                {% set mistakes_order = run_type == 'all_mistakes_test' %}   {# Load of All Mistakes: by number or shuffled #}
                 {% include "layouts/_reading_prefs_panel.html" %}
             </div>
             <a href="{{ url_for('dashboard.user_dashboard') }}" title="{{ _('Exit') }}"
@@ -194,5 +195,6 @@ window.TEST_DATA = {
 <script src="{{ static_url('js/tips.js') }}"></script>
 {% if not is_demo %}{% include 'user/_resume_modal.html' %}{% endif %}
 {% if choice %}<script>window.MISTAKES_CHOICE = {{ choice|tojson }};</script>
+{% if run_type == 'all_mistakes_test' %}<script src="{{ static_url('js/mistakes-order.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/choose-questions.js') }}"></script>{% endif %}
 {% endblock %}

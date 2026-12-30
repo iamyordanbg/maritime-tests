@@ -265,7 +265,7 @@ def test_page_lists_test_with_count_and_load(client, env):
     env.unlock(u)
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
-    assert 'AM Test' in html and '>2</span>' in html and f'/all-mistakes/{env.test.id}/review' not in html and f'/test/{env.test.id}/all-mistakes" class="dash-action-btn blue js-am-load"' in html and 'data-am-order="mix"' in html
+    assert 'AM Test' in html and '>2</span>' in html and f'/all-mistakes/{env.test.id}/review' not in html and f'/test/{env.test.id}/all-mistakes" class="dash-action-btn blue"' in html
 
 
 def test_page_requires_login(client):
@@ -770,8 +770,8 @@ def test_offer_payment_records_offer_price(db, env, monkeypatch):
     assert ok and Payment.query.filter_by(user_id=u.id).one().amount == ALL_MISTAKES['price_offer']
 
 
-def test_cards_have_load_with_its_order_and_mistakes(client, env):
-    """The cards of Home: subscription code, then Load (by number or shuffled) and Mistakes (wrong again)."""
+def test_cards_have_load_and_mistakes(client, env):
+    """The cards of Home: subscription code, then Load and Mistakes (wrong again)."""
     u = env.make_user('likehome')
     env.plan_grant(u, 'plus')
     env.add_result(u, {'1': 1, '2': 1, '3': 0})
@@ -779,8 +779,37 @@ def test_cards_have_load_with_its_order_and_mistakes(client, env):
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
     assert 'dash-sub-code' in html and 'dash-plan-label' in html and '<meter' not in html
-    assert html.count('data-am-order=') == 2 and html.count('js-am-load') == 1 and html.count('dash-action-btn ') == 2          # Load, Mistakes
+    assert html.count('dash-action-btn ') == 2 and 'order=mix' not in html          # Load, Mistakes; the order is chosen in the test
     assert '> Load</a>' in html and '> Test</' not in html and '> Mix</' not in html
     ordered = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
     mixed = client.get(f'/test/{env.test.id}/all-mistakes?order=mix').get_data(as_text=True)
     assert 'isShuffleJs: false' in ordered and 'isShuffleJs: true' in mixed
+
+
+def test_order_of_load_is_a_setting_inside_the_test(client, env):
+    """Reading settings of Load: by number (default) or shuffled; kept in the account. Mistakes is always shuffled and has no such setting."""
+    u = env.make_user('orderset')
+    from app.extensions import db
+    from app.models.all_mistakes_exclusion import AllMistakesExclusion
+    AllMistakesExclusion.query.filter_by(user_id=u.id).delete()          # left by a deleted user with the same id (SQLite)
+    db.session.commit()
+    env.plan_grant(u, 'plus')
+    env.unlock(u)
+    env.add_result(u, {'1': 1, '2': 1, '3': 1})
+    env.add_result(u, {'1': 1, '2': 1, '3': 1}, test_type='all_mistakes_test')
+    _login(client, u)
+    load, wrong = f'/test/{env.test.id}/all-mistakes', f'/test/{env.test.id}/all-mistakes?order=mistakes'
+    ids = lambda html: [q['id'] for q in json.loads(re.search(r'allQuestions: (.*),\n', html).group(1))]
+    html = client.get(load).get_data(as_text=True)
+    assert html.count('data-pref-btn="mistakes_order"') == 2 and 'js/mistakes-order.js' in html and ids(html) == [1, 2, 3]
+    other = client.get(wrong).get_data(as_text=True)
+    assert 'data-pref-btn="mistakes_order"' not in other and 'js/mistakes-order.js' not in other
+    client.post('/api/test-preferences', json={'mistakes_order': 'nonsense'})
+    assert client.get('/api/test-preferences').get_json()['mistakes_order'] == 'order'
+    client.post('/api/test-preferences', json={'mistakes_order': 'mix'})
+    assert client.get('/api/test-preferences').get_json()['mistakes_order'] == 'mix'
+    orders = {tuple(ids(client.get(load).get_data(as_text=True))) for _ in range(30)}
+    assert len(orders) > 1 and all(sorted(o) == [1, 2, 3] for o in orders)
+    assert "testType: 'all_mistakes_test'" in client.get(load).get_data(as_text=True)
+    client.post('/api/test-preferences', json={'reset': True})
+    assert ids(client.get(load).get_data(as_text=True)) == [1, 2, 3]

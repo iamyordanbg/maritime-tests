@@ -32,23 +32,3 @@
   modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 })();
-
-// The order in which Load asks the mistakes: by number or shuffled. One choice for all cards, remembered in this browser.
-(function () {
-  var KEY = 'all_mistakes_order';
-  var choices = document.querySelectorAll('[data-am-order]');
-  if (!choices.length) return;
-
-  function show(order) {
-    choices.forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.amOrder === order)); });
-    document.querySelectorAll('.js-am-load').forEach(function (a) { a.href = a.pathname + (order ? '?order=' + order : ''); });
-  }
-
-  choices.forEach(function (b) {
-    b.addEventListener('click', function () {
-      show(b.dataset.amOrder);
-      try { localStorage.setItem(KEY, b.dataset.amOrder); } catch (e) { /* only until the page is closed */ }
-    });
-  });
-  try { if (localStorage.getItem(KEY) === 'mix') show('mix'); } catch (e) { /* no storage: in order */ }
-})();

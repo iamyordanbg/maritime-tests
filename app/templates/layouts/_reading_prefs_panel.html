@@ -2,6 +2,17 @@
    Секциите 'как се показват въпросите' и 'верен отговор' се показват само когато страницата зададе test_options (test.html - решаване, не симулатор).
    Логиката е в static/js/reading-prefs.js. #}
                 <div id="prefsPanel" class="prefs-panel" style="display:none">
+                    {% if mistakes_order %}{# All Mistakes -> Load (js/mistakes-order.js) #}
+                    <details class="prefs-acc" open>
+                        <summary>{{ _('Order of the questions') }}</summary>
+                        <div class="prefs-acc-body">
+                            <div class="prefs-theme-grid">
+                                <button data-on-click='[["setPref","mistakes_order","order"]]' data-pref-btn="mistakes_order" data-pref-val="order" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('In order') }}</button>
+                                <button data-on-click='[["setPref","mistakes_order","mix"]]' data-pref-btn="mistakes_order" data-pref-val="mix" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Shuffled') }}</button>
+                            </div>
+                        </div>
+                    </details>
+                    {% endif %}
                     {% if test_options %}
                     <details class="prefs-acc">
                         <summary>{{ _('How the questions are shown') }}</summary>

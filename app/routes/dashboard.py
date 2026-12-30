@@ -4,7 +4,7 @@ from flask import Blueprint, render_template, request, session, redirect, url_fo
 from app.extensions import db
 from app.models.user import User
 from app.services.reading_defaults import (DEFAULT_THEME, SELECTABLE_THEMES, selectable_theme,
-                                           TEST_LAYOUTS, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS)
+                                           TEST_LAYOUTS, DEFAULT_MISTAKES_ORDER, MISTAKES_ORDERS, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS)
 from app.models.test import Test
 from app.models.result import TestResult
 from app.models.snapshot import MonthlySnapshot
@@ -383,6 +383,7 @@ def api_test_preferences():
             'a_bold': user.pref_a_bold if user.pref_a_bold is not None else False,
             'test_layout': user.pref_test_layout if user.pref_test_layout in TEST_LAYOUTS else DEFAULT_TEST_LAYOUT,
             'reveal_answers': user.pref_reveal_answers if user.pref_reveal_answers is not None else DEFAULT_REVEAL_ANSWERS,
+            'mistakes_order': user.pref_mistakes_order or DEFAULT_MISTAKES_ORDER,
         })
 
     data = request.get_json(silent=True) or {}
@@ -405,6 +406,7 @@ def api_test_preferences():
         user.pref_a_bold = False
         user.pref_test_layout = DEFAULT_TEST_LAYOUT
         user.pref_reveal_answers = DEFAULT_REVEAL_ANSWERS
+        user.pref_mistakes_order = DEFAULT_MISTAKES_ORDER
         db.session.commit()
         return jsonify({'success': True, 'reset': True})
 
@@ -449,6 +451,8 @@ def api_test_preferences():
         user.pref_test_layout = data['test_layout']
     if 'reveal_answers' in data:
         user.pref_reveal_answers = bool(data['reveal_answers'])
+    if data.get('mistakes_order') in MISTAKES_ORDERS:
+        user.pref_mistakes_order = data['mistakes_order']
     db.session.commit()
     return jsonify({'success': True})
 

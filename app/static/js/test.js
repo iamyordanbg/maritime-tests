@@ -613,6 +613,7 @@ window.onPrefsApplied = function (prefs) {
     });
     syncReveal();        // the correct answers shown at once / hidden (setting "Correct answer")
     applyLayout();       // the questions as a strip / one at a time (setting "How the questions are shown")
+    if (window.applyMistakesOrder) window.applyMistakesOrder(prefs.mistakes_order);        // js/mistakes-order.js
 };
 
 // Image viewer (toggleLightbox/closeImgModal/drag): js/image-lightbox.js

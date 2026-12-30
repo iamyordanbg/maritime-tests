@@ -31,9 +31,9 @@
 
     function here() { return isSingle() ? singleIdx : getCurrentTopQuestionIndex(); }
 
-    // all of them, each in its place; Mix keeps its own order, with the switched off ones at the end
+    // all of them, each in its place; shuffled ones keep their own order, with the switched off ones at the end
     function everyQuestion() {
-        if (!isShuffleJs) return choice.order.map(id => known.get(id));
+        if (!window.TEST_DATA.isShuffleJs) return choice.order.map(id => known.get(id));
         const shown = new Set(allQuestions.map(q => q.id));
         return allQuestions.concat(choice.order.filter(id => !shown.has(id)).map(id => known.get(id)));
     }

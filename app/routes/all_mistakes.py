@@ -83,7 +83,7 @@ def start_all_mistakes(test_id):
         if locked:
             return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
 
-    # Load asks all the mistakes, by number or shuffled (?order=mix); "Mistakes" = only what was wrong in its last runs, always shuffled
+    # Load asks all the mistakes, by number or shuffled (setting in the test, js/mistakes-order.js; ?order=mix = runs left before it); "Mistakes" = only what was wrong in its last runs, always shuffled
     run_type = {'mix': svc.RUN_MIX, 'mistakes': svc.RUN_WRONG}.get(request.args.get('order'), svc.RUN_TEST)
     all_wrong = svc.again(user.id, test, ent)[1] if run_type == svc.RUN_WRONG else svc.mistakes_of(user.id, test, ent)
     if not all_wrong:
@@ -95,7 +95,7 @@ def start_all_mistakes(test_id):
     if not wrong_ids:
         wrong_ids = all_wrong          # the questions are chosen on this page: it opens with all of them, switched off
     questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
-    shuffle = run_type != svc.RUN_TEST
+    shuffle = run_type != svc.RUN_TEST or user.pref_mistakes_order == 'mix'
     kept = questions_to_resume(user, test, run_type) if 'resume' in request.args else []
     if kept:          # an unfinished run goes on with its own questions
         questions, wrong_ids = inject_images(test_id, kept), {str(q['id']) for q in kept}

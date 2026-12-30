@@ -9,7 +9,7 @@
     const list = sim ? questions : allQuestions;
     const type = sim ? 'simulator' : window.TEST_DATA.testType;
     const address = `/test-progress?test=${testId}&type=${type}`;
-    let lastIdx = 0, saved = '', earlier = 0, waiting = true;          // waiting: nothing is saved before the user chose "Continue" or "Start again"
+    let lastId = null, saved = '', earlier = 0, waiting = true;          // waiting: nothing is saved before the user chose "Continue" or "Start again"
 
     const finished = () => (sim ? examFinished : testSubmitted);
     const seconds = () => (sim ? secondsLeft : Math.round((Date.now() - startTime) / 1000) + earlier);
@@ -20,11 +20,11 @@
         if (given !== saved) {          // the question that was just answered
             const before = JSON.parse(saved || '{}');
             const changed = list.findIndex(q => answers[q.id] !== undefined && answers[q.id] !== before[q.id]);
-            if (changed !== -1) lastIdx = changed;
+            if (changed !== -1) lastId = list[changed].id;
         }
         saved = given;
         const asked = sim ? list : askedQuestions();
-        const at = Math.max(0, asked.indexOf(list[lastIdx]));
+        const at = Math.max(0, asked.findIndex(q => q.id === lastId));
         fetch(address, {
             method: 'POST', keepalive: !!leaving, headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ question_ids: asked.map(q => q.id), answers, at, seconds: seconds(), shuffled: sim || window.TEST_DATA.isShuffleJs }),
@@ -43,8 +43,8 @@
         const known = new Set(list.map(q => String(q.id)));
         Object.keys(p.answers).forEach(id => { if (known.has(id)) answers[id] = p.answers[id]; });
         saved = JSON.stringify(answers);
-        lastIdx = Math.min(p.at, list.length - 1);
-        const go = nextIdx(lastIdx);
+        lastId = p.question_ids[p.at];          // not its place: the order may have been changed meanwhile
+        const go = nextIdx(Math.max(0, list.findIndex(q => q.id === lastId)));
         if (sim) {
             secondsLeft = p.seconds;
             updateTimerDisplay();
