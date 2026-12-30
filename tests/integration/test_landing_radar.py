@@ -151,6 +151,13 @@ def test_faq_ends_with_the_all_mistakes_question(client):
     assert faq.count('class="faq-item"') == 7 and 'без ограничение колко пъти ги зареждаш' in faq
 
 
+def test_faq_link_stops_at_the_title(client):
+    """The menu link must not stop at the top of the section: 330px of the dark transition would push the questions down."""
+    for url in ('/', '/en'):
+        html = client.get(url).get_data(as_text=True)
+        assert html.count('id="faq"') == 1 and '<div class="faq-in" id="faq">' in html
+
+
 def test_faq_explains_test_and_mix(client):
     html = client.get('/').get_data(as_text=True)
     faq = html.split('Често задавани въпроси')[1].split('</section>')[0]

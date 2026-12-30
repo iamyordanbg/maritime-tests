@@ -2,7 +2,8 @@
 :root{--navy:#071a2e;--navy2:#0a2540;--gold:#e8a020;--gold2:#f5b942;--muted:rgba(232,237,242,0.6);--light:#f0f4f8;--light2:#e8eef5}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;overflow-x:hidden}
-#how,#plans,#faq,#contact{scroll-margin-top:104px}
+#how,#plans,#contact{scroll-margin-top:104px}
+#faq{scroll-margin-top:154px}
 body{font-family:'Inter',sans-serif;background:var(--navy);color:#e8edf2;overflow-x:hidden}
 /* TOPBAR */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;height:62px;background:rgba(7,26,46,0.93);border-bottom:1px solid rgba(232,160,32,0.15)}
@@ -21,7 +22,8 @@ body{font-family:'Inter',sans-serif;background:var(--navy);color:#e8edf2;overflo
 @media (max-width:900px){
   .topbar{padding:0 1rem}
   .navstrip{display:none}
-  #how,#plans,#faq,#contact{scroll-margin-top:62px}
+  #how,#plans,#contact{scroll-margin-top:62px}
+  #faq{scroll-margin-top:86px}
 }
 @media (max-width:560px){
   .topbar{padding:0 0.8rem}
