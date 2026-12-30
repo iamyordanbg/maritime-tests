@@ -4,8 +4,7 @@
    ========================================================================== */
 /* News post reader (opened from a news item) */
 .dash-news-overlay {
-    display: none; position: fixed; inset: 0; z-index: 10002; background: rgba(7,26,46,0.7);
-    backdrop-filter: blur(3px); align-items: center; justify-content: center;
+    display: none; position: fixed; inset: 0; z-index: 10002; align-items: center; justify-content: center;
 }
 .dash-news-modal {
     background: #09172C; border: 1px solid #1c2e50; border-radius: 20px; width: min(92vw, 600px); max-width: 95vw; max-height: 88vh;

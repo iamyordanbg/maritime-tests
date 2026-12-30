@@ -37,7 +37,7 @@ body{background:#0B132B;min-height:100vh;font-family:'Inter',sans-serif}
 .feed-empty i{font-size:32px;display:block;margin-bottom:12px;color:#d1d5db}
 
 /* READ MODAL */
-.overlay{display:none;position:fixed;inset:0;z-index:9998;background:rgba(7,26,46,.75);backdrop-filter:blur(4px);align-items:center;justify-content:center}
+.overlay{display:none;position:fixed;inset:0;z-index:9998;align-items:center;justify-content:center}
 .overlay.open{display:flex}
 .read-modal{background:#fff;border-radius:14px;width:520px;max-width:95vw;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .modal-head{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid #f3f4f6;gap:10px}

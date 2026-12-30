@@ -3,10 +3,7 @@
 <div id="plansModal" class="pl-overlay" style="display:none" data-on-click='[["!ifSelf","closePlansModal"]]'>
   <div class="pl-box" role="dialog" aria-modal="true" aria-labelledby="plansTitle">
     <div class="pl-head">
-      <div>
-        <h2 id="plansTitle">{{ _('Choose a plan') }}</h2>
-        <p>{{ _('No auto-renewal — pay only when you want to.') }}</p>
-      </div>
+      <h2 id="plansTitle">{{ _('Plans') }}</h2>
       <button type="button" class="pl-close" data-on-click='[["closePlansModal"]]' aria-label="{{ _('Close') }}"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
@@ -28,8 +25,8 @@
             {% set lines = [(_('1 test of your choice'), true, false), (_('Limit: {n} solves')|replace('{n}', p.solves), true, false),
                             (_('{n} simulator a day')|replace('{n}', p.simulators), true, false), (_('All Mistakes'), false, false), (_('Offline program'), false, false)] %}
           {% elif p.key == 'gold' %}
-            {% set lines = [(_('Everything in Plus'), true, false), (_('{n} codes for {n} people')|replace('{n}', p.people), true, false),
-                            (_('{n} months for every code')|replace('{n}', p.months), true, false), (_('All Mistakes'), true, false), (_('Offline: all tests'), true, false)] %}
+            {% set lines = [(_('Everything in Plus'), true, false), (_('{n} accounts for {n} people')|replace('{n}', p.people), true, false),
+                            (_('{n} months for every account')|replace('{n}', p.months), true, false), (_('All Mistakes'), true, false), (_('Offline: all tests'), true, false)] %}
           {% else %}
             {% set lines = [(_('All tests'), true, false), (_('Limit: {n} solves per test')|replace('{n}', p.solves) if p.solves else _('No limit on solving'), true, true),
                             (_('Test, Mix and Simulator'), true, false), (_('All Mistakes'), true, false),
@@ -56,7 +53,15 @@
       <input type="text" name="code" placeholder="{{ _('Premium code') }}" aria-label="{{ _('Premium code') }}" required>
       <button type="submit">{{ _('Activate') }}</button>
     </form>
-    <p class="pl-foot"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ _('Payments are processed by') }} <strong>{{ _('Stripe') }}</strong> {{ _('— secure and encrypted.') }}</p>
+    {# what Stripe takes for us (docs.stripe.com/payments/cards; Discover and Diners are not available to accounts in Bulgaria). The second
+       row only makes the movement endless. #}
+    {% set cards = [('cc-visa', 'Visa'), ('cc-mastercard', 'Mastercard'), ('cc-amex', 'American Express'), ('cc-jcb', 'JCB'), ('cc-apple-pay', 'Apple Pay'), ('google-pay', 'Google Pay')] %}
+    <div class="pl-cards" role="img" aria-label="{{ cards|map(attribute=1)|join(', ') }}">
+      <div class="pl-cards-track">
+      {% for n in range(4) %}{% for icon, name in cards %}<i class="fa-brands fa-{{ icon }}" aria-hidden="true"></i>{% endfor %}{% endfor %}
+      </div>
+    </div>
+    <p class="pl-foot"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ _('Payments are processed by') }} <strong>{{ _('Stripe') }}</strong> {{ _('— secure and encrypted.') }} {{ _('No auto-renewal!') }}</p>
   </div>
 </div>
 

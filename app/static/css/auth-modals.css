@@ -7,8 +7,6 @@
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: rgba(7,26,46,0.70);
-    backdrop-filter: blur(3px);
 }
 .auth-panel {
     position: absolute;
@@ -213,7 +211,7 @@
 /* ==========================================================================
    Legal Modals (Terms / Privacy)
    ========================================================================== */
-.legal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; padding: 20px; }
+.legal-overlay { display: none; position: fixed; inset: 0; z-index: 9999; padding: 20px; }
 .legal-panel {
     background: #fff; border-radius: 16px; max-width: 680px; width: 100%;
     max-height: 85vh; display: flex; flex-direction: column;
@@ -288,9 +286,7 @@
 }
 
 
-/* Result popup of the tests and the simulator (#resultModal): the shared popup (.auth-overlay + .auth-panel narrow center + .dn-icon)
-   with a LIGHT overlay (the page behind stays readable, no blur). Filled by js/test.js and js/simulator.js. */
-.auth-overlay.soft { background: rgba(15, 23, 42, 0.22); backdrop-filter: none; }
+/* Result popup of the tests and the simulator (#resultModal): the shared popup (.auth-overlay + .auth-panel narrow center + .dn-icon). Filled by js/test.js and js/simulator.js. */
 #resultModal.auth-overlay { display: block; }
 #resultModal.auth-overlay.hidden { display: none; }
 #resultModal .auth-panel { padding: 30px 24px; }

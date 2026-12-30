@@ -33,7 +33,7 @@ def test_the_agreed_numbers(client):
     html = page(client, 'bg')
     assert '19,90 €' in card(html, 'basic') and 'Лимит: 100 решавания на тест' in card(html, 'basic') and 'до 6 теста' in card(html, 'basic')
     assert '8,32 €' in card(html, 'plus') and '−58%' in card(html, 'plus') and 'Без лимит на решаванията' in card(html, 'plus')
-    assert '2,49 €' in card(html, 'gold') and '10 кода за 10 човека' in card(html, 'gold') and '299 €' in card(html, 'gold')
+    assert '2,49 €' in card(html, 'gold') and '10 акаунта за 10 човека' in card(html, 'gold') and '299 €' in card(html, 'gold')
     assert html.count('−58%') == 2          # the ticket and the open card of Plus only
 
 

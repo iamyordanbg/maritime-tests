@@ -52,10 +52,8 @@
 .promo-search-form { max-width: 320px; margin-left: auto; margin-right: auto; }
 .promo-search-input { background: #0B132B; }
 .promo-search-btn { right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; }
-.promo-confirm-modal-overlay { background: rgba(0,0,0,0.6); }
 .promo-details-overlay {
-    display: none; position: fixed; inset: 0; z-index: 10000;
-    background: rgba(0,0,0,0.6); align-items: center; justify-content: center;
+    display: none; position: fixed; inset: 0; z-index: 10000; align-items: center; justify-content: center;
 }
 .promo-details-overlay-open { display: flex; }
 .promo-details-box {
@@ -72,7 +70,7 @@
 .promo-details-value { color: #fff; font-size: 14px; font-weight: 600; text-align: right; max-width: 60%; }
 
 /* ---------- Admin Tests page ---------- */
-.tt-upload-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9998; align-items: flex-start; justify-content: center; overflow-y: auto; overscroll-behavior: contain; padding: 16px; box-sizing: border-box; }
+.tt-upload-modal-overlay { display: none; position: fixed; inset: 0; z-index: 9998; align-items: flex-start; justify-content: center; overflow-y: auto; overscroll-behavior: contain; padding: 16px; box-sizing: border-box; }
 .tt-upload-modal-box { margin: auto; max-width: 100%; flex: 0 1 auto; }
 .tt-upload-modal-overlay.tt-modal-open { display: flex; }
 .tt-demo-badge {
@@ -93,9 +91,10 @@
 .tt-global-tooltip.tt-tooltip-visible { display: block; }
 .tt-row-hidden { display: none; }
 
-.tt-search-modal-overlay { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); }
+.tt-search-modal-overlay { display: none; position: fixed; inset: 0; z-index: 200; }
 .tt-search-modal-overlay.tt-modal-open { display: block; }
 .tt-search-modal-box {
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
     width: 600px; max-width: 95vw; max-height: 80vh;
     background: #1C2541; border: 1px solid rgba(100,116,139,0.4);
@@ -141,7 +140,7 @@
 .us-eyemenu-link:hover { background: rgba(76,201,240,0.15); }
 .us-eyemenu-icon { color: #4CC9F0; width: 14px; }
 
-.us-toggle-confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+.us-toggle-confirm-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; }
 .us-toggle-confirm-box { background: #fff; border-radius: 16px; width: 380px; max-width: 90vw; padding: 28px 28px 22px; box-shadow: 0 25px 80px rgba(0,0,0,0.4); }
 .us-toggle-confirm-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #f3f4f6; }
 .us-toggle-confirm-title { font-size: 14px; font-weight: 700; color: #111827; margin: 0; text-transform: uppercase; letter-spacing: 0.05em; }
@@ -156,9 +155,9 @@
 .us-copy-check-icon { width: 14px; color: #34d399; }
 .us-copy-check-text { color: #34d399; }
 
-.us-billing-overlay { display: none; position: fixed; inset: 0; background: rgba(7,10,20,0.7); z-index: 10000; align-items: center; justify-content: center; }
+.us-billing-overlay { display: none; position: fixed; inset: 0; z-index: 10000; align-items: center; justify-content: center; }
 .us-billing-overlay.us-billing-overlay-open { display: flex; }
-.us-billing-box { background: #1C2541; border: 1px solid rgba(100,116,139,0.3); border-radius: 14px; padding: 20px 22px; width: 400px; max-height: 70vh; overflow-y: auto; }
+.us-billing-box { box-shadow: 0 20px 60px rgba(0,0,0,0.5); background: #1C2541; border: 1px solid rgba(100,116,139,0.3); border-radius: 14px; padding: 20px 22px; width: 400px; max-height: 70vh; overflow-y: auto; }
 .us-billing-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .us-billing-title { font-size: 14px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
 .us-billing-icon { color: #4CC9F0; }
@@ -184,7 +183,7 @@
 .sp-empty-page-text { font-size: 14px; margin: 0 0 16px; }
 .sp-open-btn { background: #4CC9F0; color: #0B132B; border: none; border-radius: 10px; padding: 10px 24px; font-size: 14px; font-weight: 700; cursor: pointer; }
 
-.sp-popup-overlay { display: none; position: fixed; inset: 0; z-index: 9000; background: rgba(15,23,42,0.5); backdrop-filter: blur(2px); align-items: center; justify-content: center; }
+.sp-popup-overlay { display: none; position: fixed; inset: 0; z-index: 9000; align-items: center; justify-content: center; }
 .sp-popup-overlay.sp-popup-open { display: flex; }
 .sp-popup-box { background: #ffffff; width: 900px; max-width: 92vw; height: 600px; max-height: 85vh; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); display: flex; overflow: hidden; }
 
@@ -297,9 +296,9 @@
 .sg-empty-icon { font-size: 36px; color: #334155; display: block; margin-bottom: 12px; }
 .sg-empty-text { color: #64748b; font-size: 14px; }
 
-.sg-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; }
+.sg-modal-overlay { display: none; position: fixed; inset: 0; z-index: 9999; }
 .sg-modal-overlay.sg-modal-open { display: block; }
-.sg-modal-box { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1C2541; border-radius: 16px; max-width: 90vw; border: 1px solid rgba(255,255,255,0.1); padding: 24px; }
+.sg-modal-box { box-shadow: 0 20px 60px rgba(0,0,0,0.5); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1C2541; border-radius: 16px; max-width: 90vw; border: 1px solid rgba(255,255,255,0.1); padding: 24px; }
 .sg-modal-box-detail { width: 560px; max-height: 85vh; overflow-y: auto; }
 .sg-modal-box-reply { width: 500px; }
 .sg-modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
@@ -379,7 +378,7 @@
 .dash-global-tooltip.dash-tooltip-visible { display: block; }
 
 /* ---------- Dashboard: Chart Modal ---------- */
-.dash-chart-modal-overlay { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+.dash-chart-modal-overlay { display: none; position: fixed; inset: 0; z-index: 10000; }
 .dash-chart-modal-overlay.dash-chart-modal-open { display: block; }
 .dash-chart-modal-box {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);

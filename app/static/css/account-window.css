@@ -17,8 +17,8 @@
     #userMenuPopup > div { flex-shrink: 0; }
     #userMenuPopup > div:last-child { margin-top: auto; }                  /* "Log out" sits at the bottom */
     body #userMenuPopup .um-item, body #userMenuPopup a, body #userMenuPopup button, body #userMenuPopup p { font-size: 16px; }
-    body #settingsModal, body #supportModal, body #notifModal, body #plansModal, body .dl-pop { font-family: inherit !important; }   /* plansModal has an inline font */
-    :is(#settingsModal, #supportModal, #notifModal, #plansModal, .dl-pop) :is(h1, h2, h3, p, div, span, a, button, input, textarea, label, li, strong, b):not([class*="code"]):not(.sm-pay-subcode) { font-family: inherit !important; }
+    body #settingsModal, body #supportModal, body #notifModal, body .dl-pop { font-family: inherit !important; }
+    :is(#settingsModal, #supportModal, #notifModal, .dl-pop) :is(h1, h2, h3, p, div, span, a, button, input, textarea, label, li, strong, b):not([class*="code"]):not(.sm-pay-subcode) { font-family: inherit !important; }
     #settingsModal :is(.sm-row-label, .sm-row-value, .sm-input, .sm-pass-input, .sm-avatar-mail, .sm-avatar-actions .sm-avatar-btn, .sm-action, .sm-btn-secondary, .sm-priv-list, .sm-priv-links a, .sm-delete-btn, .lang-code, .sm-pay-plan) { font-size: 16px; }
     :is(#supportModal, #notifModal) :is(.sup-empty, .sup-ticket-subject, .sup-field-label, .sup-input, .sup-textarea, .sup-msg-body, .sup-reply-textarea, .sup-main-btn, .nf-item-head, .nf-message-body) { font-size: 16px; }
 
@@ -42,10 +42,6 @@
     #settingsModal .sm-list-lang .app-lang-ico { width: 18px; height: 18px; margin-right: 12px; color: #6b7280; }
     #settingsModal .sm-list-lang .lang-code { font-size: 16px; }
 
-    /* the page stays as it is behind everything opened from the account menu: no dimming, no blur */
-    body #settingsModal, body #supportModal, body #notifModal, body #plansModal, body .auth-overlay.dl-pop {
-        background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;   /* plansModal has them inline */
-    }
     #supportModal .sup-panel, #notifModal .sup-panel, #settingsModal .sm-panel { box-shadow: 0 12px 48px rgba(0,0,0,0.45); }
 
     /* headers: arrow back, title, close */

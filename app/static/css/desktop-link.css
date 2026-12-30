@@ -69,7 +69,6 @@
 }
 
 /* ---- glass popup (computer / laptop / tablet): the page content on a translucent panel, the page behind it shows through ---- */
-.dl-pop { background: rgba(7, 26, 46, 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .dl-pop-panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
     padding: 36px 48px 28px; border-radius: 32px; color: #fff;
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)); backdrop-filter: blur(30px) saturate(150%); -webkit-backdrop-filter: blur(30px) saturate(150%);
