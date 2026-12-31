@@ -18,6 +18,7 @@ from app.services.hyphenation import soften_questions
 from app.services.test_progress import questions_to_resume
 from app.services.simulator_pick import pick_questions, seen_counts
 from app.permissions.roles import user_can_access_test
+from app.services.department_access import covers, note_opened, refuses
 
 test_taking = Blueprint("test_taking", __name__)
 
@@ -35,11 +36,12 @@ def take_test(test_id):
     user = User.query.get(session['user_id'])
     test = Test.query.get_or_404(test_id)
     if not user_can_access_test(user, test):
-        flash('This test is not available in your plan. Choose it in the Library or upgrade.', 'warning')
+        flash('This department is closed on your plan.' if refuses(user, test_id) else 'This test is not available in your plan. Choose it in the Library or upgrade.', 'warning')
         return redirect(url_for('dashboard.library'))
     # user_can_access_test() може да е задействала library_refresh_if_expired()
     # (изтичане на library прозорец + триене на стари TestResult редове) -
     # тя не commit-ва сама, за разлика от предишната локална версия тук.
+    note_opened(user, test)          # a test opened by address goes to Home
     db.session.commit()
     locked, _owning_grant = test_access_lock(user, test_id)
     if locked:
@@ -65,11 +67,12 @@ def test_mistakes(test_id):
     user = User.query.get(session['user_id'])
     test = Test.query.get_or_404(test_id)
     if not user_can_access_mistakes(user, test):
-        flash('This test is not available in your plan. Choose it in the Library or upgrade.', 'warning')
+        flash('This department is closed on your plan.' if refuses(user, test_id) else 'This test is not available in your plan. Choose it in the Library or upgrade.', 'warning')
         return redirect(url_for('dashboard.library'))
     # user_can_access_mistakes()->user_can_access_test() може да е задействала
     # library_refresh_if_expired() (изтичане на прозорец + триене на стари
     # TestResult редове) - тя не commit-ва сама.
+    note_opened(user, test)
     db.session.commit()
     locked, _owning_grant = test_access_lock(user, test_id)
     if locked:
@@ -82,15 +85,10 @@ def test_mistakes(test_id):
     # Намери grant-а, който притежава ТОЗИ тест — резултатите преди неговата
     # активация не се броят (иначе стар план на същия test_id лъжливо отключва).
     grant_activated_at = None
-    for g in user.active_gold_grants():
-        if test_id in g.test_id_list():
+    for g in user.active_gold_grants() + user.active_plan_grants():
+        if covers(g, test_id):
             grant_activated_at = g.activated_at
             break
-    if grant_activated_at is None:
-        for g in user.active_plan_grants():
-            if g.library_test_id == test_id:
-                grant_activated_at = g.activated_at
-                break
 
     # Вземи последните 2 резултата от обикновен тест или микс, СЛЕД активацията на grant-а
     results_query = TestResult.query.filter_by(
@@ -160,6 +158,11 @@ def simulator(test_id):
         # потребител. Сега лимитът се "изразходва" само при действително
         # завършен и предаден тест.
     else:
+        if refuses(user, test_id):
+            flash('This department is closed on your plan.', 'warning')
+            return redirect(url_for('dashboard.library'))
+        note_opened(user, test)
+        db.session.commit()
         locked, _owning_grant = test_access_lock(user, test_id)
         if locked:
             return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))

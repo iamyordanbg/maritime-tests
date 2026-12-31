@@ -20,7 +20,9 @@ class GoldGrant(db.Model):
     level = db.Column(db.String(50))                # Operational Level / Management Level
     test_ids = db.Column(db.Text, nullable=False)    # JSON [id1, id2]
 
-    quota = db.Column(db.Integer, default=150)
+    by_department = db.Column(db.Boolean, default=False, nullable=False)     # код от 31.12.2026: отваря целия департамент (services/department_access.py)
+
+    quota = db.Column(db.Integer)          # NULL = без лимит; без default - иначе NULL се записва като него
     tests_used = db.Column(db.Integer, default=0)
 
     activated_at = db.Column(db.DateTime, default=datetime.utcnow)

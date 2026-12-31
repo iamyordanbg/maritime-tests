@@ -536,8 +536,8 @@ body { background: #071a2e; font-family: 'Inter', sans-serif; color: #e8edf2; mi
 }
 
 /* "This test is still active" popup (promo activation): the shared auth popup design, opened with .show */
-#activeTestModal.show, #notChosenModal.show { display: block; }
+#activeTestModal.show, #notChosenModal.show, #departmentModal.show { display: block; }
 #activeTestModal .auth-panel { max-height: 92vh; overflow-y: auto; }
-#activeTestModal .auth-close-btn { min-width: 36px; min-height: 36px; }
-#activeTestModal .auth-submit-btn, #activeTestModal .dn-secondary-btn { min-height: 44px; }
-@media (max-width: 480px) { #activeTestModal .auth-panel { padding: 28px 20px 22px; } }
+#activeTestModal .auth-close-btn, #departmentModal .auth-close-btn { min-width: 36px; min-height: 36px; }
+#activeTestModal .auth-submit-btn, #activeTestModal .dn-secondary-btn, #departmentModal .auth-submit-btn, #departmentModal .dn-secondary-btn { min-height: 44px; }
+@media (max-width: 480px) { #activeTestModal .auth-panel, #departmentModal .auth-panel { padding: 28px 20px 22px; } }

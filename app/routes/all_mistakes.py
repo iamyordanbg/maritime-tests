@@ -15,6 +15,7 @@ from app.utils.images import inject_images
 from app.utils.grants import test_access_lock
 from app.services import all_mistakes as svc
 from app.services import all_mistakes_pass as passes
+from app.services.department_access import note_opened
 from app.services.desktop_scope import scope_for_request
 from app.services.plans import ALL_MISTAKES
 from app.services.test_progress import questions_to_resume
@@ -79,6 +80,7 @@ def start_all_mistakes(test_id):
             return redirect(url_for(PAGE))
     else:  # активен абонамент: всяко решаване харчи 1 кредит
         locked, _grant = test_access_lock(user, test_id)
+        note_opened(user, test)
         db.session.commit()  # test_access_lock може да обвърже чакащ grant
         if locked:
             return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))

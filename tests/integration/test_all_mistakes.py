@@ -72,6 +72,15 @@ def env(db):
         for _ in range(UNLOCK):
             add_result(user, {'1': 0}, when=when, test_type='test')
 
+    def closed_grant(user):
+        """A Custom code without All Mistakes: the only running access where it is locked."""
+        now = datetime.utcnow()
+        g = PromoGrant(user_id=user.id, test_ids=json.dumps([test.id]), quota=50, activated_at=now, expires_at=now + timedelta(days=5), all_mistakes=False)
+        db.session.add(g)
+        db.session.commit()
+        return g
+
+    e.closed_grant = closed_grant
     e.make_user, e.add_result, e.plan_grant, e.unlock = make_user, add_result, plan_grant, unlock
     yield e
     db.session.rollback()
@@ -117,12 +126,11 @@ def _used_credits(u, env, g):
 
 # ---------- кой има функцията и в какъв режим ----------
 
-def test_plus_has_feature_basic_does_not(env):
-    plus, basic = env.make_user('plus1'), env.make_user('basic1')
-    env.plan_grant(plus, 'plus')
-    env.plan_grant(basic, 'basic')
-    assert svc.entitlements(plus)[env.test.id]['mode'] == 'active'
-    assert svc.entitlements(basic)[env.test.id]['mode'] == 'offer'   # карта има, но е заключена
+def test_every_paid_plan_has_the_feature(env):
+    for plan in ('basic', 'plus'):
+        u = env.make_user(plan + '1')
+        env.plan_grant(u, plan)
+        assert svc.entitlements(u)[env.test.id]['mode'] == 'active'
 
 
 def test_gold_grant_has_feature(db, env):
@@ -249,9 +257,9 @@ def test_unlock_threshold_comes_from_config():
 
 # ---------- страници ----------
 
-def test_page_locked_for_basic(client, env):
+def test_page_locked_for_a_code_without_it(client, env):
     u = env.make_user('lockedb')
-    env.plan_grant(u, 'basic')
+    env.closed_grant(u)
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
     assert 'AM Test' in html and 'Not included in your plan' in html and 'Locked' in html
@@ -369,9 +377,9 @@ def test_start_without_mistakes_redirects_to_page(client, env):
     assert resp.status_code == 302 and resp.headers['Location'].endswith('/all-mistakes')
 
 
-def test_start_and_review_denied_for_basic(client, env):
+def test_start_and_review_denied_for_a_code_without_it(client, env):
     u = env.make_user('startbasic')
-    env.plan_grant(u, 'basic')
+    env.closed_grant(u)
     env.add_result(u, {'1': 1})
     _login(client, u)
     for path in (f'/test/{env.test.id}/all-mistakes', f'/all-mistakes/{env.test.id}/review'):
@@ -467,9 +475,9 @@ def test_offer_not_available_for_active_plan_with_feature(client, env):
     assert resp.status_code == 302 and resp.headers['Location'].endswith('/all-mistakes')
 
 
-def test_basic_offer_page_and_purchase_opens_without_ten_runs(db, client, env):
+def test_offer_page_and_purchase_opens_without_ten_runs(db, client, env):
     u = env.make_user('basicbuy')
-    env.plan_grant(u, 'basic')
+    env.closed_grant(u)
     env.add_result(u, {'1': 1})
     _login(client, u)
     assert passes.can_buy(u, env.test.id)
@@ -738,12 +746,10 @@ def test_gold_and_plan_emails_take_durations_from_config(monkeypatch):
     email_service.send_gold_promo_codes('a@x.t', 'Ann', ['C1', 'C2', 'C3'], datetime(2026, 11, 4))
     email_service.send_shared_promo_code('b@x.t', 'Ann', 'C1', datetime(2026, 11, 4))
     email_service.send_plan_activated('a@x.t', 'Ann', 'plus')
-    days = PLANS['gold']['valid_days_per_code']
-    word = f"{days} day" if days == 1 else f"{days} days"
-    assert f'{word} of full access' in sent[0][2] and "received 3 promo codes" in sent[0][2]
+    word = f"{PLANS['gold']['months']} months"
+    assert f'{word} with all tests of one department' in sent[0][2] and "received 3 promo codes" in sent[0][2]
     assert f'{word} of full access' in sent[1][2]
-    plus = f"{PLANS['plus']['days']} day" if PLANS['plus']['days'] == 1 else f"{PLANS['plus']['days']} days"
-    assert plus in sent[2][0]
+    assert f"{PLANS['plus']['months']} months" in sent[2][0] and 'Deck or Engine' in sent[2][1] and 'Deck or Engine' in sent[2][2]
 
 
 def test_admin_promo_requires_numbers_instead_of_guessing(client, db, admin_user):

@@ -5,11 +5,11 @@ app/services/all_mistakes.py
 в отделен тест.
 
 Кой има функцията (по grant, за тестовете на този grant):
-  - Basic/Plus (PlanGrant): ако PLANS[plan]['display']['all_errors'] е включено (Plus);
-  - Gold (GoldGrant): ако PLANS['gold']['display']['all_errors'] е включено;
+  - Basic/Plus (PlanGrant): ако PLANS[plan]['all_mistakes'] е включено;
+  - Gold (GoldGrant): ако PLANS['gold']['all_mistakes'] е включено;
   - Custom Promo (PromoGrant): само ако промо кодът е създаден с включена функция.
 
-Планове БЕЗ функцията (Basic): тестът им се показва като карта в режим 'offer' (заключена, не се отваря),
+Планове БЕЗ функцията (Custom код без отметката): тестът им се показва като карта в режим 'offer' (заключена, не се отваря),
 а срещу допълнително плащане (всеки платен достъп, виж all_mistakes_pass.py) става 'pass' - без нужда
 от 10-те решени теста, защото клиентът е платил.
 
@@ -33,6 +33,7 @@ from app.models.plan_grant import PlanGrant
 from app.models.promo_grant import PromoGrant
 from app.models.result import TestResult
 from app.models.test import Test
+from app.services.department_access import covered_ids, is_door, shown_ids
 from app.services.mistakes import wrong_in
 from app.services.plans import PLANS, ALL_MISTAKES
 from app.utils.codes import get_or_create_subscription_code
@@ -56,10 +57,8 @@ TEST_TYPE_LABELS = {
 
 
 def grant_test_ids(grant):
-    """Тестовете, за които важи даден grant (Gold/Promo - списък, Basic/Plus - избраният)."""
-    if hasattr(grant, 'test_id_list'):
-        return grant.test_id_list()
-    return [grant.library_test_id] if grant.library_test_id else []
+    """Тестовете, за които важи даден grant (services/department_access.py)."""
+    return covered_ids(grant)
 
 
 def _results(user_id, test_ids, since):
@@ -91,8 +90,8 @@ def is_unlocked(user_id, test_id, start):
 
 
 def plan_has_all_mistakes(plan_key):
-    """Функцията е ли включена в плана - единственият източник е PLANS[...]['display']['all_errors']."""
-    return bool(PLANS.get(plan_key, {}).get('display', {}).get('all_errors'))
+    """Функцията е ли включена в плана - единственият източник е PLANS[...]['all_mistakes']."""
+    return bool(PLANS.get(plan_key, {}).get('all_mistakes'))
 
 
 def apply_promo_flags(grant, promo):
@@ -118,12 +117,12 @@ def _grants_with_feature(user_id, featured=True):
     включва (featured=False) функцията."""
     out = []
     for g in PlanGrant.query.filter_by(user_id=user_id).all():
-        if plan_has_all_mistakes(g.plan) == featured and g.library_test_id:
-            out.append((g, [g.library_test_id]))
+        if plan_has_all_mistakes(g.plan) == featured and grant_test_ids(g):
+            out.append((g, grant_test_ids(g)))
     gold_has = plan_has_all_mistakes('gold')
     for g in GoldGrant.query.filter_by(user_id=user_id).all():
         if gold_has == featured:
-            out.append((g, g.test_id_list()))
+            out.append((g, grant_test_ids(g)))
     for g in PromoGrant.query.filter_by(user_id=user_id, all_mistakes=featured).all():
         out.append((g, g.test_id_list()))
     return out
@@ -292,7 +291,8 @@ def card_head(grant):
 
 def summary(user, now=None, scope=None):
     """Редове за страницата: по един на тест с достъп (брой грешки, режим, остатък)."""
-    ents = entitlements(user, now)
+    # a plan that opens a department: only the tests that are on Home, in the same order (newest first)
+    ents = {tid: e for tid, e in entitlements(user, now).items() if not is_door(e['grant']) or tid in shown_ids(e['grant'])}
     if not ents:
         return []
     tests = {t.id: t for t in Test.query.filter(Test.id.in_(list(ents))).all()}
@@ -307,6 +307,8 @@ def summary(user, now=None, scope=None):
         code, plan_label = card_head(ent['grant'])
         again_runs, again_ids = again(user.id, test, ent)
         rows.append({'code': code, 'plan_label': plan_label, 'department': (test.category or '').lower(),
+                     'closable': is_door(ent['grant']) and ent['mode'] == 'active',
+                     'place': shown_ids(ent['grant']).index(tid) if is_door(ent['grant']) else -1,
                      'test': test, 'mode': ent['mode'], 'unlocked': unlocked,
                      'tests_to_go': max(0, needed - solved), 'solved': solved, 'needed': needed,
                      'wrong_count': len(mistakes_of(user.id, test, ent)),
@@ -314,5 +316,20 @@ def summary(user, now=None, scope=None):
                      'ends_at': ent['ends_at'], 'offer': ent['mode'] == 'offer',
                      'pass_left': max(0, p.quota - pass_runs_used(user.id, p)) if p else None,
                      'pass_quota': p.quota if p else None})
-    rows.sort(key=lambda r: r['test'].title)
+    rows.sort(key=lambda r: (r['place'], r['test'].title))
     return rows
+
+
+def library_state(user, test_ids):
+    """{test id: why its All Mistakes cannot be opened from the menu of the Library now, '' = it opens} (texts: js/library.js)."""
+    ents, out = entitlements(user), {}
+    for tid in test_ids:
+        ent = ents.get(tid)
+        if not ent or ent['mode'] in ('offer', 'review'):
+            out[tid] = 'not_included'
+        elif not is_open(user.id, tid, ent):
+            solved, needed = unlock_progress(user.id, tid, ent['start'])
+            out[tid] = f'solve_{needed - solved}'
+        else:
+            out[tid] = '' if mistakes_of(user.id, db.session.get(Test, tid), ent) else 'none'
+    return out

@@ -10,7 +10,8 @@
     <div class="dash-testrow-info">
         <div class="dash-testrow-top">
             <p class="text-white truncate" data-tip-below="{{ test.title }}">{{ test.title }}</p>
-            {% set left = row_remaining %}{% set quota = card.per_test[test.id].quota if card.per_test else card.tests_quota %}{% include 'user/_tests_count.html' %}
+            {% if not card.unlimited %}{% set left = row_remaining %}{% set quota = card.per_test[test.id].quota if card.per_test else card.tests_quota %}{% include 'user/_tests_count.html' %}{% endif %}
+            {% if card.closable and not in_program %}{% set close_id = test.id %}{% set close_title = test.title %}{% include 'user/_close_test.html' %}{% endif %}
         </div>
         <span class="dash-testrow-meta">{{ test.question_count }} {{ _('questions') }}</span>
     </div>

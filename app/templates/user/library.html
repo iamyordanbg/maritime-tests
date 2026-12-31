@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="{{ static_url('css/rank-badge.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/library.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/library-tonnage.css') }}">
-{% if in_program %}<link rel="stylesheet" href="{{ static_url('css/mode-menu.css') }}">{% endif %}
+<link rel="stylesheet" href="{{ static_url('css/mode-menu.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -127,6 +127,17 @@
       <button data-on-click='[["cancelSelectConfirm"]]' class="lib-modal-btn lib-modal-btn--secondary">{{ _('Cancel') }}</button>
       <button data-on-click='[["confirmSelectTest"]]' class="lib-modal-btn lib-modal-btn--primary">{{ _('Confirm') }}</button>
     </div>
+  </div>
+</div>
+
+<!-- The first test of a plan opens its department for the whole plan: asked before it is chosen -->
+<div id="departmentModal" class="auth-overlay" data-on-click='[["!ifSelf","closeDepartmentPopup"]]'>
+  <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="departmentTitle">
+    <button type="button" class="auth-close-btn" data-on-click='[["closeDepartmentPopup"]]' aria-label="{{ _('Close') }}">&#10005;</button>
+    <h2 id="departmentTitle" class="auth-title"></h2>
+    <p id="departmentText" class="auth-subtitle dn-text"></p>
+    <button type="button" id="departmentConfirm" class="auth-submit-btn" data-on-click='[["confirmDepartment"]]'>{{ _('Confirm') }}</button>
+    <button type="button" id="departmentBack" class="dn-secondary-btn" data-on-click='[["closeDepartmentPopup"]]'>{{ _('Back') }}</button>
   </div>
 </div>
 

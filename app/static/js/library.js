@@ -20,7 +20,7 @@ window.addEventListener('pageshow', function(e) {
   // Only a bfcache restore is cleaned: on a normal load this handler ran right AFTER the "1 more test" popup was opened
   // (DOMContentLoaded) and closed it again within a fraction of a second.
   if (!e.persisted) return;
-  ['upgradeOverlay', 'overlay', 'goldSecondOverlay', 'confirmSelectOverlay', 'awaitingTestOverlay', 'activeTestModal'].forEach(function(id) {
+  ['upgradeOverlay', 'overlay', 'goldSecondOverlay', 'confirmSelectOverlay', 'awaitingTestOverlay', 'activeTestModal', 'departmentModal'].forEach(function(id) {
     var el = document.getElementById(id);
     // Само нулираме inline display (не го задаваме на 'none'), защото
     // 'pageshow' се изпълнява и при НОРМАЛНО зареждане - inline
@@ -86,12 +86,16 @@ function buildProgramDD(test) {
   var url = '/test/' + test.id, now = LIB.solve[test.id];
   var noAttempts = now.left > 0 ? '' : t('No attempts left');
   var missing = MISTAKES_NEED_RUNS - now.runs;
+  var every = now.all;          // All Mistakes of this test: '' = open (services/all_mistakes.library_state); not known in an older program
+  var everyWhy = !every ? '' : every === 'none' ? t('No mistakes yet') : every === 'not_included' ? t('Not included in your plan')
+    : every === 'solve_1' ? t('Solve 1 more test (Test or Mix)') : t('Solve {n} more tests (Test or Mix)').replace('{n}', every.slice(6));
   var noMistakes = missing > 0 ? (missing === 1 ? t('Solve 1 more test (Test or Mix)') : t('Solve {n} more tests (Test or Mix)').replace('{n}', missing))
     : now.clean ? t('No mistakes in your last 2 tests') : '';
   return '<div class="ddm demo-ddm">' + [
     [url, 'graduation-cap', t('Test'), t('All questions in order'), noAttempts],
     [url + '?shuffle=true', 'shuffle', t('Mix'), t('Questions shuffled'), noAttempts],
-    [url + '/mistakes', 'circle-xmark', t('Mistakes'), t('Only questions you got wrong'), noAttempts || noMistakes],
+    every === undefined ? [url + '/mistakes', 'circle-xmark', t('Mistakes'), t('Only questions you got wrong'), noAttempts || noMistakes]
+      : [url + '/all-mistakes', 'circle-xmark', t('All Mistakes'), t('Everything you got wrong in this test'), noAttempts || everyWhy],
     [url + '/simulator', 'flag-checkered', t('Simulator'), tSimLabel(test.simulator_label), noAttempts]
   ].map(function (r) {
     var inner = '<i class="fa-solid fa-' + r[1] + ' dmi" aria-hidden="true"></i><span><span class="dmt">' + r[2] + '</span><span class="dms">' + (r[4] || r[3]) + '</span></span>';
@@ -109,6 +113,45 @@ function programCard(test, own) {
     + (own ? '<div class="lib-question-count">' + libCount(test.question_count, 'question', 'questions') + '</div>' : '')
     + '</div>' + btn + '</div>';
 }
+
+// ── A plan that opens one department (LIB.door, services/department_access.py) ──
+// 'open' = the test is in it, 'closed' = in the other one, 'waiting' = no test chosen yet, the first one decides; null = no such plan.
+function libDoor(test) {
+  if (!LIB.door) return null;
+  return !LIB.door.department ? 'waiting' : LIB.door.department === test.category ? 'open' : 'closed';
+}
+function deptName(d) { return t(d === 'engine' ? 'Engine' : 'Deck'); }
+function deptFill(text, d) { return text.replace('{dept}', deptName(d)).replace('{other}', deptName(d === 'engine' ? 'deck' : 'engine')).replace('{date}', LIB.door.until); }
+function showDepartmentPopup(title, text, ask) {
+  document.getElementById('departmentTitle').textContent = title;
+  document.getElementById('departmentText').textContent = text;
+  document.getElementById('departmentConfirm').style.display = ask ? '' : 'none';
+  document.getElementById('departmentBack').textContent = t(ask ? 'Back' : 'OK');
+  document.getElementById('departmentModal').classList.add('show');
+}
+function closeDepartmentPopup() { document.getElementById('departmentModal').classList.remove('show'); }
+function openClosedDepartment(d) {
+  showDepartmentPopup(deptFill(t('{dept} is closed'), d), deptFill(t('Your plan is for {dept} until {date}.'), LIB.door.department), false);
+}
+var departmentTest = null;
+function askDepartment(id) {
+  departmentTest = id;
+  var d = TESTS.find(function (x) { return x.id === id; }).category;
+  showDepartmentPopup(deptFill(t('Open {dept}?'), d), deptFill(t('Until {date} all tests of {dept} will be open. {other} stays closed and this cannot be changed later.'), d), true);
+}
+function confirmDepartment() { closeDepartmentPopup(); loadTest(departmentTest, true); }
+// The test goes to the top of Home.
+function loadTest(id, confirmed) {
+  fetch('/library/select', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test_id: id, confirm_department: !!confirmed }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.success) window.location.href = DASHBOARD_URL;
+      else if (d.confirm_department) askDepartment(id);
+      else alert(d.message || t('Could not select the test.'));
+    })
+    .catch(function () { alert(t('Could not select the test.')); });
+}
+
 function openNotChosen() { document.getElementById('notChosenModal').classList.add('show'); }
 function closeNotChosen() { document.getElementById('notChosenModal').classList.remove('show'); }
 
@@ -124,7 +167,8 @@ function renderCard(t){
   var sel = (LIB.selected_test_ids || []).indexOf(t.id) !== -1;
   var safeTitle = t.title.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
 
-  if (LIB.program && (sel || !LIB.has_unassigned_plan_grant)) return programCard(t, sel);
+  var door = libDoor(t);
+  if (LIB.program && (sel || !(LIB.has_unassigned_plan_grant || door))) return programCard(t, sel);
 
   if (GOLD_ACTIVATION) {
     // Активиране на НОВ Gold/Custom код в момента (избор на 1-ви/2-ри тест
@@ -155,13 +199,13 @@ function renderCard(t){
     // текст), Load отвежда директно към dashboard-а на потребителя.
     // Платен план, който още чака свой тест (LIB.has_unassigned_plan_grant):
     // нищо не се заключва - картите са отворени (зелен Load) за първия избор.
-    var canPick = !!LIB.has_unassigned_plan_grant;
+    var canPick = !!LIB.has_unassigned_plan_grant || door === 'open' || door === 'waiting';
     var pLocked = !sel && !canPick;
     var pOpen = !sel && canPick;
 
     var pbadge = sel
       ? ''
-      : pLocked
+      : pLocked && door !== 'closed'
         ? '<span class="lib-badge lib-badge--premium">'+window.t('Premium')+'</span>'
         : '';
     var pCardClass = sel
@@ -172,7 +216,13 @@ function renderCard(t){
           ? 'lib-card--open'
           : 'lib-card--premium';
     var pBtn;
-    if (pLocked) {
+    if (pLocked && door === 'closed') {
+      pBtn = '<button type="button" class="lib-btn lib-btn--locked" data-on-click=\'[["openClosedDepartment","' + t.category + '"]]\'>' + window.t('Load') + '</button>';
+    } else if (sel && LIB.solve && LIB.solve[t.id]) {
+      pBtn = '<div class="lib-dd-wrap"><button onclick="event.stopPropagation();libToggleDD(this)" class="lib-btn lib-btn--load">' + window.t('Open') + ' <span class="lib-dd-arrow" aria-hidden="true">▾</span></button>' + buildProgramDD(t) + '</div>';
+    } else if (canPick && !sel && !LIB.has_unassigned_plan_grant) {
+      pBtn = '<button type="button" class="lib-btn lib-btn--open" data-on-click=\'[["' + (door === 'open' ? 'loadTest' : 'askDepartment') + '",' + t.id + ']]\'>' + window.t('Load') + '</button>';
+    } else if (pLocked) {
       pBtn = '<button onclick="openUpgradePopup(\'' + libArg(window.t('This test is not included in your current plan. Choose a suitable plan to unlock it.')) + '\')" class="lib-btn lib-btn--locked">' + window.t('Load') + '</button>';
     } else if (sel) {
       // Тестът е вече зареден в плана - Библиотеката е само информативна, без повторен избор.

@@ -130,7 +130,7 @@ def library_select():
 
         if not open_code_grant(user.id, promo):      # a flow that was not started at the entry (old session): the entry rules apply here
             from app.routes.activate import paid_plan_block_message, code_already_used_message, code_unpaid_message
-            blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
+            blocked = paid_plan_block_message(user, datetime.utcnow(), promo) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
             if blocked:
                 return jsonify({'success': False, 'message': blocked}), 400
 
@@ -186,7 +186,7 @@ def library_select():
                         .filter(PlanGrant.user_id == user.id, PlanGrant.expires_at > now)
                         .order_by(PlanGrant.activated_at.desc())
                         .all())
-    waiting_grant = next((g for g in candidate_grants if g.library_test_id is None), None)
+    waiting_grant = next((g for g in candidate_grants if not g.by_department and g.library_test_id is None), None)
     # A Gold/Custom code that is active but has no test yet gets the picked test (its card on the dashboard is the empty one).
     from app.utils.grants import waiting_code_grants
     code_grant = None if waiting_grant else next(iter(waiting_code_grants(user.id, now)), None)
@@ -205,6 +205,17 @@ def library_select():
         from app.utils.grant_cache import invalidate_cached_grants
         invalidate_cached_grants(user.id)
         return jsonify({'success': True, 'test_id': test.id, 'test_title': test.title})
+    # A plan that opens a department (services/department_access.py): the first test decides which one, so the browser asks before it.
+    from app.services import department_access as doors
+    door = None if waiting_grant else doors.door_for(user, test.id) or doors.waiting_door(user)
+    if door:
+        if not door.department and not request.json.get('confirm_department'):
+            return jsonify({'success': False, 'confirm_department': doors.department_of(test.category)}), 409
+        doors.choose(door, test)
+        db.session.commit()
+        return jsonify({'success': True, 'test_id': test.id, 'test_title': test.title})
+    if not waiting_grant and doors.refuses(user, test.id):
+        return jsonify({'success': False, 'message': _tr('This department is closed on your plan.')}), 403
     if not waiting_grant and user.has_active_plan():
         return jsonify({'success': False,
                         'message': 'Your plan already has a loaded test. To work on another test, purchase a new plan.'}), 400
@@ -248,6 +259,17 @@ def library_select():
     return jsonify({'success': True, 'test_id': test.id, 'test_title': test.title})
 
 
+@dashboard.route('/library/close', methods=['POST'])
+@login_required
+def library_close():
+    """Takes a test out of Home and All Mistakes; everything about it is kept."""
+    from app.services.department_access import close
+    user = User.query.get(session['user_id'])
+    changed = close(user, (request.get_json(silent=True) or {}).get('test_id'))
+    db.session.commit()
+    return jsonify({'success': changed}), 200 if changed else 404
+
+
 @dashboard.route('/library/gold-finish', methods=['POST'])
 @login_required
 def library_gold_finish():
@@ -273,7 +295,7 @@ def library_gold_finish():
 
     if not open_code_grant(user.id, promo):      # a flow that was not started at the entry (old session): the entry rules apply here
         from app.routes.activate import paid_plan_block_message, code_already_used_message, code_unpaid_message
-        blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
+        blocked = paid_plan_block_message(user, datetime.utcnow(), promo) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
         if blocked:
             return jsonify({'success': False, 'message': blocked}), 400
 
@@ -298,7 +320,7 @@ def history():
     # след expires_at, не изчезва веднага. Преди тази промяна пълната
     # /history страница нямаше никакво филтриране (показваше всичко
     # завинаги) - несъответствие с dashboard джаджата, сега уеднаквено.
-    from app.utils.grants import find_result_grant, result_visible, auto_delete_expired_results
+    from app.utils.grants import find_result_grant, has_running_plan, result_visible, auto_delete_expired_results
     auto_delete_expired_results()
 
     now = datetime.utcnow()
@@ -311,10 +333,11 @@ def history():
 
     all_results = TestResult.query.filter_by(user_id=user.id).order_by(TestResult.taken_at.desc()).all()
     results = []
+    running = has_running_plan(user.id, now, gold_c, promo_c, plan_c)          # with a plan nothing leaves the history
     scope = scope_for_request(user)
     for r in all_results:
         status, grant = find_result_grant(r, now, gold_c, plan_c, promo_c, free_c)
-        if result_visible(r, status, grant, now) and (not scope or scope.shows_result(r)):
+        if (running or result_visible(r, status, grant, now)) and (not scope or scope.shows_result(r)):
             results.append(r)
 
     from app.services.review_access import review_locked

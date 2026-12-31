@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from app.extensions import db
 from app.models.test import Test
 from app.models.test_progress import TestProgress
+from app.services.department_access import on_home
 from app.services.all_mistakes import RUN_MIX, RUN_TEST, RUN_WRONG, entitlement_for_test, excluded_ids
 
 MISTAKE_RUNS = (RUN_TEST, RUN_MIX, RUN_WRONG)
@@ -88,7 +89,7 @@ def unfinished(user):
     out = []
     for p in rows:
         test = db.session.get(Test, p.test_id)
-        if test and _allowed(user, test, p.type):
+        if test and _allowed(user, test, p.type) and on_home(user, test.id):          # a closed test comes back when it is chosen again
             out.append(_as_dict(p) | {'title': test.title})
     return out
 

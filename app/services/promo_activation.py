@@ -13,6 +13,7 @@ from app.extensions import db
 from app.models.gold_grant import GoldGrant
 from app.models.promo import PromoCode
 from app.models.promo_grant import PromoGrant
+from app.services.department_access import is_door
 
 
 def pending_code_grant(user_id, code):
@@ -30,7 +31,7 @@ def open_code_grant(user_id, promo):
     """The account's grant of this code while its test picks are not finished (no test yet, or fewer than the code allows), else None."""
     from app.services.plans import promo_topics_allowed
     g = pending_code_grant(user_id, promo.code)
-    if g and len(g.test_id_list()) < max(1, promo_topics_allowed(promo)):
+    if g and not is_door(g) and len(g.test_id_list()) < max(1, promo_topics_allowed(promo)):
         return g
     return None
 
@@ -59,6 +60,8 @@ def start_code_activation(user, promo, now=None):
         quota=quota, tests_used=0, activated_at=now, expires_at=new_expires,
         grace_until=new_expires + timedelta(days=promo_grace_days(promo)), promo_code=promo.code,
     )
+    if Model is GoldGrant:          # opens a whole department; the first test picked in the Library decides which one
+        grant.by_department = True
     apply_promo_flags(grant, promo)
     db.session.add(grant)
     invalidate_cached_grants(user.id)

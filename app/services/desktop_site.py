@@ -21,6 +21,7 @@ from werkzeug.utils import safe_join
 from app.extensions import db
 from app.models.result import TestResult
 from app.models.test import Test
+from app.services.department_access import is_door, library_door
 from app.services.desktop_scope import ProgramScope
 
 # what the pages of a signed-in user are made of
@@ -61,9 +62,11 @@ def website_only():
     return redirect(url_for('dashboard.user_dashboard'))
 
 
-def solve_state(dash):
-    """{test id: {'left': attempts, 'runs': Test / Mix runs, 'clean': no mistakes now}} - what the menu of the Library may open."""
-    return {tid: {'left': info['tests_remaining'], 'runs': dash['mistakes_runs'].get(tid, 0), 'clean': dash['mistakes_clean'].get(tid, False)}
+def solve_state(dash, user):
+    """{test id: {'left': attempts, 'runs': Test / Mix runs, 'clean': no mistakes now, 'all': why All Mistakes is closed ('' = open)}} - what the menu of the Library may open."""
+    from app.services.all_mistakes import library_state
+    every = library_state(user, dash['test_grant_info'])
+    return {tid: {'all': every[tid], 'left': info['tests_remaining'], 'runs': dash['mistakes_runs'].get(tid, 0), 'clean': dash['mistakes_clean'].get(tid, False)}
             for tid, info in dash['test_grant_info'].items()}
 
 
@@ -74,11 +77,14 @@ def library_for_program(user, tests, state):
     from app.services.dashboard_stats import compute_dashboard_view_data
     scope = ProgramScope(user)
     own = scope.active_test_ids()
-    waiting = [g for g in user.active_plan_grants() if g.library_test_id is None] + waiting_code_grants(user.id, datetime.utcnow())
+    waiting = [g for g in user.active_plan_grants() if not is_door(g) and g.library_test_id is None] + waiting_code_grants(user.id, datetime.utcnow())
+    door = library_door(user)          # an open department: its tests are chosen as on the website
     can_pick = any(scope.accepts(g) for g in waiting)
-    names = [t if t['id'] in own or can_pick else {**t, 'question_count': None} for t in tests]
+    solve = solve_state(compute_dashboard_view_data(user, scope), user)
+    own &= set(solve)
+    names = [t if t['id'] in own or can_pick or door else {**t, 'question_count': None} for t in tests]
     return names, {**state, 'program': True, 'is_premium': True, 'selected_test_ids': sorted(own), 'has_unassigned_plan_grant': can_pick,
-                   'solve': solve_state(compute_dashboard_view_data(user, scope))}
+                   'door': door, 'solve': solve}
 
 
 def library_names():

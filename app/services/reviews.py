@@ -65,6 +65,8 @@ def _grant_is_near_expiry(grant, now):
     days_left = (grant.expires_at - now).total_seconds() / 86400
     if days_left <= DAYS_BEFORE_EXPIRY:
         return True
+    if grant.quota is None:          # no limit on solving
+        return False
     tests_remaining = (grant.quota or 0) - (grant.tests_used or 0)
     if tests_remaining < TESTS_REMAINING_THRESHOLD:
         return True

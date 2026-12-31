@@ -10,6 +10,7 @@ app/services/plans.py
     activate_plan(user, 'plus')
 """
 
+import calendar
 from datetime import datetime, timedelta
 from app.extensions import db
 
@@ -115,100 +116,74 @@ def simulator_summary_bg():
 # План конфигурация
 # ---------------------------------------------------------------------------
 
+# Начало и Всички грешки: толкова от избраните тестове се виждат наведнъж (services/department_access.py)
+HOME_TESTS = 6
+
+# months - за колко календарни месеца е планът; tests_quota - решавания на ВСЕКИ тест (None = без лимит); offline_tests - колко теста държи
+# програмата за Windows (None = всички от департамента). Всеки план отваря един департамент.
 PLANS = {
     'basic': {
         'name':        'Basic',
-        'price':       19.99,
+        'price':       19.90,
         'currency':    'eur',
-        'days':        7,
-        'description': '7 days of full access to all tests',
+        'months':      1,
+        'description': '1 month with all tests of one department',
         'features': [
-            'Full test library',
-            'Simulator mode',
-            'Mistakes mode',
-            'Results history',
+            'All tests of one department',
+            'Test, Mix and Simulator',
+            'All Mistakes',
+            'No ads',
         ],
-        'promo_codes':  None,
-        'validity_months': None,
-        'tests_quota': 30,
-        'rating_level': True,
-        'offline': True,          # Windows програмата: тестовете могат да се свалят и решават без интернет
-        'display': {
-            'access': '7 days', 'tests': '30', 'themes': '1',
-            'errors': True, 'all_errors': False,
-            'functions': ['Test', 'Mix', 'Mistakes', 'Simulator'],
-            'valid': 'Immediately', 'ads': False, 'subscription': '1'
-        },
+        'promo_codes':   None,
+        'tests_quota':   100,
+        'offline':       True,
+        'offline_tests': 6,
+        'all_mistakes':  True,
     },
 
     'plus': {
         'name':        'Plus',
-        'price':       39.99,
+        'price':       49.90,
         'currency':    'eur',
-        'days':        30,
-        'description': '30 days of full access to all tests',
+        'months':      6,
+        'description': '6 months with all tests of one department',
         'features': [
             'Everything in Basic',
-            '30 days of access',
-            'Priority support',
-            'Extended history',
+            'No limit on solving',
+            'All tests without internet',
         ],
-        'promo_codes':  None,
-        'validity_months': None,
-        'tests_quota': 100,
-        'rating_level': True,
-        'offline': True,          # Windows програмата: тестовете могат да се свалят и решават без интернет
-        'display': {
-            'access': '30 days', 'tests': '100', 'themes': '1',
-            'errors': True, 'all_errors': True,
-            'functions': ['Test', 'Mix', 'Mistakes', 'Simulator'],
-            'valid': 'Immediately', 'ads': False, 'subscription': '1'
-        },
+        'promo_codes':   None,
+        'tests_quota':   None,
+        'offline':       True,
+        'offline_tests': None,
+        'all_mistakes':  True,
     },
 
+    # 10 акаунта (кода): всеки се активира до activation_months след плащането и тогава почват неговите 9 месеца
     'gold': {
         'name':        'Gold',
-        'price':       299.99,
+        'price':       299.90,
         'currency':    'eur',
-        'days':        30,           # дни на 1 активация
-        'description': '10 promo codes — each gives 30 days of access, valid for 12 months',
+        'months':      9,
+        'description': '10 accounts, each with 9 months of access; 12 months to activate them',
         'features': [
             'Everything in Plus',
-            '10 promo codes to share',
-            'Each code = 30 days of access',
-            'Codes are valid for 12 months',
-            'Ideal for companies and agencies',
+            '10 accounts for 10 people',
+            '9 months for every account',
         ],
-        'promo_codes':     10,
-        'validity_months': 12,
-        'tests_quota': 150,
-        'rating_level': True,
-        'offline': True,          # Windows програмата: тестовете могат да се свалят и решават без интернет
-        'themes': 2,
-        'valid_days_per_code': 30,
-        'code_validity_months': 12,
-        'mistakes_grace_days': 60,
-        'display': {
-            'access': '30 days (per code)', 'tests': '150 / code', 'themes': '2',
-            'errors': True, 'all_errors': True,
-            'functions': ['Test', 'Mix', 'Mistakes', 'Simulator'],
-            'valid': 'Immediately', 'ads': False, 'subscription': '10 codes'
-        },
+        'promo_codes':       10,
+        'activation_months': 12,
+        'tests_quota':       None,
+        'offline':           True,
+        'offline_tests':     None,
+        'all_mistakes':      True,
     },
 }
 
+PLAN_RANK = {'basic': 1, 'plus': 2, 'gold': 3}          # с план може да се купи само по-висок (services/plan_state.py)
 
-# ---------------------------------------------------------------------------
-# Новите планове (решение от 30.12.2026) - засега САМО се показват: в прозореца с планове и на началната страница (services/plan_cards.py). Плащането и правата още са
-# по PLANS горе, затова бутонът „Избери“ не води към плащане. Когато логиката е готова, тези числа влизат в PLANS и този речник отпада.
-# None = без лимит.
-# ---------------------------------------------------------------------------
-NEW_PLANS = {
-    'basic': {'name': 'Basic', 'price': 19.90, 'months': 1, 'people': 1, 'solves_per_test': 100, 'offline_tests': 6},
-    'plus': {'name': 'Plus', 'price': 49.90, 'months': 6, 'people': 1, 'solves_per_test': None, 'offline_tests': None},
-    # people = акаунти (кодове); activation_months = докога след плащането може да се активира всеки от тях
-    'gold': {'name': 'Gold', 'price': 299.90, 'months': 9, 'people': 10, 'solves_per_test': None, 'offline_tests': None, 'activation_months': 12},
-}
+# Custom промо код (Admin -> Plans & Promo): предложените стойности във формата и за стар код, на който липсва стойност
+CUSTOM_CODE = {'duration_days': 30, 'tests_quota': 150, 'topics': 2, 'mistakes_grace_days': 60}
 
 
 # ---------------------------------------------------------------------------
@@ -233,15 +208,7 @@ ALL_MISTAKES = {
 # ---------------------------------------------------------------------------
 if TESTING_MODE:
     for _pk in ('basic', 'plus', 'gold'):
-        PLANS[_pk]['days'] = TESTING_DAYS
         PLANS[_pk]['tests_quota'] = TESTING_QUOTA
-        PLANS[_pk]['display']['access'] = f'{TESTING_DAYS} day (TEST MODE)'
-        PLANS[_pk]['display']['tests'] = str(TESTING_QUOTA)
-    PLANS['gold']['valid_days_per_code'] = TESTING_DAYS
-    PLANS['gold']['display']['tests'] = f'{TESTING_QUOTA} / code (TEST MODE)'
-    PLANS['gold']['validity_months'] = None
-    PLANS['gold']['code_validity_months'] = None
-    PLANS['gold']['display']['valid'] = f'{TESTING_ACTIVATION_DAYS} days to activate (TEST MODE)'
 
 
 # ---------------------------------------------------------------------------
@@ -253,33 +220,38 @@ def get_plan_config(plan_name: str) -> dict | None:
     return PLANS.get(plan_name)
 
 
+def add_months(start, months):
+    """The same day after `months` calendar months (31 January + 1 month = the last day of February)."""
+    y, m = divmod(start.month - 1 + months, 12)
+    y, m = start.year + y, m + 1
+    return start.replace(year=y, month=m, day=min(start.day, calendar.monthrange(y, m)[1]))
+
+
+def plan_end(plan_name, start):
+    """When a plan that starts at `start` ends."""
+    return start + timedelta(days=TESTING_DAYS) if TESTING_MODE else add_months(start, PLANS[plan_name]['months'])
+
+
 def activate_plan(user, plan_name: str, payment_id: int = None) -> bool:
     """
-    Активира Basic/Plus план — създава НОВ автономен PlanGrant, не презаписва
-    предишен. Купуването на 2-ри/3-ти план (дори същия тип) отваря нова карта.
-    Не прави db.session.commit() — извикващият го прави.
+    Активира Basic/Plus: нов PlanGrant, който отваря един департамент (избира се с първия тест - services/department_access.py).
+    По-нисък план от същия вид (Basic при купен Plus) се затваря веднага, остатъкът не се прехвърля. Старите покупки (един план = един тест)
+    си довършват по своите условия. Не прави db.session.commit() - извикващият го прави.
     """
     from app.models.plan_grant import PlanGrant
+    from app.utils.grant_cache import invalidate_cached_grants
 
     config = get_plan_config(plan_name)
     if not config:
         return False
 
     now = datetime.utcnow()
-    days = config['days']
-    quota = config.get('tests_quota', 0)
-
-    grant = PlanGrant(
-        user_id=user.id,
-        plan=plan_name,
-        quota=quota,
-        tests_used=0,
-        activated_at=now,
-        expires_at=now + timedelta(days=days),
-        payment_id=payment_id,
-    )
+    for g in PlanGrant.query.filter(PlanGrant.user_id == user.id, PlanGrant.by_department.is_(True), PlanGrant.expires_at > now):
+        if PLAN_RANK[g.plan] < PLAN_RANK[plan_name]:
+            g.expires_at = now
+    grant = PlanGrant(user_id=user.id, plan=plan_name, by_department=True, test_ids='[]', quota=config['tests_quota'], tests_used=0,
+                      activated_at=now, expires_at=plan_end(plan_name, now), payment_id=payment_id)
     db.session.add(grant)
-    from app.utils.grant_cache import invalidate_cached_grants
     invalidate_cached_grants(user.id)
 
     # Легаси полета — пазим само за обратна съвместимост с по-стар код,
@@ -293,31 +265,29 @@ def activate_plan(user, plan_name: str, payment_id: int = None) -> bool:
     return True
 
 
-def gold_code_terms(promo) -> tuple[int, int]:
-    """(дни достъп, квота тестове) при активиране на код - ЕДИНСТВЕНОТО място за тази сметка.
+def gold_code_terms(promo, now=None) -> tuple:
+    """(дни достъп, решавания) при активиране на код - ЕДИНСТВЕНОТО място за тази сметка.
 
-    Стандартен Gold код: само от PLANS['gold'] (в тестов режим - съкратените стойности).
-    Custom промо: собствените му настройки от админа; липсваща стойност (стар ред) -> PLANS['gold'].
+    Gold код: PLANS['gold'] (решаванията са None = без лимит). Custom промо: собствените му настройки от админа.
     """
-    cfg = PLANS['gold']
     if getattr(promo, 'is_custom', False):
-        return (promo.duration_days or cfg['valid_days_per_code'],
-                promo.tests_quota_override or cfg['tests_quota'])
-    return cfg['valid_days_per_code'], cfg['tests_quota']
+        return promo.duration_days or CUSTOM_CODE['duration_days'], promo.tests_quota_override or CUSTOM_CODE['tests_quota']
+    now = now or datetime.utcnow()
+    return (plan_end('gold', now) - now).days, PLANS['gold']['tests_quota']
 
 
 def promo_grace_days(promo) -> int:
-    """Дни grace за All Mistakes след изтичане: стойността на промото, иначе от PLANS['gold'] (единственият източник)."""
+    """Дни grace за All Mistakes след изтичане: стойността на промото, иначе от CUSTOM_CODE."""
     if promo.mistakes_grace_days is not None:
         return promo.mistakes_grace_days
-    return PLANS['gold']['mistakes_grace_days']
+    return CUSTOM_CODE['mistakes_grace_days']
 
 
 def promo_topics_allowed(promo) -> int:
-    """Колко теми/департамента може да избере кодът: стойността на промото, иначе от PLANS['gold']."""
+    """Колко теми/департамента може да избере кодът: стойността на промото, иначе от CUSTOM_CODE."""
     if promo.topics_allowed:
         return promo.topics_allowed
-    return PLANS['gold']['themes']
+    return CUSTOM_CODE['topics']
 
 
 def custom_limit_reached(promo, used_so_far: int) -> bool:
@@ -344,11 +314,11 @@ def generate_gold_promos(user, stripe_payment_intent_id: str) -> list[str]:
     from app.models.promo import PromoCode
     from app.utils.codes import subscription_code
 
-    activation_window_days = TESTING_ACTIVATION_DAYS if TESTING_MODE else 365
-    expires_at = datetime.utcnow() + timedelta(days=activation_window_days)
+    now = datetime.utcnow()
+    expires_at = now + timedelta(days=TESTING_ACTIVATION_DAYS) if TESTING_MODE else add_months(now, PLANS['gold']['activation_months'])
     codes = []
 
-    for i in range(10):
+    for i in range(PLANS['gold']['promo_codes']):
         promo = PromoCode(
             code=f"__pending__{i}",  # временна стойност, само за да мине NOT NULL/UNIQUE до flush-а
             client_name=user.name,

@@ -49,6 +49,8 @@
 #tests .dash-testrow-info { flex: 1 0 100%; width: 100%; }
 .dash-testrow-top { display: flex; align-items: center; gap: 14px; }
 .dash-testrow-top p { flex: 1; min-width: 0; }
+.dash-close-test { flex: none; width: 36px; height: 36px; margin: -7px -6px -7px -4px; border: 0; border-radius: 8px; background: transparent; color: #94a3b8; font-size: 16px; cursor: pointer; }
+.dash-close-test:hover, .dash-close-test:focus-visible { background: rgba(255, 255, 255, 0.1); color: #fff; }
 .dash-testrow-top .dash-tests-count { display: inline-flex; align-items: center; min-height: 36px; margin: -7px 0; }          /* room for a finger */
 #tests .dash-testrow-actions { flex: 1 1 320px; gap: 8px; }
 .dash-testrow-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }

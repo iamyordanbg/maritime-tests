@@ -331,7 +331,7 @@ async function _fetchAndRenderUsage() {
         let html = '';
         cards.forEach((c, i) => {
             const pctColor = c.pct_remaining > 50 ? '#10b981' : (c.pct_remaining > 20 ? '#f59e0b' : '#ef4444');
-            const testLine = c.test_names.length
+            const testLine = c.department ? `<div style="font-size:16px;color:#374151;margin-top:2px"><i class="fa-solid fa-door-open" style="font-size:14px;color:#9ca3af;margin-right:4px"></i>${t(c.department === 'engine' ? 'Engine' : 'Deck')}</div>` : c.test_names.length
                 ? `<div style="font-size:16px;color:#374151;margin-top:2px"><i class="fa-solid fa-file-lines" style="font-size:11px;color:#9ca3af;margin-right:4px"></i>${c.test_names.join(', ')}</div>`
                 : '';
             html += `<div style="${i > 0 ? 'margin-top:20px;padding-top:20px;border-top:1px solid #f3f4f6' : ''}">`;
@@ -361,8 +361,8 @@ async function _fetchAndRenderUsage() {
                             <span style="font-size:16px;font-weight:700;color:${pctColor}">${c.days_remaining} ${t(c.days_remaining === 1 ? 'day' : 'days')}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:16px;color:#6b7280">${t('Tests remaining')}</span>
-                            <span style="font-size:16px;font-weight:700;color:${pctColor}">${c.tests_remaining}/${c.quota}</span>
+                            <span style="font-size:16px;color:#6b7280">${t(c.per_test ? 'Solving' : 'Tests remaining')}</span>
+                            <span style="font-size:16px;font-weight:700;color:${pctColor}">${!c.per_test ? `${c.tests_remaining}/${c.quota}` : c.quota ? `${c.quota} ${t('per test')}` : t('No limit')}</span>
                         </div>
                      </div>`;
             html += `</div>`;
@@ -450,6 +450,7 @@ async function loadBillingCodes() {
                     (p.plan === 'gold' ? ` onclick="toggleSmGold(${p.id})"` : '') + `>`;
             html += `<div><span class="sm-pay-plan">${p.plan === 'gold' ? '🥇 ' : ''}${p.plan}</span>${smStatusBadge(p.is_active)}${goldBadge}` +
                     `<div class="sm-pay-meta">${p.amount} € · ${smDate(p.paid_at)}${p.promo_email_sent ? ' · ' + t('✓ codes emailed') : ''}</div>` +
+                    (p.department ? `<div class="sm-pay-test"><i class="fa-solid fa-door-open sm-pay-ico"></i>${t(p.department === 'engine' ? 'Engine' : 'Deck')}</div>` : '') +
                     (p.loaded_test ? `<div class="sm-pay-test"><i class="fa-solid fa-file-lines sm-pay-ico"></i>${p.loaded_test}</div>` : '') +
                     (p.active_from && p.active_until ? `<div class="sm-pay-period"><i class="fa-solid fa-clock sm-pay-ico"></i>${smPeriodLabel(p.is_active)}: ${smDate(p.active_from)} → ${smDate(p.active_until)}</div>` : '') +
                     (p.subscription_code ? `<div class="sm-pay-subcode">${p.subscription_code}</div>` : '') +

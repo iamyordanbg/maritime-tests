@@ -298,6 +298,16 @@ def migrate_db(app):
                         except Exception:
                             pass
 
+            # Планове, които отварят департамент (services/department_access.py)
+            for _tbl, _cols in (('plan_grant', {'by_department': 'BOOLEAN NOT NULL DEFAULT FALSE', 'department': 'VARCHAR(10)', 'test_ids': 'TEXT'}),
+                                ('gold_grant', {'by_department': 'BOOLEAN NOT NULL DEFAULT FALSE'})):
+                if _tbl in inspector.get_table_names():
+                    _have = [c['name'] for c in inspector.get_columns(_tbl)]
+                    for _col, _type in _cols.items():
+                        if _col not in _have:
+                            with db.engine.begin() as conn:
+                                conn.execute(text(f'ALTER TABLE {_tbl} ADD COLUMN {_col} {_type}'))
+
             # PromoCode колони (Gold активация)
             if 'promo_code' in inspector.get_table_names():
                 promo_cols = [c['name'] for c in inspector.get_columns('promo_code')]

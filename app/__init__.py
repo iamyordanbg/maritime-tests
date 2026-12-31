@@ -190,7 +190,8 @@ def create_app(config_name=None):
         # глобално достъпна, а не подавана ръчно от всеки отделен route.
         from app.services.plans import PLANS, FREE_PLAN, simulator_summary, simulator_summary_bg
         from app.services.plan_cards import shown_plans
-        return dict(plans=PLANS, shown_plans=shown_plans, free_plan=FREE_PLAN, simulator_summary=simulator_summary(), simulator_summary_bg=simulator_summary_bg())
+        from app.services.plan_state import my_plan_state
+        return dict(plans=PLANS, shown_plans=shown_plans, my_plan_state=my_plan_state, free_plan=FREE_PLAN, simulator_summary=simulator_summary(), simulator_summary_bg=simulator_summary_bg())
 
     @app.context_processor
     def inject_now_and_usage():

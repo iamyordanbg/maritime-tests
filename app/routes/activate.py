@@ -77,7 +77,7 @@ def _get_valid_promo(code: str):
     return promo
 
 
-def paid_plan_block_message(user, now):
+def paid_plan_block_message(user, now, promo=None):
     """A still valid Basic/Plus must not be overwritten by a Gold/promo activation (it would end the full access early in exchange for the
     limited 2-test one). The one rule for every activation path (/activate and the Library). The text, or None when activation is allowed."""
     if user.plan in ('basic', 'plus') and user.plan_expires_at and user.plan_expires_at > now:
@@ -85,6 +85,11 @@ def paid_plan_block_message(user, now):
             'You have an active {plan} plan with {days} days left. Activating a code now would end your current plan early. '
             'Wait until your {plan} plan expires on {date}, or contact support and we will activate it manually.'
         ).format(plan=user.plan.capitalize(), days=(user.plan_expires_at - now).days, date=user.plan_expires_at.strftime('%d.%m.%Y'))
+    if promo and not promo.is_custom:          # a second Gold account would open a second department
+        from app.services.department_access import active_doors
+        running = next(iter(active_doors(user)), None)
+        if running:
+            return translate('You already have an active Gold plan until {date}. Give this code to another person or use it after that.').format(date=running.expires_at.strftime('%d.%m.%Y'))
     return None
 
 
@@ -151,13 +156,15 @@ def activate_start():
 
     # The grant is made now (empty: no test yet): a user who leaves before picking a test still has the code on the dashboard as an empty card.
     from app.services.promo_activation import pending_code_grant, start_code_activation
-    blocked = paid_plan_block_message(current_user, datetime.utcnow()) if current_user else None
+    blocked = paid_plan_block_message(current_user, datetime.utcnow(), promo) if current_user else None
     if blocked:
         flash(blocked, 'error')
         return render_template('activate/enter_code.html')
     if current_user and not pending_code_grant(current_user.id, promo.code):
         start_code_activation(current_user, promo)
         db.session.commit()
+    if not promo.is_custom:          # Gold: nothing to pick for the code, the Library asks for the department with the first test
+        return redirect(url_for('dashboard.library'))
 
     session[PROMO_SESSION_KEY] = {'code': code}
     return redirect(url_for('dashboard.library'))
@@ -358,7 +365,7 @@ def confirm():
 
         # НЕ позволяваме Gold активацията да презаписва мълчаливо все още валиден Basic/Plus —
         # това би унищожило пълния им достъп в замяна на ограничения 2-тестов Gold достъп.
-        blocked = paid_plan_block_message(user, now) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
+        blocked = paid_plan_block_message(user, now, promo) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
         if blocked:
             flash(blocked, 'error')
             return redirect(url_for('activate.activate_start', code=flow.get('code')))

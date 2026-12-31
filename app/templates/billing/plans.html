@@ -19,8 +19,5 @@
   </div>
 </div>
 
-<script>
-window.BILLING_PLANS_DATA = { isLoggedIn: {{ 'true' if session.get('user_id') else 'false' }} };
-</script>
 <script src="{{ static_url('js/plan-cards.js') }}"></script>
 <script src="{{ static_url('js/billing_plans.js') }}"></script>

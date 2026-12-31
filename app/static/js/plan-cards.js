@@ -10,4 +10,31 @@ function togglePlanCard(el) {
   list.classList.toggle('has-open', open);
   if (open) plan.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
-function newPlanNotice(btn) { btn.nextElementSibling.hidden = false; }
+// "Choose": Stripe in a new tab; a guest registers first and the plan is bought after that.
+function checkoutFromModal(plan) {
+  if (document.getElementById('plansList').dataset.signedIn) {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = '/billing/checkout/' + plan;
+  form.target = '_blank';
+  document.body.appendChild(form);
+  form.submit();
+  } else {
+  sessionStorage.setItem('pendingPlan', plan);
+  if (document.getElementById('plansModal')) document.getElementById('plansModal').style.display = 'none';
+  document.body.style.overflow = '';
+  if (typeof openRegisterModal === 'function') {
+    var existing = document.getElementById('registerPlanField');
+    if (!existing) {
+      var inp = document.createElement('input');
+      inp.type = 'hidden'; inp.name = 'pending_plan'; inp.id = 'registerPlanField';
+      var f = document.getElementById('registerForm');
+      if (f) f.appendChild(inp);
+    }
+    if (document.getElementById('registerPlanField')) document.getElementById('registerPlanField').value = plan;
+    openRegisterModal();
+  } else {
+    window.location.href = '/billing/checkout/' + plan;
+  }
+  }
+}

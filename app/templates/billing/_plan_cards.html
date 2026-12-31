@@ -1,12 +1,13 @@
 {# The plans as tickets with a calendar: the window (billing/plans.html) and the public page (landing.html). The numbers: services/plan_cards.py. #}
-<div class="pl-list has-open" id="plansList">{# the recommended plan is open at once (phones) #}
+{% set mine = my_plan_state() %}{% set signed_in = session.get('user_id') %}
+<div class="pl-list has-open" id="plansList" data-signed-in="{{ 1 if signed_in else '' }}">{# the recommended plan is open at once (phones) #}
 {% for p in shown_plans() %}
   {% set per = _('per person/mo.') if p.people > 1 else _('per month') %}
   {% set calendar %}<span class="pl-cal"><i>{{ _('days') if p.days else _('mo.') }}</i><b>{{ p.days or p.months }}</b></span>{% endset %}
   {% if p.key == 'free' %}{% set brief = _('1 test, {n} solves')|replace('{n}', p.solves) %}
   {% elif p.people > 1 %}{% set brief = _('{n} accounts, no limit')|replace('{n}', p.people) %}
-  {% elif p.solves %}{% set brief = _('All tests, {n} per test')|replace('{n}', p.solves) %}
-  {% else %}{% set brief = _('All tests, no limit') %}{% endif %}
+  {% elif p.solves %}{% set brief = _('1 department, {n} per test')|replace('{n}', p.solves) %}
+  {% else %}{% set brief = _('1 department, no limit') %}{% endif %}
   <article class="pl-plan pl-plan--{{ p.key }}{{ ' is-open' if p.saving }}">
     <button type="button" class="pl-ticket" data-on-click='[["togglePlanCard","$this"]]' aria-expanded="{{ 'true' if p.saving else 'false' }}">
       <span class="pl-stub"><b>{{ p.monthly }}</b><small>{{ per }}</small><span class="pl-bar"><i style="width:{{ p.bar }}%"></i></span></span>
@@ -27,7 +28,7 @@
                         (_('Validity: {n} mo. to activate')|replace('{n}', p.activation), true, false), (_('All Mistakes'), true, false), (_('Offline: all tests'), true, false),
                         (_('No ads'), true, false)] %}
       {% else %}
-        {% set lines = [(_('All tests'), true, false), (_('Limit: {n} solves per test')|replace('{n}', p.solves) if p.solves else _('No limit on solving'), true, true),
+        {% set lines = [(_('All tests of 1 department'), true, false), (_('Limit: {n} solves per test')|replace('{n}', p.solves) if p.solves else _('No limit on solving'), true, true),
                         (_('Test, Mix and Simulator'), true, false), (_('All Mistakes'), true, false),
                         (_('Offline: up to {n} tests')|replace('{n}', p.offline) if p.offline else _('Offline: all tests'), true, false), (_('No ads'), true, false)] %}
       {% endif %}
@@ -37,10 +38,17 @@
       {% endfor %}
       </ul>
       {% if p.key == 'free' %}
-      <a class="pl-btn pl-btn--free" href="{{ url_for('dashboard.library') if session.get('user_id') else url_for('auth.index', register=1) }}"{% if on_landing and not session.get('user_id') %} data-on-click='[["openRegisterModal"],["!prevent"]]'{% endif %}><span>{{ _('Start') }}</span><span>{{ p.total }}</span></a>
-      {% else %}{# the payment comes with the logic of the new plans (services/plans.py NEW_PLANS) #}
-      <button type="button" class="pl-btn" data-on-click='[["newPlanNotice","$this"]]'><span>{{ _('Choose') }}</span><span>{{ p.total }}</span></button>
-      <p class="pl-notice" role="status" hidden>{{ _('Paying for the new plans is not switched on yet.') }}</p>
+        {% if not signed_in %}
+      <a class="pl-btn pl-btn--free" href="{{ url_for('auth.index', register=1) }}"{% if on_landing %} data-on-click='[["openRegisterModal"],["!prevent"]]'{% endif %}><span>{{ _('Start') }}</span><span>{{ p.total }}</span></a>
+        {% else %}
+      <p class="pl-own">{{ _('Your plan') if mine.own == 'free' else _('Included in your plan') }}</p>
+        {% endif %}
+      {% elif mine.buy[p.key] %}
+      <button type="button" class="pl-btn" data-on-click='[["checkoutFromModal","{{ p.key }}"]]'><span>{{ _('Choose') }}</span><span>{{ p.total }}</span></button>
+        {% if mine.own == p.key %}<p class="pl-notice">{{ _('Your plan until {date}')|replace('{date}', mine.until) }}</p>
+        {% elif mine.own == 'basic' and p.key == 'plus' %}<p class="pl-notice">{{ _('{plan} will be closed at once')|replace('{plan}', mine.closes) }}</p>{% endif %}
+      {% else %}
+      <p class="pl-own">{{ _('Your plan until {date}')|replace('{date}', mine.until) if mine.own == p.key else _('Included in your plan') }}</p>
       {% endif %}
     </div>
   </article>

@@ -25,7 +25,10 @@
     </div>
     <div class="bg-[#0B132B]/40 rounded-lg p-2.5 dash-testrow">
         <div class="dash-testrow-info">
-            <p class="text-white truncate" data-tip-below="{{ row.test.title }}">{{ row.test.title }}</p>
+            <div class="dash-testrow-top">
+                <p class="text-white truncate" data-tip-below="{{ row.test.title }}">{{ row.test.title }}</p>
+                {% if row.closable and not in_program %}{% set close_id = row.test.id %}{% set close_title = row.test.title %}{% include 'user/_close_test.html' %}{% endif %}
+            </div>
             <span class="dash-testrow-meta">{{ row.test.question_count }} {{ _('questions') }}</span>
         </div>
         <div class="dash-testrow-actions">

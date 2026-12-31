@@ -132,7 +132,7 @@ const describe = () => {
     await win.click(`${card(info.other_id)} .lib-btn`); await pause(300); await win.screenshot({ path: path.join(OUT, `program-library-popup-${when}.png`) });
     ok(/не фигурира|not among/.test(await win.textContent('#notChosenModal .auth-panel')) && await win.isVisible('#notChosenModal') && !(await win.$('#notChosenModal i, #notChosenModal svg, #notChosenModal img')), `${when}: a test that is not chosen says so, without icons`);
     await win.click('#notChosenModal .auth-submit-btn'); await win.click(`${card(T)} .lib-btn`); await pause(300); await win.screenshot({ path: path.join(OUT, `program-library-${when}.png`) });
-    ok(await win.evaluate(() => [...document.querySelectorAll('body > .demo-ddm a')].map((a) => a.getAttribute('href')).join()) === ['', '?shuffle=true', '/mistakes', '/simulator'].map((x) => `/test/${T}${x}`).join(), `${when}: a chosen test opens the four ways to solve`);
+    ok(await win.evaluate(() => [...document.querySelectorAll('body > .demo-ddm a')].map((a) => a.getAttribute('href')).join()) === ['', '?shuffle=true', when === 'online' ? '/all-mistakes' : '/mistakes', '/simulator'].map((x) => `/test/${T}${x}`).join(), `${when}: a chosen test opens the four ways to solve`);
     ok(await win.evaluate(() => document.querySelector('body > .demo-ddm').offsetWidth) === 288, `${when}: the menu is as wide as its text`);
     await win.click('body > .demo-ddm a >> nth=1'); await win.waitForURL(/shuffle=true/); await settle(win); ok(await win.evaluate(() => window.TEST_DATA.testType) === 'mix', `${when}: and Mix starts from there`);
   };
@@ -163,7 +163,7 @@ const describe = () => {
   await pause(3500);
   for (const [url, name, act] of PAGES) if (!['all-mistakes', 'library', 'dashboard', 'history'].includes(name)) await both(url, `online-${name}`, act);
   await win.goto(`${ORIGIN}/all-mistakes`); await settle(win); await win.screenshot({ path: path.join(OUT, 'program-all-mistakes.png') });
-  ok(await win.isVisible('#amNotActiveModal') && !(await win.$('.am-offer-btn')), 'All Mistakes that is not in the plan: a window says so, nothing is offered for money');
+  ok(!(await win.$('#amNotActiveModal, .am-offer-btn')), 'All Mistakes is in every paid plan: no window, nothing is offered for money');
   for (const p of [site, win]) { await p.goto(`${ORIGIN}/history`); await settle(p); }          // the arrow of the review leads to the last page: the same one in both
   await both(firstResult.slice(ORIGIN.length), 'online-review');
   for (const [w, h] of [[390, 844], [768, 1000], [1580, 960]]) {

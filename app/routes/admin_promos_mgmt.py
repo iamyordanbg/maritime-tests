@@ -20,7 +20,7 @@ admin_promos_mgmt = Blueprint("admin_promos_mgmt", __name__, url_prefix="/admin"
 @admin_required
 def admin_promos():
     from app.models.payment import Payment
-    from app.services.plans import PLANS, TESTING_MODE, TESTING_ACTIVATION_DAYS
+    from app.services.plans import PLANS, TESTING_MODE, TESTING_ACTIVATION_DAYS, CUSTOM_CODE, add_months, gold_code_terms, plan_end
     now = datetime.utcnow()
     from app.models.gold_grant import GoldGrant
     from app.models.promo_grant import PromoGrant
@@ -71,7 +71,6 @@ def admin_promos():
         # през generator формата), НЕ PLANS['gold'], защото Custom кодовете имат
         # индивидуален срок, различен от стандартния Gold 10-пакет.
         def _legacy_days():
-            from app.services.plans import gold_code_terms
             return gold_code_terms(p)[0]
 
         multi = (p.usage_limit_type or 'single') != 'single'    # Custom/Multiple: редът на кода е само кодът, активациите са отделни редове
@@ -102,11 +101,9 @@ def admin_promos():
         # (is_custom=True) ИМАТ собствени, ИЗРИЧНО зададени при създаването
         # duration_days/tests_quota_override - тези си остават source of
         # truth ЗА ТЯХ (умишлено различни от стандартния план).
-        std_duration = None if p.is_custom else PLANS['gold']['days']
-        std_quota = None if p.is_custom else PLANS['gold']['tests_quota']
-        # Topics allowed - реален еквивалент съществува в PLANS[..]['display']['themes']
-        # за ВСЕКИ стандартен план (Basic:1, Plus:1, Gold:2) - не е N/A.
-        std_topics = None if p.is_custom else int(PLANS['gold']['display']['themes'])
+        std_duration = None if p.is_custom else gold_code_terms(p, now)[0]
+        std_quota = None if p.is_custom else '∞'          # Gold: no limit on solving
+        std_topics = None if p.is_custom else 1          # one department
         # Activation period (stand-by) - за реален Gold код ИМА реален
         # еквивалент (validity_months -> дни, компресиран от TESTING_MODE
         # до TESTING_ACTIVATION_DAYS) - клиентът наистина има прозорец,
@@ -114,7 +111,7 @@ def admin_promos():
         # плащане = директна активация) тази концепция ДЕЙСТВИТЕЛНО не
         # съществува - остава N/A само за тях, не защото сме мързеливи да
         # я намерим, а защото физически няма какво да покажем.
-        std_activation_window = None if p.is_custom else (TESTING_ACTIVATION_DAYS if TESTING_MODE else 365)
+        std_activation_window = None if p.is_custom else (TESTING_ACTIVATION_DAYS if TESTING_MODE else (add_months(now, PLANS['gold']['activation_months']) - now).days)
         # Generated (Custom) codes live in the "Promo codes" table; here a Custom code appears only through the users who activated it.
         if not p.is_custom:
             rows.append({
@@ -167,11 +164,11 @@ def admin_promos():
         if not u:
             continue
         cfg = get_plan_config(pay.plan) or {}
-        days = cfg.get('days', 0)
-        pay_expires = pay.paid_at + timedelta(days=days) if pay.paid_at and days else None
+        grant = _bp_grants.get(pay.id)
+        # краят е на самия план (по-висок план го затваря по-рано); стар ред без grant - по срока на плана
+        pay_expires = grant.expires_at if grant else plan_end(pay.plan, pay.paid_at) if pay.paid_at else None
         bp_status = 'active' if (pay_expires and pay_expires > now) else 'used'
 
-        grant = _bp_grants.get(pay.id)
         from app.utils.codes import get_or_create_subscription_code
         # Същият читаем BG код, ползван вече в Billing/Usage - не суровия
         # PlanGrant.id (само вътрешен database номер, безсмислен за админа
@@ -188,8 +185,8 @@ def admin_promos():
             'payment_amount': pay.amount,
             'grant_quota': grant.quota if grant else None,
             'grant_tests_used': grant.tests_used if grant else None,
-            'std_duration_days': cfg.get('days'), 'std_tests_quota': cfg.get('tests_quota'),
-            'std_topics_allowed': int(cfg.get('display', {}).get('themes', 1)),
+            'std_duration_days': (pay_expires - pay.paid_at).days if pay_expires and pay.paid_at else None,
+            'std_tests_quota': (grant.quota if grant else cfg.get('tests_quota')) or '∞', 'std_topics_allowed': 1,
             # Activation period (stand-by) ДЕЙСТВИТЕЛНО не съществува за
             # Basic/Plus - директно плащане = директна активация, няма
             # чакащ код с прозорец за активиране (за разлика от Gold).
@@ -223,9 +220,7 @@ def admin_promos():
 
     code_rows = _generated_code_rows(now)
 
-    from app.services.plans import PLANS
-    gold = PLANS['gold']     # единствен източник на предложените стойности във формата за ново промо
-    promo_defaults = {'duration_days': gold['valid_days_per_code'], 'tests_quota': gold['tests_quota'], 'topics': gold['themes']}
+    promo_defaults = CUSTOM_CODE     # единствен източник на предложените стойности във формата за ново промо
     return render_template('admin/promos.html', rows=rows, promos=promos, active=active, used=used, total_count=total_count,
                            search_q=search_q, promo_defaults=promo_defaults, code_rows=code_rows)
 

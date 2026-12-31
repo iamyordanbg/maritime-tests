@@ -14,6 +14,7 @@ from app.extensions import db
 from app.models.user import User
 from app.permissions.decorators import login_required
 from app.services.plans import PLANS, get_plan_display
+from app.services.plan_state import plan_state
 from app.services.stripe import (
     create_checkout_session,
     construct_webhook_event,
@@ -65,6 +66,10 @@ def checkout(plan_name):
     if not user:
         session['pending_plan'] = plan_name
         return redirect(url_for('auth.index') + '?register=1')
+
+    if not plan_state(user)['buy'][plan_name]:          # one plan at a time: only a higher one
+        flash('You already have an active plan. A new one can be bought when it ends.', 'warning')
+        return redirect(url_for('dashboard.user_dashboard'))
 
     # БЪГ ФИКС: преди тук се ползваше статичния BASE_URL env var (сочи
     # трайно към production URL-а) - Stripe success_url/cancel_url винаги
@@ -134,14 +139,11 @@ def success():
     user = User.query.get(session['user_id'])
     plan_display = get_plan_display(user) if user else None
 
-    plan_display_data = plan_config.get('display', {}) if plan_config else {}
-
     return render_template(
         'billing/success.html',
         plan_name=plan_name,
         plan_config=plan_config,
         plan_display=plan_display,
-        plan_display_data=plan_display_data,
         user=user,
     )
 

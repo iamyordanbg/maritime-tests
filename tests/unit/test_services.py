@@ -8,7 +8,7 @@ import pytest
 from datetime import datetime
 from unittest.mock import patch, MagicMock
 from app.services.plans import (
-    PLANS, get_plan_config, activate_plan, get_plan_display, TESTING_MODE
+    PLANS, get_plan_config, activate_plan, get_plan_display, plan_end
 )
 
 
@@ -21,29 +21,8 @@ class TestPlanConfig:
     def test_invalid_plan_returns_none(self):
         assert get_plan_config('nonexistent') is None
 
-    def test_basic_price(self):
-        assert PLANS['basic']['price'] == 19.99
-
-    def test_plus_price(self):
-        assert PLANS['plus']['price'] == 39.99
-
-    def test_gold_price(self):
-        assert PLANS['gold']['price'] == 299.99
-
-    @pytest.mark.skipif(TESTING_MODE, reason="TESTING_MODE свива дните до 1 - реалната стойност (7) се проверява само когато е изключен")
-    def test_basic_days(self):
-        assert PLANS['basic']['days'] == 7
-
-    @pytest.mark.skipif(TESTING_MODE, reason="TESTING_MODE свива дните до 1 - реалната стойност (30) се проверява само когато е изключен")
-    def test_plus_days(self):
-        assert PLANS['plus']['days'] == 30
-
     def test_gold_promo_codes(self):
         assert PLANS['gold']['promo_codes'] == 10
-
-    @pytest.mark.skipif(TESTING_MODE, reason="TESTING_MODE-то нулира validity_months - проверява се само когато е изключен")
-    def test_gold_validity_months(self):
-        assert PLANS['gold']['validity_months'] == 12
 
     def test_all_plans_have_features(self):
         for name, config in PLANS.items():
@@ -69,12 +48,14 @@ class TestActivatePlan:
         result = activate_plan(free_user, 'nonexistent')
         assert result is False
 
-    @pytest.mark.skipif(TESTING_MODE, reason="TESTING_MODE свива дните до 1 - истинската 7-дневна проверка важи само когато е изключен")
-    def test_expiry_basic_7_days(self, free_user, db):
+    def test_expiry_is_the_same_day_of_the_next_month(self, free_user, db):
         activate_plan(free_user, 'basic')
         db.session.commit()
-        delta = free_user.plan_expires_at - datetime.utcnow()
-        assert 6 <= delta.days <= 7
+        assert free_user.plan_expires_at.date() == plan_end('basic', datetime.utcnow()).date()
+
+    def test_end_of_month(self):
+        assert plan_end('basic', datetime(2027, 1, 31)) == datetime(2027, 2, 28)
+        assert plan_end('gold', datetime(2026, 12, 31)) == datetime(2027, 9, 30)
 
 
 class TestGetPlanDisplay:

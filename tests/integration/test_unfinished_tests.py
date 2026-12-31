@@ -88,7 +88,7 @@ def test_bad_requests_keep_nothing(client, solver, db):
     user, test = solver
     good = {'question_ids': [1], 'answers': {'1': 0}}
     for where, body in ((f'test={test.id}&type=other', good), (f'test={test.id + 999}&type=mix', good), (f'test={test.id}&type=mix', {}), (f'test={test.id}&type=mix', []),
-                        (f'test={test.id}&type=mix', {'question_ids': [1], 'answers': {}}), (f'test={test.id}&type=all_mistakes_mix', good)):          # Basic has no All Mistakes
+                        (f'test={test.id}&type=mix', {'question_ids': [1], 'answers': {}})):
         assert client.post('/test-progress?' + where, json=body).get_json() == {'ok': False}, where
     assert client.post(f'/test-progress?test={test.id}&type=mix', data=b'x' * 200_001, content_type='application/json').status_code == 413
     client.get('/logout')

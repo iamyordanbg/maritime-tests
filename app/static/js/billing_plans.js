@@ -22,33 +22,6 @@ function closePlansModal() {
   document.getElementById('plansModal').style.display = 'none';
   document.body.style.overflow = '';
 }
-// Not called while the new plans are only shown (newPlanNotice): the button "Choose" gets it back together with their logic.
-function checkoutFromModal(plan) {
-  if (window.BILLING_PLANS_DATA.isLoggedIn) {
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = '/billing/checkout/' + plan;
-  form.target = '_blank';
-  document.body.appendChild(form);
-  form.submit();
-  } else {
-  sessionStorage.setItem('pendingPlan', plan);
-  closePlansModal();
-  if (typeof openRegisterModal === 'function') {
-    var existing = document.getElementById('registerPlanField');
-    if (!existing) {
-      var inp = document.createElement('input');
-      inp.type = 'hidden'; inp.name = 'pending_plan'; inp.id = 'registerPlanField';
-      var f = document.getElementById('registerForm');
-      if (f) f.appendChild(inp);
-    }
-    if (document.getElementById('registerPlanField')) document.getElementById('registerPlanField').value = plan;
-    openRegisterModal();
-  } else {
-    window.location.href = '/billing/checkout/' + plan;
-  }
-  }
-}
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') closePlansModal();
 });

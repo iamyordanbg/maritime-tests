@@ -31,6 +31,7 @@ from app.models.result import TestResult
 from app.models.test import Test, TestImage
 from app.models.user import User
 from app.services import desktop_devices as devices
+from app.services.department_access import offline_ids, quota_of
 from app.services.plans import DESKTOP_RULES, plan_offline, simulator_for
 from app.services.results import save_result, score_answers
 from app.utils.brake import blocked
@@ -269,12 +270,9 @@ def grant_offline(grant):
 
 def covered_test_ids(user):
     ids = []
-    for g in user.active_plan_grants():
-        if g.library_test_id:
-            ids.append(g.library_test_id)
-    for g in list(user.active_gold_grants()) + list(user.active_promo_grants()):
+    for g in user.active_plan_grants() + user.active_gold_grants() + user.active_promo_grants():
         if getattr(g, 'revoked_at', None) is None:
-            ids.extend(g.test_id_list())
+            ids.extend(offline_ids(g))
     seen, ordered = set(), []
     for tid in ids:
         if tid not in seen:
@@ -292,7 +290,7 @@ def offline_entries(user, now=None):
         grant = find_active_grant_for_test(user, test_id, now, accept=grant_offline) if test else None
         if not grant:
             continue
-        left = max(0, (grant.quota or 0) - grant_real_used(grant, user.id, test_id))
+        left = max(0, quota_of(grant) - grant_real_used(grant, user.id, test_id))
         try:
             sim = simulator_for(test.level)
         except ValueError:
@@ -374,7 +372,7 @@ def _import_one(user, device, it, now):
         error, _message, skip_quota = submit_decision(user, test.id)
         if error:
             return ('quota_exceeded' if error == 'quota_exceeded' else 'no_access'), None
-    if not skip_quota and grant_real_used(grant, user.id, test.id) >= (grant.quota or 0):
+    if not skip_quota and grant_real_used(grant, user.id, test.id) >= quota_of(grant):
         return 'quota_exceeded', None
     all_questions = test.get_playable_questions()
     if it['question_ids']:

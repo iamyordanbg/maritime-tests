@@ -100,13 +100,13 @@ def cleanup_expired_results():
         is_active = False
         matched = False
         for g in cache['gold']:
-            if r.test_id in g.test_id_list() and g.activated_at and g.activated_at <= r.taken_at:
+            if covers(g, r.test_id) and g.activated_at and g.activated_at <= r.taken_at:
                 is_active = g.expires_at > now
                 matched = True
                 break
         if not matched:
             for g in cache['plan']:
-                if g.library_test_id == r.test_id and g.activated_at and g.activated_at <= r.taken_at:
+                if covers(g, r.test_id) and g.activated_at and g.activated_at <= r.taken_at:
                     is_active = g.expires_at > now
                     matched = True
                     break
@@ -141,6 +141,7 @@ def resolve_signal(signal_id):
 # ============================================================
 
 from app.utils.codes import alternating_code, subscription_code, result_public_code, get_or_create_subscription_code, free_code
+from app.services.department_access import covered_ids, covers
 from app.utils.grants import find_result_grant as _find_result_grant
 from app.utils.grants import auto_delete_expired_results as _auto_delete_expired_results
 
@@ -291,12 +292,7 @@ def admin_dashboard():
             plan_type_by_result_id[r.id] = 'Free'
 
         if grant:
-            if hasattr(grant, 'test_id_list'):
-                grant_test_ids = set(grant.test_id_list())
-            elif isinstance(grant, FreeSession):
-                grant_test_ids = {grant.test_id}
-            else:
-                grant_test_ids = {grant.library_test_id}
+            grant_test_ids = set(covered_ids(grant))
             seq = sum(
                 1 for _test_id, _taken_at in _results_by_uid.get(r.user_id, [])
                 if _test_id in grant_test_ids and grant.activated_at <= _taken_at <= r.taken_at

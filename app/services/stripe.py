@@ -14,7 +14,6 @@ from app.models.user import User
 from app.models.payment import Payment
 from app.services.plans import activate_plan, generate_gold_promos, get_plan_config
 
-PLAN_PRICES = {'basic': 19.99, 'plus': 39.99, 'gold': 299.99}
 
 
 def _stripe():
@@ -41,7 +40,7 @@ def create_checkout_session(user, plan_name: str, success_url: str, cancel_url: 
             line_items=[{
                 'price_data': {
                     'currency': config['currency'],
-                    'unit_amount': int(config['price'] * 100),
+                    'unit_amount': round(config['price'] * 100),
                     'product_data': {
                         'name': f"MARADTEST.COM — {config['name']}",
                         'description': config['description'],
@@ -100,7 +99,7 @@ def _get_stripe_fee_and_net(payment_intent_id: str) -> tuple[float, float]:
 def _record_payment(user: User, plan_name: str, session: dict, amount: float = None) -> Payment:
     """Записва плащането с брутна сума, Stripe такса и нетна сума. Връща записа."""
     if amount is None:
-        amount = PLAN_PRICES.get(plan_name, 0)
+        amount = (get_plan_config(plan_name) or {}).get('price', 0)
     payment_intent_id = session.get('payment_intent', '')
 
     stripe_fee, net_amount = _get_stripe_fee_and_net(payment_intent_id)

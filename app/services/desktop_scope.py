@@ -11,11 +11,8 @@ from datetime import datetime
 from flask import session
 
 from app.models.promo_grant import PromoGrant
+from app.services.department_access import covers, offline_ids
 from app.utils.grant_cache import fetch_all_grants
-
-
-def _tests_of(grant):
-    return grant.test_id_list() if hasattr(grant, 'test_id_list') else [grant.library_test_id] if grant.library_test_id else []
 
 
 class ProgramScope:
@@ -26,15 +23,15 @@ class ProgramScope:
 
     def active_test_ids(self):
         now = datetime.utcnow()
-        return {t for g in self.grants if g.expires_at > now and self.accepts(g) for t in _tests_of(g)}
+        return {t for g in self.grants if g.expires_at > now and self.accepts(g) for t in offline_ids(g)}
 
     def shows_test(self, test_id):
         """A test that some plan or code with offline solving has or had (for All Mistakes after the plan ended)."""
-        return any(test_id in _tests_of(g) for g in self.grants if self.accepts(g))
+        return any(covers(g, test_id) for g in self.grants if self.accepts(g))
 
     def shows_result(self, result):
         """Hidden only when a code without offline solving gave the test at that time and nothing with offline solving did."""
-        covering = [g for g in self.grants if result.test_id in _tests_of(g) and g.activated_at <= result.taken_at <= g.expires_at]
+        covering = [g for g in self.grants if covers(g, result.test_id) and g.activated_at <= result.taken_at <= g.expires_at]
         return not any(isinstance(g, PromoGrant) and not self.accepts(g) for g in covering) or any(self.accepts(g) for g in covering)
 
 
