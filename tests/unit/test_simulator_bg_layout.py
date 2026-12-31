@@ -13,7 +13,7 @@ PREFS = (ROOT / 'app/static/js/reading-prefs.js').read_text()
 def test_bg_layout_on_every_screen_size_for_bg_tests_only():
     assert 'data-admin="{{ test.administration or \'\' }}"' in HTML
     assert "{% if test.administration == 'BG' %}" in HTML                       # the menu is rendered for BG tests only
-    assert "dataset.admin === 'BG'" in JS and 'function isBgSim() { return isBgTest; }' in JS and 'function isPhoneBg() { return isBgTest && phoneQuery.matches; }' in JS
+    assert "dataset.admin === 'BG'" in JS and 'function isBgSim() { return isBgTest; }' in JS
     assert CSS.count('#simContent') == CSS.count('#simContent[data-admin="BG"]')   # every rule is scoped to BG tests
     assert '.sim-bg-only, .fin-short { display: none; }' in CSS
     assert '@media (max-width: 767px)' in CSS and '@media (min-width: 768px)' in CSS and CSS.count('@media') == 2     # phones / laptops+desktops
@@ -66,8 +66,7 @@ def test_bg_phone_cards_text_is_left_aligned_with_soft_hyphens_and_equal_spacing
     assert '#simMain { padding: 6px 2px 2px; }' in phone and '#qBox { padding: 8px;' in phone                    # card +4px, +4px under the header
     assert '#qAnswerDivider { margin: 18px 0 !important; }' in phone and '#answersContainer > * + * { margin-top: 8px; }' in phone
     assert '#qBox > div:first-child { min-height: 0 !important; padding: 0 6px; text-align: left;' in phone
-    assert 'function shownText' in JS and 'shownText(q.question)' in JS and 'shownText(opt.text)' in JS    # soft hyphens only in the phone layout
-    assert 'plainText(q.question)' in JS and 'plainText(opt.text)' in JS                                  # the review shows the plain text
+    assert r'\u00ad' not in JS        # the soft hyphens of the server are kept on every screen and in the review
     assert 'hyphens: manual' in CSS        # soft hyphens now work on every screen size (isBgSim() is true for BG tests everywhere)
 
 

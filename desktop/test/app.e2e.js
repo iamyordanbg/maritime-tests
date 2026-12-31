@@ -41,7 +41,7 @@ const describe = () => {
       if (['SCRIPT', 'STYLE', 'CANVAS', 'LINK'].includes(c.tagName) || c.matches('.page-scene, .dash-header-actions, .mhdr') || ['headerGreeting', 'smUsageUtcClock'].includes(c.id)) continue;          // a random greeting, a running clock
       const r = c.getBoundingClientRect();
       const s = getComputedStyle(c);
-      const own = [...c.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).filter(Boolean).join('|');
+      const own = [...c.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.replace(/\u00ad/g, '').trim()).filter(Boolean).join('|');          // the word breaks wait for the next version of the program
       if (r.width && s.visibility !== 'hidden') out.push([c.tagName, c.id, c.getAttribute('class') || '', own, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.fontFamily, s.borderRadius, c.getAttribute('data-on-click') || '', c.getAttribute('href') || ''].join(' ~ '));
       walk(c);
     }

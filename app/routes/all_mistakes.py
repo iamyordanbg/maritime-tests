@@ -11,7 +11,6 @@ from app.extensions import db
 from app.models.user import User
 from app.models.test import Test
 from app.utils.decorators import login_required
-from app.utils.images import inject_images
 from app.utils.grants import test_access_lock
 from app.services import all_mistakes as svc
 from app.services import all_mistakes_pass as passes
@@ -19,6 +18,7 @@ from app.services.department_access import note_opened
 from app.services.desktop_scope import scope_for_request
 from app.services.plans import ALL_MISTAKES
 from app.services.test_progress import questions_to_resume
+from app.services.hyphenation import page_questions
 
 all_mistakes_bp = Blueprint("all_mistakes", __name__)
 
@@ -58,7 +58,7 @@ def review_all_mistakes(test_id):
     if redirect_resp:
         return redirect_resp
     wrong_ids = svc.mistakes_of(user.id, test, ent)
-    questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
+    questions = page_questions(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
     excluded = svc.excluded_ids(user.id, test_id)
     return render_template('user/all_mistakes_review.html', user=user, test=test, questions=questions, excluded=excluded,
                            mode=ent['mode'], ends_at=ent['ends_at'])
@@ -99,18 +99,18 @@ def start_all_mistakes(test_id):
     wrong_ids = all_wrong - excluded
     if not wrong_ids:
         wrong_ids = all_wrong          # the questions are chosen on this page: it opens with all of them, switched off
-    questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
+    questions = page_questions(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
     shuffle = run_type != svc.RUN_TEST or user.pref_mistakes_order == 'mix'
     kept = questions_to_resume(user, test, run_type) if 'resume' in request.args else []
     if kept:          # an unfinished run goes on with its own questions
-        questions, wrong_ids = inject_images(test_id, kept), {str(q['id']) for q in kept}
+        questions, wrong_ids = page_questions(test_id, kept), {str(q['id']) for q in kept}
     elif shuffle:
         random.shuffle(questions)
     # Load has "Choose questions" in the header of the test (js/choose-questions.js), Mistakes does not
     mine = [q for q in test.get_playable_questions() if str(q['id']) in all_wrong]
     choice = None if run_type == svc.RUN_WRONG else {
         'order': [q['id'] for q in mine], 'off': [q['id'] for q in mine if str(q['id']) in excluded],
-        'hidden': inject_images(test_id, [q for q in mine if str(q['id']) not in wrong_ids])}
+        'hidden': page_questions(test_id, [q for q in mine if str(q['id']) not in wrong_ids])}
     return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle,
                            test_type=svc.TEST_TYPE, run_type=run_type, choice=choice, collected=len(collected), is_demo=False)
 

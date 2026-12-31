@@ -83,9 +83,10 @@ def view_result(result_id):
                            .order_by(TestResult.taken_at.asc()).all()]
     user_seq = (user_result_ids_asc.index(result.id) + 1) if result.id in user_result_ids_asc else result.id
 
+    from app.services.hyphenation import soften_questions
     return render_template('user/result_review.html',
                            test=test, result=result, user_seq=user_seq,
-                           questions=review_questions,
+                           questions=soften_questions(review_questions),
                            test_type_label=type_labels.get(result.test_type, 'Test'))
 
 

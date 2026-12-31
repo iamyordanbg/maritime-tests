@@ -46,10 +46,6 @@ const testId = window.SIMULATOR_DATA.testId;
 // BG tests use the slim card layout on every screen size (templates/user/simulator.html, css/simulator-bg.css).
 const isBgTest = document.getElementById('simContent').dataset.admin === 'BG';
 function isBgSim() { return isBgTest; }
-// the soft hyphens (word breaks) are only for phones: on a wide card the words are not broken
-const phoneQuery = window.matchMedia('(max-width: 767px)');
-function isPhoneBg() { return isBgTest && phoneQuery.matches; }
-phoneQuery.addEventListener('change', function () { if (isBgTest) renderQuestion(currentIdx, true); });
 const isDemo = window.SIMULATOR_DATA.isDemo;
 const totalQuestions = window.SIMULATOR_DATA.totalQuestions;
 const questions = window.SIMULATOR_DATA.questions;
@@ -153,7 +149,7 @@ function renderQuestion(idx, keepScroll) {
     // въпроси на теста (q.id), не поредната позиция в текущата сесия -
     // важно за Mix/Simulator, където въпросите се подават разбъркано.
     document.getElementById('qNumber').textContent = isBgSim() ? `#${q.id}` : `#${q.id}.`;
-    document.getElementById('qText').textContent = shownText(q.question);
+    document.getElementById('qText').textContent = q.question;
     document.getElementById('qText').lang = textLang(q.question);
     // Брояч в хедъра (questionCounter): колко въпроса са ОТГОВОРЕНИ от колко (както "Answered" в Test/Mix/Mistakes),
     // не на кой по ред въпрос си в момента. END EXAM не се променя.
@@ -219,7 +215,7 @@ function renderQuestion(idx, keepScroll) {
             <span class="flex items-center justify-center opt-letter font-bold shrink-0" style="width:32px">
                 ${opt.letter.toUpperCase()}
             </span>
-            ${optionBodyHtml(shownText(opt.text), opt)}
+            ${optionBodyHtml(opt.text, opt)}
         `;
         btn.lastElementChild.lang = textLang(opt.text);
         container.appendChild(btn);
@@ -273,15 +269,8 @@ function renderQuestion(idx, keepScroll) {
 // ============================================================
 // ИЗБОР НА OFГОВОР
 // ============================================================
-// Language of a question / answer text, for the browser's hyphenation (css/simulator-bg.css, phones): Cyrillic = Bulgarian, otherwise English.
-// BG texts come from the server with soft hyphens (services/hyphenation.py) so long words break at the end of a line. They are kept only in the
-// phone layout; the classic layouts and the review show the plain text.
-function shownText(text) {
-    return isPhoneBg() || typeof text !== 'string' ? text : text.replace(/\u00ad/g, '');
-}
-function plainText(text) {
-    return typeof text === 'string' ? text.replace(/\u00ad/g, '') : text;
-}
+// Language of a question / answer text: Cyrillic = Bulgarian, otherwise English. The long words come from the server with soft hyphens
+// (services/hyphenation.py), so they break at the end of a line on every screen.
 function textLang(text) {
     return /[\u0400-\u04FF]/.test(text || '') ? 'bg' : 'en';
 }
@@ -521,7 +510,7 @@ function reviewAnswers() {
             <div class="flex items-start justify-between gap-2">
                 <p class="text-[13px] font-bold text-white leading-relaxed flex-1">
                     <span class="mr-1">#${q.id}.</span>
-                    ${plainText(q.question)}
+                    ${q.question}
                 </p>
                 ${!isAnswered
                     ? '<span class="bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase shrink-0">' + t('Skipped') + '</span>'
@@ -557,7 +546,7 @@ function reviewAnswers() {
 
             html += `<div class="${cls}" style="${bgStyle}">
                 <span class="font-black text-[10px] w-5 shrink-0">${opt.letter.toUpperCase()})</span>
-                ${optionBodyHtml(plainText(opt.text), opt, 'opt-text')}
+                ${optionBodyHtml(opt.text, opt, 'opt-text')}
                 ${isCorr ? '<i class="fa-solid fa-check text-[9px] ml-auto text-emerald-400"></i>' : ''}
                 ${isSel && !isCorr ? '<i class="fa-solid fa-xmark text-[9px] ml-auto text-red-400"></i>' : ''}
             </div>`;

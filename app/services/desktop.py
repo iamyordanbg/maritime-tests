@@ -311,10 +311,10 @@ def test_payload(user, test_id, now=None):
         raise NotAllowed()
     test = db.session.get(Test, test_id)
     questions = inject_images(test_id, test.get_playable_questions())
-    if test.administration == 'BG':          # the simulator page shows BG tests with soft hyphens (routes/test_taking.py)
-        from app.services.hyphenation import soften_questions
-        questions = [{**q, 'soft': {'question': soft['question'], 'options': [o['text'] for o in soft['options']]}}
-                     for q, soft in zip(questions, soften_questions(questions))]
+    # the simulator page shows the texts with soft hyphens (services/hyphenation.py)
+    from app.services.hyphenation import soften_questions
+    questions = [{**q, 'soft': {'question': soft['question'], 'options': [o['text'] for o in soft['options']]}}
+                 for q, soft in zip(questions, soften_questions(questions))]
     return {k: entry[k] for k in ('id', 'title', 'category', 'level', 'administration', 'version', 'valid_until', 'simulator')} | {'questions': questions}
 
 

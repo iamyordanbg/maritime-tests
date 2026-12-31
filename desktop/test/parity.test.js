@@ -12,7 +12,7 @@ const P = require('../src/site/pages');
 
 const TEMPLATES = path.join(__dirname, '..', '..', 'app', 'templates');
 const ENTITIES = { '&#34;': '"', '&quot;': '"', '&#39;': "'", '&#96;': '`', '&#92;': '\\' };
-const norm = (s) => s.replace(/&(#34|quot|#39|#96|#92);/g, (m) => ENTITIES[m]).replace(/\r/g, '').trimEnd().split('\n');      // the two engines write the same character differently
+const norm = (s) => s.replace(/&(#34|quot|#39|#96|#92);/g, (m) => ENTITIES[m]).replace(/\r/g, '').replace(/\u00ad|\\u00ad/g, '').trimEnd().split('\n');      // the two engines write the same character differently; the word breaks (soft hyphens) are only on the website until the next version
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'parity-'));
 let data;
 const load = (name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
