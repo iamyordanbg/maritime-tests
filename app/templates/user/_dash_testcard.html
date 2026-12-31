@@ -25,33 +25,24 @@
         <!-- Планът е активен, но лимитът от тестове е изчерпан (0 оставащи) -
              трите бутона стават бледи - много ниска opacity на цвета на всеки, не
              плосък сив стил. Клик показва СЪЩИЯ quotaExceededModal попъп. -->
-        <div class="dash-lock-wrap"
+        <div class="dash-lock-wrap" data-tip-below="{% if library_state.is_premium and row_remaining <= 0 %}{{ _('Your remaining tests are 0. Please load a new premium plan to continue.') }}{% else %}{{ _('Available with an active paid plan.') }}{% endif %}"
              data-on-click='[["@class","#quotaExceededModal","remove","hidden"]]'>
         <button class="dash-action-btn blue disabled">
             <i class="fa-solid fa-graduation-cap"></i> {{ _('Test') }}
         </button>
-        <div class="dash-lock-tooltip">
-            <p>{% if library_state.is_premium and row_remaining <= 0 %}{{ _('Your remaining tests are 0. Please load a new premium plan to continue.') }}{% else %}{{ _('Available with an active paid plan.') }}{% endif %}</p>
         </div>
-        </div>
-        <div class="dash-lock-wrap"
+        <div class="dash-lock-wrap" data-tip-below="{% if library_state.is_premium and row_remaining <= 0 %}{{ _('Your remaining tests are 0. Please load a new premium plan to continue.') }}{% else %}{{ _('Available with an active paid plan.') }}{% endif %}"
              data-on-click='[["@class","#quotaExceededModal","remove","hidden"]]'>
         <button class="dash-action-btn purple disabled">
             <i class="fa-solid fa-shuffle"></i> {{ _('Mix') }}
         </button>
-        <div class="dash-lock-tooltip">
-            <p>{% if library_state.is_premium and row_remaining <= 0 %}{{ _('Your remaining tests are 0. Please load a new premium plan to continue.') }}{% else %}{{ _('Available with an active paid plan.') }}{% endif %}</p>
-        </div>
         </div>
         {% if library_state.is_premium %}
-        <div class="dash-lock-wrap"
+        <div class="dash-lock-wrap" data-tip-below="{% if library_state.is_premium and row_remaining <= 0 %}{{ _('Your remaining tests are 0. Please load a new premium plan to continue.') }}{% else %}{{ _('Available with an active paid plan.') }}{% endif %}"
              data-on-click='[["@class","#quotaExceededModal","remove","hidden"]]'>
         <button class="dash-action-btn green disabled">
             <i class="fa-solid fa-flag-checkered"></i> {{ _('Sim') }}
         </button>
-        <div class="dash-lock-tooltip">
-            <p>{% if library_state.is_premium and row_remaining <= 0 %}{{ _('Your remaining tests are 0. Please load a new premium plan to continue.') }}{% else %}{{ _('Available with an active paid plan.') }}{% endif %}</p>
-        </div>
         </div>
         {% endif %}
         {% elif library_state.is_premium %}
@@ -73,13 +64,10 @@
         {% if card.plan_label == 'Free' and not card.sim_available|default(true) %}
         <!-- Free план, дневният лимит на симулатора е изчерпан - блед бутон,
              ТОЧНО като Test/Mix, клик показва попъп. -->
-        <div class="dash-lock-wrap" data-on-click='{% if row_remaining <= 0 %}[["@class","#quotaExceededModal","remove","hidden"]]{% else %}[["showSimLimitModal"]]{% endif %}'>
+        <div class="dash-lock-wrap" data-tip-below="{% if row_remaining <= 0 %}{{ _('All tests used.') }}{% else %}{{ _('Daily limit reached. Try again tomorrow.') }}{% endif %}" data-on-click='{% if row_remaining <= 0 %}[["@class","#quotaExceededModal","remove","hidden"]]{% else %}[["showSimLimitModal"]]{% endif %}'>
         <button class="dash-action-btn green disabled">
             <i class="fa-solid fa-flag-checkered"></i> {{ _('Sim') }}
         </button>
-        <div class="dash-lock-tooltip">
-            <p>{% if row_remaining <= 0 %}{{ _('All tests used.') }}{% else %}{{ _('Daily limit reached. Try again tomorrow.') }}{% endif %}</p>
-        </div>
         </div>
         {% else %}
         <a href="{{ url_for('test_taking.simulator', test_id=test.id) }}" class="dash-action-btn dash-sim-active">

@@ -210,7 +210,7 @@
                         {% for r in recent_results %}
                         <tr class="hover:bg-[#1C2541]/20 transition">
                             <td class="p-3 pl-4 dash-td-overflow">
-                                <span class="text-slate-300 text-[14px] truncate block dash-cursor-default" data-tip="{{ r.user.email }}">
+                                <span class="text-slate-300 text-[14px] truncate block dash-cursor-default" data-tip-below="{{ r.user.email }}">
                                     {{ r.user.email }}
                                 </span>
                             </td>
@@ -222,7 +222,7 @@
                                     {% else %}bg-blue-500/20 text-blue-400{% endif %}">
                                     {{ (r.test_type or 'test')|replace('_', ' ') }}
                                 </span>
-                                <p class="text-[14px] font-semibold text-white mt-0.5 truncate" data-tip="{{ r.test.title }}">
+                                <p class="text-[14px] font-semibold text-white mt-0.5 truncate" data-tip-below="{{ r.test.title }}">
                                     {{ r.test.title }}
                                 </p>
                             </td>
@@ -328,7 +328,6 @@
 </div>
 
 <!-- GLOBAL TOOLTIP -->
-<div id="globalTooltip" class="dash-global-tooltip"></div>
 
 
 

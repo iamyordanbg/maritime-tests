@@ -373,26 +373,6 @@ document.getElementById('searchInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') performSearchInline();
 });
 
-(function(){
-    var tip=document.getElementById('globalTooltip');
-    document.addEventListener('mouseover',function(e){
-        var el=e.target.closest('[data-tip]');
-        if(!el){tip.classList.remove('tt-tooltip-visible');return;}
-        tip.textContent=el.dataset.tip;
-        tip.classList.add('tt-tooltip-visible');
-    });
-    document.addEventListener('mousemove',function(e){
-        if(!tip.classList.contains('tt-tooltip-visible'))return;
-        var x=e.clientX+14,y=e.clientY-44;
-        if(x+320>window.innerWidth)x=e.clientX-334;
-        if(y<0)y=e.clientY+14;
-        tip.style.left=x+'px';tip.style.top=y+'px';
-    });
-    document.addEventListener('mouseout',function(e){
-        if(!e.relatedTarget||!e.relatedTarget.closest('[data-tip]'))tip.classList.remove('tt-tooltip-visible');
-    });
-})();
-
 function openSearchModal() {
   document.getElementById('searchModal').classList.add('tt-modal-open');
   setTimeout(() => document.getElementById('searchModalInput').focus(), 50);

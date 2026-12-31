@@ -63,7 +63,7 @@
                             <div class="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
                                 <i class="fa-solid fa-anchor text-[14px] text-blue-400 opacity-80"></i>
                                 <div class="truncate">
-                                    <p class="tt-title truncate" data-tip="{{ test.title }}">{{ test.title }}</p>
+                                    <p class="tt-title truncate" data-tip-below="{{ test.title }}">{{ test.title }}</p>
                                     <span class="tt-meta">{{ counters(card_counters[test.id]) }} | {{ level_tonnage(test, tonnages) }}</span>
                                 </div>
                             </div>
@@ -121,7 +121,7 @@
                             <div class="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
                                 <i class="fa-solid fa-bolt text-[14px] text-blue-400 opacity-80"></i>
                                 <div class="truncate">
-                                    <p class="tt-title truncate" data-tip="{{ test.title }}">{{ test.title }}</p>
+                                    <p class="tt-title truncate" data-tip-below="{{ test.title }}">{{ test.title }}</p>
                                     <span class="tt-meta">{{ counters(card_counters[test.id]) }} | {{ level_tonnage(test, tonnages) }}</span>
                                 </div>
                             </div>
@@ -284,7 +284,6 @@
 
 
 <!-- GLOBAL TOOLTIP -->
-<div id="globalTooltip" class="tt-global-tooltip"></div>
 
 
 <!-- SEARCH MODAL -->

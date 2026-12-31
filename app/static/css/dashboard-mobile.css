@@ -85,10 +85,8 @@
     .dash-action-btn.disabled { opacity: 0.4; }
     .dash-action-btn.disabled { cursor: not-allowed; }
     .dash-lock-wrap { min-width: 0; }
-    .dash-lock-wrap > button:disabled { pointer-events: none; }   /* a disabled button swallows the tap; let the wrapper (tooltip toggle) receive it */
+    .dash-lock-wrap > button:disabled { pointer-events: none; }   /* a disabled button swallows the tap; let the wrapper receive it */
     .dash-lock-wrap .dash-action-btn { height: 100%; }
-    .dash-lock-tooltip { white-space: normal; width: 230px; max-width: calc(100vw - 64px); left: 0; right: auto; }
-    .dash-lock-wrap:nth-child(even) .dash-lock-tooltip { left: auto; right: 0; }
 
     /* ---- Last results: separate rows ---- */
     .dash-history-card { background: transparent; border: none; border-radius: 0; overflow: visible; }

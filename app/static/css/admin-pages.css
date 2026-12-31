@@ -83,12 +83,6 @@
     background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.55); color: #f59e0b;
     box-shadow: 0 0 8px rgba(245,158,11,0.35), inset 0 0 8px rgba(245,158,11,0.08);
 }
-.tt-global-tooltip {
-    display: none; position: fixed; z-index: 99999; background: #1C2541; border: 1px solid rgba(148,163,184,0.4);
-    border-radius: 10px; padding: 8px 14px; color: #e2e8f0; font-size: 14px; font-weight: 600;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5); pointer-events: none; max-width: 320px; word-break: break-word; white-space: normal;
-}
-.tt-global-tooltip.tt-tooltip-visible { display: block; }
 .tt-row-hidden { display: none; }
 
 .tt-search-modal-overlay { display: none; position: fixed; inset: 0; z-index: 200; }
@@ -368,14 +362,6 @@
 .dash-sp-badge-icon { font-size: 14px; color: #94a3b8; }
 .dash-sp-badge.dash-sp-badge-alert #pendingCount,
 .dash-sp-badge-alert .dash-sp-badge-icon { color: #f59e0b; }
-
-/* ---------- Dashboard: Global Tooltip ---------- */
-.dash-global-tooltip {
-    display: none; position: fixed; z-index: 99999; background: #1C2541; border: 1px solid rgba(148,163,184,0.4);
-    border-radius: 10px; padding: 8px 14px; color: #e2e8f0; font-size: 14px; font-weight: 600;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5); pointer-events: none; max-width: 320px; word-break: break-word; white-space: normal;
-}
-.dash-global-tooltip.dash-tooltip-visible { display: block; }
 
 /* ---------- Dashboard: Chart Modal ---------- */
 .dash-chart-modal-overlay { display: none; position: fixed; inset: 0; z-index: 10000; }

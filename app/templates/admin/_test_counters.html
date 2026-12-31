@@ -2,10 +2,10 @@
    Left = recorded at upload ('N/A' for tests uploaded before this existed); right = read when the page loads:
    green when equal to the left one, amber when different, plain when there is nothing to compare with. #}
 {% macro pair(p, label, tip) -%}
-<span class="tt-count" data-tip="{{ tip }}"><span class="tt-count-up">{{ p.upload if p.upload is not none else 'N/A' }}</span> / <span class="tt-count-now tt-count-{{ p.state }}">{{ p.now if p.now is not none else 'N/A' }}</span> {{ label }}</span>
+<span class="tt-count" data-tip-below="{{ tip }}"><span class="tt-count-up">{{ p.upload if p.upload is not none else 'N/A' }}</span> / <span class="tt-count-now tt-count-{{ p.state }}">{{ p.now if p.now is not none else 'N/A' }}</span> {{ label }}</span>
 {%- endmacro %}
 {% macro counters(c) -%}
 {{ pair(c.questions, 'questions', 'Questions: at upload / now') }} | {{ pair(c.images, 'images', 'Images: at upload / now') }}
-{%- if c.no_correct %} | <span class="tt-nocorrect" data-tip="Open Edit and choose the correct answer. These questions are not shown to users until then.">{{ c.no_correct }} without correct answer</span>{% endif %}
-{%- if c.conflicts %} | <span class="tt-nocorrect" data-tip="The answer marked in the file differs from the answer column. Open Edit and use the Correction button to go to these questions.">{{ c.conflicts }} not matching the answer column</span>{% endif %}
+{%- if c.no_correct %} | <span class="tt-nocorrect" data-tip-below="Open Edit and choose the correct answer. These questions are not shown to users until then.">{{ c.no_correct }} without correct answer</span>{% endif %}
+{%- if c.conflicts %} | <span class="tt-nocorrect" data-tip-below="The answer marked in the file differs from the answer column. Open Edit and use the Correction button to go to these questions.">{{ c.conflicts }} not matching the answer column</span>{% endif %}
 {%- endmacro %}

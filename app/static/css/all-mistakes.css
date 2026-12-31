@@ -75,7 +75,7 @@ button.am-btn--off { cursor: pointer; }
 .am-q--off > :not(.am-qtools) { opacity: 0.22; }
 #amQuestions:not(.am-show-all) .am-q--off { display: none; }
 .am-showall { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: #94a3b8; user-select: none; }
-.am-showall:hover { color: #fff; }
+@media (hover: hover) { .am-showall:hover { color: #fff; } }          /* a touch would leave it as if the pointer is still there */
 .am-showall input { position: absolute; opacity: 0; width: 0; height: 0; }
 .am-showall-box { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 1px solid rgba(148,163,184,0.5); border-radius: 5px; font-size: 12px; color: transparent; }
 .am-showall input:checked + .am-showall-box { background: #3b82f6; border-color: #3b82f6; color: #fff; }
@@ -102,7 +102,7 @@ button.am-btn--off { cursor: pointer; }
 .am-main .dash-action-btn { font-weight: 600; }
 /* All Mistakes while solving: the tick in the header and the switch on every question (js/choose-questions.js) */
 .test-hdr .am-showall { order: 2; margin-left: auto; min-height: 36px; font-size: 14px; font-weight: 600; color: inherit; }
-.test-hdr .am-showall:hover { color: inherit; opacity: 0.75; }
+@media (hover: hover) { .test-hdr .am-showall:hover { color: inherit; opacity: 0.75; } }
 #mainContent:is([data-theme="white"], [data-theme="light"], [data-theme="ink"]) .test-hdr .am-showall { color: #334155; }
 .test-hdr .am-showall-box { flex: none; }
 #mainContent .nd-bar > header.test-hdr .am-showall + .sim-menu-btn.phone-menu-only { margin-left: 4px; }

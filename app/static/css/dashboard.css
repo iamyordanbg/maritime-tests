@@ -101,15 +101,7 @@ a.dash-action-btn.is-started.dash-sim-active { --rgb: 16, 185, 129; }
 }
 .dash-grey-btn:hover { background: rgba(58,80,107,0.5); }
 
-/* Locked (free plan / quota exceeded) tooltip wrapper */
-.dash-lock-wrap { position: relative; }
-.dash-lock-tooltip {
-    display: none; position: absolute; top: calc(100% + 6px); right: 0;
-    background: #1C2541; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
-    padding: 10px 14px; white-space: nowrap; z-index: 9999; box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-}
-.dash-lock-tooltip p { font-size: 13px; color: rgba(232,237,242,0.7); margin: 0; }
-.dash-lock-wrap:hover .dash-lock-tooltip { display: block; }
+/* Locked (free plan / quota exceeded): why is said by its label (js/tips.js) and, after a click, by a popup */
 
 /* History section */
 #historyList { max-height: 420px; overflow-y: auto; }

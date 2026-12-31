@@ -137,7 +137,7 @@ const describe = () => {
     await win.click('body > .demo-ddm a >> nth=1'); await win.waitForURL(/shuffle=true/); await settle(win); ok(await win.evaluate(() => window.TEST_DATA.testType) === 'mix', `${when}: and Mix starts from there`);
   };
   const checkIcon = async (when) => {
-    await win.goto(`${ORIGIN}/dashboard`); await settle(win); await win.mouse.move(640, 1); await win.hover('#userMenuBtn'); await pause(400);
+    await win.goto(`${ORIGIN}/dashboard`); await settle(win); await win.mouse.move(640, 1); await win.hover('#userMenuBtn'); await pause(1300);
     ok((await win.textContent('.tip')) === 'e2e@test.bg', `${when}: the icon shows the e-mail of the account`); await win.screenshot({ path: path.join(OUT, `program-icon-${when}.png`) });
     await win.click('#userMenuBtn'); await pause(300); ok(!(await win.isVisible('#userMenuPopup')) && !(await win.isVisible('#settingsModal')), `${when}: a click opens nothing`);
     ok(await win.evaluate(() => { const i = document.querySelector('#userMenuBtn img.avatar-img'); return !!i && i.naturalWidth > 0; }), `${when}: the photo of the account is there`);
@@ -183,12 +183,12 @@ const describe = () => {
   await checkIcon('online');
   ok(await win.evaluate(() => ![...document.querySelectorAll('.not-in-program')].some((n) => n.offsetParent)) && await win.evaluate(() => !document.querySelector('form[action*="checkout"], #plansModal')), 'no payments, support or account in the program');
   await checkLibrary('online');
-  await win.goto(`${ORIGIN}/test/${T}`); await settle(win); await win.hover('.test-hdr-type'); await pause(250);
+  await win.goto(`${ORIGIN}/test/${T}`); await settle(win); await win.hover('.test-hdr-type'); await pause(600);
   ok(!(await win.$('.tip')), 'the name of the test does not jump out at once'); await pause(700);
   ok(await win.evaluate(() => { const c = getComputedStyle(document.querySelector('.tip')); return `${c.backgroundColor} ${c.color}`; }) === 'rgb(255, 255, 255) rgb(10, 10, 10)', 'the label has the light background of the test');
   ok((await win.textContent('.tip')) === 'Deck E2E', 'the pointer on TEST shows the name of the test'); await win.screenshot({ path: path.join(OUT, 'program-tip.png') });
   await win.mouse.move(640, 400); await pause(200); ok(!(await win.$('.tip')), 'and it goes away');
-  await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); await win.hover('.sim-hdr-timer'); await pause(1000); ok((await win.textContent('.tip')) === 'Deck E2E', 'the same in the simulator');
+  await win.goto(`${ORIGIN}/test/${T}/simulator`); await settle(win); await win.hover('.sim-hdr-timer'); await pause(1300); ok((await win.textContent('.tip')) === 'Deck E2E', 'the same in the simulator');
   await win.goto(`${ORIGIN}/billing/plans`); await settle(win);
   ok(win.url() === `${ORIGIN}/dashboard`, 'an address of the payments leads back to Home');
   // a change of the website while the program is open: with the button at once, and by itself at the next check

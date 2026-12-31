@@ -31,7 +31,11 @@
         return allQuestions.concat(choice.order.filter(id => !shown.has(id)).map(id => known.get(id)));
     }
 
+    let byPointer = false;          // the ring around the tick is for the keyboard, not after a click or a touch
+    tick.parentElement.addEventListener('pointerdown', () => { byPointer = true; });
+    tick.addEventListener('keydown', () => { byPointer = false; });
     tick.addEventListener('change', function () {
+        if (byPointer) tick.blur();
         if (!askedQuestions().length) { tick.checked = true; return; }          // nothing to solve before one is switched on
         const at = here(), current = allQuestions[at];
         const list = tick.checked ? everyQuestion() : askedQuestions();
