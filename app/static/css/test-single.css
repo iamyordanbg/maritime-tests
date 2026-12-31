@@ -3,6 +3,9 @@
    Colours follow the reading theme (Light / Ink), like the simulator buttons. */
 #singleNav { display: none; }
 #mainContent.single-q [id^="qbox_"]:not(.q-active), #mainContent.single-q .ad-slot:not(.q-active) { display: none !important; }
+/* every question starts at the place of the first one: the gap between the cards is only for the list; an ad above it keeps its gap */
+#mainContent.single-q > main#questionsContainer.solve-main > .q-active { margin-top: 0 !important; }
+#mainContent.single-q > main#questionsContainer.solve-main > .ad-slot.q-active + .q-active { margin-top: 24px !important; }
 #mainContent.single-q .test-bottom-check { display: none; }
 #mainContent.single-q > main.solve-main { padding-bottom: 100px; }
 #mainContent.single-q #singleNav {

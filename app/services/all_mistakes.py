@@ -36,8 +36,6 @@ from app.models.test import Test
 from app.services.department_access import covered_ids, is_door, shown_ids
 from app.services.mistakes import wrong_in
 from app.services.plans import PLANS, ALL_MISTAKES
-from app.utils.codes import get_or_create_subscription_code
-from app.utils.grants import grant_plan_label
 
 TEST_TYPE = 'all_mistakes'          # results saved before the way of solving was kept (28.12.2026)
 RUN_TEST, RUN_MIX, RUN_WRONG = 'all_mistakes_test', 'all_mistakes_mix', 'all_mistakes_wrong'
@@ -282,13 +280,6 @@ def submit_decision(user, test_id):
     return None, '', False
 
 
-def card_head(grant):
-    """(код на абонамента, етикет на плана) за главата на картата - както на картите на "Начало"."""
-    if isinstance(grant, PlanGrant):
-        return get_or_create_subscription_code('plan', grant.id), grant.plan.capitalize()
-    return grant.promo_code or get_or_create_subscription_code('gold', grant.id), grant_plan_label(grant)
-
-
 def summary(user, now=None, scope=None):
     """Редове за страницата: по един на тест с достъп (брой грешки, режим, остатък)."""
     # a plan that opens a department: only the tests that are on Home, in the same order (newest first)
@@ -304,9 +295,8 @@ def summary(user, now=None, scope=None):
         solved, needed = unlock_progress(user.id, tid, ent['start'])
         unlocked = is_open(user.id, tid, ent)
         p = ent['pass_']
-        code, plan_label = card_head(ent['grant'])
         again_runs, again_ids = again(user.id, test, ent)
-        rows.append({'code': code, 'plan_label': plan_label, 'department': (test.category or '').lower(),
+        rows.append({'department': (test.category or '').lower(),
                      'closable': is_door(ent['grant']) and ent['mode'] == 'active',
                      'place': shown_ids(ent['grant']).index(tid) if is_door(ent['grant']) else -1,
                      'test': test, 'mode': ent['mode'], 'unlocked': unlocked,

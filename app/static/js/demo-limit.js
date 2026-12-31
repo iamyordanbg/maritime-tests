@@ -22,8 +22,12 @@ function demoAllowsAnswer(qId) {
 }
 
 // След избрания отговор: щом е достигнат лимитът (последният позволен отговор), се отива към началната страница с прозореца.
+// Когато верният отговор се показва веднага, последният се вижда за малко, преди страницата да се смени.
+const DEMO_LAST_ANSWER_MS = 2500;
 function demoAfterAnswer() {
-    if (demoAnsweredCount() >= demoLimit()) showDemoLimitPopup();
+    if (demoAnsweredCount() < demoLimit()) return;
+    if (typeof revealOn === 'function' && revealOn()) setTimeout(showDemoLimitPopup, DEMO_LAST_ANSWER_MS);
+    else showDemoLimitPopup();
 }
 
 function demoKnowsCorrect(qId) {

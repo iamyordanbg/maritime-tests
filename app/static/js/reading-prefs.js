@@ -236,7 +236,17 @@ function applyPrefs(prefs) {
 // Копие на app/services/reading_defaults.py (тема по подразбиране: светла) — тест следи да съвпадат
 const DEFAULT_PREFS = {q_font_size:5, a_font_size:5, highlight_intensity:5, theme:'white', q_font_family:'default', a_font_family:'default', q_bold:true, a_bold:false, bg_brightness:5, font_weight:5, image_size:5, test_layout:'list', reveal_answers:false, mistakes_order:'order'};
 
-// Публичното демо не праща нищо към сървъра: настройките за четене важат само в тази страница и не се пазят.
+// Публичното демо не праща нищо към сървъра: настройките за четене важат само в тази страница. Помни се само „Верен отговор“ - за всеки
+// следващ тест, до затваряне на раздела.
+const DEMO_REVEAL_KEY = 'demoReveal';
+function demoPrefs() {
+    const prefs = Object.assign({}, DEFAULT_PREFS);
+    try { if (sessionStorage.getItem(DEMO_REVEAL_KEY) === '1') prefs.reveal_answers = true; } catch (e) { /* storage is off */ }
+    return prefs;
+}
+function demoKeepReveal(on) {
+    try { sessionStorage.setItem(DEMO_REVEAL_KEY, on ? '1' : '0'); } catch (e) { /* storage is off */ }
+}
 function prefsDemoOnly() {
     return !!((window.TEST_DATA || window.SIMULATOR_DATA || {}).isDemo);
 }
@@ -246,7 +256,7 @@ async function setPref(key, value) {
     current[key] = value;
     window._testPrefs = current;
     applyPrefs(current);
-    if (prefsDemoOnly()) return;
+    if (prefsDemoOnly()) { if (key === 'reveal_answers') demoKeepReveal(value); return; }
     try {
         await fetch('/api/test-preferences', {
             method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -260,7 +270,8 @@ async function setPref(key, value) {
 // /api/test-preferences, reset:true клона).
 async function resetPrefsToDefault() {
     if (prefsDemoOnly()) {
-        window._testPrefs = Object.assign({}, DEFAULT_PREFS);
+        demoKeepReveal(false);
+        window._testPrefs = demoPrefs();
         applyPrefs(window._testPrefs);
         return;
     }
@@ -282,7 +293,7 @@ function onSliderInput(key, value, labelId) {
 }
 
 async function loadPrefs() {
-    if (prefsDemoOnly()) { window._testPrefs = Object.assign({}, DEFAULT_PREFS); applyPrefs(window._testPrefs); return; }      // демо: настройките по подразбиране, нищо от сървъра
+    if (prefsDemoOnly()) { window._testPrefs = demoPrefs(); applyPrefs(window._testPrefs); return; }      // демо: настройките по подразбиране, нищо от сървъра
     try {
         const res = await fetch('/api/test-preferences');
         const prefs = await res.json();

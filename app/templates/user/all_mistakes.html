@@ -12,7 +12,7 @@
         <div class="flex-1 overflow-y-auto px-6 pb-4">
             <main class="am-main">
                 <h1 class="am-title">{{ _('All Mistakes') }}</h1>
-                {# the test cards of Home (css/dashboard.css, dashboard-mobile.css), grouped by department #}
+                {# one card for each department with all its tests, whatever plan or code they are from (css/all-mistakes.css) #}
                 {% if not locked %}
                 {% for dept, dept_name in [('deck', _('Deck')), ('engine', _('Engine')), ('', '')] %}
                 {% set dept_rows = rows|selectattr('department', 'equalto', dept)|list %}
@@ -54,7 +54,6 @@
   </div>
 </div>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
-<script src="{{ static_url('js/copy-ref.js') }}"></script>
 <script src="{{ static_url('js/all-mistakes.js') }}"></script>
 <script src="{{ static_url('js/close-test.js') }}"></script>
 {% if not in_program %}<script src="{{ static_url('js/unfinished-tests.js') }}"></script>{% endif %}

@@ -216,9 +216,11 @@ def demo_test(test_id):
 @test_taking.route('/demo/test/<int:test_id>/answer', methods=['POST'])
 def demo_answer(test_id):
     """The correct answer of the question that was just answered in the demo (setting "Correct answer": right after the choice)."""
+    from app.services.geo_lang import visitor_ip
     from app.services.turnstile import client_ip
     test = Test.query.get_or_404(test_id)
-    if answers_blocked(client_ip()):
+    known = visitor_ip()
+    if answers_blocked(known or client_ip(), shared=not known):
         return jsonify({'correct': None}), 429
     correct = correct_index(test, (request.get_json(silent=True) or {}).get('question_id'))
     return jsonify({'correct': correct}), 200 if correct is not None else 404

@@ -1,62 +1,45 @@
-{# One test on All Mistakes: the test card of Home with Load (all the mistakes; their order is chosen in the settings of the test) and Mistakes (only what was
-   wrong again while solving them, always shuffled). Expects `row` (services/all_mistakes.summary) and `dept`. #}
-<div class="dash-testcard">
-    <div class="dash-testcard-head">
-        <div class="dash-testcard-head-left">
-            <span data-code="{{ row.code }}" data-on-click='[["copyResultRef","$event","$data:code"]]' title="{{ _('Click to copy') }}" class="dash-sub-code">{{ row.code }}</span>
-            {% if dept %}<div class="dash-card-dept-icon" aria-hidden="true">{% include 'user/_dept_icon.html' %}</div>{% endif %}
+{# One test on All Mistakes: its name, all the mistakes since the start of the plan, Load (all of them; their order is chosen in the settings of the test) and
+   Mistakes (only what was wrong again while solving them, always shuffled). The card around the tests: all_mistakes.html. Expects `row` (services/all_mistakes.summary). #}
+<div class="bg-[#0B132B]/40 rounded-lg p-2.5 dash-testrow">
+    <div class="dash-testrow-info">
+        <div class="dash-testrow-top">
+            <p class="text-white truncate" data-tip-below="{{ row.test.title }}">{{ row.test.title }}</p>
+            <span class="am-mistakes">{{ _('Mistakes') }} <b>{{ row.wrong_count }}</b></span>
+            {% if row.closable and not in_program %}{% set close_id = row.test.id %}{% set close_title = row.test.title %}{% include 'user/_close_test.html' %}{% endif %}
         </div>
-        <div class="dash-testcard-head-right">
-            <span class="dash-plan-label">{{ row.plan_label }}</span>
-            {% if row.offer or row.mode in ['review', 'pass'] %}
-            <span class="dash-meta-dot">·</span>
-            <span class="dash-days-left{% if row.offer %} am-offer-status{% endif %}">
-                {% if row.mode == 'review' %}{{ _('Subscription ended · review until') }} {{ row.ends_at.strftime('%d.%m.%Y') }}
-                {% elif row.mode == 'pass' %}{{ _('Extra access until') }} {{ row.ends_at.strftime('%d.%m.%Y') }} · <span class="am-pass-left{% if row.pass_left <= 10 %} low{% endif %}">{{ row.pass_left }}/{{ row.pass_quota }} {{ _('left') }}</span>
-                {% else %}<i class="fa-solid fa-lock" aria-hidden="true"></i> {{ _('Not included in your plan') }}{% endif %}
-            </span>
-            {% endif %}
-            <span class="dash-meta-dot">·</span>
-            <span class="dash-tests-meta">
-                <span class="dash-tests-label">{{ _('Mistakes') }}</span>
-                <span class="dash-tests-count am-count">{{ row.wrong_count }}</span>
-            </span>
-        </div>
+        {% if row.offer or row.mode in ['review', 'pass'] %}
+        <span class="dash-testrow-meta{% if row.offer %} am-offer-status{% endif %}">
+            {% if row.mode == 'review' %}{{ _('Subscription ended · review until') }} {{ row.ends_at.strftime('%d.%m.%Y') }}
+            {% elif row.mode == 'pass' %}{{ _('Extra access until') }} {{ row.ends_at.strftime('%d.%m.%Y') }} · <span class="am-pass-left{% if row.pass_left <= 10 %} low{% endif %}">{{ row.pass_left }}/{{ row.pass_quota }} {{ _('left') }}</span>
+            {% else %}<i class="fa-solid fa-lock" aria-hidden="true"></i> {{ _('Not included in your plan') }}{% endif %}
+        </span>
+        {% endif %}
     </div>
-    <div class="bg-[#0B132B]/40 rounded-lg p-2.5 dash-testrow">
-        <div class="dash-testrow-info">
-            <div class="dash-testrow-top">
-                <p class="text-white truncate" data-tip-below="{{ row.test.title }}">{{ row.test.title }}</p>
-                {% if row.closable and not in_program %}{% set close_id = row.test.id %}{% set close_title = row.test.title %}{% include 'user/_close_test.html' %}{% endif %}
-            </div>
-            <span class="dash-testrow-meta">{{ row.test.question_count }} {{ _('questions') }}</span>
-        </div>
-        <div class="dash-testrow-actions">
-            {# colour, icon, text, address, can be opened now, why not #}
-            {% set solve = url_for('all_mistakes.start_all_mistakes', test_id=row.test.id) %}
-            {% set solve_open = row.wrong_count and not (in_program and row.mode == 'review') %}
-            {% set answers = url_for('all_mistakes.review_all_mistakes', test_id=row.test.id) %}
-            {% set none_yet = _('No mistakes yet') %}
-            {# Mistakes = what was wrong again in the last runs of All Mistakes; the right answers only when the plan has ended (review) #}
-            {% set again = answers %}{% set again_open = row.wrong_count %}{% set again_why = none_yet %}
-            {% if row.mode != 'review' %}
-            {% set again = url_for('all_mistakes.start_all_mistakes', test_id=row.test.id, order='mistakes') %}
-            {% set again_open = solve_open and row.again_count %}
-            {% set again_why = _('No mistakes in your last All Mistakes runs') if row.again_runs else _('First load your mistakes and solve them once') %}
-            {% endif %}
-            {% set buttons = [('blue', 'folder-open', _('Load'), solve, solve_open, none_yet),
-                              ('red', 'circle-xmark', _('Mistakes'), again, again_open, again_why)] %}
-            {% for colour, icon, label, href, is_open, why in buttons %}
-            {% if row.offer %}
-            <a href="{{ url_for('all_mistakes.unlock_page', test_id=row.test.id) }}" class="dash-action-btn {{ colour }} disabled am-offer-btn"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
-            {% elif not row.unlocked %}
-            <button type="button" class="dash-action-btn {{ colour }} disabled js-am-locked" data-solved="{{ row.solved }}" data-needed="{{ row.needed }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</button>
-            {% elif is_open %}
-            <a href="{{ href }}" class="dash-action-btn {{ colour }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
-            {% else %}
-            <span class="dash-action-btn {{ colour }} disabled am-none" title="{{ why }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</span>
-            {% endif %}
-            {% endfor %}
-        </div>
+    <div class="dash-testrow-actions">
+        {# colour, icon, text, address, can be opened now, why not #}
+        {% set solve = url_for('all_mistakes.start_all_mistakes', test_id=row.test.id) %}
+        {% set solve_open = row.wrong_count and not (in_program and row.mode == 'review') %}
+        {% set answers = url_for('all_mistakes.review_all_mistakes', test_id=row.test.id) %}
+        {% set none_yet = _('No mistakes yet') %}
+        {# Mistakes = what was wrong again in the last runs of All Mistakes; the right answers only when the plan has ended (review) #}
+        {% set again = answers %}{% set again_open = row.wrong_count %}{% set again_why = none_yet %}
+        {% if row.mode != 'review' %}
+        {% set again = url_for('all_mistakes.start_all_mistakes', test_id=row.test.id, order='mistakes') %}
+        {% set again_open = solve_open and row.again_count %}
+        {% set again_why = _('No mistakes in your last All Mistakes runs') if row.again_runs else _('First load your mistakes and solve them once') %}
+        {% endif %}
+        {% set buttons = [('blue', 'folder-open', _('Load'), solve, solve_open, none_yet),
+                          ('red', 'circle-xmark', _('Mistakes'), again, again_open, again_why)] %}
+        {% for colour, icon, label, href, is_open, why in buttons %}
+        {% if row.offer %}
+        <a href="{{ url_for('all_mistakes.unlock_page', test_id=row.test.id) }}" class="dash-action-btn {{ colour }} disabled am-offer-btn"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
+        {% elif not row.unlocked %}
+        <button type="button" class="dash-action-btn {{ colour }} disabled js-am-locked" data-solved="{{ row.solved }}" data-needed="{{ row.needed }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</button>
+        {% elif is_open %}
+        <a href="{{ href }}" class="dash-action-btn {{ colour }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
+        {% else %}
+        <span class="dash-action-btn {{ colour }} disabled am-none" title="{{ why }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</span>
+        {% endif %}
+        {% endfor %}
     </div>
 </div>

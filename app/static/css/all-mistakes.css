@@ -3,10 +3,10 @@
 .am-title { margin: 0 0 18px; font-size: 30px; font-weight: 800; color: #fff; }
 .am-main .dash-dept + .dash-dept { margin-top: 16px; }
 .am-main .dash-dept-name { font-size: 16px; }
-/* the cards are those of Home; here their texts are readable (14 / 16px) */
-.am-main .dash-testcard { padding: 12px; }
-.am-main :is(.dash-sub-code, .dash-plan-label, .dash-days-left, .dash-meta-dot, .dash-tests-label, .dash-tests-count) { font-size: 16px; }
-.am-main .am-count { color: #e2e8f0; }
+/* one card for the tests of a department: its icon, under it the tests with their mistakes */
+.am-main .am-mistakes { flex: none; font-size: 16px; color: #94a3b8; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.am-main .am-mistakes b { font-weight: 600; color: #e2e8f0; }
+.am-main .dash-testrow { border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; }
 .am-main .am-offer-status { color: #f59e0b; }
 .am-main .am-pass-left { white-space: nowrap; }
 .am-main .am-pass-left.low { color: #ef4444; }
@@ -17,6 +17,7 @@
 .am-main button.dash-action-btn { font-family: inherit; }
 /* computers and tablets: the two buttons beside the title */
 @media (min-width: 768px) {
+  .am-main .dash-testrow { gap: 20px; }
   .am-main .dash-testrow-actions { display: flex; flex: 0 0 auto; gap: 8px; }
   .am-main .dash-action-btn { min-width: 108px; padding: 0 16px; }
   .am-main .dash-testrow:has(.dash-close-test) { position: relative; padding-right: 58px; }          /* the close button last, as on Home */
@@ -28,8 +29,10 @@
   .am-main .dash-testrow-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .am-main .dash-action-btn { min-height: 48px; border-radius: 12px; }
   .am-main .dash-action-btn.disabled { width: 100%; }
-  .am-main .dash-days-left { min-width: 0; white-space: normal; }
-  .am-main .dash-testcard-head-right:not(:has(.dash-days-left)) .dash-tests-meta { grid-column: 1; justify-self: start; }
+  .am-main .dash-dept { padding: 12px; background: rgba(28, 37, 65, 0.55); border: 1px solid rgba(51, 65, 85, 0.5); border-radius: 14px; }
+  .am-main .dash-dept-head { display: flex; justify-content: center; margin-bottom: 12px; padding: 0 0 12px; }
+  .am-main .dash-dept-icon { width: 40px; height: 40px; }
+  .am-main .dash-dept-icon svg { width: 40px; height: 40px; }
 }
 .am-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; margin-top: 6px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; color: #071a2e; background: #e8a020; }   /* same gold as the landing's "Try free demo" */
 .am-btn:hover { background: #f5b942; }
@@ -101,8 +104,7 @@ button.am-btn--off { cursor: pointer; }
 
 /* All Mistakes: the weights of Home. Segoe UI has nothing between 700 and 900, so 800 comes out as the heaviest one */
 .am-main .am-title { font-weight: 600; }
-.am-main :is(.dash-plan-label, .dash-sub-code, .dash-tests-count, .dash-action-btn) { font-weight: 600; }
-.am-main :is(.dash-days-left, .dash-tests-label) { font-weight: 400; }
+.am-main .dash-action-btn { font-weight: 600; }
 /* All Mistakes while solving: the tick in the header and the switch on every question (js/choose-questions.js) */
 .test-hdr .am-showall { order: 2; margin-left: auto; min-height: 36px; font-size: 14px; font-weight: 600; color: inherit; }
 .test-hdr .am-showall:hover { color: inherit; opacity: 0.75; }
@@ -112,4 +114,9 @@ button.am-btn--off { cursor: pointer; }
 #questionsContainer .am-qtools { margin-bottom: 8px; }
 #questionsContainer [id^="qbox_"]:has(.am-switch[aria-pressed="true"]) > :not(.am-qtools) { opacity: 0.3; pointer-events: none; }
 #questionsContainer .am-switch:disabled { opacity: 0.45; cursor: not-allowed; }
-@media (max-width: 359px) { .am-main .dash-action-btn { font-size: 14px; } }          /* "Mistakes" in English fits its button */
+@media (max-width: 359px) {
+  .am-main .dash-action-btn { font-size: 14px; }          /* "Mistakes" in English fits its button */
+  .am-main .dash-testrow-top { flex-wrap: wrap; row-gap: 4px; }          /* the number under the name, which keeps the whole row */
+  .am-main .dash-testrow-top p { flex: 1 0 calc(100% - 60px); }
+  .am-main .am-mistakes { order: 1; }
+}

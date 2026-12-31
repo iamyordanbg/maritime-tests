@@ -69,9 +69,9 @@ def test_demo_gives_the_correct_answer_of_one_question_only(client, db, regular_
     monkeypatch.setattr(demo, '_shown', {})
     regular_test.questions_json = json.dumps([{'id': i, 'question': f'Q{i}', 'options': [{'letter': c, 'text': c, 'isCorrect': c == 'b'} for c in 'abc']} for i in (1, 2)])
     db.session.commit()
-    ask = lambda q: client.post(f'/demo/test/{regular_test.id}/answer', json={'question_id': q})
+    ask = lambda q: client.post(f'/demo/test/{regular_test.id}/answer', json={'question_id': q}, headers={'X-Forwarded-For': '93.123.0.5'})
     assert ask(2).get_json() == {'correct': 1}
-    assert ask(99).status_code == 404 and client.post(f'/demo/test/{regular_test.id}/answer').status_code == 404
+    assert ask(99).status_code == 404 and client.post(f'/demo/test/{regular_test.id}/answer', headers={'X-Forwarded-For': '93.123.0.5'}).status_code == 404
     monkeypatch.setattr(demo, 'SHOWN_MAX', 3)
     assert ask(1).status_code == 429
 

@@ -11,6 +11,7 @@ DEMO_ANSWER_LIMIT = 10          # единствен източник: толк�
 
 SHOWN_MAX = 200                 # най-много толкова верни отговора за един адрес ...
 SHOWN_SECONDS = 3600            # ... за това време
+SHOWN_MAX_SHARED = 5000         # когато хостингът скрие адреса на посетителя, един адрес е общ за всички гости
 _shown = {}
 
 DEMO_MODES = ('test', 'mix', 'simulator')     # какво се отваря от Try free demo (грешките се трупат с акаунта — не са налични)
@@ -34,8 +35,8 @@ def correct_index(test, question_id):
     return None
 
 
-def answers_blocked(address):
-    return blocked(_shown, address, SHOWN_MAX, SHOWN_SECONDS)
+def answers_blocked(address, shared=False):
+    return blocked(_shown, address, SHOWN_MAX_SHARED if shared else SHOWN_MAX, SHOWN_SECONDS)
 
 
 # Level / department keys of a test, as the free demo groups it into position cards (one source for the demo page and the SEO pages).
