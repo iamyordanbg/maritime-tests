@@ -1,11 +1,10 @@
 /* Страница "All Mistakes" (templates/user/all_mistakes.html) */
 .am-main { margin-top: 16px; }
-.am-title { margin: 0 0 18px; font-size: 30px; font-weight: 800; color: #fff; }
+.am-title { margin: 0 0 18px; font-size: 30px; font-weight: 800; text-align: center; color: #fff; }
 .am-main .dash-dept + .dash-dept { margin-top: 16px; }
 .am-main .dash-dept-name { font-size: 16px; }
 /* one card for the tests of a department: its icon, under it the tests with their mistakes */
-.am-main .am-mistakes { flex: none; font-size: 16px; color: #94a3b8; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.am-main .am-mistakes b { font-weight: 600; color: #e2e8f0; }
+.am-main .am-mistakes { flex: none; display: inline-flex; align-items: center; justify-content: flex-end; min-width: 36px; min-height: 36px; margin: -7px 0; font-size: 16px; color: #e2e8f0; white-space: nowrap; cursor: default; font-variant-numeric: tabular-nums; }          /* room for a finger: what it means is under it (js/tips.js) */
 .am-main .dash-testrow { border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; }
 .am-main .am-offer-status { color: #f59e0b; }
 .am-main .am-pass-left { white-space: nowrap; }
@@ -29,10 +28,6 @@
   .am-main .dash-testrow-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .am-main .dash-action-btn { min-height: 48px; border-radius: 12px; }
   .am-main .dash-action-btn.disabled { width: 100%; }
-  .am-main .dash-dept { padding: 12px; background: rgba(28, 37, 65, 0.55); border: 1px solid rgba(51, 65, 85, 0.5); border-radius: 14px; }
-  .am-main .dash-dept-head { display: flex; justify-content: center; margin-bottom: 12px; padding: 0 0 12px; }
-  .am-main .dash-dept-icon { width: 40px; height: 40px; }
-  .am-main .dash-dept-icon svg { width: 40px; height: 40px; }
 }
 .am-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; margin-top: 6px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; color: #071a2e; background: #e8a020; }   /* same gold as the landing's "Try free demo" */
 .am-btn:hover { background: #f5b942; }
@@ -116,7 +111,4 @@ button.am-btn--off { cursor: pointer; }
 #questionsContainer .am-switch:disabled { opacity: 0.45; cursor: not-allowed; }
 @media (max-width: 359px) {
   .am-main .dash-action-btn { font-size: 14px; }          /* "Mistakes" in English fits its button */
-  .am-main .dash-testrow-top { flex-wrap: wrap; row-gap: 4px; }          /* the number under the name, which keeps the whole row */
-  .am-main .dash-testrow-top p { flex: 1 0 calc(100% - 60px); }
-  .am-main .am-mistakes { order: 1; }
 }

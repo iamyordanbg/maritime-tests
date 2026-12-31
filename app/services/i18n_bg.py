@@ -76,6 +76,7 @@ BG = {
     'Offline: all tests': 'Офлайн: всички тестове',
     'Your plan': 'Твоят план',
     'You already have an active Gold plan until {date}. Give this code to another person or use it after that.': 'Вече имаш активен Gold план до {date}. Дай този код на друг човек или го ползвай след това.',
+    'Mistakes collected from the start: {n}': 'Събрани грешки от началото: {n}',
     'Included in your plan': 'Включено в твоя план',
     'Your plan until {date}': 'Твоят план до {date}',
     '{plan} will be closed at once': '{plan} ще бъде затворен веднага',

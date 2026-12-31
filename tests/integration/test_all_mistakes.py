@@ -231,7 +231,7 @@ def test_locked_until_unlock_tests_solved(client, env):
     html = client.get('/all-mistakes').get_data(as_text=True)
     assert 'Locked' in html and 'amLockedModal' in html
     assert 'class="auth-overlay" id="amLockedModal"' in html and 'auth-panel narrow center' in html and 'am-modal' not in html
-    assert '<b>1</b>' in html and 'js-am-locked' in html and f'data-needed="{UNLOCK}"' in html and 'data-solved="1"' in html
+    assert '>#1</span>' in html and 'js-am-locked' in html and f'data-needed="{UNLOCK}"' in html and 'data-solved="1"' in html
     resp = client.get(f'/test/{env.test.id}/all-mistakes')
     assert resp.status_code == 302 and resp.headers['Location'].endswith('/all-mistakes')
     assert client.get(f'/all-mistakes/{env.test.id}/review').status_code == 302
@@ -273,7 +273,7 @@ def test_page_lists_test_with_count_and_load(client, env):
     env.unlock(u)
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
-    assert 'AM Test' in html and '<b>2</b>' in html and f'/all-mistakes/{env.test.id}/review' not in html and f'/test/{env.test.id}/all-mistakes" class="dash-action-btn blue"' in html
+    assert 'AM Test' in html and '>#2</span>' in html and f'/all-mistakes/{env.test.id}/review' not in html and f'/test/{env.test.id}/all-mistakes" class="dash-action-btn blue"' in html
 
 
 def test_page_requires_login(client):
@@ -790,7 +790,7 @@ def test_cards_have_load_and_mistakes(client, env):
     html = client.get('/all-mistakes').get_data(as_text=True)
     main = html[html.index('am-main'):html.index('amLockedModal')]
     assert not any(x in main for x in ('dash-sub-code', 'dash-plan-label', 'dash-testcard', ' questions<')) and '<meter' not in html
-    assert main.count('dash-dept-head') == 1 and re.search(r'class="am-mistakes">Mistakes <b>2</b>', main)
+    assert main.count('dash-dept-head') == 1 and re.search(r'class="am-mistakes" data-tip-below="Mistakes collected from the start: 2">#2<', main)
     assert html.count('dash-action-btn ') == 2 and 'order=mix' not in html          # Load, Mistakes; the order is chosen in the test
     assert '> Load</a>' in html and '> Test</' not in html and '> Mix</' not in html
     ordered = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
