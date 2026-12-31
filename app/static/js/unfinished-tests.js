@@ -1,8 +1,8 @@
-// app/static/js/unfinished-tests.js - Home: the tests that were started and not finished, as rows like the results.
-// A click goes on from the same question. The list: js/test-progress.js. Computers and tablets: date and button; phones: a thin line, how far it is.
+// app/static/js/unfinished-tests.js - Home and All Mistakes: the tests that were started and not finished (kept by js/test-progress.js).
+// The website: the button of the test itself (Test, Mix, Sim; Load, Mistakes) is filled as far as the user got and goes on from there; the page
+// of the test asks "Continue / Start again". The Windows program, and a run that has no button of its own (Mistakes of one test): a row above the tests.
 (async function () {
     const box = document.getElementById('unfinishedTests');
-    if (!box) return;
     const KINDS = { test: 'Test', mix: 'Mix', mistakes: 'Mistakes', simulator: 'Simulator' };
     const ADDRESS = { test: '', mix: '?shuffle=true', mistakes: '/mistakes', simulator: '/simulator',
         all_mistakes_test: '/all-mistakes', all_mistakes_mix: '/all-mistakes?order=mix', all_mistakes_wrong: '/all-mistakes?order=mistakes' };
@@ -10,9 +10,11 @@
     const kindText = (type) => (!isAll(type) ? t(KINDS[type]) : t('All Mistakes') + (type === 'all_mistakes_wrong' ? ' · ' + t('Mistakes') : ''));
     const res = await fetch('/test-progress').catch(() => null);
     const items = res && res.ok ? await res.json() : [];
-    if (!items.length) return;
+    if (!window.IN_PROGRAM) fillButtons(items);
+    const rows = window.IN_PROGRAM ? items : items.filter(p => p.type === 'mistakes');
+    if (!box || !rows.length) return;
     const list = document.getElementById('unfinishedList');          // the time is UTC, as in the rows of the results
-    items.forEach(p => {
+    rows.forEach(p => {
         const a = document.createElement('a');
         const path = `/test/${p.test_id}${ADDRESS[p.type]}`;
         const done = Object.keys(p.answers).length, all = p.question_ids.length;
@@ -34,6 +36,25 @@
         });
         list.appendChild(a);
     });
-    if (items.length > 1) document.getElementById('unfinishedLabel').textContent = t('Unfinished tests');
+    if (rows.length > 1) document.getElementById('unfinishedLabel').textContent = t('Unfinished tests');
     box.hidden = false;
+
+    function fillButtons(all) {
+        // Load of All Mistakes goes on with the run that was left last: by number or shuffled
+        [...all].sort((a, b) => a.saved_at.localeCompare(b.saved_at)).forEach(p => {
+            const path = `/test/${p.test_id}${ADDRESS[p.type]}`;
+            const button = document.querySelector(`a.dash-action-btn[data-start="${path.replace('?order=mix', '')}"], a.dash-action-btn[href="${path.replace('?order=mix', '')}"]`);
+            if (!button) return;
+            const done = Object.keys(p.answers).length, count = p.question_ids.length;
+            button.dataset.start = path.replace('?order=mix', '');
+            button.href = path;
+            button.classList.add('is-started');
+            button.style.setProperty('--done', `${100 * done / count}%`);
+            if (window.matchMedia('(hover: hover)').matches) button.dataset.tipBelow = `${t('Continue')}: ${kindText(p.type)}`;
+            button.setAttribute('aria-label', `${t('Continue')}: ${kindText(p.type)}, ${done}/${count}`);
+            button.innerHTML = `<i class="fa-solid fa-play" aria-hidden="true"></i><span class="dash-go-word">${t('Continue')}</span><span>${done}/${count}</span>`;
+        });
+    }
 }());
+// Back from the test: a page that the browser kept in memory is read again, with the new answers
+window.addEventListener('pageshow', (e) => { if (e.persisted && !window.IN_PROGRAM) window.location.reload(); });

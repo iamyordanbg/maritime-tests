@@ -78,6 +78,22 @@
 .dash-sim-active { background: rgba(16,185,129,0.1); color: #34d399; border-color: rgba(16,185,129,0.2); }
 .dash-sim-active:hover { background: #059669; color: #fff; }
 
+/* A test that was started and not finished: its own button is filled as far as the user got (js/unfinished-tests.js) */
+a.dash-action-btn.is-started { --rgb: 59, 130, 246; background: linear-gradient(90deg, rgba(var(--rgb), 0.6) var(--done), rgba(var(--rgb), 0.16) var(--done)); color: #fff; border-color: rgba(var(--rgb), 0.9); letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+a.dash-action-btn.is-started:hover { background: rgba(var(--rgb), 0.7); }
+a.dash-action-btn.is-started.purple { --rgb: 168, 85, 247; }
+a.dash-action-btn.is-started.red { --rgb: 239, 68, 68; }
+a.dash-action-btn.is-started.dash-sim-active { --rgb: 16, 185, 129; }
+@media (min-width: 768px) {          /* room for the word; with two or more started ones in a row only the numbers */
+    #tests:has(.is-started) .dash-testrow-actions { flex: 1 1 392px; }          /* every row the same, so the scales end in one line */
+    #tests .dash-testrow-actions:has(.is-started) { display: flex; }
+    #tests .dash-testrow-actions:has(.is-started) > * { flex: 1 0 88px; }
+    #tests .dash-testrow-actions .is-started { gap: 7px; padding: 6px 12px; }
+    .dash-testrow-actions:has(.is-started ~ .is-started) .dash-go-word { display: none; }
+}
+@media (max-width: 767px) { a.dash-action-btn.is-started { padding: 0 4px; gap: 7px; } .dash-go-word { display: none; } }
+@media (max-width: 374px) { #tests a.dash-action-btn.is-started i { display: none; } }
+
 .dash-grey-btn {
     background: rgba(58,80,107,0.3); color: #64748b; font-size: 11px; font-weight: 700;
     padding: 4px 4px; border-radius: 6px; border: 1px solid rgba(51,65,85,0.2);

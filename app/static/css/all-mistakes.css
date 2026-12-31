@@ -19,6 +19,8 @@
 @media (min-width: 768px) {
   .am-main .dash-testrow-actions { display: flex; flex: 0 0 auto; gap: 8px; }
   .am-main .dash-action-btn { min-width: 108px; padding: 0 16px; }
+  .am-main .dash-testrow:has(.dash-close-test) { position: relative; padding-right: 58px; }          /* the close button last, as on Home */
+  .am-main .dash-close-test { position: absolute; right: 12px; top: 50%; margin: -18px 0 0; }
 }
 /* phones (the layout itself: dashboard-mobile.css): Load and Mistakes side by side */
 @media (max-width: 767px) {
@@ -110,3 +112,4 @@ button.am-btn--off { cursor: pointer; }
 #questionsContainer .am-qtools { margin-bottom: 8px; }
 #questionsContainer [id^="qbox_"]:has(.am-switch[aria-pressed="true"]) > :not(.am-qtools) { opacity: 0.3; pointer-events: none; }
 #questionsContainer .am-switch:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (max-width: 359px) { .am-main .dash-action-btn { font-size: 14px; } }          /* "Mistakes" in English fits its button */

@@ -28,6 +28,18 @@ def test_home_has_the_row():
     assert '#unfinishedList { display: flex; flex-direction: column; gap: 10px; }' in _read('static/css/app-pages.css')          # separate cards
 
 
+def test_the_button_of_the_test_goes_on_from_there(client, solver):
+    """The website: the button is filled by js/unfinished-tests.js, which finds it by its address; the row above the tests is only for the program."""
+    user, test = solver
+    js = _read('static/js/unfinished-tests.js')
+    assert 'if (!window.IN_PROGRAM) fillButtons(items);' in js and "items.filter(p => p.type === 'mistakes')" in js
+    home = client.get('/dashboard').get_data(as_text=True)
+    for tail in ('', '?shuffle=true', '/simulator'):
+        assert re.search(rf'<a href="/test/{test.id}{re.escape(tail)}" class="dash-action-btn', home), tail
+    assert 'js/unfinished-tests.js' in client.get('/all-mistakes').get_data(as_text=True)
+    assert "order='mistakes'" in _read('templates/user/_all_mistakes_card.html')
+
+
 def test_cards_have_no_level_and_the_tests_left_say_how_many_are_solved(client, basic_user):
     """Home, All Mistakes and the demo: no level of the test; beside the name only 'left/quota', the label (js/tips.js) says how many are solved."""
     with client.session_transaction() as s:

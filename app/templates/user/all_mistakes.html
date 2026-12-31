@@ -57,4 +57,5 @@
 <script src="{{ static_url('js/copy-ref.js') }}"></script>
 <script src="{{ static_url('js/all-mistakes.js') }}"></script>
 <script src="{{ static_url('js/close-test.js') }}"></script>
+{% if not in_program %}<script src="{{ static_url('js/unfinished-tests.js') }}"></script>{% endif %}
 {% endblock %}
