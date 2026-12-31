@@ -185,6 +185,9 @@ def index():
 
 @auth.route('/en')
 def index_en():
+    # the other way round: from Bulgaria with no choice yet - the Bulgarian landing (search engines see both)
+    if request.cookies.get('landing_lang') not in ('bg', 'en') and 'user_id' not in session and lang_for_request() == 'bg':
+        return redirect(url_for('auth.index', **request.args.to_dict(flat=True)))
     return _landing('en')
 
 

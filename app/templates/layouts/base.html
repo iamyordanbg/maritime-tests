@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    {% if not in_program and ask_browser_lang() %}<script src="{{ static_url('js/first-lang.js') }}"></script>{% endif %}
     <title>{% block title %}{{ _('MARADTEST.COM') }}{% endblock %}</title>
     {# Real icon files: search engines do not run JavaScript, so they only see these. base.js animates the tab icon (dynFav) for people. #}
     <link rel="icon" id="dynFav" type="image/png" sizes="48x48" href="{{ url_for('static', filename='img/favicon-48.png') }}">

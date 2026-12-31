@@ -60,6 +60,8 @@ def create_app(config_name=None):
     from app.services.i18n import translate as _translate, current_lang as _current_lang
     app.jinja_env.globals['_'] = _translate                # {{ _('English text') }} -> the interface language (services/i18n.py)
     app.jinja_env.globals['ui_lang'] = _current_lang
+    from app.services.geo_lang import ask_browser
+    app.jinja_env.globals['ask_browser_lang'] = ask_browser           # first visit: js/first-lang.js
     from app.services.i18n import js_texts as _js_texts
     from app.services.administration import used_codes as _administration_codes, ADMINISTRATIONS as _ADMINISTRATIONS
     app.jinja_env.globals['administration_codes'] = _administration_codes   # BG ... of the uploaded tests (the badge on the Maritime card)
