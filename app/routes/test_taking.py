@@ -18,7 +18,7 @@ from app.services.simulator_pick import pick_questions, seen_counts
 from app.permissions.roles import user_can_access_test
 from app.services.department_access import covers, note_opened, refuses
 from app.services.hyphenation import page_questions
-from app.services.test_split import kind_of, open_part, questions_of, start_of
+from app.services.test_split import active_split, kind_of, menu_of, next_part, open_part, questions_of, start_of
 
 test_taking = Blueprint("test_taking", __name__)
 
@@ -47,17 +47,23 @@ def take_test(test_id):
     if locked:
         return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
     mix, part, split = request.args.get('shuffle') == 'true', request.args.get('part', type=int), None
+    program = 'desktop_device' in session          # the Windows program: whole tests, Mix from its own button
     asked, first = test.get_playable_questions(), 1
-    if part is not None:          # one part of a test that was split on Home (services/test_split.py)
+    total = len(asked)
+    if part is None and not mix and not program:
+        on = active_split(user.id, test_id)
+        if on:          # solved in parts: the one that was started, or the next one
+            return redirect(url_for('test_taking.take_test', test_id=test_id, part=next_part(on)))
+    if part is not None:          # one part of a split test (services/test_split.py)
         split = open_part(user.id, test_id, part)
         if not split:
             return redirect(url_for('dashboard.user_dashboard'))
-        first = start_of(len(asked), part, split.parts) + 1
+        first = start_of(total, part, split.parts) + 1
         asked = questions_of(asked, part, split.parts)
     test_type = 'part' if split else 'mix' if mix else 'test'
     run_type = kind_of(part, split.parts) if split else test_type
     # "Order of the questions" in the settings of the test (js/question-order.js); the numbers stay the ones of the whole test
-    numbers = None if mix or 'desktop_device' in session else {q['id']: n for n, q in enumerate(asked, first)}
+    numbers = None if mix or program else {q['id']: n for n, q in enumerate(asked, first)}
     shuffle = mix or (numbers is not None and user.pref_test_order == 'mix')
     kept = _kept(user, test, run_type)
     questions = page_questions(test_id, kept or asked)
@@ -66,7 +72,8 @@ def take_test(test_id):
         rnd.shuffle(questions)
     is_free_plan = not user.is_admin and not user.has_active_plan()
     return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle, test_type=test_type, run_type=run_type,
-                           numbers=numbers, split=split, part=part, is_free_plan=is_free_plan, is_demo=False)
+                           numbers=numbers, split=split, part=part,
+                           parts_menu=None if mix or program else menu_of(user, test_id, total, part), is_free_plan=is_free_plan, is_demo=False)
 
 
 @test_taking.route('/test/<int:test_id>/mistakes')

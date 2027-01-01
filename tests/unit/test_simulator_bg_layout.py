@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HTML = (ROOT / 'app/templates/user/simulator.html').read_text()
 JS = (ROOT / 'app/static/js/simulator.js').read_text()
-MENU_JS = (ROOT / 'app/static/js/simulator-menu.js').read_text() + (ROOT / 'app/static/js/phone-menu.js').read_text()
+MENU_JS = (ROOT / 'app/static/js/simulator-menu.js').read_text()
 CSS = (ROOT / 'app/static/css/simulator-bg.css').read_text()
 THEME = (ROOT / 'app/static/css/reading-theme.css').read_text()
 PREFS = (ROOT / 'app/static/js/reading-prefs.js').read_text()
@@ -30,13 +30,11 @@ def test_classic_layout_is_kept_for_wider_screens():
     assert "`${Object.keys(answers).length} / ${totalQuestions}`" in JS
 
 
-def test_bg_menu_has_test_name_settings_exit_and_uses_shared_panel():
-    menu = HTML.split('id="simMenu"')[1].split('{% endif %}')[0]
-    assert "{{ _('Settings') }}" in menu and "{{ _('Exit') }}" in menu
-    assert '{{ test.title }}' not in menu and 'sim-menu-name' not in HTML and 'sim-menu-name' not in CSS        # the test name is not in the menu
-    assert '[["openSimSettings"]]' in HTML and '[["toggleSimMenu"]]' in HTML
-    assert "togglePrefsPanel('simMenuBtn')" in MENU_JS and 'setTimeout' in MENU_JS    # the existing Reading settings panel
-    assert HTML.count("layouts/_reading_prefs_panel.html") == 1                      # one panel, not a second copy
+def test_bg_menu_is_the_shared_panel_with_the_exit_in_it():
+    panel = (ROOT / 'app/templates/layouts/_reading_prefs_panel.html').read_text(encoding='utf-8')
+    assert "{{ _('Exit the test') }}" in panel and 'test.title' not in panel
+    assert '[["togglePrefsPanel","simMenuBtn"]]' in HTML and 'set exit_url = back_url' in HTML
+    assert HTML.count('include "layouts/_reading_prefs_panel.html"') == 1                      # one panel, not a second copy
 
 
 def test_bg_phone_footer_only_two_big_arrow_buttons_and_no_finish_button():
@@ -112,7 +110,6 @@ def test_settings_panel_fits_the_visible_screen_and_locks_the_page_behind():
     assert "classList.add('prefs-open')" in PREFS and "classList.remove('prefs-open')" in PREFS
     assert 'html.prefs-open #simMain { overflow: hidden !important;' in THEME
     assert '.prefs-panel { overscroll-behavior: contain;' in THEME
-    assert 'closePrefsPanel()' in MENU_JS
 
 
 def test_phone_question_number_is_inside_the_text_faded_and_spacing_is_tight():

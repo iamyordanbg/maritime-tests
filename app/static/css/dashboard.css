@@ -53,6 +53,9 @@
 .dash-testrow-top .dash-tests-count { display: inline-flex; align-items: center; min-height: 36px; margin: -7px 0; }          /* room for a finger */
 #tests .dash-testrow-actions { flex: 1 1 320px; gap: 8px; }
 .dash-testrow-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.dash-testrow-actions.two, #tests .dash-testrow-actions.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }          /* the website: Test, Simulator */
+.dash-tests-count i { width: 36px; text-align: center; font-size: 18px; color: #cbd5e1; }          /* no limit */
+@media (max-width: 359px) { #tests .dash-testrow-actions.two .dash-action-btn { gap: 6px; padding: 0 4px; letter-spacing: 0; } }
 
 /* Action buttons (Test/Mix/Sim; Load/Mistakes of All Mistakes) - shared base, color variants */
 .dash-action-btn {

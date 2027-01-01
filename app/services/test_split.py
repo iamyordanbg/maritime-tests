@@ -1,9 +1,10 @@
 """
 app/services/test_split.py
 ==========================
-Тест на части (Начало, колелцето на теста): от 1/2 до 1/8.
+Тест на части: от 1/2 до 1/8, избира се в менюто вътре в теста ("Части").
 
-- Докато е разделен, целият тест не се пуска, само частите му. Решена част избледнява; щом се решат всички, светват отново (нов кръг).
+- Докато е разделен, бутонът "Тест" пуска започнатата или следващата нерешена част. Решена част не се отваря; щом се решат всички, се отварят
+  отново (нов кръг).
 - Скалата на Начало получава резултат чак когато кръгът е пълен: всички части заедно са едно решаване на целия тест (finished_rounds).
 - Върнат цял и разделен пак на същия брой, тестът продължава кръга; друг брой започва нов.
 Видът на решаването е "part_2_4" (част 2 от 4) - в TestResult.test_type и в TestProgress.type.
@@ -69,27 +70,49 @@ def solved_parts(split):
     return sorted({found[0] for found in (read_kind(kind) for kind, in rows) if found and found[1] == split.parts})
 
 
-def _as_dict(split, total):
-    """size = the questions of a part (the bigger ones, when they are not equal)."""
-    return {'total': total, 'parts': split.parts, 'size': -(-total // split.parts), 'active': split.active, 'solved': solved_parts(split)}
+def next_part(split):
+    """Where the Test button goes: the part that was started last, otherwise the first one that is not solved."""
+    solved = solved_parts(split)
+    left = {kind_of(n, split.parts): n for n in range(1, split.parts + 1) if n not in solved}
+    started = (TestProgress.query.filter(TestProgress.user_id == split.user_id, TestProgress.test_id == split.test_id, TestProgress.type.in_(list(left)))
+               .order_by(TestProgress.saved_at.desc()).first())
+    return left[started.type] if started else min(left.values())
 
 
-def of_tests(user_id, tests):
-    """{test id: {'total', 'parts', 'active', 'solved'}} of the tests that can be split (Home); parts None = never split."""
-    out = {t.id: {'total': t.question_count, 'parts': None, 'active': False, 'solved': []} for t in tests if can_split(t.question_count)}
-    for row in TestSplit.query.filter(TestSplit.user_id == user_id, TestSplit.test_id.in_(list(out))).all() if out else []:
-        out[row.test_id].update(_as_dict(row, out[row.test_id]['total']))
-    return out
+def active_split(user_id, test_id):
+    """The split of a test that is solved in parts now, otherwise None."""
+    split = _row(user_id, test_id)
+    return split if split and split.active else None
+
+
+def is_current(user_id, test_id, kind):
+    """False = a part of a division that was replaced by another one: a page that is being left must not bring its answers back."""
+    found, split = read_kind(kind), _row(user_id, test_id)
+    return not found or bool(split and split.parts == found[1])
+
+
+def of_tests(user_id, test_ids):
+    """{test id: {'parts', 'next'}} of the tests that are solved in parts (the Test button on Home)."""
+    rows = TestSplit.query.filter(TestSplit.user_id == user_id, TestSplit.active.is_(True), TestSplit.test_id.in_(test_ids)).all() if test_ids else []
+    return {r.test_id: {'parts': r.parts, 'next': next_part(r)} for r in rows}
+
+
+def menu_of(user, test_id, total, part=None):
+    """What the menu of the test shows under "Parts" (js/test-split.js), None when this test cannot be split. part: the one that is open now."""
+    if not can_split(total) or not user.has_active_plan():
+        return None
+    split = _row(user.id, test_id)
+    return {'total': total, 'range': SPLIT_RANGE, 'part': part, 'parts': split.parts if split else None, 'solved': solved_parts(split) if split else []}
 
 
 def open_part(user_id, test_id, part):
     """The split when this part can be solved now, otherwise None."""
-    split = _row(user_id, test_id)
-    return split if split and split.active and 1 <= part <= split.parts and part not in solved_parts(split) else None
+    split = active_split(user_id, test_id)
+    return split if split and 1 <= part <= split.parts and part not in solved_parts(split) else None
 
 
 def choose(user_id, test, parts):
-    """The test is solved in so many parts from now on. None: it cannot be split like that. The caller commits."""
+    """The test is solved in so many parts from now on; the split, or None when it cannot be split like that. The caller commits."""
     if parts not in PARTS or not can_split(len(test.get_playable_questions())):
         return None
     split = _row(user_id, test.id)
@@ -100,8 +123,7 @@ def choose(user_id, test, parts):
         split.parts, split.round = parts, split.round + 1
         TestProgress.query.filter(TestProgress.user_id == user_id, TestProgress.test_id == test.id, TestProgress.type.like('part%')).delete()
     split.active = True
-    db.session.flush()
-    return _as_dict(split, test.question_count)
+    return split
 
 
 def turn_off(user_id, test_id):

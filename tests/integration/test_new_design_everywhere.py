@@ -68,7 +68,7 @@ def test_reading_settings_font_sizes_are_scalable_on_the_review_page():
 
 def test_solving_pages_have_the_phone_header_with_the_shared_menu():
     t = (ROOT / 'app/templates/user/test.html').read_text(encoding='utf-8')
-    assert 'id="simMenuBtn"' in t and '[["toggleSimMenu"]]' in t and '[["openSimSettings"]]' in t and 'js/phone-menu.js' in t and 'css/phone-menu.css' in t
+    assert 'id="simMenuBtn"' in t and '[["togglePrefsPanel","simMenuBtn"]]' in t and 'set exit_url = back_url' in t and 'css/phone-menu.css' in t
     assert 'test-hdr-exit' in t
     css = (ROOT / 'app/static/css/test-page.css').read_text(encoding='utf-8')
     phone = css.split('/* Header of the solving pages')[1]
@@ -112,8 +112,8 @@ def test_saved_dark_or_ink_theme_falls_back_and_cannot_be_saved_again(client, db
 
 def test_theme_buttons_are_named_ink_for_the_warm_one_and_light_for_the_white_one():
     panel = (ROOT / 'app/templates/layouts/_reading_prefs_panel.html').read_text(encoding='utf-8')
-    assert 'data-pref-val="light" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _(\'Ink\') }}' in panel
-    assert 'data-pref-val="white" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _(\'Light\') }}' in panel
+    assert 'data-pref-val="light" class="pref-opt-btn pm-theme-ink">{{ _(\'Ink\') }}' in panel
+    assert 'data-pref-val="white" class="pref-opt-btn pm-theme-light">{{ _(\'Light\') }}' in panel
     from app.services.i18n_bg import BG
     assert BG['Ink'] == 'Мастило' and BG['Light'] == 'Светла'
 

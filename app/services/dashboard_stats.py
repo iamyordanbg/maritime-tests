@@ -14,7 +14,7 @@ from flask import current_app
 from app.extensions import db
 from app.models.test import Test
 from app.services.readiness import scale_of
-from app.services.test_split import SPLIT_RANGE, of_tests
+from app.services.test_split import of_tests
 from app.services.results import PASS_PERCENT
 from app.models.result import TestResult
 from app.services.all_mistakes import quota_used
@@ -273,7 +273,7 @@ def compute_dashboard_view_data(user, scope=None):
         readiness[tid] = scale_of([r for r in solved if not scope or scope.shows_result(r)])
 
     return {
-        'readiness': readiness, 'splits': of_tests(user.id, [t for t in all_tests if t.id in test_grant_info]), 'split_range': SPLIT_RANGE, 'pass_percent': PASS_PERCENT,
+        'readiness': readiness, 'splits': of_tests(user.id, list(test_grant_info)), 'pass_percent': PASS_PERCENT,
         'refreshed': refreshed,
         'user': user, 'results': results,
         'total_tests': total_tests, 'tests': tests,

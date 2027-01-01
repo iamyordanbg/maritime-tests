@@ -7,12 +7,13 @@
     const ADDRESS = { test: '', mix: '?shuffle=true', mistakes: '/mistakes', simulator: '/simulator',
         all_mistakes_test: '/all-mistakes', all_mistakes_mix: '/all-mistakes?order=mix', all_mistakes_wrong: '/all-mistakes?order=mistakes' };
     const isAll = (type) => type.startsWith('all_mistakes');
-    const kindText = (type) => (!isAll(type) ? t(KINDS[type]) : t('All Mistakes') + (type === 'all_mistakes_wrong' ? ' · ' + t('Mistakes') : ''));
-    window.fillParts = async () => { const r = await fetch('/test-progress').catch(() => null); if (r && r.ok) fillParts(await r.json()); };
+    const kindText = (type) => (partOf(type).length ? t(`Part ${partOf(type).join('/')}`) : !isAll(type) ? t(KINDS[type]) : t('All Mistakes') + (type === 'all_mistakes_wrong' ? ' · ' + t('Mistakes') : ''));
+    const partOf = (type) => (type.match(/^part_(\d)_(\d)$/) || []).slice(1);          // a part of a split test (services/test_split.py)
+    const addressOf = (type) => (partOf(type).length ? `?part=${partOf(type)[0]}` : ADDRESS[type]);
     const res = await fetch('/test-progress').catch(() => null);
     const all = res && res.ok ? await res.json() : [];
     const items = all.filter(p => p.type in ADDRESS);
-    if (!window.IN_PROGRAM) { fillButtons(items); fillParts(all); }
+    if (!window.IN_PROGRAM) fillButtons(all);
     const rows = window.IN_PROGRAM ? items : items.filter(p => p.type === 'mistakes');
     if (!box || !rows.length) return;
     const list = document.getElementById('unfinishedList');          // the time is UTC, as in the rows of the results
@@ -41,24 +42,11 @@
     if (rows.length > 1) document.getElementById('unfinishedLabel').textContent = t('Unfinished tests');
     box.hidden = false;
 
-    // the parts of a split test (js/test-split.js draws them again after a choice)
-    function fillParts(parts) {
-        parts.forEach(p => {
-            const part = document.querySelector(`a.dash-part[data-kind="${p.type}"][href^="/test/${p.test_id}?"]`);
-            if (!part) return;
-            const done = Object.keys(p.answers).length, count = p.question_ids.length;
-            part.classList.add('is-started');
-            part.style.setProperty('--done', `${100 * done / count}%`);
-            part.dataset.tipBelow = `${t('Continue')}: ${done}/${count}`;
-            part.setAttribute('aria-label', `${t('Continue')}: ${part.textContent}, ${done}/${count}`);
-        });
-    }
-
     function fillButtons(all) {
         // Load of All Mistakes goes on with the run that was left last: by number or shuffled; so does Test with a Mix that was started before
         const plain = (path) => path.replace(/\?(order=mix|shuffle=true)$/, '');
         [...all].sort((a, b) => a.saved_at.localeCompare(b.saved_at)).forEach(p => {
-            const path = `/test/${p.test_id}${ADDRESS[p.type]}`;
+            const path = `/test/${p.test_id}${addressOf(p.type)}`;
             const button = document.querySelector(`a.dash-action-btn[data-start="${plain(path)}"], a.dash-action-btn[href="${plain(path)}"]`);
             if (!button) return;
             const done = Object.keys(p.answers).length, count = p.question_ids.length;

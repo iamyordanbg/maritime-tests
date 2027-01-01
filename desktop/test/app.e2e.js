@@ -112,7 +112,7 @@ const describe = () => {
 
   const settle = async (p) => { await p.waitForLoadState('load'); await p.waitForTimeout(900); };
   const both = async (url, name, act) => {
-    for (const p of [site, win]) { await p.goto(ORIGIN + url).catch((e) => { throw new Error(`${name}: ${e.message}`); }); await settle(p); if (p === site) { await p.addStyleTag({ content: fs.readFileSync(path.join(ROOT, '../app/static/css/program.css'), 'utf8') + '.prefs-acc:has([data-pref-btn="test_order"]) { display: none !important; }' }); await p.waitForTimeout(200); }          // compared without the parts the program does not have
+    for (const p of [site, win]) { await p.goto(ORIGIN + url).catch((e) => { throw new Error(`${name}: ${e.message}`); }); await settle(p); if (p === site) { await p.addStyleTag({ content: fs.readFileSync(path.join(ROOT, '../app/static/css/program.css'), 'utf8') + '.pm-row[data-pref-switch="test_order"] { display: none !important; } .pm-row[data-pref-switch="test_order"] + .pm-row { border-top: 0 !important; }' }); await p.waitForTimeout(200); }          // compared without the parts the program does not have
       await p.mouse.move(640, 1); if (act) { await act(p); await p.waitForTimeout(600); } await p.waitForTimeout(700); }          // the pointer away from everything that lights up
     const [a, b] = [await site.evaluate(describe), await win.evaluate(describe)];
     const diff = []; for (let i = 0; i < Math.max(a.length, b.length) && diff.length < 3; i++) if (a[i] !== b[i]) diff.push(`   site: ${a[i]}\n   app : ${b[i]}`);
@@ -148,7 +148,7 @@ const describe = () => {
   const PAGES = [
     ['/dashboard', 'dashboard'], ['/library', 'library'], ['/all-mistakes', 'all-mistakes'], ['/history', 'history'],
     [`/test/${T}`, 'test'],
-    [`/test/${T}`, 'test-settings', async (p) => { await p.evaluate(() => (document.getElementById('prefsBtn').offsetParent ? document.getElementById('prefsBtn').click() : window.openSimSettings())); }],
+    [`/test/${T}`, 'test-settings', async (p) => { await p.evaluate(() => (document.getElementById('prefsBtn').offsetParent ? document.getElementById('prefsBtn') : document.getElementById('simMenuBtn')).click()); await p.evaluate(() => { document.querySelector('.pm-exit').href = '/dashboard'; }); }],
   ];
   const size = async (w, h) => { await site.setViewportSize({ width: w, height: h }); await app.evaluate(({ BrowserWindow }, x) => { BrowserWindow.getAllWindows()[0].setContentSize(x[0], x[1]); }, [w, h]); await pause(300); };
   // a new account: Mistakes is dimmed in the Library and on Home, and says how many runs are missing
@@ -410,8 +410,8 @@ const describe = () => {
     let s = await amState(); ok(s.ids === '1,2,3,4' && s.switches === '' && s.count === '0 / 4' && s.total === '#4', `${when}: All Mistakes opens without switches ${JSON.stringify(s)}`);
     const order = async (v) => { await win.evaluate((x) => setPref('mistakes_order', x), v); await pause(500); };
     await win.hover('#amTotal'); await win.waitForSelector('.tip'); ok(/^Всички грешки · ./.test(await win.textContent('.tip')) && !(await win.$('.test-hdr-type')), `${when}: the header has only the number, its label says what it is`); await win.mouse.move(5, 500);
-    await win.click('#simMenuBtn'); await win.click('#simMenu button'); await pause(200); ok(await win.isVisible('[data-pref-btn="mistakes_order"][data-pref-val="mix"]'), `${when}: the order is chosen in the settings of the test`); await win.screenshot({ path: path.join(OUT, `program-am-order-${when}.png`) });
-    await win.click('[data-pref-btn="mistakes_order"][data-pref-val="mix"]'); await pause(500); s = await amState(); ok(s.ids !== '1,2,3,4' && s.ids.split(',').sort().join() === '1,2,3,4', `${when}: shuffled at once ${s.ids}`);
+    await win.click('#simMenuBtn'); await pause(200); ok(await win.isVisible('[data-pref-switch="mistakes_order"]'), `${when}: the order is chosen in the settings of the test`); await win.screenshot({ path: path.join(OUT, `program-am-order-${when}.png`) });
+    await win.click('[data-pref-switch="mistakes_order"]'); await pause(500); s = await amState(); ok(s.ids !== '1,2,3,4' && s.ids.split(',').sort().join() === '1,2,3,4', `${when}: shuffled at once ${s.ids}`);
     await win.reload(); await settle(win); await pause(300); ok((await amState()).ids !== '1,2,3,4', `${when}: the choice is remembered`);
     await order('order'); s = await amState(); ok(s.ids === '1,2,3,4', `${when}: by number again ${s.ids}`);
     await win.click('#lbl_2_1'); await win.click('#lbl_3_0'); await win.click('.am-showall'); await pause(400); await flip(3); s = await amState();

@@ -31,10 +31,22 @@ function closePrefsPanel() {
     if (p) p.style.display = 'none';
     document.documentElement.classList.remove('prefs-open');
 }
+// The first screen of the menu, or one of its rows opened: 'parts', 'text', 'background'
+function prefsScreen(name) {
+    const p = document.getElementById('prefsPanel');
+    p.querySelectorAll('.pm-screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
+    p.scrollTop = 0;
+}
+// A row with a switch
+function flipPref(btn) {
+    const value = btn.getAttribute('aria-checked') === 'true' ? btn.dataset.off : btn.dataset.on;
+    setPref(btn.dataset.prefSwitch, value === 'true' ? true : value === 'false' ? false : value);
+}
 function togglePrefsPanel(btnId) {
     const p = document.getElementById('prefsPanel');
     const wasOpen = p.style.display === 'block';
     if (wasOpen) { closePrefsPanel(); return; }
+    prefsScreen('main');
     // Панелът е единствен, споделен елемент - позиционираме го спрямо
     // РЕАЛНО кликнатия бутон (различни страници/екрани може да имат
     // повече от един бутон, отварящ същия панел - напр. симулаторовия
@@ -44,7 +56,7 @@ function togglePrefsPanel(btnId) {
     const r = btn.getBoundingClientRect();
     p.style.position = 'fixed';
     p.style.top = (r.bottom + 8) + 'px';
-    p.style.right = (window.innerWidth - r.right) + 'px';
+    p.style.right = Math.max(8, Math.min(window.innerWidth - r.right, window.innerWidth - 8 - Math.min(380, window.innerWidth - 16))) + 'px';          // never out of a narrow screen
     p.style.left = 'auto';
     // The panel is as tall as the VISIBLE screen allows (innerHeight, not 100vh: on phones 100vh is taller than what is on the screen),
     // and scrolls inside, so its last items can always be reached.
@@ -66,6 +78,9 @@ document.addEventListener('click', function(e) {
         closePrefsPanel();
     }
 });
+
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('prefsPanel')) closePrefsPanel(); });
+window.addEventListener('orientationchange', function () { if (document.getElementById('prefsPanel')) closePrefsPanel(); });
 
 const FONT_STACKS = {
     default: 'inherit',
@@ -221,8 +236,14 @@ function applyPrefs(prefs) {
         test_order: prefs.test_order || DEFAULT_PREFS.test_order,
     };
     document.querySelectorAll('.pref-opt-btn').forEach(function(b) {
-        b.classList.toggle('is-active', chosen[b.dataset.prefBtn] === b.dataset.prefVal);
+        const on = chosen[b.dataset.prefBtn] === b.dataset.prefVal;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on);
+        const shown = on && document.querySelector(`[data-pref-value="${b.dataset.prefBtn}"]`);          // its name on the first screen
+        if (shown) shown.textContent = b.textContent;
     });
+    document.querySelectorAll('[data-pref-switch]').forEach(function(b) { b.setAttribute('aria-checked', chosen[b.dataset.prefSwitch] === b.dataset.on); });
+    document.querySelectorAll('.prefs-range').forEach(function(s) { s.style.setProperty('--p', s.value * 10 + '%'); });
 
     document.querySelectorAll('[data-pref-note]').forEach(function(n) { n.hidden = chosen[n.dataset.prefNote] !== 'true'; });          // what the choice means
 
@@ -266,7 +287,7 @@ async function setPref(key, value) {
     } catch (e) {}
 }
 
-// 'Reset to Default' бутонът в панела - връща ВСИЧКИ настройки на
+// 'Reset all settings' бутонът в панела - връща ВСИЧКИ настройки на
 // стойностите по подразбиране (сървърът пази какви точно са те - виж
 // /api/test-preferences, reset:true клона).
 async function resetPrefsToDefault() {

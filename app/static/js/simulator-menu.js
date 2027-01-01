@@ -1,4 +1,4 @@
-// Simulator header counter (BG tests, templates/user/simulator.html). The header menu itself is the shared js/phone-menu.js.
+// Simulator header counter (BG tests, templates/user/simulator.html). The header menu is the shared panel of the test (js/reading-prefs.js).
 
 // ---- the counter is only a button while all questions are answered (.is-ready, simulator.js): it ends the test ----
 function onCounterTap() {

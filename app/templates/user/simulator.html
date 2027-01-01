@@ -50,6 +50,7 @@
                     class="w-[36px] h-[36px] bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition">
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
+                {% set exit_url = back_url %}
                 {% include "layouts/_reading_prefs_panel.html" %}
             </div>
             <!-- Изход -->
@@ -58,15 +59,11 @@
                 <i class="fa-solid fa-xmark text-base"></i>
             </a>
             {% if test.administration == 'BG' %}
-            <!-- Phone menu (BG tests, phones only - hidden by css/simulator-bg.css on wider screens): test name, Settings, Exit -->
-            <button data-on-click='[["toggleSimMenu"]]' id="simMenuBtn" title="{{ _('Menu') }}" aria-haspopup="true"
+            <!-- The menu of the BG tests: the same panel as the button before it -->
+            <button data-on-click='[["togglePrefsPanel","simMenuBtn"]]' id="simMenuBtn" title="{{ _('Menu') }}" aria-haspopup="true"
                 class="sim-menu-btn sim-bg-only bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-bars text-base"></i>
             </button>
-            <div id="simMenu" class="prefs-panel sim-menu sim-bg-only" style="display:none" role="menu">
-                <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
-                <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
-            </div>
             {% endif %}
         </div>
     </header>
@@ -250,7 +247,7 @@ window.SIMULATOR_DATA = {
 <script src="{{ static_url('js/option-image.js') }}"></script>
 <script src="{{ static_url('js/upgrade-ad.js') }}"></script>
 <script src="{{ static_url('js/simulator.js') }}"></script>
-{% if test.administration == 'BG' %}<script src="{{ static_url('js/phone-menu.js') }}"></script><script src="{{ static_url('js/simulator-menu.js') }}"></script>{% endif %}
+{% if test.administration == 'BG' %}<script src="{{ static_url('js/simulator-menu.js') }}"></script>{% endif %}
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 <script src="{{ static_url('js/last-page.js') }}"></script>

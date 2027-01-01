@@ -40,14 +40,14 @@ def test_browser_defaults_match_the_server_defaults():
     assert set(TEST_LAYOUTS) == {'list', 'single'}
 
 
-def test_only_the_solving_page_offers_the_two_settings_and_the_panel_has_collapsible_sections(client, db, admin_user, demo_test):
+def test_only_the_solving_page_offers_the_two_settings_and_the_menu_has_a_short_first_screen(client, db, admin_user, demo_test):
     html = client.get(f'/demo/test/{demo_test.id}?mode=test').get_data(as_text=True)
-    assert 'data-pref-btn="test_layout"' in html and 'data-pref-btn="reveal_answers"' in html
-    assert 'data-pref-btn="mistakes_order"' not in html          # only All Mistakes -> Load
-    assert html.count('<details class="prefs-acc"') == 4 and 'id="singleNav"' in html and 'css/test-single.css' in html
+    assert 'data-pref-switch="test_layout"' in html and 'data-pref-switch="reveal_answers"' in html
+    assert 'data-pref-switch="mistakes_order"' not in html          # only All Mistakes -> Load
+    assert re.findall(r'data-screen="(\w+)"', html) == ['main', 'text', 'background'] and 'id="singleNav"' in html and 'css/test-single.css' in html
     sim = client.get(f'/demo/test/{demo_test.id}?mode=simulator').get_data(as_text=True)
-    assert 'data-pref-btn="test_layout"' not in sim and 'data-pref-btn="reveal_answers"' not in sim
-    assert sim.count('<details class="prefs-acc"') == 2
+    assert 'data-pref-switch' not in sim
+    assert re.findall(r'data-screen="(\w+)"', sim) == ['main', 'text', 'background'] and 'href="/demo" class="pm-row pm-exit"' in sim
 
 
 def test_single_mode_css_shows_only_the_active_question_and_js_has_no_inline_handlers():

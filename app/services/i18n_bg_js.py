@@ -334,13 +334,8 @@ BG_JS = {
     'Computer / tablet': 'Компютър / таблет',
     'min': 'мин',
     'h': 'ч',
+    'Whole': 'Цял',
+    'Solved': 'Решена',
     '{n} parts': '{n} части',
-    '{n} questions': '{n} въпроса',
-    'Choose': 'Избери',
-    'Fewer parts': 'По-малко части',
-    'More parts': 'Повече части',
-    'Split the test into parts': 'Раздели теста на части',
-    'Whole test again': 'Върни целия тест',
-    'Could not split the test. Please try again.': 'Тестът не можа да се раздели. Опитай пак.',
 }
 BG_JS.update({f'Part {i}/{n}': f'Част {i}/{n}' for n in range(2, 9) for i in range(1, n + 1)})          # a part of a split test (services/test_split.py)

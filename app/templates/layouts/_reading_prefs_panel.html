@@ -1,118 +1,92 @@
-{# Панел 'Reading settings' (разгъваеми секции) - споделен от simulator.html, test.html, result_review.html и all_mistakes_review.html.
-   Секциите 'как се показват въпросите' и 'верен отговор' се показват само когато страницата зададе test_options (test.html - решаване, не симулатор).
-   Логиката е в static/js/reading-prefs.js. #}
-                <div id="prefsPanel" class="prefs-panel" style="display:none">
-                    {% if order_pref %}{# Test, All Mistakes -> Load (js/question-order.js); order_pref = the setting that keeps it #}
-                    <details class="prefs-acc" open>
-                        <summary>{{ _('Order of the questions') }}</summary>
-                        <div class="prefs-acc-body">
-                            <div class="prefs-theme-grid">
-                                <button data-on-click='[["setPref","{{ order_pref }}","order"]]' data-pref-btn="{{ order_pref }}" data-pref-val="order" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('In order') }}</button>
-                                <button data-on-click='[["setPref","{{ order_pref }}","mix"]]' data-pref-btn="{{ order_pref }}" data-pref-val="mix" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Shuffled') }}</button>
-                            </div>
+{# Менюто на теста: едно за test.html, simulator.html, result_review.html и all_mistakes_review.html. Първи екран с къси редове и втори екран за
+   "Части", "Текст и снимки" и "Фон". Кои редове се виждат решава страницата: order_pref, test_options, parts_menu, exit_url.
+   Логика: js/reading-prefs.js (настройките и екраните), js/test-split.js ("Части"). Вид: css/reading-theme.css. #}
+{% macro switch(icon, label, pref, on, off) %}
+                        <button type="button" role="switch" aria-checked="false" class="pm-row" data-pref-switch="{{ pref }}" data-on="{{ on }}" data-off="{{ off }}" data-on-click='[["flipPref","$this"]]'>
+                            <i class="fa-solid {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span><span class="pm-switch" aria-hidden="true"></span>
+                        </button>
+{% endmacro %}
+{% macro opens(icon, label, screen, attrs, value) %}
+                        <button type="button" class="pm-row" data-on-click='[["prefsScreen","{{ screen }}"]]'>
+                            <i class="fa-solid {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span><span class="pm-value"><span {{ attrs|safe }}>{{ value }}</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+                        </button>
+{% endmacro %}
+{% macro back(label) %}
+                    <button type="button" class="pm-back" data-on-click='[["prefsScreen","main"]]'><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span>{{ label }}</span></button>
+{% endmacro %}
+{% macro slider(label, id, key, value_id) %}
+                        <div class="pm-slider">
+                            <label for="{{ id }}">{{ label }}</label><span id="{{ value_id }}">5</span>
+                            <input type="range" id="{{ id }}" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","{{ key }}","$value","{{ value_id }}"]]' class="prefs-range">
                         </div>
-                    </details>
-                    {% endif %}
-                    {% if test_options %}
-                    <details class="prefs-acc">
-                        <summary>{{ _('How the questions are shown') }}</summary>
-                        <div class="prefs-acc-body">
-                            <div class="prefs-theme-grid">
-                                <button data-on-click='[["setPref","test_layout","list"]]' data-pref-btn="test_layout" data-pref-val="list" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('List (all questions)') }}</button>
-                                <button data-on-click='[["setPref","test_layout","single"]]' data-pref-btn="test_layout" data-pref-val="single" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('One question at a time') }}</button>
-                            </div>
-                        </div>
-                    </details>
-                    <details class="prefs-acc">
-                        <summary>{{ _('Correct answer') }}</summary>
-                        <div class="prefs-acc-body">
-                            <div class="prefs-theme-grid">
-                                <button data-on-click='[["setPref","reveal_answers",true]]' data-pref-btn="reveal_answers" data-pref-val="true" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Show right after choosing') }}</button>
-                                <button data-on-click='[["setPref","reveal_answers",false]]' data-pref-btn="reveal_answers" data-pref-val="false" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Hide until the end') }}</button>
-                            </div>
-                            {% if not is_demo and test_type in ['test', 'mix', 'part'] %}<p class="prefs-note" data-pref-note="reveal_answers" hidden>{{ _('Tests solved with the correct answers shown are not counted in your statistics.') }}</p>{% endif %}
-                        </div>
-                    </details>
-                    {% endif %}
-                    <details class="prefs-acc" open>
-                        <summary>{{ _('Font and sizes') }}</summary>
-                        <div class="prefs-acc-body">
-                    <p class="prefs-label">{{ _('Question Font Size') }} <span id="qSizeVal">5</span>/10</p>
-                    <input type="range" id="qSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","q_font_size","$value","qSizeVal"]]' class="prefs-range">
-
-                    <p class="prefs-label">{{ _('Answer Font Size') }} <span id="aSizeVal">5</span>/10</p>
-                    <input type="range" id="aSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","a_font_size","$value","aSizeVal"]]' class="prefs-range">
-
-                    <p class="prefs-label">{{ _('Answer Highlight Intensity') }} <span id="hiVal">5</span>/10</p>
-                    <input type="range" id="hiSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","highlight_intensity","$value","hiVal"]]' class="prefs-range">
-                    <p class="prefs-label">{{ _('Font Weight') }} <span id="fwVal">5</span>/10</p>
-                    <input type="range" id="fwSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","font_weight","$value","fwVal"]]' class="prefs-range">
-
-                    <p class="prefs-label">{{ _('Image Size') }} <span id="imgSizeVal">5</span>/10</p>
-                    <input type="range" id="imgSizeSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","image_size","$value","imgSizeVal"]]' class="prefs-range">
-
-                    <p class="prefs-label m8">{{ _('Question Font') }}</p>
-                    <select id="qFontFamilySelect" data-on-change='[["setPref","q_font_family","$value"]]' class="prefs-select">
-                        <option value="default">{{ _('Default (Inter)') }}</option>
-                        <option value="roboto">{{ _('Roboto') }}</option>
-                        <option value="opensans">{{ _('Open Sans') }}</option>
-                        <option value="montserrat">{{ _('Montserrat') }}</option>
-                        <option value="poppins">{{ _('Poppins') }}</option>
-                        <option value="lato">{{ _('Lato') }}</option>
-                        <option value="nunito">{{ _('Nunito') }}</option>
-                        <option value="worksans">{{ _('Work Sans') }}</option>
-                        <option value="raleway">{{ _('Raleway') }}</option>
-                        <option value="sourcesans">{{ _('Source Sans') }}</option>
-                        <option value="notosans">{{ _('Noto Sans') }}</option>
-                        <option value="rubik">{{ _('Rubik') }}</option>
-                        <option value="ubuntu">{{ _('Ubuntu') }}</option>
-                        <option value="oswald">{{ _('Oswald') }}</option>
-                        <option value="georgia">{{ _('Georgia') }}</option>
-                        <option value="times">{{ _('Times New Roman') }}</option>
-                        <option value="merriweather">{{ _('Merriweather') }}</option>
-                        <option value="playfair">{{ _('Playfair Display') }}</option>
-                        <option value="ptserif">{{ _('PT Serif') }}</option>
-                        <option value="verdana">{{ _('Verdana') }}</option>
-                        <option value="arial">{{ _('Arial') }}</option>
-                    </select>
-                    <p class="prefs-label m8">{{ _('Answer Font') }}</p>
-                    <select id="aFontFamilySelect" data-on-change='[["setPref","a_font_family","$value"]]' class="prefs-select">
-                        <option value="default">{{ _('Default (Inter)') }}</option>
-                        <option value="roboto">{{ _('Roboto') }}</option>
-                        <option value="opensans">{{ _('Open Sans') }}</option>
-                        <option value="montserrat">{{ _('Montserrat') }}</option>
-                        <option value="poppins">{{ _('Poppins') }}</option>
-                        <option value="lato">{{ _('Lato') }}</option>
-                        <option value="nunito">{{ _('Nunito') }}</option>
-                        <option value="worksans">{{ _('Work Sans') }}</option>
-                        <option value="raleway">{{ _('Raleway') }}</option>
-                        <option value="sourcesans">{{ _('Source Sans') }}</option>
-                        <option value="notosans">{{ _('Noto Sans') }}</option>
-                        <option value="rubik">{{ _('Rubik') }}</option>
-                        <option value="ubuntu">{{ _('Ubuntu') }}</option>
-                        <option value="oswald">{{ _('Oswald') }}</option>
-                        <option value="georgia">{{ _('Georgia') }}</option>
-                        <option value="times">{{ _('Times New Roman') }}</option>
-                        <option value="merriweather">{{ _('Merriweather') }}</option>
-                        <option value="playfair">{{ _('Playfair Display') }}</option>
-                        <option value="ptserif">{{ _('PT Serif') }}</option>
-                        <option value="verdana">{{ _('Verdana') }}</option>
-                        <option value="arial">{{ _('Arial') }}</option>
-                    </select>
-                        </div>
-                    </details>
-                    <details class="prefs-acc">
-                        <summary>{{ _('Background') }}</summary>
-                        <div class="prefs-acc-body">
-                                        <div class="prefs-theme-grid">
-                        <button data-on-click='[["setPref","theme","light"]]' data-pref-btn="theme" data-pref-val="light" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Ink') }}</button>
-                        <button data-on-click='[["setPref","theme","white"]]' data-pref-btn="theme" data-pref-val="white" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Light') }}</button>
+{% endmacro %}
+                <div id="prefsPanel" class="prefs-panel pm" style="display:none">
+                  <div class="pm-screen" data-screen="main">
+                    {% if order_pref or test_options or parts_menu %}
+                    <p class="pm-cap">{{ _('Solving') }}</p>
+                    <div class="pm-group">
+                        {% if parts_menu %}{{ opens('fa-chart-pie', _('Parts'), 'parts', 'id="partsValue"', _('Part {} of {}').format(parts_menu.part, parts_menu.parts) if parts_menu.part else _('Whole test')) }}{% endif %}
+                        {% if order_pref %}{{ switch('fa-shuffle', _('Shuffle the questions'), order_pref, 'mix', 'order') }}{% endif %}
+                        {% if test_options %}{{ switch('fa-file-lines', _('One question at a time'), 'test_layout', 'single', 'list') }}
+                        {{ switch('fa-circle-check', _('Correct answer right away'), 'reveal_answers', 'true', 'false') }}{% endif %}
                     </div>
-                    <p class="prefs-label">{{ _('Background Brightness') }} <span id="brVal">5</span>/10</p>
-                    <input type="range" id="brSlider" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","bg_brightness","$value","brVal"]]' class="prefs-range">
+                    {% if test_options and not is_demo and test_type in ['test', 'mix', 'part'] %}<p class="pm-note" data-pref-note="reveal_answers" hidden>{{ _('Tests solved with the correct answers shown are not counted in your statistics.') }}</p>{% endif %}
+                    {% endif %}
+                    <p class="pm-cap">{{ _('Look') }}</p>
+                    <div class="pm-group">
+                        {{ opens('fa-font', _('Text and pictures'), 'text', '', '') }}
+                        {{ opens('fa-sun', _('Background'), 'background', 'data-pref-value="theme"', '') }}
+                    </div>
+                    {% if exit_url %}
+                    <div class="pm-group">
+                        <a href="{{ exit_url }}"{{ ' data-back' if not is_demo }} class="pm-row pm-exit"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>{{ _('Exit the test') }}</span></a>
+                    </div>
+                    {% endif %}
+                  </div>
+                  {% if parts_menu %}
+                  <div class="pm-screen" data-screen="parts" hidden>
+                    {{ back(_('Parts')) }}
+                    <div id="partsMenu" data-test-id="{{ test.id }}" data-total="{{ parts_menu.total }}" data-range="{{ parts_menu.range|join('-') }}" data-part="{{ parts_menu.part or '' }}"
+                         data-parts="{{ parts_menu.parts or '' }}" data-solved="{{ parts_menu.solved|join(',') }}">
+                        <p class="pm-cap">{{ _('How many parts') }}</p>
+                        <div class="pm-counts" id="partsCounts"></div>
+                        <div id="partsWhich" hidden>
+                            <p class="pm-cap">{{ _('Which part') }}</p>
+                            <div class="pm-parts" id="partsTiles"></div>
                         </div>
-                    </details>
-                    <button data-on-click='[["resetPrefsToDefault"]]' class="prefs-reset">
-                        {{ _('Reset to Default') }}
-                    </button>
+                        <p class="pm-note" id="partsError" role="alert" hidden>{{ _('Could not split the test. Please try again.') }}</p>
+                    </div>
+                  </div>
+                  {% endif %}
+                  <div class="pm-screen" data-screen="text" hidden>
+                    {{ back(_('Text and pictures')) }}
+                    <div class="pm-body">
+                        {{ slider(_('Question Font Size'), 'qSizeSlider', 'q_font_size', 'qSizeVal') }}
+                        {{ slider(_('Answer Font Size'), 'aSizeSlider', 'a_font_size', 'aSizeVal') }}
+                        {{ slider(_('Font Weight'), 'fwSlider', 'font_weight', 'fwVal') }}
+                        {{ slider(_('Image Size'), 'imgSizeSlider', 'image_size', 'imgSizeVal') }}
+                        {{ slider(_('Answer Highlight Intensity'), 'hiSlider', 'highlight_intensity', 'hiVal') }}
+                        <div class="pm-fonts">
+                            {% for id, key, label in [['qFontFamilySelect', 'q_font_family', _('Question Font')], ['aFontFamilySelect', 'a_font_family', _('Answer Font')]] %}
+                            <div>
+                                <label for="{{ id }}">{{ label }}</label>
+                                <select id="{{ id }}" data-on-change='[["setPref","{{ key }}","$value"]]' class="prefs-select">
+                                    {% for value, name in [['default', _('Default (Inter)')], ['roboto', _('Roboto')], ['opensans', _('Open Sans')], ['montserrat', _('Montserrat')], ['poppins', _('Poppins')], ['lato', _('Lato')], ['nunito', _('Nunito')], ['worksans', _('Work Sans')], ['raleway', _('Raleway')], ['sourcesans', _('Source Sans')], ['notosans', _('Noto Sans')], ['rubik', _('Rubik')], ['ubuntu', _('Ubuntu')], ['oswald', _('Oswald')], ['georgia', _('Georgia')], ['times', _('Times New Roman')], ['merriweather', _('Merriweather')], ['playfair', _('Playfair Display')], ['ptserif', _('PT Serif')], ['verdana', _('Verdana')], ['arial', _('Arial')]] %}<option value="{{ value }}">{{ name }}</option>{% endfor %}
+                                </select>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="button" data-on-click='[["resetPrefsToDefault"]]' class="prefs-reset">{{ _('Reset all settings') }}</button>
+                    </div>
+                  </div>
+                  <div class="pm-screen" data-screen="background" hidden>
+                    {{ back(_('Background')) }}
+                    <div class="pm-body">
+                        <div class="pm-themes">
+                            <button type="button" data-on-click='[["setPref","theme","light"]]' data-pref-btn="theme" data-pref-val="light" class="pref-opt-btn pm-theme-ink">{{ _('Ink') }}</button>
+                            <button type="button" data-on-click='[["setPref","theme","white"]]' data-pref-btn="theme" data-pref-val="white" class="pref-opt-btn pm-theme-light">{{ _('Light') }}</button>
+                        </div>
+                        {{ slider(_('Background Brightness'), 'brSlider', 'bg_brightness', 'brVal') }}
+                    </div>
+                  </div>
                 </div>

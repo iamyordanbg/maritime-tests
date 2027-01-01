@@ -32,7 +32,7 @@ def test_the_button_of_the_test_goes_on_from_there(client, solver):
     """The website: the button is filled by js/unfinished-tests.js, which finds it by its address; the row above the tests is only for the program."""
     user, test = solver
     js = _read('static/js/unfinished-tests.js')
-    assert 'if (!window.IN_PROGRAM) { fillButtons(items); fillParts(all); }' in js and "items.filter(p => p.type === 'mistakes')" in js
+    assert 'if (!window.IN_PROGRAM) fillButtons(all);' in js and "items.filter(p => p.type === 'mistakes')" in js
     home = client.get('/dashboard').get_data(as_text=True)
     assert 'shuffle=true' not in home          # the order of the questions is a setting inside the test
     for tail in ('', '/simulator'):

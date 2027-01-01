@@ -9,7 +9,7 @@
 .test-bottom-check .js-submit-btn { min-width: 160px; min-height: 40px; }
 
 /* Header of the solving pages (templates/user/test.html, classes test-hdr-*), ALL screen sizes: the same slim card as the simulator header (css/simulator-bg.css).
-   Left: the test type (TEST / MIX ...), middle: the answered counter (number only), right: the menu (Settings, Exit) - js/phone-menu.js.
+   Left: the test type (TEST / MIX ...), middle: the answered counter (number only), right: the menu of the test (layouts/_reading_prefs_panel.html).
    Not shown: the back arrow, the test name, id, level, the header Check, reading settings and exit buttons
    (the Check button lives under the last question: #submitBtnBottom keeps every behaviour: js-submit-btn). */
 #mainContent .nd-bar > header.test-hdr { display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 2px 12px; min-height: 44px; }

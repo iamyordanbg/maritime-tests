@@ -12,7 +12,7 @@ from app.extensions import db
 from app.models.test import Test
 from app.models.test_progress import TestProgress
 from app.services.department_access import on_home
-from app.services.test_split import read_kind
+from app.services.test_split import is_current, read_kind
 from app.services.all_mistakes import RUN_MIX, RUN_TEST, RUN_WRONG, entitlement_for_test, excluded_ids
 
 MISTAKE_RUNS = (RUN_TEST, RUN_MIX, RUN_WRONG)
@@ -44,7 +44,7 @@ def save(user, test_id, kind, data):
     """Keeps the state of a test that is being solved. False = nothing to keep (unknown test or kind, no answers)."""
     test = db.session.get(Test, test_id) if _known(kind) and isinstance(data, dict) else None
     kept = _clean(test, data) if test else None
-    if not kept or not _allowed(user, test, kind):
+    if not kept or not _allowed(user, test, kind) or not is_current(user.id, test_id, kind):
         return False
     values = dict(question_ids_json=json.dumps(kept[0]), answers_json=json.dumps(kept[1]), at=min(_number(data.get('at')), len(kept[0]) - 1),
                   seconds=_number(data.get('seconds')), shuffled=bool(data.get('shuffled')), revealed=bool(data.get('revealed')), saved_at=datetime.utcnow())
