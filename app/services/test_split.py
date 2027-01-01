@@ -69,15 +69,16 @@ def solved_parts(split):
     return sorted({found[0] for found in (read_kind(kind) for kind, in rows) if found and found[1] == split.parts})
 
 
-def _as_dict(split):
-    return {'parts': split.parts, 'active': split.active, 'solved': solved_parts(split)}
+def _as_dict(split, total):
+    """size = the questions of a part (the bigger ones, when they are not equal)."""
+    return {'total': total, 'parts': split.parts, 'size': -(-total // split.parts), 'active': split.active, 'solved': solved_parts(split)}
 
 
 def of_tests(user_id, tests):
     """{test id: {'total', 'parts', 'active', 'solved'}} of the tests that can be split (Home); parts None = never split."""
     out = {t.id: {'total': t.question_count, 'parts': None, 'active': False, 'solved': []} for t in tests if can_split(t.question_count)}
     for row in TestSplit.query.filter(TestSplit.user_id == user_id, TestSplit.test_id.in_(list(out))).all() if out else []:
-        out[row.test_id].update(_as_dict(row))
+        out[row.test_id].update(_as_dict(row, out[row.test_id]['total']))
     return out
 
 
@@ -100,7 +101,7 @@ def choose(user_id, test, parts):
         TestProgress.query.filter(TestProgress.user_id == user_id, TestProgress.test_id == test.id, TestProgress.type.like('part%')).delete()
     split.active = True
     db.session.flush()
-    return _as_dict(split)
+    return _as_dict(split, test.question_count)
 
 
 def turn_off(user_id, test_id):

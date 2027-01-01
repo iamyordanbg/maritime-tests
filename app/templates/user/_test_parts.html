@@ -8,3 +8,8 @@
     {% endif %}
     {% endfor %}
 </div>
+{# computer and tablet: under the two buttons; phones have only the arrow on the top of the card #}
+<div class="dash-split-side is-chosen">
+    <span class="dash-split-chosen">{{ split.parts }} <i>×</i> {{ split.size }}</span>
+    <button type="button" class="dash-split-whole" data-on-click='[["wholeTest","$this"]]'><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ _('Whole test') }}</button>
+</div>

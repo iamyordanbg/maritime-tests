@@ -39,6 +39,7 @@ BG = {
     'Avg %': 'Ср. %',
     'Average of the last 5 runs: Test and Simulator. A test in parts counts when all of them are solved.': 'Средно от последните 5 решавания: Тест и Симулатор. Тест на части се брои, когато решиш всичките.',
     'Split the test into parts': 'Раздели теста на части',
+    'Whole test': 'Цял тест',
     'Whole test again': 'Върни целия тест',
     'Solved': 'Решена',
     'Unlimited tests': 'Без ограничение на тестовете',

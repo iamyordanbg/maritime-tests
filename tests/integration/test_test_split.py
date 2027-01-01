@@ -106,6 +106,7 @@ def test_card_has_the_wheel_two_buttons_and_only_for_a_big_test(home):
 def test_split_puts_the_parts_and_the_whole_test_sleeps(home):
     got = home.split(4).get_json()
     assert got['ok'] and re.findall(r'>(\d/\d)</a>', got['html']) == ['1/4', '2/4', '3/4', '4/4']
+    assert '4 <i>×</i> 31</span>' in got['html'] and 'wholeTest' in got['html']          # 122 questions: the bigger parts have 31
     html = home.html()
     assert 'dash-split-btn is-split' in html and html.count('class="dash-part"') == 4
     assert re.search(rf'href="/test/{home.big.id}" class="dash-action-btn blue is-asleep" tabindex="-1" aria-disabled="true"', html)
