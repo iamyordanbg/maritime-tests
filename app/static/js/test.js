@@ -72,7 +72,7 @@ function buildQuestionHtml(q, i) {
         </div>`;
     }
 
-    const qLabel = isShuffleJs || window.MISTAKES_CHOICE ? q.id : loopIndex;          // questions that come and go keep their own number
+    const qLabel = window.questionNumber ? window.questionNumber(q.id) : isShuffleJs || window.MISTAKES_CHOICE ? q.id : loopIndex;          // questions that come and go keep their own number
     let imgHtml = '';
     if (q.image) {
         imgHtml = `
@@ -468,7 +468,8 @@ async function submitTest() {
                 question_ids: questionIds,
                 test_type: window.TEST_DATA.testType,
                 duration: duration,
-                revealed: answersSeen
+                revealed: answersSeen,
+                part_round: window.TEST_DATA.partRound          // a part of a split test
             })
         });
         // БЪГ ФИКС: преди тук изобщо не се проверяваше res.ok/data.error -
@@ -620,7 +621,7 @@ window.onPrefsApplied = function (prefs) {
     });
     syncReveal();        // the correct answers shown at once / hidden (setting "Correct answer")
     applyLayout();       // the questions as a strip / one at a time (setting "How the questions are shown")
-    if (window.applyMistakesOrder) window.applyMistakesOrder(prefs.mistakes_order);        // js/mistakes-order.js
+    if (window.applyQuestionOrder) window.applyQuestionOrder(prefs);        // js/question-order.js
 };
 
 // Image viewer (toggleLightbox/closeImgModal/drag): js/image-lightbox.js

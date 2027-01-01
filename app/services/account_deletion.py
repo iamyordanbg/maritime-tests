@@ -30,6 +30,7 @@ from app.models.announcement import AnnouncementRead
 from app.models.review import Review
 from app.models.review_prompt import ReviewPrompt
 from app.models.test_progress import TestProgress
+from app.models.test_split import TestSplit
 
 DELETED_EMAIL_DOMAIN = 'deleted.invalid'
 DELETED_NAME = 'Deleted user'
@@ -46,6 +47,7 @@ def delete_account(user):
         AnnouncementRead.query.filter_by(user_id=user.id).delete()
         ReviewPrompt.query.filter_by(user_id=user.id).delete()
         TestProgress.query.filter_by(user_id=user.id).delete()
+        TestSplit.query.filter_by(user_id=user.id).delete()
         Review.query.filter_by(user_id=user.id).update({
             'visibility': 'anonymous',
             'display_name': ANONYMOUS_REVIEW_NAME,

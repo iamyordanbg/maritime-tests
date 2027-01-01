@@ -42,6 +42,8 @@
                     <span id="amTotal" class="rr-qnum" data-test-name="{{ _('All Mistakes') }} · {{ test.title }}">{% if collected %}#{{ collected }}{% endif %}</span>
                     {% elif test_type == 'mix' %}
                     &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#c084fc"><i class="fa-solid fa-shuffle text-[9px]"></i> {{ _('MIX') }}</span>
+                    {% elif test_type == 'part' %}
+                    &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#60a5fa"><i class="fa-solid fa-graduation-cap text-[9px]"></i> {{ _('TEST') }} {{ part }}/{{ split.parts }}</span>
                     {% elif test_type == 'test' %}
                     &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#60a5fa"><i class="fa-solid fa-graduation-cap text-[9px]"></i> {{ _('TEST') }}</span>
                     {% endif %}
@@ -65,7 +67,7 @@
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
                 {% set test_options = true %}   {# the two solving-page settings: how the questions are shown, the correct answer #}
-                {% set mistakes_order = run_type == 'all_mistakes_test' %}   {# Load of All Mistakes: by number or shuffled #}
+                {% set order_pref = '' %}{% if run_type == 'all_mistakes_test' %}{% set order_pref = 'mistakes_order' %}{% elif numbers %}{% set order_pref = 'test_order' %}{% endif %}   {# by number or shuffled #}
                 {% include "layouts/_reading_prefs_panel.html" %}
             </div>
             <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} title="{{ _('Exit') }}"
@@ -106,7 +108,7 @@
         {% endif %}
         <div class="bg-[#1C2541]/60 border border-slate-700/40 rounded-2xl p-8 space-y-3" id="qbox_{{ loop.index0 }}">
             <p class="text-white text-[17px] font-bold leading-relaxed">
-                <span class="rr-qnum">#{% if shuffle or choice %}{{ q.id }}{% else %}{{ loop.index }}{% endif %}</span> {{ q.question }}
+                <span class="rr-qnum">#{% if numbers %}{{ numbers[q.id] }}{% elif shuffle or choice %}{{ q.id }}{% else %}{{ loop.index }}{% endif %}</span> {{ q.question }}
             </p>
             {% if q.image %}
             <div class="mt-3">
@@ -180,6 +182,7 @@ window.TEST_DATA = {
     isFreePlanJs: {{ "true" if is_free_plan is defined and is_free_plan else "false" }},
     isShuffleJs: {{ "true" if shuffle is defined and shuffle else "false" }},
     testType: '{{ run_type if run_type else test_type|default("mix" if shuffle else "test") }}',
+    partRound: {{ (split.round if split else none)|tojson }},
     upgradeUrl: '{{ url_for("billing.plans") }}',
     upgradePlans: {{ upgrade_ad_plans()|tojson if is_free_plan is defined and is_free_plan else "[]" }}
 };
@@ -198,7 +201,10 @@ window.TEST_DATA = {
 <script src="{{ static_url('js/last-page.js') }}"></script>
 <script src="{{ static_url('js/tips.js') }}"></script>
 {% if not is_demo %}{% include 'user/_resume_modal.html' %}{% endif %}
+{% if numbers %}<script>window.QUESTION_ORDER = { pref: 'test_order', numbers: {{ numbers.items()|list|tojson }} };</script>
+<script src="{{ static_url('js/question-order.js') }}"></script>{% endif %}
 {% if choice %}<script>window.MISTAKES_CHOICE = {{ choice|tojson }};</script>
-{% if run_type == 'all_mistakes_test' %}<script src="{{ static_url('js/mistakes-order.js') }}"></script>{% endif %}
+{% if run_type == 'all_mistakes_test' %}<script>window.QUESTION_ORDER = { pref: 'mistakes_order', ids: {{ choice.order|tojson }} };</script>
+<script src="{{ static_url('js/question-order.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/choose-questions.js') }}"></script>{% endif %}
 {% endblock %}

@@ -108,7 +108,7 @@ def test_home_keeps_the_last_six_and_a_closed_one_brings_the_older_back(world):
     assert world.client.post('/library/close', json={'test_id': world.deck[0]}).status_code == 404
     assert [r['test'].id for r in summary(world.fresh())] == world.home()          # All Mistakes: the same tests in the same order
     html = world.client.get('/dashboard').get_data(as_text=True)
-    assert html.count('class="dash-close-test"') == 6 and 'dash-tests-count' not in html          # Plus has no limit to count
+    assert html.count('class="dash-close-test"') == 6 and html.count('fa-infinity') == html.count('class="dash-tests-count"') == 6          # Plus has no limit to count
     assert world.client.get('/all-mistakes').get_data(as_text=True).count('class="dash-close-test"') == 6
 
 

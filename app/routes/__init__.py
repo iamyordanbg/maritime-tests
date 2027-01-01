@@ -4,6 +4,7 @@ from .support import support
 from .user_settings import user_settings
 from .test_taking import test_taking
 from .test_progress import test_progress_bp
+from .test_split import test_split_bp
 from .tests import tests
 from .all_mistakes import all_mistakes_bp
 from .admin import admin
@@ -30,6 +31,7 @@ def register_blueprints(app):
     app.register_blueprint(user_settings)
     app.register_blueprint(test_taking)
     app.register_blueprint(test_progress_bp)
+    app.register_blueprint(test_split_bp)
     app.register_blueprint(tests)
     app.register_blueprint(all_mistakes_bp)
     app.register_blueprint(admin)

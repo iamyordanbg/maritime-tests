@@ -1,0 +1,10 @@
+{# The parts of a split test on Home: 1/4, 2/4 ... A solved one is pale and is not pressed until all of them are solved. Expects `test_id`, `split` (services/test_split.py). #}
+<div class="dash-parts" style="--n:{{ split.parts }};--m:{{ split.parts if split.parts <= 4 else 3 if split.parts <= 6 else 4 }}">
+    {% for n in range(1, split.parts + 1) %}
+    {% if n in split.solved %}
+    <span class="dash-part is-solved" data-tip-below="{{ _('Solved. It opens again when all the parts are solved.') }}"><i class="fa-solid fa-check" aria-label="{{ _('Solved') }}"></i> {{ n }}/{{ split.parts }}</span>
+    {% else %}
+    <a class="dash-part" href="{{ url_for('test_taking.take_test', test_id=test_id, part=n) }}" data-kind="part_{{ n }}_{{ split.parts }}">{{ n }}/{{ split.parts }}</a>
+    {% endif %}
+    {% endfor %}
+</div>

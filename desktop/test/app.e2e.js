@@ -112,7 +112,7 @@ const describe = () => {
 
   const settle = async (p) => { await p.waitForLoadState('load'); await p.waitForTimeout(900); };
   const both = async (url, name, act) => {
-    for (const p of [site, win]) { await p.goto(ORIGIN + url).catch((e) => { throw new Error(`${name}: ${e.message}`); }); await settle(p); if (p === site) { await p.addStyleTag({ content: fs.readFileSync(path.join(ROOT, '../app/static/css/program.css'), 'utf8') }); await p.waitForTimeout(200); }          // compared without the parts the program does not have
+    for (const p of [site, win]) { await p.goto(ORIGIN + url).catch((e) => { throw new Error(`${name}: ${e.message}`); }); await settle(p); if (p === site) { await p.addStyleTag({ content: fs.readFileSync(path.join(ROOT, '../app/static/css/program.css'), 'utf8') + '.prefs-acc:has([data-pref-btn="test_order"]) { display: none !important; }' }); await p.waitForTimeout(200); }          // compared without the parts the program does not have
       await p.mouse.move(640, 1); if (act) { await act(p); await p.waitForTimeout(600); } await p.waitForTimeout(700); }          // the pointer away from everything that lights up
     const [a, b] = [await site.evaluate(describe), await win.evaluate(describe)];
     const diff = []; for (let i = 0; i < Math.max(a.length, b.length) && diff.length < 3; i++) if (a[i] !== b[i]) diff.push(`   site: ${a[i]}\n   app : ${b[i]}`);

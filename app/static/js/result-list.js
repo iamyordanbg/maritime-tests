@@ -22,7 +22,7 @@ async function loadMoreHistory() {
             // "All Mistakes · Mistakes": a run of All Mistakes and how it was solved
             const [base, way] = r.test_type.split(' · ');
             const kind = base === 'All Mistakes' ? 'Mistakes' : HISTORY_KINDS.includes(base) ? base : 'Test';
-            const kindText = base === 'All Mistakes' ? t(base) + (way ? ' · ' + t(way) : '') : t(kind);
+            const kindText = base === 'All Mistakes' ? t(base) + (way ? ' · ' + t(way) : '') : t(base.startsWith('Part ') ? base : kind);
             div.innerHTML = `
                 <div class="dash-hist-main">
                 <div class="dash-hist-line1">

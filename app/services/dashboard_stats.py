@@ -14,6 +14,7 @@ from flask import current_app
 from app.extensions import db
 from app.models.test import Test
 from app.services.readiness import scale_of
+from app.services.test_split import SPLIT_RANGE, of_tests
 from app.services.results import PASS_PERCENT
 from app.models.result import TestResult
 from app.services.all_mistakes import quota_used
@@ -272,7 +273,7 @@ def compute_dashboard_view_data(user, scope=None):
         readiness[tid] = scale_of([r for r in solved if not scope or scope.shows_result(r)])
 
     return {
-        'readiness': readiness, 'pass_percent': PASS_PERCENT,
+        'readiness': readiness, 'splits': of_tests(user.id, [t for t in all_tests if t.id in test_grant_info]), 'split_range': SPLIT_RANGE, 'pass_percent': PASS_PERCENT,
         'refreshed': refreshed,
         'user': user, 'results': results,
         'total_tests': total_tests, 'tests': tests,
@@ -461,7 +462,7 @@ def get_history_page(user, offset, limit, scope=None):
     # не разчитаме само на зареждане на admin dashboard-а за това.
     auto_delete_expired_results()
 
-    from app.services.all_mistakes import TEST_TYPE_LABELS as type_labels
+    from app.services.all_mistakes import type_label
 
     now = datetime.utcnow()
     from app.utils.grant_cache import fetch_all_grants
@@ -544,7 +545,7 @@ def get_history_page(user, offset, limit, scope=None):
             'score': r.score,
             'total': r.total,
             'passed': r.passed,
-            'test_type': type_labels.get(r.test_type, r.test_type.title() if r.test_type else 'Test'),
+            'test_type': type_label(r.test_type),
             'result_id': r.id,
             'display_seq': r.user_seq or user_seq_by_result_id.get(r.id, r.id),
             'display_id': public_code or r.display_id,

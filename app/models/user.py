@@ -1,6 +1,6 @@
 from ..extensions import db
 from datetime import datetime
-from ..services.reading_defaults import DEFAULT_THEME, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS, DEFAULT_MISTAKES_ORDER
+from ..services.reading_defaults import DEFAULT_THEME, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS, DEFAULT_MISTAKES_ORDER, DEFAULT_TEST_ORDER
 
 class User(db.Model):
     """Моряци / потребители"""
@@ -58,6 +58,7 @@ class User(db.Model):
     pref_test_layout = db.Column(db.String(10), default=DEFAULT_TEST_LAYOUT)      # 'list' (strip) or 'single' (one question at a time) - solving pages, not the simulator
     pref_reveal_answers = db.Column(db.Boolean, default=DEFAULT_REVEAL_ANSWERS)   # show the correct answer right after choosing (default: hidden until the end)
     pref_mistakes_order = db.Column(db.String(10), default=DEFAULT_MISTAKES_ORDER)   # All Mistakes -> Load: 'order' (by number) or 'mix' (shuffled)
+    pref_test_order = db.Column(db.String(10), default=DEFAULT_TEST_ORDER)   # Test: the same choice
     library_selected_at = db.Column(db.DateTime, nullable=True)        # начало на 7-дневния прозорец
     library_last_simulator_at = db.Column(db.DateTime, nullable=True)  # последно пускане на симулатор (1/ден лимит)
     lifetime_test_count = db.Column(db.Integer, default=0)  # ВСИЧКИ решени тестове НЯКОГА (не пада при триене на стари резултати)

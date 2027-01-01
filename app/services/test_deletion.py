@@ -23,6 +23,7 @@ from app.models.free_session import FreeSession
 from app.models.plan_grant import PlanGrant
 from app.models.all_mistakes_exclusion import AllMistakesExclusion
 from app.models.test_progress import TestProgress
+from app.models.test_split import TestSplit
 from app.utils.images import remove_test_image_rows, delete_r2_images
 
 
@@ -35,6 +36,7 @@ def delete_test_completely(test):
         FreeSession.query.filter_by(test_id=test_id).delete()
         AllMistakesExclusion.query.filter_by(test_id=test_id).delete()
         TestProgress.query.filter_by(test_id=test_id).delete()
+        TestSplit.query.filter_by(test_id=test_id).delete()
         User.query.filter_by(library_test_id=test_id).update(
             {'library_test_id': None, 'library_selected_at': None})
         PlanGrant.query.filter_by(library_test_id=test_id).update(

@@ -19,6 +19,7 @@ from .review_prompt import ReviewPrompt
 from .all_mistakes_pass import AllMistakesPass
 from .all_mistakes_exclusion import AllMistakesExclusion
 from .test_progress import TestProgress
+from .test_split import TestSplit
 from .login_event import LoginEvent
 from .desktop_device import DesktopDevice, DesktopMoveGrant, DesktopPairing, DesktopResult
 

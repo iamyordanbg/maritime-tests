@@ -72,7 +72,7 @@ def view_result(result_id):
         if str(q['id']) in img_map:
             q['image'] = img_map[str(q['id'])]
 
-    from app.services.all_mistakes import TEST_TYPE_LABELS as type_labels
+    from app.services.all_mistakes import type_label
 
     # #N трябва да е поредният номер на ТОЗИ тест само за текущия
     # потребител (1-вия му решен = #1 и т.н.), не суровото TestResult.id
@@ -87,7 +87,7 @@ def view_result(result_id):
     return render_template('user/result_review.html',
                            test=test, result=result, user_seq=user_seq,
                            questions=soften_questions(review_questions),
-                           test_type_label=type_labels.get(result.test_type, 'Test'))
+                           test_type_label=type_label(result.test_type))
 
 
 @tests.route('/test/<int:test_id>/submit', methods=['POST'])
@@ -184,7 +184,7 @@ def _submit_test_impl(test_id):
     # преизчислява от оцелелите редове по-късно, за да не се разбърква при триене на стари резултати.
     from app.services.results import save_result
     result = save_result(user, test_id, answers_normalized, test_type, question_ids, duration, score, total, percent,
-                         passed, owning_grant=owning_grant, skip_quota=skip_quota, revealed=bool(request.json.get('revealed')))
+                         passed, owning_grant=owning_grant, skip_quota=skip_quota, revealed=bool(request.json.get('revealed')), part_round=request.json.get('part_round'))
 
     db.session.commit()
 

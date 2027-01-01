@@ -2,13 +2,13 @@
    Секциите 'как се показват въпросите' и 'верен отговор' се показват само когато страницата зададе test_options (test.html - решаване, не симулатор).
    Логиката е в static/js/reading-prefs.js. #}
                 <div id="prefsPanel" class="prefs-panel" style="display:none">
-                    {% if mistakes_order %}{# All Mistakes -> Load (js/mistakes-order.js) #}
+                    {% if order_pref %}{# Test, All Mistakes -> Load (js/question-order.js); order_pref = the setting that keeps it #}
                     <details class="prefs-acc" open>
                         <summary>{{ _('Order of the questions') }}</summary>
                         <div class="prefs-acc-body">
                             <div class="prefs-theme-grid">
-                                <button data-on-click='[["setPref","mistakes_order","order"]]' data-pref-btn="mistakes_order" data-pref-val="order" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('In order') }}</button>
-                                <button data-on-click='[["setPref","mistakes_order","mix"]]' data-pref-btn="mistakes_order" data-pref-val="mix" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Shuffled') }}</button>
+                                <button data-on-click='[["setPref","{{ order_pref }}","order"]]' data-pref-btn="{{ order_pref }}" data-pref-val="order" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('In order') }}</button>
+                                <button data-on-click='[["setPref","{{ order_pref }}","mix"]]' data-pref-btn="{{ order_pref }}" data-pref-val="mix" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Shuffled') }}</button>
                             </div>
                         </div>
                     </details>
@@ -30,7 +30,7 @@
                                 <button data-on-click='[["setPref","reveal_answers",true]]' data-pref-btn="reveal_answers" data-pref-val="true" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Show right after choosing') }}</button>
                                 <button data-on-click='[["setPref","reveal_answers",false]]' data-pref-btn="reveal_answers" data-pref-val="false" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _('Hide until the end') }}</button>
                             </div>
-                            {% if not is_demo and test_type in ['test', 'mix'] %}<p class="prefs-note" data-pref-note="reveal_answers" hidden>{{ _('Tests solved with the correct answers shown are not counted in your statistics.') }}</p>{% endif %}
+                            {% if not is_demo and test_type in ['test', 'mix', 'part'] %}<p class="prefs-note" data-pref-note="reveal_answers" hidden>{{ _('Tests solved with the correct answers shown are not counted in your statistics.') }}</p>{% endif %}
                         </div>
                     </details>
                     {% endif %}

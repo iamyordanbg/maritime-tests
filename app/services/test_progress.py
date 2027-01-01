@@ -12,10 +12,15 @@ from app.extensions import db
 from app.models.test import Test
 from app.models.test_progress import TestProgress
 from app.services.department_access import on_home
+from app.services.test_split import read_kind
 from app.services.all_mistakes import RUN_MIX, RUN_TEST, RUN_WRONG, entitlement_for_test, excluded_ids
 
 MISTAKE_RUNS = (RUN_TEST, RUN_MIX, RUN_WRONG)
 TYPES = ('test', 'mix', 'mistakes', 'simulator') + MISTAKE_RUNS
+def _known(kind):
+    return kind in TYPES or bool(read_kind(kind))
+
+
 MAX_SECONDS = 7 * 24 * 3600
 
 
@@ -37,7 +42,7 @@ def _clean(test, data):
 
 def save(user, test_id, kind, data):
     """Keeps the state of a test that is being solved. False = nothing to keep (unknown test or kind, no answers)."""
-    test = db.session.get(Test, test_id) if kind in TYPES and isinstance(data, dict) else None
+    test = db.session.get(Test, test_id) if _known(kind) and isinstance(data, dict) else None
     kept = _clean(test, data) if test else None
     if not kept or not _allowed(user, test, kind):
         return False

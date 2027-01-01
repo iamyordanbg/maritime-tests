@@ -4,7 +4,7 @@ Moved out of app/__init__.py to keep that file small (CLAUDE.md rule 5).
 """
 from app.extensions import db
 from app.models import MonthlySnapshot
-from app.services.reading_defaults import DEFAULT_THEME, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS, DEFAULT_MISTAKES_ORDER
+from app.services.reading_defaults import DEFAULT_THEME, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS, DEFAULT_MISTAKES_ORDER, DEFAULT_TEST_ORDER
 
 
 def migrate_db(app):
@@ -209,6 +209,12 @@ def migrate_db(app):
                         conn.execute(text(f'ALTER TABLE {table} ADD COLUMN revealed BOOLEAN DEFAULT FALSE'))
                         conn.commit()
 
+            # the parts of a split test (services/test_split.py)
+            if 'part_round' not in {c['name'] for c in inspector.get_columns('test_result')}:
+                with db.engine.connect() as conn:
+                    conn.execute(text('ALTER TABLE test_result ADD COLUMN part_round INTEGER'))
+                    conn.commit()
+
             user_cols_prefs = [c['name'] for c in inspector.get_columns('user')]
             with db.engine.connect() as conn:
                 for col, sql in [
@@ -226,6 +232,7 @@ def migrate_db(app):
                     ('pref_test_layout', f"ALTER TABLE \"user\" ADD COLUMN pref_test_layout VARCHAR(10) DEFAULT '{DEFAULT_TEST_LAYOUT}'"),
                     ('pref_reveal_answers', f"ALTER TABLE \"user\" ADD COLUMN pref_reveal_answers BOOLEAN DEFAULT {'TRUE' if DEFAULT_REVEAL_ANSWERS else 'FALSE'}"),
                     ('pref_mistakes_order', f"ALTER TABLE \"user\" ADD COLUMN pref_mistakes_order VARCHAR(10) DEFAULT '{DEFAULT_MISTAKES_ORDER}'"),
+                    ('pref_test_order', f"ALTER TABLE \"user\" ADD COLUMN pref_test_order VARCHAR(10) DEFAULT '{DEFAULT_TEST_ORDER}'"),
                 ]:
                     if col not in user_cols_prefs:
                         try:

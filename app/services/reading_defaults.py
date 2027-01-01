@@ -18,9 +18,10 @@ def selectable_theme(theme):
 TEST_LAYOUTS = ('list', 'single')
 DEFAULT_TEST_LAYOUT = 'list'
 DEFAULT_REVEAL_ANSWERS = False
-# All Mistakes -> Load: the questions by number ('order') or shuffled ('mix')
-MISTAKES_ORDERS = ('order', 'mix')
+# All Mistakes -> Load and Test: the questions by number ('order') or shuffled ('mix'), each with its own choice
+QUESTION_ORDERS = ('order', 'mix')
 DEFAULT_MISTAKES_ORDER = 'order'
+DEFAULT_TEST_ORDER = 'order'
 
 
 def default_preferences():
@@ -28,4 +29,4 @@ def default_preferences():
     return {'q_font_size': 5, 'a_font_size': 5, 'highlight_intensity': 5, 'theme': DEFAULT_THEME, 'bg_brightness': 5, 'font_weight': 5,
             'image_size': 5, 'q_font_family': 'default', 'a_font_family': 'default', 'q_bold': True, 'a_bold': False,
             'test_layout': DEFAULT_TEST_LAYOUT, 'reveal_answers': DEFAULT_REVEAL_ANSWERS,
-            'mistakes_order': DEFAULT_MISTAKES_ORDER}
+            'mistakes_order': DEFAULT_MISTAKES_ORDER, 'test_order': DEFAULT_TEST_ORDER}

@@ -1,7 +1,9 @@
-// app/static/js/mistakes-order.js - All Mistakes -> Load: the setting "Order of the questions" (by number / shuffled) of the reading settings.
+// app/static/js/question-order.js - Test, a part of a test, All Mistakes -> Load: the setting "Order of the questions" (by number / shuffled) of the reading settings.
 // It works at once, also in the middle of the test: the answers stay, the test goes on from the first question without an answer.
 (function () {
-    const place = new Map(window.MISTAKES_CHOICE.order.map((id, i) => [id, i]));
+    const { pref, ids, numbers } = window.QUESTION_ORDER;          // numbers: [id, number in the whole test]; All Mistakes: only the ids in their order
+    const place = new Map(numbers || ids.map((id, i) => [id, i]));
+    if (numbers) window.questionNumber = id => place.get(id);          // test.js: the number on the question
     const byNumber = (a, b) => place.get(a.id) - place.get(b.id);
     const inOrder = list => list.every((q, i) => !i || byNumber(list[i - 1], q) < 0);
 
@@ -20,13 +22,13 @@
     window.TEST_DATA.isShuffleJs = !inOrder(allQuestions);
 
     /** Called with the settings every time they are applied (test.js onPrefsApplied). */
-    window.applyMistakesOrder = function (order) {
-        const mix = order === 'mix';
+    window.applyQuestionOrder = function (prefs) {
+        const mix = prefs[pref] === 'mix';
         if (testSubmitted || mix === window.TEST_DATA.isShuffleJs) return;
         window.TEST_DATA.isShuffleJs = mix;
         const list = mix ? shuffled(allQuestions) : allQuestions.slice().sort(byNumber);
         replaceQuestions(list, Math.max(0, list.findIndex(q => answers[q.id] === undefined && !leftOut.has(q.id))));
         if (window.keepProgress) window.keepProgress();
     };
-    if (window._testPrefs) window.applyMistakesOrder(window._testPrefs.mistakes_order);          // the settings came before this file
+    if (window._testPrefs) window.applyQuestionOrder(window._testPrefs);          // the settings came before this file
 }());

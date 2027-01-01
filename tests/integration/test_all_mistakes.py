@@ -813,9 +813,9 @@ def test_order_of_load_is_a_setting_inside_the_test(client, env):
     load, wrong = f'/test/{env.test.id}/all-mistakes', f'/test/{env.test.id}/all-mistakes?order=mistakes'
     ids = lambda html: [q['id'] for q in json.loads(re.search(r'allQuestions: (.*),\n', html).group(1))]
     html = client.get(load).get_data(as_text=True)
-    assert html.count('data-pref-btn="mistakes_order"') == 2 and 'js/mistakes-order.js' in html and ids(html) == [1, 2, 3]
+    assert html.count('data-pref-btn="mistakes_order"') == 2 and 'js/question-order.js' in html and ids(html) == [1, 2, 3]
     other = client.get(wrong).get_data(as_text=True)
-    assert 'data-pref-btn="mistakes_order"' not in other and 'js/mistakes-order.js' not in other
+    assert 'data-pref-btn="mistakes_order"' not in other and 'js/question-order.js' not in other
     client.post('/api/test-preferences', json={'mistakes_order': 'nonsense'})
     assert client.get('/api/test-preferences').get_json()['mistakes_order'] == 'order'
     client.post('/api/test-preferences', json={'mistakes_order': 'mix'})

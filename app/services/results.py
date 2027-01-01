@@ -35,7 +35,7 @@ def score_answers(questions, answers, test_type):
 
 
 def save_result(user, test_id, answers, test_type, question_ids, duration, score, total, percent, passed,
-                owning_grant=None, skip_quota=False, taken_at=None, revealed=False):
+                owning_grant=None, skip_quota=False, taken_at=None, revealed=False, part_round=None):
     """Adds the TestResult (not committed) with the permanent per-user number, and moves the right counter."""
     user.lifetime_test_count = (user.lifetime_test_count or 0) + 1
     result = TestResult(
@@ -47,6 +47,8 @@ def save_result(user, test_id, answers, test_type, question_ids, duration, score
     if taken_at is not None:
         result.taken_at = taken_at
     db.session.add(result)
+    from app.services.test_split import note_solved
+    note_solved(result, part_round)
     from app.services.test_progress import drop
     drop(user.id, test_id, test_type, until=taken_at)          # the same test is not unfinished any more
 

@@ -1,0 +1,84 @@
+/* ==========================================================================
+   app/static/css/test-split.css - Home: a test split into parts (js/test-split.js, user/_test_parts.html). Loaded after dashboard-mobile.css.
+   ========================================================================== */
+.dash-testrow-actions.two, #tests .dash-testrow-actions.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dash-tests-count i { width: 36px; text-align: center; font-size: 18px; color: #cbd5e1; }
+
+/* The wheel; an arrow back while the test is split */
+.dash-split-btn {
+    flex: none; width: 36px; height: 36px; margin: -7px 0; display: grid; place-items: center; cursor: pointer; font-size: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 10px; background: rgba(148, 163, 184, 0.08); color: #94a3b8; transition: background 0.15s, color 0.15s;
+}
+.dash-split-btn:hover { background: rgba(148, 163, 184, 0.2); color: #fff; }
+.dash-split-btn.is-open, .dash-split-btn.is-split { border-color: rgba(251, 191, 36, 0.65); background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+.dash-action-btn.blue.is-asleep { opacity: 0.35; pointer-events: none; }
+
+.dash-split { flex: 1 0 100%; width: 100%; }
+.dash-split:empty { display: none; }
+
+/* The parts */
+.dash-parts { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
+.dash-part {
+    display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; border-radius: 10px; text-decoration: none; white-space: nowrap;
+    font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: #fff; border: 1px solid rgba(96, 165, 250, 0.6); background: rgba(59, 130, 246, 0.2); transition: background 0.15s;
+}
+a.dash-part:hover { background: rgba(59, 130, 246, 0.4); }
+a.dash-part.is-started { background: linear-gradient(90deg, rgba(59, 130, 246, 0.65) var(--done), rgba(59, 130, 246, 0.2) var(--done)); }
+.dash-part.is-solved { border: 1px dashed rgba(148, 163, 184, 0.45); background: none; color: #cbd5e1; opacity: 0.45; }
+.dash-part i { font-size: 14px; }
+
+/* The choice. Computer and tablet: one row - minus / plus, the strip of the parts, how many questions, Choose */
+.dash-split-choice { display: flex; align-items: center; gap: 10px 16px; font-size: 16px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+.dash-split-view { order: 1; flex: 1; min-width: 0; }
+.dash-split-size { order: 2; margin: 0; font-size: 14px; white-space: nowrap; }
+.dash-split-go { order: 3; flex: none; min-width: 120px; min-height: 42px; border: 0; border-radius: 10px; background: #f59e0b; color: #0B132B; font-size: 16px; font-weight: 600; cursor: pointer; }
+.dash-split-go:hover { background: #fbbf24; }
+.dash-split-go:disabled { opacity: 0.6; cursor: default; }
+.dash-split-count { flex: none; display: flex; align-items: center; gap: 8px; }
+.dash-split-count b { min-width: 72px; text-align: center; font-weight: 600; color: #fff; white-space: nowrap; }
+.dash-split-count button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(148, 163, 184, 0.08); color: #cbd5e1; font-size: 16px; cursor: pointer; }
+.dash-split-count button:hover { background: rgba(148, 163, 184, 0.2); }
+.dash-split-count button:disabled { opacity: 0.35; cursor: default; }
+.dash-split-strip { display: flex; height: 42px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(96, 165, 250, 0.6); }
+.dash-split-strip span { flex: 1; min-width: 0; display: grid; place-items: center; font-weight: 600; color: #fff; background: rgba(59, 130, 246, 0.2); }
+.dash-split-strip span + span { border-left: 1px solid rgba(96, 165, 250, 0.6); }
+.dash-split-strip .is-solved { color: #64748b; background: none; }
+.dash-split-circle { display: none; }
+
+/* two cards beside each other or a tablet: the strip goes to a line of its own */
+@container (max-width: 760px) {
+    .dash-split-choice { flex-wrap: wrap; }
+    .dash-split-view { order: 0; flex: 1 0 100%; }
+    .dash-split-size { flex: 1; }
+}
+#tests .dash-testrow:has(.dash-split) { container-type: inline-size; }
+
+@media (max-width: 767px) {
+    .dash-split:not(:empty) { margin-top: 8px; }
+    .dash-parts { grid-template-columns: repeat(var(--m), minmax(0, 1fr)); gap: 6px; }
+    /* the circle beside the controls; on the narrowest phones above them */
+    .dash-split-choice { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 8px 14px; margin-top: 12px; text-align: center; }
+    .dash-split-view { grid-row: 1 / 4; }
+    .dash-split-strip { display: none; }
+    .dash-split-circle { display: block; width: 136px; height: 136px; margin: 0 auto; }
+    .dash-split-circle path { fill: rgba(59, 130, 246, 0.24); stroke: #60a5fa; stroke-width: 1.5; }
+    .dash-split-circle text { fill: #fff; font-size: 16.5px; font-weight: 600; text-anchor: middle; }
+    .dash-split-circle.many text { font-size: 14.5px; }
+    .dash-split-circle .is-solved path { fill: none; stroke: #475569; }
+    .dash-split-circle .is-solved text { fill: #64748b; }
+    .dash-split-count { justify-content: space-between; gap: 4px; }
+    .dash-split-count b { min-width: 0; }
+    .dash-split-size { align-self: center; white-space: normal; }
+    .dash-split-go { min-width: 0; width: 100%; }
+}
+@media (min-width: 360px) and (max-width: 389px) {          /* the number over the word, so the two buttons fit beside it */
+    .dash-split-choice { column-gap: 12px; }
+    .dash-split-count { gap: 2px; }
+    .dash-split-count button { width: 36px; }
+    .dash-split-count b { white-space: normal; line-height: 1.15; }
+}
+@media (max-width: 359px) {
+    .dash-split-choice { grid-template-columns: minmax(0, 1fr); }
+    .dash-split-view { grid-row: auto; }
+    #tests .dash-testrow-actions.two .dash-action-btn { gap: 6px; padding: 0 4px; letter-spacing: 0; }
+}

@@ -37,6 +37,12 @@ BG = {
     'Available with an active paid plan.': 'Достъпно с активен платен план.',
     'Avatar': 'Снимка',
     'Avg %': 'Ср. %',
+    'Average of the last 5 runs: Test and Simulator. A test in parts counts when all of them are solved.': 'Средно от последните 5 решавания: Тест и Симулатор. Тест на части се брои, когато решиш всичките.',
+    'Split the test into parts': 'Раздели теста на части',
+    'Whole test again': 'Върни целия тест',
+    'Solved': 'Решена',
+    'Unlimited tests': 'Без ограничение на тестовете',
+    'Solved. It opens again when all the parts are solved.': 'Решена. Отваря се пак, когато решиш всички части.',
     'Average of the last 5 runs: Test, Mix and Simulator': 'Средно от последните 5 решавания: Тест, Микс и Симулатор',
     'Back': 'Назад',
     'Back to Home': 'Към началото',
@@ -327,6 +333,7 @@ BG = {
     'Sign up with Google': 'Регистрация с Google',
     'Sign-in history': 'История на влизанията',
     'Sim': 'Сим',
+    'Simulator': 'Симулатор',
     'Smith': 'Петров',
     'Solve': 'Решавай',
     'Source Sans': 'Source Sans',
@@ -542,3 +549,4 @@ BG = {
     'Solved {a} of {b} tests, {c} left': 'Решени {a} от {b} теста, остават {c}',
     'd': 'д',
 }
+BG.update({f'Part {i}/{n}': f'Част {i}/{n}' for n in range(2, 9) for i in range(1, n + 1)})          # a part of a split test (services/test_split.py)

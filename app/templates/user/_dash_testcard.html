@@ -6,21 +6,26 @@
 {# Several tests under one code: every test has its own counter and its own lock; otherwise the card's counter is used. #}
 {% set row_remaining = card.per_test[test.id].remaining if card.per_test else card.tests_remaining %}
 {# Изчисляваме дали има грешки за този тест — нужни са поне 2 резултата #}
+{% set solvable = library_state.is_premium and row_remaining > 0 and card.plan_label != 'Free' %}
+{% set split = splits.get(test.id) if solvable and not in_program else none %}          {# solved in parts: services/test_split.py, js/test-split.js #}
 <div class="bg-[#0B132B]/40 rounded-lg p-2.5 hover:bg-[#0B132B]/60 transition dash-testrow">
     <div class="dash-testrow-info">
         <div class="dash-testrow-top">
             <p class="text-white truncate" data-tip-below="{{ test.title }}">{{ test.title }}</p>
-            {% if not card.unlimited %}{% set left = row_remaining %}{% set quota = card.per_test[test.id].quota if card.per_test else card.tests_quota %}{% include 'user/_tests_count.html' %}{% endif %}
+            {% if split %}<button type="button" class="dash-split-btn{{ ' is-split' if split.active }}" data-test-id="{{ test.id }}" data-total="{{ split.total }}" data-range="{{ split_range|join('-') }}"
+                data-parts="{{ split.parts or '' }}" data-solved="{{ split.solved|join(',') }}" data-on-click='[["toggleSplit","$this"]]' aria-expanded="false"
+                data-tip-below="{{ _('Whole test again') if split.active else _('Split the test into parts') }}" aria-label="{{ _('Whole test again') if split.active else _('Split the test into parts') }}"><i class="fa-solid {{ 'fa-rotate-left' if split.active else 'fa-gear' }}" aria-hidden="true"></i></button>{% endif %}
+            {% if not card.unlimited %}{% set left = row_remaining %}{% set quota = card.per_test[test.id].quota if card.per_test else card.tests_quota %}{% include 'user/_tests_count.html' %}{% elif not in_program %}<span class="dash-tests-count" data-tip-below="{{ _('Unlimited tests') }}"><i class="fa-solid fa-infinity" aria-label="{{ _('Unlimited tests') }}"></i></span>{% endif %}
             {% if card.closable and not in_program %}{% set close_id = test.id %}{% set close_title = test.title %}{% include 'user/_close_test.html' %}{% endif %}
         </div>
     </div>
     {# how ready the user is for this test: the average of its last runs (services/readiness.py) #}
     {% set scale = readiness.get(test.id, none) %}
-    <div class="dash-ready {{ 'is-' ~ scale.level if scale else '' }}" data-tip-below="{{ _('Average of the last 5 runs: Test, Mix and Simulator') }}">
+    <div class="dash-ready {{ 'is-' ~ scale.level if scale else '' }}" data-tip-below="{{ _('Average of the last 5 runs: Test, Mix and Simulator') if in_program else _('Average of the last 5 runs: Test and Simulator. A test in parts counts when all of them are solved.') }}">
         <b>{{ scale.percent ~ '%' if scale else 'N/A' }}</b>
         {% include 'user/_pass_track.html' %}
     </div>
-    <div class="dash-testrow-actions">
+    <div class="dash-testrow-actions{{ ' two' if not in_program }}">          {# the website: the questions are shuffled from the settings of the test, Mix is only in the program #}
         {% if (library_state.is_premium and row_remaining <= 0) or card.plan_label == 'Free' %}
         <!-- Планът е активен, но лимитът от тестове е изчерпан (0 оставащи) -
              трите бутона стават бледи - много ниска opacity на цвета на всеки, не
@@ -31,34 +36,40 @@
             <i class="fa-solid fa-graduation-cap"></i> {{ _('Test') }}
         </button>
         </div>
+        {% if in_program %}
         <div class="dash-lock-wrap" data-tip-below="{% if library_state.is_premium and row_remaining <= 0 %}{{ _('Your remaining tests are 0. Please load a new premium plan to continue.') }}{% else %}{{ _('Available with an active paid plan.') }}{% endif %}"
              data-on-click='[["@class","#quotaExceededModal","remove","hidden"]]'>
         <button class="dash-action-btn purple disabled">
             <i class="fa-solid fa-shuffle"></i> {{ _('Mix') }}
         </button>
         </div>
+        {% endif %}
         {% if library_state.is_premium %}
         <div class="dash-lock-wrap" data-tip-below="{% if library_state.is_premium and row_remaining <= 0 %}{{ _('Your remaining tests are 0. Please load a new premium plan to continue.') }}{% else %}{{ _('Available with an active paid plan.') }}{% endif %}"
              data-on-click='[["@class","#quotaExceededModal","remove","hidden"]]'>
         <button class="dash-action-btn green disabled">
-            <i class="fa-solid fa-flag-checkered"></i> {{ _('Sim') }}
+            <i class="fa-solid fa-flag-checkered"></i> {{ _('Sim') if in_program else _('Simulator') }}
         </button>
         </div>
         {% endif %}
         {% elif library_state.is_premium %}
-        <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}" class="dash-action-btn blue">
+        <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}" class="dash-action-btn blue{{ ' is-asleep' if split and split.active }}"{% if split and split.active %} tabindex="-1" aria-disabled="true"{% endif %}>
             <i class="fa-solid fa-graduation-cap"></i> {{ _('Test') }}
         </a>
+        {% if in_program %}
         <a href="{{ url_for('test_taking.take_test', test_id=test.id) + '?shuffle=true' }}" class="dash-action-btn purple">
             <i class="fa-solid fa-shuffle"></i> {{ _('Mix') }}
         </a>
+        {% endif %}
         {% else %}
         <button data-on-click='[["showInlineToast","$this"]]' class="dash-grey-btn">
             <i class="fa-solid fa-graduation-cap text-slate-600"></i> {{ _('Test') }}
         </button>
+        {% if in_program %}
         <button data-on-click='[["showInlineToast","$this"]]' class="dash-grey-btn">
             <i class="fa-solid fa-shuffle text-slate-600"></i> {{ _('Mix') }}
         </button>
+        {% endif %}
         {% endif %}
         {% if not (library_state.is_premium and row_remaining <= 0) %}
         {% if card.plan_label == 'Free' and not card.sim_available|default(true) %}
@@ -66,16 +77,17 @@
              ТОЧНО като Test/Mix, клик показва попъп. -->
         <div class="dash-lock-wrap" data-tip-below="{% if row_remaining <= 0 %}{{ _('All tests used.') }}{% else %}{{ _('Daily limit reached. Try again tomorrow.') }}{% endif %}" data-on-click='{% if row_remaining <= 0 %}[["@class","#quotaExceededModal","remove","hidden"]]{% else %}[["showSimLimitModal"]]{% endif %}'>
         <button class="dash-action-btn green disabled">
-            <i class="fa-solid fa-flag-checkered"></i> {{ _('Sim') }}
+            <i class="fa-solid fa-flag-checkered"></i> {{ _('Sim') if in_program else _('Simulator') }}
         </button>
         </div>
         {% else %}
         <a href="{{ url_for('test_taking.simulator', test_id=test.id) }}" class="dash-action-btn dash-sim-active">
-            <i class="fa-solid fa-flag-checkered"></i> {{ _('Sim') }}
+            <i class="fa-solid fa-flag-checkered"></i> {{ _('Sim') if in_program else _('Simulator') }}
         </a>
         {% endif %}
         {% endif %}
     </div>
+    {% if split %}<div class="dash-split">{% if split.active %}{% set test_id = test.id %}{% include 'user/_test_parts.html' %}{% endif %}</div>{% endif %}
 </div>
 {% endfor %}
 </div>

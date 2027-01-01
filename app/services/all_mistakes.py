@@ -36,6 +36,7 @@ from app.models.test import Test
 from app.services.department_access import covered_ids, is_door, shown_ids
 from app.services.mistakes import wrong_in
 from app.services.plans import PLANS, ALL_MISTAKES
+from app.services.test_split import finished_rounds, label_of
 
 TEST_TYPE = 'all_mistakes'          # results saved before the way of solving was kept (28.12.2026)
 RUN_TEST, RUN_MIX, RUN_WRONG = 'all_mistakes_test', 'all_mistakes_mix', 'all_mistakes_wrong'
@@ -52,6 +53,10 @@ TEST_TYPE_LABELS = {
     'all_mistakes': 'All Mistakes', RUN_TEST: 'All Mistakes', RUN_MIX: 'All Mistakes',          # Load, in order / shuffled
     RUN_WRONG: 'All Mistakes · Mistakes', 'simulator': 'Simulator',
 }
+
+
+def type_label(kind):
+    return TEST_TYPE_LABELS.get(kind) or label_of(kind) or (kind.title() if kind else 'Test')
 
 
 def grant_test_ids(grant):
@@ -74,12 +79,12 @@ def quota_used(user_id, test_ids, since):
 
 
 def unlock_progress(user_id, test_id, start):
-    """(решени обикновени теста, нужни) за отключване на All Mistakes по този тест."""
-    query = TestResult.query.filter(TestResult.user_id == user_id, TestResult.test_id == test_id,
-                                    TestResult.test_type.in_(UNLOCK_TEST_TYPES))
+    """(решени обикновени теста, нужни) за отключване на All Mistakes по този тест. Тест на части: пълният кръг е едно решаване."""
+    query = TestResult.query.filter(TestResult.user_id == user_id, TestResult.test_id == test_id)
     if start:
         query = query.filter(TestResult.taken_at >= start)
-    return query.count(), ALL_MISTAKES['unlock_tests']
+    parts = query.filter(TestResult.test_type.like('part%')).all()
+    return query.filter(TestResult.test_type.in_(UNLOCK_TEST_TYPES)).count() + len(finished_rounds(parts)), ALL_MISTAKES['unlock_tests']
 
 
 def is_unlocked(user_id, test_id, start):
