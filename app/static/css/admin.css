@@ -98,8 +98,7 @@
 
 /* ---------- Admin Settings Modal ---------- */
 #adminSettingsModal {
-    display: none; position: fixed; inset: 0; z-index: 10000;
-    background: rgba(0,0,0,0.35); backdrop-filter: blur(3px); font-family: 'Inter', sans-serif;
+    display: none; position: fixed; inset: 0; z-index: 10000; font-family: 'Inter', sans-serif;
 }
 #asm-box {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -244,7 +243,7 @@
 #sp-send-btn, #sp-widget-send-btn { background: #111827; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; cursor: pointer; flex-shrink: 0; font-family: 'Inter', sans-serif; }
 
 /* ---------- News Center Modal ---------- */
-#newsCenterModal { display: none; position: fixed; top: 56px; left: 0; right: 0; bottom: 0; background: rgba(7,26,46,0.55); backdrop-filter: blur(2px); z-index: 10001; justify-content: center; }
+#newsCenterModal { display: none; position: fixed; top: 56px; left: 0; right: 0; bottom: 0; z-index: 10001; justify-content: center; }
 #nc-box { position: relative; width: 33.33vw; height: calc(100vh - 56px); background: #060e1a; display: flex; flex-direction: column; box-shadow: 0 8px 40px rgba(0,0,0,0.6); font-family: 'Inter', sans-serif; overflow: hidden; }
 
 #nc-header { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #1c2e50; flex-shrink: 0; background: #09172C; }
@@ -392,3 +391,8 @@
     #nc-box { width: 100vw; }
     #nc-form-actions .ns-btn, #nc-form-actions button { min-height: 40px; }
 }
+
+/* Admin > user: Windows program */
+.ud-move-btn { min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(76, 201, 240, 0.4); background: rgba(76, 201, 240, 0.12); color: #4CC9F0; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ud-move-btn:hover { background: rgba(76, 201, 240, 0.22); }
+.ud-move-btn:disabled { opacity: 0.5; cursor: default; }

@@ -13,12 +13,6 @@
     .dash-scroll-area { flex: none; overflow: visible; padding: 0 16px 16px; }
 
     /* ---- Stats: three boxes in one row (label above the number), short labels so they fit from 320px ---- */
-    .dash-stats { gap: 8px; }
-    .dash-stats > div { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px 2px; min-width: 0; }
-    .dash-stat-label { max-width: 100%; font-size: 14px; letter-spacing: 0; text-transform: none; line-height: 1.25; overflow-wrap: anywhere; }
-    .dash-stat-value { margin-top: 2px; font-size: 28px; line-height: 1.2; }
-    .dash-stat-label .dash-wide { display: none; }
-    .dash-stat-label .dash-narrow { display: inline; }
 
     /* ---- News: first block under the header; with news it takes about half of the screen ---- */
     #newsWidget {
@@ -37,8 +31,6 @@
         flex: 0 0 auto; height: 50vh; height: 50dvh; min-height: 0; margin-left: -16px; margin-right: -16px; margin-bottom: 12px;
         background: none; border: none; border-radius: 0; overflow: hidden;
     }
-    .dash-results-label, .dash-history-card { display: none; }
-    #newsWidget + .dash-stats { margin-top: 0; }      /* the news block above is exactly half of the visible screen; the stats follow directly */
     .dash-scroll-area > main > #tests { margin-top: 12px; }
     /* swipeable slides */
     #dashNewsFeed {
@@ -56,86 +48,35 @@
     /* row 1: the title, above the picture; row 2: the picture field (takes all the free height; the picture is laid over that field with
        position:absolute, so its own size never changes the field; it fills the field and is cropped); row 3: likes / comments / shares */
     .dash-news-item-head { grid-area: 1 / 1; padding: 8px 14px; text-align: left; gap: 10px; }
-    .dash-news-item-head .news-avatar { width: 32px; height: 32px; font-size: 13px; }
-    .dash-news-item-title { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; color: #fff; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }   /* TWO lines max, then an ellipsis (padding is on .dash-news-item-head) */
+    .dash-news-item-head .news-avatar { width: 32px; height: 32px; font-size: 15px; }
+    .dash-news-item-title { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; color: #fff; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }   /* TWO lines max, then an ellipsis (padding is on .dash-news-item-head) */
     .dash-news-item-img { grid-area: 2 / 1 / 3 / 2; position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: 100%; aspect-ratio: auto; object-fit: cover; object-position: center top; background: #060e1a; }
     .dash-news-item-img--none { background: linear-gradient(135deg, rgba(6, 214, 160, 0.12), rgba(13, 59, 110, 0.35)); }
     .dash-news-item-text { display: none; }                          /* the tile shows the title and the views / comments / likes; the full text opens on tap */
     .dash-news-item-meta { grid-area: 3 / 1; display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 22px; margin: 0; padding: 8px 12px 6px; }
     .dash-news-item-date { display: none; }                      /* no date: only views, comments and likes */
     .dash-news-item-likes { display: inline-block; }
-    .dash-news-item-meta span { font-size: 15px; color: #94A3B8; white-space: nowrap; }
-    .dash-news-item-meta i { font-size: 17px; }
+    .dash-news-item-meta span { font-size: 17px; color: #94A3B8; white-space: nowrap; }
+    .dash-news-item-meta i { font-size: 19px; }
 
     /* ---- Deck / Engine sections ---- */
     .dash-dept-grid.grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .dash-dept { padding: 0; background: transparent; border: none; }
-    .dash-tests-head, .dash-dept-name { display: none; }          /* "Available tests" / "Deck" / "Engine" labels: the cards speak for themselves */
-    .dash-dept-head { display: none; }                             /* the icon now lives inside each test card */
-    /* department icon sits between the code and the plan label, inside the first row (does not make the card taller) */
-    .dash-testcard-head-left { display: flex; align-items: center; }
-    /* gap code -> icon equals the gap card edge -> code (13px, measured at 320-440px) */
-    .dash-card-dept-icon { display: flex; align-items: center; flex: 0 0 auto; margin-left: 7px; height: 36px; }
-    .dash-card-dept-icon svg { width: 34px; height: 34px; flex: 0 0 auto; }
+    /* Home and All Mistakes: one card for the tests of a department, with only its icon at the top; no plan, code and days (they are in Settings -> Usage) */
+    .dash-dept { padding: 4px 12px 12px; background: rgba(28, 37, 65, 0.55); border: 1px solid rgba(51, 65, 85, 0.5); border-radius: 14px; }
+    .dash-dept-name { display: none; }
+    .dash-dept-head { display: flex; justify-content: center; margin-bottom: 12px; padding: 0 0 4px; }
+    .dash-dept-icon, .dash-dept-icon svg { width: 36px; height: 36px; }
+    .dash-testcard { margin: 0; padding: 0; background: none; border: 0; }
+    .dash-testcard-head { display: none; }
+    .dash-testcard--empty { padding: 12px; background: rgba(28, 37, 65, 0.55); border: 1px dashed rgba(6, 214, 160, 0.45); border-radius: 14px; }
 
-    /* ---- Test card ---- */
-    .dash-testcard {
-        background: rgba(28, 37, 65, 0.55); border: 1px solid rgba(51, 65, 85, 0.5);
-        border-radius: 14px; padding: 12px; margin-bottom: 12px;
-    }
-    .dash-testcard-head {
-        display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-        column-gap: 10px; row-gap: 8px; margin-bottom: 12px; padding-bottom: 12px;
-    }
-    .dash-testcard-head-left { grid-column: 1; grid-row: 1; min-width: 0; }
-    .dash-testcard-head-right { display: contents; }
-    .dash-meta-dot { display: none; }
-    .dash-sub-code {
-        display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 36px; padding: 0 12px;
-        font-size: 14px; color: #4CC9F0; background: rgba(76, 201, 240, 0.1);
-        border: 1px solid rgba(76, 201, 240, 0.28); border-radius: 10px;
-        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .dash-sub-code::after { content: "\f0c5"; font-family: "Font Awesome 6 Free"; font-weight: 400; font-size: 13px; opacity: 0.8; }
-    .dash-plan-label {
-        grid-column: 2; grid-row: 1; justify-self: end;
-        font-size: 11px; padding: 4px 10px; border-radius: 8px;
-        color: #E2E8F0; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-    .dash-days-left { grid-column: 1; grid-row: 2; font-size: 13px; }
-    .dash-tests-meta { grid-column: 2; grid-row: 2; justify-self: end; }
-    .dash-tests-label { font-size: 13px; }
-    .dash-tests-count { font-size: 14px; }
-    .dash-d-short, .dash-q-short { display: none; }
-    .dash-d-long, .dash-q-long { display: inline; }
-    .dash-quota-bar {
-        display: block; grid-column: 1 / -1; grid-row: 3; width: 100%; height: 6px;
-        -webkit-appearance: none; appearance: none; border: none; border-radius: 3px;
-        background: rgba(255, 255, 255, 0.08);
-    }
-    .dash-quota-bar::-webkit-meter-bar { height: 6px; border: none; border-radius: 3px; background: rgba(255, 255, 255, 0.08); }
-    .dash-quota-bar::-webkit-meter-optimum-value,
-    .dash-quota-bar::-webkit-meter-suboptimum-value { background: #06D6A0; border-radius: 3px; }
-    .dash-quota-bar::-moz-meter-bar { background: #06D6A0; border-radius: 3px; }
-    .dash-quota-bar[data-low]::-webkit-meter-optimum-value,
-    .dash-quota-bar[data-low]::-webkit-meter-suboptimum-value,
-    .dash-quota-bar[data-low]::-webkit-meter-even-less-good-value { background: #ef4444; }
-    .dash-quota-bar[data-low]::-moz-meter-bar { background: #ef4444; }
-    .dash-quota-bar[data-mid]::-webkit-meter-optimum-value,
-    .dash-quota-bar[data-mid]::-webkit-meter-suboptimum-value,
-    .dash-quota-bar[data-mid]::-webkit-meter-even-less-good-value { background: #f59e0b; }
-    .dash-quota-bar[data-mid]::-moz-meter-bar { background: #f59e0b; }
-
-    /* Test row: title above, 2x2 action buttons below */
-    .dash-testrow { display: block; padding: 12px; }
-    .dash-testrow + .dash-testrow { margin-top: 8px; }
+    /* Test row: title above, the three buttons below */
+    .dash-testrow, #tests .dash-testrow { display: block; padding: 12px; }
     .dash-testrow-info { margin-bottom: 12px; }
-    .dash-testrow-info p { white-space: normal; font-size: 15px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-    .dash-testrow-info span { font-size: 13px; }
-    .dash-testrow-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .dash-testrow-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .dash-action-btn, .dash-grey-btn {
         min-height: 48px; width: 100%; padding: 0 8px; gap: 8px;
-        font-size: 12px; letter-spacing: 0.05em; border-radius: 12px;
+        font-size: 14px; letter-spacing: 0.05em; border-radius: 12px;
     }
     .dash-action-btn.blue, .dash-action-btn.blue.disabled   { background: rgba(59, 130, 246, 0.14); color: #7CB3FF; border-color: rgba(96, 165, 250, 0.55); }
     .dash-action-btn.purple, .dash-action-btn.purple.disabled { background: rgba(168, 85, 247, 0.14); color: #D2A8FF; border-color: rgba(192, 132, 252, 0.55); }
@@ -144,14 +85,11 @@
     .dash-action-btn.disabled { opacity: 0.4; }
     .dash-action-btn.disabled { cursor: not-allowed; }
     .dash-lock-wrap { min-width: 0; }
-    .dash-lock-wrap > button:disabled { pointer-events: none; }   /* a disabled button swallows the tap; let the wrapper (tooltip toggle) receive it */
+    .dash-lock-wrap > button:disabled { pointer-events: none; }   /* a disabled button swallows the tap; let the wrapper receive it */
     .dash-lock-wrap .dash-action-btn { height: 100%; }
-    .dash-lock-tooltip { white-space: normal; width: 230px; max-width: calc(100vw - 64px); left: 0; right: auto; }
-    .dash-lock-wrap:nth-child(even) .dash-lock-tooltip { left: auto; right: 0; }
 
     /* ---- Last results: separate rows ---- */
     .dash-history-card { background: transparent; border: none; border-radius: 0; overflow: visible; }
-    .dash-history-head { display: none; }
     #historyList { max-height: none; overflow: visible; display: flex; flex-direction: column; gap: 10px; }
     #historyList.divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 0; }
     #historyList .dash-hist-row {
@@ -160,22 +98,23 @@
     }
     #historyList .dash-hist-row:hover { background: rgba(28, 37, 65, 0.7); }
     .dash-hist-line1 { gap: 8px; }
-    .dash-hist-seq, .dash-hist-title { font-size: 14px; }
+    .dash-hist-seq, .dash-hist-title { font-size: 16px; }
     .dash-hist-seq { flex-shrink: 0; color: #fff; }
     .dash-hist-line2 { margin-top: 6px; flex-wrap: nowrap; gap: 8px; align-items: center; }
-    #historyList .dash-hist-date { font-size: 12px; color: #94A3B8; flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #historyList .dash-hist-date { font-size: 14px; color: #94A3B8; flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .dash-hist-did, .dash-hist-score { display: none; }
     /* every type badge has exactly the same size, whatever the text (TEST / MIX / ALL MISTAKES / SIMULATOR) */
     .dash-hist-kind {
         flex: 0 0 auto; box-sizing: border-box; width: 92px; height: 22px; padding: 0; display: inline-flex; align-items: center; justify-content: flex-start;
-        font-size: 10px; line-height: 1; white-space: nowrap; border-radius: 6px; letter-spacing: 0.04em; background: transparent; border: none;
+        font-size: 12px; line-height: 1; white-space: nowrap; border-radius: 6px; letter-spacing: 0.04em; background: transparent; border: none;
     }
+    .dash-hist-kind--long { width: auto; }
     .dash-hist-kind--test { color: #7CB3FF; }
     .dash-hist-kind--mix { color: #D2A8FF; }
     .dash-hist-kind--mistakes { color: #FF9B9B; }
     .dash-hist-kind--simulator { color: #5EEAD4; }
     #historyList .dash-hist-row > .shrink-0 { align-items: center; }
-    #historyList .dash-hist-pct { font-size: 22px; font-weight: 800; line-height: 1; }
+    #historyList .dash-hist-pct { font-size: 24px; font-weight: 800; line-height: 1; }
     #historyList .dash-hist-status { display: none; }             /* only the percentage: green = passed, red = failed */
     .dash-history-footer { border-top: none; padding: 0; height: 1px; overflow: hidden; }   /* scroll sentinel: the next cards load by themselves (dashboard.js) */
     #historyLoadMoreBtn { display: none !important; }
@@ -187,9 +126,9 @@
 /* Narrow phones (360 / 320): keep the type badge clear of the PASSED/FAILED badge */
 @media (max-width: 360px) {
     #historyList .dash-hist-row { gap: 8px; padding: 12px; }
-    #historyList .dash-hist-date { font-size: 11px; }
+    #historyList .dash-hist-date { font-size: 13px; }
     .dash-hist-line2 { gap: 6px; }
-    .dash-hist-kind { width: 78px; font-size: 9px; letter-spacing: 0.02em; }
+    .dash-hist-kind { width: 78px; font-size: 11px; letter-spacing: 0.02em; }
 }
 
 /* ==========================================================================
@@ -204,16 +143,9 @@
     .dash-scroll-area > main > #tests { margin-top: 8px; }
     #newsWidget:has(.dash-news-item) { margin-bottom: 8px; }
     .dash-news-item-head { padding: 6px 12px; }
-    .dash-news-item-title { font-size: 18px; }
+    .dash-news-item-title { font-size: 20px; }
     .dash-news-item-meta { padding: 6px 12px 4px; }
-    .dash-stats { gap: 6px; }
-    .dash-stats > div { padding: 4px 2px; }
-    .dash-testcard { padding: 10px; margin-bottom: 0; }
-    .dash-testcard-head { row-gap: 6px; margin-bottom: 8px; padding-bottom: 8px; }
-    .dash-sub-code { min-height: 32px; }
-    .dash-card-dept-icon { height: 32px; }
-    .dash-card-dept-icon svg { width: 30px; height: 30px; }
-    .dash-testrow { padding: 10px; }
+    .dash-testrow, #tests .dash-testrow { padding: 10px; }
     .dash-testrow-info { margin-bottom: 8px; }
     .dash-testrow-actions { gap: 6px; }
     .dash-action-btn, .dash-grey-btn { min-height: 40px; }
@@ -221,10 +153,8 @@
 
 /* No test chosen on a phone (upright or sideways): no stats; only the green book with "To the Library", in the middle of the free space */
 @media (max-width: 767px), (max-height: 500px) {
-    .dash-no-test > .dash-stats,
     .dash-no-test > .dash-results-label,
     .dash-no-test > .dash-history-card,
-    .dash-no-test .dash-tests-head,
     .dash-no-test .dash-empty-tests .dash-wide { display: none; }
     .dash-no-test > #tests { flex: 1 0 auto; display: flex; flex-direction: column; }
     .dash-no-test .dash-empty-tests { flex: 1 0 auto; justify-content: center; align-content: center; background: none; border: none; padding: 16px 0; }

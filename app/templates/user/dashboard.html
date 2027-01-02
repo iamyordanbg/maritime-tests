@@ -1,7 +1,8 @@
 {% extends 'layouts/base.html' %}
 {% block title %}Dashboard | MARADTEST.COM{% endblock %}
+{% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
 
-{% block head %}
+{% block head %}{% include 'layouts/_steady_paint.html' %}
 <link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/dash-news-reader.css') }}">
@@ -30,31 +31,17 @@
             </div>
             {% endif %}
 
-            <!-- Статистики -->
-            <div class="grid grid-cols-3 gap-3 dash-stats">
-                <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3">
-                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label"><span class="dash-wide">{{ _('Tests Completed') }}</span><span class="dash-narrow">{{ _('Tests') }}</span></span>
-                    <span class="dash-stat-value">{{ total_tests }}</span>
+            {# started and not finished: js/unfinished-tests.js fills it #}
+            <div id="unfinishedTests" hidden>
+                <div class="flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-hourglass-half text-sm text-amber-400"></i>
+                    <h4 id="unfinishedLabel" class="text-[10px] font-medium text-slate-400 tracking-[0.06em] uppercase">{{ _('Unfinished test') }}</h4>
                 </div>
-                <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3">
-                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label">{{ _('Passed') }}</span>
-                    <span class="dash-stat-value">{{ passed_tests }}</span>
-                </div>
-                <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-3">
-                    <span class="text-[12px] uppercase font-bold text-slate-400 tracking-wider block dash-stat-label"><span class="dash-wide">{{ _('Success Rate') }}</span><span class="dash-narrow">{{ _('Success') }}</span></span>
-                    <span class="dash-stat-value">
-                        {% if total_tests > 0 %}{{ ((passed_tests / total_tests) * 100)|round|int }}%{% else %}—{% endif %}
-                    </span>
-                </div>
+                <div id="unfinishedList"></div>
             </div>
 
             <!-- Available Tests -->
             <div id="tests">
-                <div class="flex items-center gap-2 mb-3 dash-tests-head">
-                    <i class="fa-solid fa-file-invoice text-sm text-[#06D6A0]"></i>
-                    <h4 class="text-[10px] font-medium text-slate-400 tracking-[0.06em] uppercase">{{ _('Available Tests') }}</h4>
-                </div>
-
                 {% set deck_tests = tests|selectattr('category', 'equalto', 'deck')|list %}
                 {% set engine_tests = tests|selectattr('category', 'equalto', 'engine')|list %}
                 {% set has_deck = all_cards|selectattr('department', 'equalto', 'deck')|list|length > 0 %}
@@ -62,9 +49,11 @@
 
                 {% if not has_deck and not has_engine and not empty_cards %}
                 <div class="dash-empty-tests">
+                    {% if in_program %}<p class="dash-wide">{{ _('No tests for solving without internet. The others are on the website.') }}</p>{% else %}
                     <p class="dash-wide">{{ _('No test selected yet. Choose one in the Library whenever you are ready.') }}</p>
                     <a href="{{ url_for('dashboard.library') }}" class="dash-wide">{{ _('Open Library →') }}</a>
                     {% include 'user/_library_cta.html' %}
+                    {% endif %}
                 </div>
                 {% endif %}
 
@@ -112,28 +101,19 @@
                 {% endif %}
             </div>{# end tests #}
 
-            <!-- Last Results label -->
+            <!-- Last Result label -->
             <div class="flex items-center gap-2 mt-5 mb-3 dash-results-label">
                 <i class="fa-solid fa-clock-rotate-left text-sm text-[#06D6A0]"></i>
-                <h4 class="text-[10px] font-medium text-slate-400 tracking-[0.06em] uppercase">{{ _('Last Results') }}</h4>
+                <h4 class="text-[10px] font-medium text-slate-400 tracking-[0.06em] uppercase">{{ _('Last Result') }}</h4>
             </div>
 
             <!-- History card -->
             <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden dash-history-card">
-                <div class="flex items-center gap-2 p-4 border-b border-slate-700/30 dash-history-head">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
-                    <h5 class="text-[12px] font-medium text-slate-400 tracking-[0.06em] uppercase">{{ _('History') }}</h5>
-                </div>
                 {% if total_tests > 0 %}
-                <div id="historyList" class="divide-y divide-slate-700/20">
-                    <div id="historyLoadingSpinner">
+                <div id="historyList" class="divide-y divide-slate-700/20" data-limit="1" data-only-last>
+                    {% if not first_results %}<div id="historyLoadingSpinner">
                         <i class="fa-solid fa-spinner fa-spin"></i> {{ _('Loading...') }}
-                    </div>
-                </div>
-                <div class="dash-history-footer">
-                    <button id="historyLoadMoreBtn" data-on-click='[["loadMoreHistory"]]'>
-                        {{ _('Load more') }}
-                    </button>
+                    </div>{% endif %}
                 </div>
                 {% else %}
                 <div class="p-6 text-center">
@@ -165,7 +145,7 @@
 {% include "user/_review_prompt_modal.html" %}
 
 <!-- SIGNAL MODAL -->
-<div id="signalModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
+<div id="signalModal" class="hidden fixed inset-0 flex items-center justify-center z-50">
     <div class="bg-[#1C2541] border border-slate-700/60 w-[420px] rounded-xl p-5 shadow-2xl space-y-4">
         <div class="flex justify-between items-center border-b border-slate-700/40 pb-2.5">
             <h5 class="text-xs font-bold text-white uppercase tracking-wider">
@@ -198,6 +178,8 @@
     </div>
 </div>
 
+{% if not in_program %}<script>window.UNFINISHED = {{ unfinished_rows|tojson }};</script>{% endif %}
+{% if first_results %}<script>window.FIRST_RESULTS = {{ first_results|tojson }};</script>{% endif %}
 <script>
 window.DASHBOARD_DATA = {
     libraryRefreshed: {{ 'true' if library_refreshed else 'false' }}
@@ -205,6 +187,10 @@ window.DASHBOARD_DATA = {
 </script>
 <script src="{{ static_url('js/news_avatar.js') }}"></script>
 <script src="{{ static_url('js/copy-ref.js') }}"></script>
+<script src="{{ static_url('js/result-list.js') }}"></script>
+<script src="{{ static_url('js/unfinished-tests.js') }}"></script>
+<script src="{{ static_url('js/fresh-page.js') }}"></script>
+<script src="{{ static_url('js/close-test.js') }}"></script>
 <script src="{{ static_url('js/dashboard.js') }}"></script>
 <script src="{{ static_url('js/dash_news_reader.js') }}"></script>
 {% endblock %}

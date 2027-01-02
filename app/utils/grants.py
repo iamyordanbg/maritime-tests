@@ -7,6 +7,8 @@ admin.py (Last Results таблица), и от dashboard.py (собствена
 на потребителя) — за да няма дублиране и разминаване на логиката.
 """
 
+from app.services.department_access import covered_ids, covers, is_door, quota_of, shown_ids
+
 
 def grant_plan_label(grant):
     """
@@ -73,7 +75,7 @@ def find_result_grant(r, now, gold_cache=None, plan_cache=None, promo_cache=None
         gold_grants = GoldGrant.query.filter_by(user_id=r.user_id).all()
 
     matching_gold = [g for g in gold_grants
-                      if r.test_id in g.test_id_list() and g.activated_at and g.activated_at <= r.taken_at]
+                      if covers(g, r.test_id) and g.activated_at and g.activated_at <= r.taken_at]
 
     # PromoGrant - ОТДЕЛЕН от GoldGrant (по изрично искане - Promo и Gold
     # са различни продукти, различни таблици, не споделена инфраструктура).
@@ -85,17 +87,17 @@ def find_result_grant(r, now, gold_cache=None, plan_cache=None, promo_cache=None
         promo_grants = PromoGrant.query.filter_by(user_id=r.user_id).all()
 
     matching_promo = [g for g in promo_grants
-                       if r.test_id in g.test_id_list() and g.activated_at and g.activated_at <= r.taken_at]
+                       if covers(g, r.test_id) and g.activated_at and g.activated_at <= r.taken_at]
 
     if plan_cache is not None:
         if r.user_id not in plan_cache:
             plan_cache[r.user_id] = PlanGrant.query.filter_by(user_id=r.user_id).all()
-        plan_grants = [g for g in plan_cache[r.user_id] if g.library_test_id == r.test_id]
+        plan_grants = plan_cache[r.user_id]
     else:
-        plan_grants = PlanGrant.query.filter_by(user_id=r.user_id, library_test_id=r.test_id).all()
+        plan_grants = PlanGrant.query.filter_by(user_id=r.user_id).all()
 
     matching_plan = [g for g in plan_grants
-                      if g.library_test_id == r.test_id and g.activated_at and g.activated_at <= r.taken_at]
+                      if covers(g, r.test_id) and g.activated_at and g.activated_at <= r.taken_at]
 
     # Free план - FreeSession си има собствен expires_at (виж модела),
     # третира се по СЪЩИЯ унифициран начин като Basic/Plus/Gold/Promo.
@@ -125,6 +127,11 @@ HISTORY_GRACE_DAYS = 30
 # причината (performance throttle).
 AUTO_DELETE_THROTTLE_HOURS = 3
 _auto_delete_last_run = None
+
+
+def has_running_plan(user_id, now, *caches):
+    """A paid plan of the user is active now: then nothing solved under his earlier plans leaves the history."""
+    return any(g.expires_at > now for cache in caches for g in cache.get(user_id, []))
 
 
 def result_visible(r, is_active, grant, now):
@@ -194,6 +201,8 @@ def auto_delete_expired_results(grace_days=HISTORY_GRACE_DAYS):
         is_active, grant = find_result_grant(r, now, gold_cache, plan_cache, promo_cache, free_cache)
         if is_active:
             continue
+        if grant and hasattr(grant, 'quota') and has_running_plan(r.user_id, now, gold_cache, plan_cache, promo_cache):
+            continue
         if grant:
             if (now - grant.expires_at).days >= grace_days:
                 db.session.delete(r)
@@ -210,8 +219,8 @@ def auto_delete_expired_results(grace_days=HISTORY_GRACE_DAYS):
 
 def grant_test_usage(grant, user_id, test_ids=None):
     """{test_id: solved under this grant}: every test of a Gold/Custom code has its OWN counter (the code's quota is the limit of each test)."""
-    from app.services.all_mistakes import quota_used, grant_test_ids
-    return {tid: quota_used(user_id, [tid], grant.activated_at) for tid in (test_ids if test_ids is not None else grant_test_ids(grant))}
+    from app.services.all_mistakes import quota_used
+    return {tid: quota_used(user_id, [tid], grant.activated_at) for tid in (test_ids if test_ids is not None else shown_ids(grant))}
 
 
 def grant_real_used(grant, user_id, test_id=None):
@@ -234,9 +243,9 @@ def grant_real_used(grant, user_id, test_id=None):
     едновременно). Ако все още няма избран тест (library_test_id=None),
     връща 0 (нищо не е решено под този grant все още).
     """
-    from app.services.all_mistakes import quota_used, grant_test_ids
+    from app.services.all_mistakes import quota_used
 
-    test_ids = grant_test_ids(grant)
+    test_ids = covered_ids(grant)
     if not test_ids:
         return 0
     if test_id is not None and test_id in test_ids:      # the counter of one test of the grant
@@ -244,7 +253,7 @@ def grant_real_used(grant, user_id, test_id=None):
     return quota_used(user_id, test_ids, grant.activated_at)
 
 
-def find_active_grant_for_test(user, test_id, now=None):
+def find_active_grant_for_test(user, test_id, now=None, accept=None):
     """
     Намира АКТИВНИЯ Gold/PlanGrant, който в момента покрива test_id за дадения
     потребител (за разлика от find_result_grant, който гледа кой grant е
@@ -297,15 +306,15 @@ def find_active_grant_for_test(user, test_id, now=None):
                    .filter(PlanGrant.user_id == user.id, PlanGrant.expires_at > now)
                    .all())
 
-    matches = [g for g in gold_grants if test_id in g.test_id_list()]
-    matches += [g for g in promo_grants if test_id in g.test_id_list()]
-    matches += [g for g in plan_grants if g.library_test_id == test_id]
+    matches = [g for g in gold_grants + promo_grants + plan_grants if covers(g, test_id)]
+    if accept:                      # only the grants with a given property (e.g. offline access)
+        matches = [g for g in matches if accept(g)]
 
     if not matches:
         return None
 
     for g in matches:
-        if grant_real_used(g, user.id, test_id) < g.quota:
+        if grant_real_used(g, user.id, test_id) < quota_of(g):
             return g
     return matches[0]
 
@@ -319,7 +328,7 @@ def grant_quota_exceeded(grant, user_id, test_id=None):
     """
     if not grant:
         return False
-    return grant_real_used(grant, user_id, test_id) >= grant.quota
+    return grant_real_used(grant, user_id, test_id) >= quota_of(grant)
 
 
 def find_any_grant_ever_for_test(user, test_id):
@@ -336,10 +345,9 @@ def find_any_grant_ever_for_test(user, test_id):
     from app.models.plan_grant import PlanGrant
 
     gold_grants = GoldGrant.query.filter_by(user_id=user.id).all()
-    plan_grants = PlanGrant.query.filter_by(user_id=user.id, library_test_id=test_id).all()
+    plan_grants = PlanGrant.query.filter_by(user_id=user.id).all()
 
-    matches = [g for g in gold_grants if test_id in g.test_id_list()]
-    matches += plan_grants
+    matches = [g for g in gold_grants + plan_grants if covers(g, test_id)]
     return matches[0] if matches else None
 
 
@@ -376,6 +384,7 @@ def claim_waiting_grant_for_test(user, test_id, now=None):
     waiting_grant = (PlanGrant.query
                       .filter(PlanGrant.user_id == user.id,
                               PlanGrant.expires_at > now,
+                              PlanGrant.by_department.is_(False),          # the new plans ask first (their department stays for the whole plan)
                               PlanGrant.library_test_id.is_(None))
                       .order_by(PlanGrant.activated_at.asc())
                       .first())
@@ -461,6 +470,8 @@ def test_access_lock(user, test_id, now=None):
 
 def code_picks_left(grant):
     """How many more tests the code of this Gold/Custom grant still allows the account to choose (0 = all picked, or not a code grant)."""
+    if is_door(grant):          # opens a whole department, nothing to pick
+        return 0
     from app.models.promo import PromoCode
     from app.services.plans import promo_topics_allowed
     picked = len(grant.test_id_list())

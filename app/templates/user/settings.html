@@ -1,5 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% block title %}Settings | MARADTEST.COM{% endblock %}
+{% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
 {% block body %}
 <div class="h-screen flex overflow-hidden">
     {% include "layouts/user_sidebar.html" %}
@@ -8,52 +9,52 @@
     <div class="flex-1 overflow-y-auto bg-[#0B132B]">
         <div style="max-width:680px;margin:0 auto;padding:40px 24px">
             
-            <h1 style="font-size:24px;font-weight:700;color:#fff;margin-bottom:32px">{{ _('Settings') }}</h1>
+            <h1 style="font-size:26px;font-weight:700;color:#fff;margin-bottom:32px">{{ _('Settings') }}</h1>
 
             <!-- Profile Section -->
             <div style="background:#1C2541;border-radius:16px;padding:28px;margin-bottom:20px;border:1px solid rgba(255,255,255,0.06)">
-                <h2 style="font-size:14px;font-weight:600;color:#e8edf2;margin-bottom:20px;text-transform:uppercase;letter-spacing:0.05em">{{ _('Profile') }}</h2>
+                <h2 style="font-size:16px;font-weight:600;color:#e8edf2;margin-bottom:20px;text-transform:uppercase;letter-spacing:0.05em">{{ _('Profile') }}</h2>
                 
                 <!-- Avatar -->
                 <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,0.06)">
-                    <div style="width:56px;height:56px;background:#06D6A0;color:#0B132B;font-black;font-size:22px;font-weight:900;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                    <div style="width:56px;height:56px;background:#06D6A0;color:#0B132B;font-black;font-size:24px;font-weight:900;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
                         {{ (user.email[0])|upper }}
                     </div>
                     <div>
-                        <p style="font-size:14px;font-weight:600;color:#fff">{{ user.email.split('@')[0] }}</p>
-                        <p style="font-size:12px;color:rgba(232,237,242,0.5);margin-top:2px">{{ user.email }}</p>
+                        <p style="font-size:16px;font-weight:600;color:#fff">{{ user.email.split('@')[0] }}</p>
+                        <p style="font-size:14px;color:rgba(232,237,242,0.5);margin-top:2px">{{ user.email }}</p>
                     </div>
                 </div>
 
                 <!-- Email (readonly) -->
                 <div style="margin-bottom:16px">
-                    <label style="display:block;font-size:12px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('Email address') }}</label>
+                    <label style="display:block;font-size:14px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('Email address') }}</label>
                     <input type="email" value="{{ user.email }}" readonly
                            style="width:100%;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;
-                                  padding:11px 16px;font-size:14px;color:rgba(232,237,242,0.5);cursor:not-allowed;box-sizing:border-box">
+                                  padding:11px 16px;font-size:16px;color:rgba(232,237,242,0.5);cursor:not-allowed;box-sizing:border-box">
                 </div>
 
                 <!-- Rank -->
                 <div style="margin-bottom:16px">
-                    <label style="display:block;font-size:12px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('Rank') }}</label>
+                    <label style="display:block;font-size:14px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('Rank') }}</label>
                     <input type="text" id="rankInput" value="{{ user.rank or '' }}" placeholder="{{ _('e.g. Chief Officer') }}"
                            style="width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;
-                                  padding:11px 16px;font-size:14px;color:#e8edf2;outline:none;box-sizing:border-box;transition:all 0.2s"
+                                  padding:11px 16px;font-size:16px;color:#e8edf2;outline:none;box-sizing:border-box;transition:all 0.2s"
                            data-on-focus='[["@style","$this","borderColor","rgba(99,91,255,0.6)"]]' data-on-blur='[["@style","$this","borderColor","rgba(255,255,255,0.08)"]]'>
                 </div>
 
                 <!-- Company -->
                 <div style="margin-bottom:20px">
-                    <label style="display:block;font-size:12px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('Company') }}</label>
+                    <label style="display:block;font-size:14px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('Company') }}</label>
                     <input type="text" id="companyInput" value="{{ user.company or '' }}" placeholder="{{ _('e.g. MSC Cruises') }}"
                            style="width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;
-                                  padding:11px 16px;font-size:14px;color:#e8edf2;outline:none;box-sizing:border-box;transition:all 0.2s"
+                                  padding:11px 16px;font-size:16px;color:#e8edf2;outline:none;box-sizing:border-box;transition:all 0.2s"
                            data-on-focus='[["@style","$this","borderColor","rgba(99,91,255,0.6)"]]' data-on-blur='[["@style","$this","borderColor","rgba(255,255,255,0.08)"]]'>
                 </div>
 
-                <div id="profileMsg" style="display:none;font-size:13px;margin-bottom:12px"></div>
+                <div id="profileMsg" style="display:none;font-size:15px;margin-bottom:12px"></div>
                 <button data-on-click='[["saveProfile"]]'
-                        style="background:#635BFF;color:#fff;border:none;border-radius:10px;padding:10px 24px;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.2s"
+                        style="background:#635BFF;color:#fff;border:none;border-radius:10px;padding:10px 24px;font-size:15px;font-weight:600;cursor:pointer;transition:background 0.2s"
                         data-on-mouseover='[["@style","$this","background","#4F46E5"]]' data-on-mouseout='[["@style","$this","background","#635BFF"]]'>
                     {{ _('Save changes') }}
                 </button>
@@ -61,25 +62,25 @@
 
             <!-- Appearance Section -->
             <div style="background:#1C2541;border-radius:16px;padding:28px;margin-bottom:20px;border:1px solid rgba(255,255,255,0.06)">
-                <h2 style="font-size:14px;font-weight:600;color:#e8edf2;margin-bottom:20px;text-transform:uppercase;letter-spacing:0.05em">{{ _('Preferences') }}</h2>
+                <h2 style="font-size:16px;font-weight:600;color:#e8edf2;margin-bottom:20px;text-transform:uppercase;letter-spacing:0.05em">{{ _('Preferences') }}</h2>
                 
                 <!-- Theme -->
                 <div style="display:flex;align-items:center;justify-content:space-between">
                     <div>
-                        <p style="font-size:14px;font-weight:500;color:#e8edf2">{{ _('Appearance') }}</p>
-                        <p style="font-size:12px;color:rgba(232,237,242,0.5);margin-top:2px">{{ _('Choose a dark or light theme') }}</p>
+                        <p style="font-size:16px;font-weight:500;color:#e8edf2">{{ _('Appearance') }}</p>
+                        <p style="font-size:14px;color:rgba(232,237,242,0.5);margin-top:2px">{{ _('Choose a dark or light theme') }}</p>
                     </div>
                     <div style="display:flex;background:rgba(255,255,255,0.06);border-radius:10px;padding:4px;gap:2px">
                         <button data-on-click='[["setTheme","dark"]]' id="themeDark"
-                                style="padding:8px 14px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-weight:500;transition:all 0.2s;display:flex;align-items:center;gap:6px">
+                                style="padding:8px 14px;border-radius:7px;border:none;cursor:pointer;font-size:14px;font-weight:500;transition:all 0.2s;display:flex;align-items:center;gap:6px">
                             <i class="fa-solid fa-moon text-[11px]"></i> {{ _('Dark') }}
                         </button>
                         <button data-on-click='[["setTheme","light"]]' id="themeLight"
-                                style="padding:8px 14px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-weight:500;transition:all 0.2s;display:flex;align-items:center;gap:6px">
+                                style="padding:8px 14px;border-radius:7px;border:none;cursor:pointer;font-size:14px;font-weight:500;transition:all 0.2s;display:flex;align-items:center;gap:6px">
                             <i class="fa-solid fa-sun text-[11px]"></i> {{ _('Light') }}
                         </button>
                         <button data-on-click='[["setTheme","system"]]' id="themeSystem"
-                                style="padding:8px 14px;border-radius:7px;border:none;cursor:pointer;font-size:12px;font-weight:500;transition:all 0.2s;display:flex;align-items:center;gap:6px">
+                                style="padding:8px 14px;border-radius:7px;border:none;cursor:pointer;font-size:14px;font-weight:500;transition:all 0.2s;display:flex;align-items:center;gap:6px">
                             <i class="fa-solid fa-display text-[11px]"></i> {{ _('System') }}
                         </button>
                     </div>
@@ -88,10 +89,10 @@
 
             <!-- Billing Section -->
             <div style="background:#1C2541;border-radius:16px;padding:28px;margin-bottom:20px;border:1px solid rgba(255,255,255,0.06)">
-                <h2 style="font-size:14px;font-weight:600;color:#e8edf2;margin-bottom:20px;text-transform:uppercase;letter-spacing:0.05em">{{ _('Billing') }}</h2>
+                <h2 style="font-size:16px;font-weight:600;color:#e8edf2;margin-bottom:20px;text-transform:uppercase;letter-spacing:0.05em">{{ _('Billing') }}</h2>
 
                 {% if not payments %}
-                    <p style="font-size:13px;color:rgba(232,237,242,0.5)">{{ _('You have not purchased any plans yet.') }}</p>
+                    <p style="font-size:15px;color:rgba(232,237,242,0.5)">{{ _('You have not purchased any plans yet.') }}</p>
                 {% else %}
                 <div style="display:flex;flex-direction:column;gap:12px">
                     {% for p in payments %}
@@ -100,17 +101,17 @@
                              style="display:flex;align-items:center;justify-content:between;padding:16px 18px;background:rgba(255,255,255,0.03)">
                             <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
                                 <div>
-                                    <p style="font-size:14px;font-weight:700;color:#e8edf2;text-transform:capitalize">
+                                    <p style="font-size:16px;font-weight:700;color:#e8edf2;text-transform:capitalize">
                                         {% if p.plan == 'gold' %}🥇{% endif %} {{ p.plan }}
-                                        {% if p.plan == 'gold' %}<span style="font-size:11px;color:rgba(232,237,242,0.4);font-weight:400">{{ _('· 10 codes') }}</span>{% endif %}
+                                        {% if p.plan == 'gold' %}<span style="font-size:13px;color:rgba(232,237,242,0.4);font-weight:400">{{ _('· 10 codes') }}</span>{% endif %}
                                     </p>
-                                    <p style="font-size:12px;color:rgba(232,237,242,0.5);margin-top:2px">
+                                    <p style="font-size:14px;color:rgba(232,237,242,0.5);margin-top:2px">
                                         {{ p.amount }} {{ _('€ · Purchased on') }} {{ p.paid_at.strftime('%d.%m.%Y') }}
                                         {% if p.promo_email_sent %} {{ _('· ✓ codes email sent') }}{% endif %}
                                     </p>
                                 </div>
                                 {% if p.plan == 'gold' %}
-                                <i class="fa-solid fa-chevron-down" id="chev-{{ p.id }}" style="color:rgba(232,237,242,0.4);font-size:12px"></i>
+                                <i class="fa-solid fa-chevron-down" id="chev-{{ p.id }}" style="color:rgba(232,237,242,0.4);font-size:14px"></i>
                                 {% endif %}
                             </div>
                         </div>
@@ -121,23 +122,23 @@
                             {% for c in codes %}
                             <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;{% if not loop.last %}border-bottom:1px solid rgba(255,255,255,0.06){% endif %}">
                                 <div>
-                                    <span style="font-family:monospace;font-size:13px;color:#e8a020;letter-spacing:1px">{{ c.code }}</span>
+                                    <span style="font-family:monospace;font-size:15px;color:#e8a020;letter-spacing:1px">{{ c.code }}</span>
                                     {% if c.is_used %}
-                                        <span style="font-size:11px;color:rgba(232,237,242,0.4);margin-left:8px">{{ _('Activated by') }} {{ c.used_by }}</span>
+                                        <span style="font-size:13px;color:rgba(232,237,242,0.4);margin-left:8px">{{ _('Activated by') }} {{ c.used_by }}</span>
                                     {% elif c.shared_to %}
-                                        <span style="font-size:11px;color:rgba(232,237,242,0.4);margin-left:8px">{{ _('Sent to') }} {{ c.shared_to }}</span>
+                                        <span style="font-size:13px;color:rgba(232,237,242,0.4);margin-left:8px">{{ _('Sent to') }} {{ c.shared_to }}</span>
                                     {% endif %}
                                 </div>
                                 <div style="display:flex;align-items:center;gap:10px">
                                     {% if c.is_used %}
-                                        <span style="font-size:10px;font-weight:700;color:rgba(232,237,242,0.5);background:rgba(255,255,255,0.08);padding:3px 8px;border-radius:999px">{{ _('USED') }}</span>
+                                        <span style="font-size:12px;font-weight:700;color:rgba(232,237,242,0.5);background:rgba(255,255,255,0.08);padding:3px 8px;border-radius:999px">{{ _('USED') }}</span>
                                     {% elif c.shared_to %}
-                                        <span style="font-size:10px;font-weight:700;color:#16a34a;background:rgba(22,163,74,0.12);padding:3px 8px;border-radius:999px">{{ _('✓ SENT') }}</span>
+                                        <span style="font-size:12px;font-weight:700;color:#16a34a;background:rgba(22,163,74,0.12);padding:3px 8px;border-radius:999px">{{ _('✓ SENT') }}</span>
                                     {% else %}
-                                        <span style="font-size:10px;font-weight:700;color:#d97706;background:rgba(217,119,6,0.12);padding:3px 8px;border-radius:999px">{{ _('AVAILABLE') }}</span>
+                                        <span style="font-size:12px;font-weight:700;color:#d97706;background:rgba(217,119,6,0.12);padding:3px 8px;border-radius:999px">{{ _('AVAILABLE') }}</span>
                                     {% endif %}
                                     {% if not c.is_used %}
-                                    <a href="/promo/share?code={{ c.code }}" style="font-size:11px;font-weight:600;color:#635BFF;text-decoration:none">
+                                    <a href="/promo/share?code={{ c.code }}" style="font-size:13px;font-weight:600;color:#635BFF;text-decoration:none">
                                         {% if c.shared_to %}{{ _('Resend') }}{% else %}{{ _('Share') }}{% endif %} →
                                     </a>
                                     {% endif %}
@@ -154,45 +155,45 @@
 
             <!-- Change Password Section -->
             <div style="background:#1C2541;border-radius:16px;padding:28px;border:1px solid rgba(255,255,255,0.06)">
-                <h2 style="font-size:14px;font-weight:600;color:#e8edf2;margin-bottom:20px;text-transform:uppercase;letter-spacing:0.05em">{{ _('Security') }}</h2>
+                <h2 style="font-size:16px;font-weight:600;color:#e8edf2;margin-bottom:20px;text-transform:uppercase;letter-spacing:0.05em">{{ _('Security') }}</h2>
                 
                 <div style="margin-bottom:16px">
-                    <label style="display:block;font-size:12px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('Current password') }}</label>
+                    <label style="display:block;font-size:14px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('Current password') }}</label>
                     <input type="password" id="curPass" placeholder="••••••••" autocomplete="current-password"
-                           style="width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;padding:11px 16px;font-size:14px;color:#e8edf2;outline:none;box-sizing:border-box;transition:all 0.2s"
+                           style="width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;padding:11px 16px;font-size:16px;color:#e8edf2;outline:none;box-sizing:border-box;transition:all 0.2s"
                            data-on-focus='[["@style","$this","borderColor","rgba(99,91,255,0.6)"]]' data-on-blur='[["@style","$this","borderColor","rgba(255,255,255,0.08)"]]'>
                 </div>
                 <div style="margin-bottom:16px">
-                    <label style="display:block;font-size:12px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('New password') }}</label>
+                    <label style="display:block;font-size:14px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('New password') }}</label>
                     <input type="password" id="newPass" placeholder="{{ _('At least 6 characters') }}" autocomplete="new-password"
-                           style="width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;padding:11px 16px;font-size:14px;color:#e8edf2;outline:none;box-sizing:border-box;transition:all 0.2s"
+                           style="width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;padding:11px 16px;font-size:16px;color:#e8edf2;outline:none;box-sizing:border-box;transition:all 0.2s"
                            data-on-focus='[["@style","$this","borderColor","rgba(99,91,255,0.6)"]]' data-on-blur='[["@style","$this","borderColor","rgba(255,255,255,0.08)"]]'>
                 </div>
                 <div style="margin-bottom:16px">
-                    <label style="display:block;font-size:12px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('Confirm new password') }}</label>
+                    <label style="display:block;font-size:14px;font-weight:500;color:rgba(232,237,242,0.6);margin-bottom:6px">{{ _('Confirm new password') }}</label>
                     <input type="password" id="confPass" placeholder="{{ _('Repeat the password') }}" autocomplete="new-password"
-                           style="width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;padding:11px 16px;font-size:14px;color:#e8edf2;outline:none;box-sizing:border-box;transition:all 0.2s"
+                           style="width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.08);border-radius:10px;padding:11px 16px;font-size:16px;color:#e8edf2;outline:none;box-sizing:border-box;transition:all 0.2s"
                            data-on-focus='[["@style","$this","borderColor","rgba(99,91,255,0.6)"]]' data-on-blur='[["@style","$this","borderColor","rgba(255,255,255,0.08)"]]'>
                 </div>
-                <div id="passMsg" style="display:none;font-size:13px;margin-bottom:12px"></div>
+                <div id="passMsg" style="display:none;font-size:15px;margin-bottom:12px"></div>
                 <button data-on-click='[["changePassword"]]'
-                        style="background:#635BFF;color:#fff;border:none;border-radius:10px;padding:10px 24px;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.2s;margin-bottom:20px"
+                        style="background:#635BFF;color:#fff;border:none;border-radius:10px;padding:10px 24px;font-size:15px;font-weight:600;cursor:pointer;transition:background 0.2s;margin-bottom:20px"
                         data-on-mouseover='[["@style","$this","background","#4F46E5"]]' data-on-mouseout='[["@style","$this","background","#635BFF"]]'>
                     {{ _('Change password') }}
                 </button>
 
                 <div style="margin-top:24px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.08)">
-                    <a href="/logout" style="display:inline-flex;align-items:center;gap:8px;color:rgba(232,237,242,0.6);font-size:13px;font-weight:500;text-decoration:none;padding:10px 20px;border:1px solid rgba(255,255,255,0.1);border-radius:10px;transition:all 0.2s"
+                    <a href="/logout" style="display:inline-flex;align-items:center;gap:8px;color:rgba(232,237,242,0.6);font-size:15px;font-weight:500;text-decoration:none;padding:10px 20px;border:1px solid rgba(255,255,255,0.1);border-radius:10px;transition:all 0.2s"
                        data-on-mouseover='[["@style","$this","color","#fff"],["@style","$this","borderColor","rgba(255,255,255,0.3)"]]'
                        data-on-mouseout='[["@style","$this","color","rgba(232,237,242,0.6)"],["@style","$this","borderColor","rgba(255,255,255,0.1)"]]'
                     >{{ _('↩ Log out') }}</a>
                 </div>
 
                 <div style="margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,0,0,0.15)">
-                    <div style="font-size:13px;font-weight:600;color:#ef4444;margin-bottom:8px">{{ _('Danger Zone') }}</div>
-                    <p style="font-size:12px;color:rgba(232,237,242,0.45);margin-bottom:14px">{{ _('Once deleted, the account cannot be restored.') }}</p>
+                    <div style="font-size:15px;font-weight:600;color:#ef4444;margin-bottom:8px">{{ _('Danger Zone') }}</div>
+                    <p style="font-size:14px;color:rgba(232,237,242,0.45);margin-bottom:14px">{{ _('Once deleted, the account cannot be restored.') }}</p>
                     <button data-on-click='[["showOverlay","deleteOverlay"]]'
-                            style="background:transparent;color:#ef4444;border:1.5px solid rgba(239,68,68,0.4);border-radius:10px;padding:10px 24px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s"
+                            style="background:transparent;color:#ef4444;border:1.5px solid rgba(239,68,68,0.4);border-radius:10px;padding:10px 24px;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s"
                             data-on-mouseover='[["@style","$this","background","rgba(239,68,68,0.1)"],["@style","$this","borderColor","#ef4444"]]'
                             data-on-mouseout='[["@style","$this","background","transparent"],["@style","$this","borderColor","rgba(239,68,68,0.4)"]]'>
                         {{ _('🗑 Delete Account') }}
@@ -205,13 +206,13 @@
 </div>
 
 <!-- DELETE ACCOUNT CONFIRM -->
-<div id="deleteOverlay" style="position:fixed;inset:0;background:rgba(7,10,20,0.7);backdrop-filter:blur(4px);z-index:9999;display:none;align-items:center;justify-content:center">
-  <div style="background:#fff;border-radius:16px;width:380px;max-width:92vw;padding:28px 26px 22px;text-align:center;animation:fadeIn 0.25s ease">
-    <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:10px">{{ _('Delete account') }}</div>
-    <p style="font-size:13px;color:#555;line-height:1.6;margin-bottom:22px">{{ _('Are you sure you want to remove your account from our platform? This action cannot be undone.') }}</p>
+<div id="deleteOverlay" style="position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:16px;width:380px;max-width:92vw;padding:28px 26px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.5);animation:fadeIn 0.25s ease">
+    <div style="font-size:18px;font-weight:700;color:#1a1a2e;margin-bottom:10px">{{ _('Delete account') }}</div>
+    <p style="font-size:15px;color:#555;line-height:1.6;margin-bottom:22px">{{ _('Are you sure you want to remove your account from our platform? This action cannot be undone.') }}</p>
     <div style="display:flex;gap:10px">
-      <button data-on-click='[["hideOverlay","deleteOverlay"]]' style="flex:1;border-radius:10px;padding:11px 0;font-size:13px;font-weight:600;cursor:pointer;border:none;background:#f1f2f5;color:#555">{{ _('Cancel') }}</button>
-      <button data-on-click='[["deleteAccount","deleteBtn"]]' id="deleteBtn" style="flex:1;border-radius:10px;padding:11px 0;font-size:13px;font-weight:600;cursor:pointer;border:none;background:#ef4444;color:#fff">{{ _('Delete') }}</button>
+      <button data-on-click='[["hideOverlay","deleteOverlay"]]' style="flex:1;border-radius:10px;padding:11px 0;font-size:15px;font-weight:600;cursor:pointer;border:none;background:#f1f2f5;color:#555">{{ _('Cancel') }}</button>
+      <button data-on-click='[["deleteAccount","deleteBtn"]]' id="deleteBtn" style="flex:1;border-radius:10px;padding:11px 0;font-size:15px;font-weight:600;cursor:pointer;border:none;background:#ef4444;color:#fff">{{ _('Delete') }}</button>
     </div>
   </div>
 </div>

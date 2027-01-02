@@ -11,11 +11,16 @@ from app.extensions import db
 from app.models.user import User
 from app.models.test import Test
 from app.utils.decorators import login_required
-from app.utils.images import inject_images
+from app.utils.fresh import fresh
 from app.utils.grants import test_access_lock
 from app.services import all_mistakes as svc
+from app.services.test_progress import started_buttons, unfinished
 from app.services import all_mistakes_pass as passes
+from app.services.department_access import note_opened
+from app.services.desktop_scope import scope_for_request
 from app.services.plans import ALL_MISTAKES
+from app.services.test_progress import questions_to_resume
+from app.services.hyphenation import page_questions
 
 all_mistakes_bp = Blueprint("all_mistakes", __name__)
 
@@ -32,7 +37,7 @@ def _unlocked_entitlement(user, test_id):
         return None, redirect(url_for('all_mistakes.unlock_page', test_id=test_id))
     solved, needed = svc.unlock_progress(user.id, test_id, ent['start'])
     if not svc.is_open(user.id, test_id, ent):
-        flash(f'Solve {needed - solved} more Test, Mix or Simulator run(s) of this test to unlock All Mistakes.', 'warning')
+        flash(f'Solve {needed - solved} more Test or Mix run(s) of this test to unlock All Mistakes.', 'warning')
         return None, redirect(url_for(PAGE))
     return ent, None
 
@@ -41,8 +46,8 @@ def _unlocked_entitlement(user, test_id):
 @login_required
 def all_mistakes_page():
     user = User.query.get(session['user_id'])
-    rows = svc.summary(user)
-    return render_template('user/all_mistakes.html', user=user, rows=rows, locked=not rows)
+    rows = svc.summary(user, scope=scope_for_request(user))
+    return fresh(render_template('user/all_mistakes.html', user=user, rows=rows, locked=not rows, started=started_buttons(unfinished(user))))
 
 
 @all_mistakes_bp.route('/all-mistakes/<int:test_id>/review')
@@ -55,7 +60,7 @@ def review_all_mistakes(test_id):
     if redirect_resp:
         return redirect_resp
     wrong_ids = svc.mistakes_of(user.id, test, ent)
-    questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
+    questions = page_questions(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
     excluded = svc.excluded_ids(user.id, test_id)
     return render_template('user/all_mistakes_review.html', user=user, test=test, questions=questions, excluded=excluded,
                            mode=ent['mode'], ends_at=ent['ends_at'])
@@ -77,24 +82,39 @@ def start_all_mistakes(test_id):
             return redirect(url_for(PAGE))
     else:  # активен абонамент: всяко решаване харчи 1 кредит
         locked, _grant = test_access_lock(user, test_id)
+        note_opened(user, test)
         db.session.commit()  # test_access_lock може да обвърже чакащ grant
         if locked:
             return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
 
-    all_wrong = svc.mistakes_of(user.id, test, ent)
-    wrong_ids = svc.solve_ids(user.id, test, ent)
-    if not wrong_ids:
-        if all_wrong:
-            flash('All your mistakes are removed from solving - add some back in "View answers".', 'warning')
-        else:
-            flash('No mistakes yet - questions you answer wrongly will appear here.', 'success')
+    # Load asks all the mistakes, by number or shuffled (setting in the test, js/question-order.js; ?order=mix = runs left before it); "Mistakes" = only what was wrong in its last runs, always shuffled
+    run_type = {'mix': svc.RUN_MIX, 'mistakes': svc.RUN_WRONG}.get(request.args.get('order'), svc.RUN_TEST)
+    collected = svc.mistakes_of(user.id, test, ent)
+    all_wrong = svc.again(user.id, test, ent)[1] if run_type == svc.RUN_WRONG else collected
+    excluded = svc.excluded_ids(user.id, test_id)
+    if run_type == svc.RUN_WRONG:
+        all_wrong -= excluded          # the questions are chosen only in Load
+    if not all_wrong:
+        flash('No mistakes in your last All Mistakes runs.' if run_type == svc.RUN_WRONG
+              else 'No mistakes yet - questions you answer wrongly will appear here.', 'success')
         return redirect(url_for(PAGE))
-    questions = inject_images(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
-    mix = request.args.get('order') == 'mix'   # "Mix" shuffles; "Test" keeps the order of the test
-    if mix:
+    wrong_ids = all_wrong - excluded
+    if not wrong_ids:
+        wrong_ids = all_wrong          # the questions are chosen on this page: it opens with all of them, switched off
+    questions = page_questions(test_id, [q for q in test.get_playable_questions() if str(q['id']) in wrong_ids])
+    shuffle = run_type != svc.RUN_TEST or user.pref_mistakes_order == 'mix'
+    kept = questions_to_resume(user, test, run_type) if 'resume' in request.args else []
+    if kept:          # an unfinished run goes on with its own questions
+        questions, wrong_ids = page_questions(test_id, kept), {str(q['id']) for q in kept}
+    elif shuffle:
         random.shuffle(questions)
-    return render_template('user/test.html', test=test, questions=questions, shuffle=mix,
-                           test_type=svc.TEST_TYPE, is_demo=False)
+    # Load has "Choose questions" in the header of the test (js/choose-questions.js), Mistakes does not
+    mine = [q for q in test.get_playable_questions() if str(q['id']) in all_wrong]
+    choice = None if run_type == svc.RUN_WRONG else {
+        'order': [q['id'] for q in mine], 'off': [q['id'] for q in mine if str(q['id']) in excluded],
+        'hidden': page_questions(test_id, [q for q in mine if str(q['id']) not in wrong_ids])}
+    return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle,
+                           test_type=svc.TEST_TYPE, run_type=run_type, choice=choice, collected=len(collected), is_demo=False)
 
 
 @all_mistakes_bp.route('/all-mistakes/<int:test_id>/exclude', methods=['POST'])

@@ -4,7 +4,7 @@ Moved out of app/__init__.py to keep that file small (CLAUDE.md rule 5).
 """
 from app.extensions import db
 from app.models import MonthlySnapshot
-from app.services.reading_defaults import DEFAULT_THEME, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS
+from app.services.reading_defaults import DEFAULT_THEME, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS, DEFAULT_MISTAKES_ORDER, DEFAULT_TEST_ORDER
 
 
 def migrate_db(app):
@@ -152,6 +152,10 @@ def migrate_db(app):
             # All Mistakes флаг на промо кодове/grant-ове - app/services/promo_schema.py
             from app.services.promo_schema import migrate_promo_all_mistakes
             migrate_promo_all_mistakes(app, db, inspector)
+            from app.services.promo_schema import migrate_promo_offline
+            migrate_promo_offline(app, db, inspector)
+            from app.services.desktop_schema import migrate_desktop_device
+            migrate_desktop_device(app, db, inspector)
             from app.services.promo_schema import migrate_revoked_at
             migrate_revoked_at(app, db, inspector)
 
@@ -198,6 +202,19 @@ def migrate_db(app):
             # pref_q_font_family / pref_a_font_family - настройки за четене
             # на тестовете (менюто с 3-те чертички в хедъра), отделни
             # слайдери (0-10) и шрифтове за въпрос vs отговори
+            # a run in which the correct answers were shown (services/readiness.py)
+            for table in ('test_result', 'test_progress'):
+                if 'revealed' not in {c['name'] for c in inspector.get_columns(table)}:
+                    with db.engine.connect() as conn:
+                        conn.execute(text(f'ALTER TABLE {table} ADD COLUMN revealed BOOLEAN DEFAULT FALSE'))
+                        conn.commit()
+
+            # the parts of a split test (services/test_split.py)
+            if 'part_round' not in {c['name'] for c in inspector.get_columns('test_result')}:
+                with db.engine.connect() as conn:
+                    conn.execute(text('ALTER TABLE test_result ADD COLUMN part_round INTEGER'))
+                    conn.commit()
+
             user_cols_prefs = [c['name'] for c in inspector.get_columns('user')]
             with db.engine.connect() as conn:
                 for col, sql in [
@@ -214,6 +231,8 @@ def migrate_db(app):
                     ('pref_a_bold', "ALTER TABLE \"user\" ADD COLUMN pref_a_bold BOOLEAN DEFAULT FALSE"),
                     ('pref_test_layout', f"ALTER TABLE \"user\" ADD COLUMN pref_test_layout VARCHAR(10) DEFAULT '{DEFAULT_TEST_LAYOUT}'"),
                     ('pref_reveal_answers', f"ALTER TABLE \"user\" ADD COLUMN pref_reveal_answers BOOLEAN DEFAULT {'TRUE' if DEFAULT_REVEAL_ANSWERS else 'FALSE'}"),
+                    ('pref_mistakes_order', f"ALTER TABLE \"user\" ADD COLUMN pref_mistakes_order VARCHAR(10) DEFAULT '{DEFAULT_MISTAKES_ORDER}'"),
+                    ('pref_test_order', f"ALTER TABLE \"user\" ADD COLUMN pref_test_order VARCHAR(10) DEFAULT '{DEFAULT_TEST_ORDER}'"),
                 ]:
                     if col not in user_cols_prefs:
                         try:
@@ -285,6 +304,16 @@ def migrate_db(app):
                             conn.commit()
                         except Exception:
                             pass
+
+            # Планове, които отварят департамент (services/department_access.py)
+            for _tbl, _cols in (('plan_grant', {'by_department': 'BOOLEAN NOT NULL DEFAULT FALSE', 'department': 'VARCHAR(10)', 'test_ids': 'TEXT'}),
+                                ('gold_grant', {'by_department': 'BOOLEAN NOT NULL DEFAULT FALSE'})):
+                if _tbl in inspector.get_table_names():
+                    _have = [c['name'] for c in inspector.get_columns(_tbl)]
+                    for _col, _type in _cols.items():
+                        if _col not in _have:
+                            with db.engine.begin() as conn:
+                                conn.execute(text(f'ALTER TABLE {_tbl} ADD COLUMN {_col} {_type}'))
 
             # PromoCode колони (Gold активация)
             if 'promo_code' in inspector.get_table_names():

@@ -43,7 +43,7 @@ def test_every_popup_text_has_a_bulgarian_entry():
     js_keys = ['Comments', 'No comments yet. Be the first.', 'View more comments', 'More news', 'Write a reply...', 'Post',
                'Answered:', 'Correct:', 'Wrong:', 'Skipped:', 'Skipped', 'Time:', 'minutes', 'Click to copy', 'Wrong email or password.',
                'Enter all 6 digits.', 'Something went wrong. Try again.', 'Choose Mode', 'Daily Limit Reached', 'Pick the plan that fits you',
-               'Compare plans →', 'Learn more →', 'Priority support', 'Simulator mode', 'Sign out of all devices, including this one?']
+               'Compare plans →', 'Learn more →', 'Test, Mix and Simulator', 'No limit on solving', 'All tests of one department', 'All tests without internet', '10 accounts for 10 people', '9 months for every account', 'Sign out of all devices, including this one?']
     tpl_keys = ['Price', 'Access', 'Validity', 'Immediately', '12 months', '{n} days', 'Temporary maintenance', 'Log in', 'to comment.']
     assert not [k for k in js_keys if k not in BG_JS], 'JS'
     assert not [k for k in tpl_keys if k not in BG], 'templates'

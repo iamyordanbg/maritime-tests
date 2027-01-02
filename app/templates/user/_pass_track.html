@@ -1,0 +1,5 @@
+{# The bar with the pass mark: expects `scale` ({percent, level} or none, services/readiness.py) and `pass_percent` #}
+<div class="pass-scale-track" aria-hidden="true">
+    {% if scale %}<i style="width: {{ scale.percent }}%"></i>{% endif %}
+    <span style="left: {{ pass_percent }}%">{{ pass_percent }}%</span>
+</div>

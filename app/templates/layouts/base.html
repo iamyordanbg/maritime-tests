@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    {% if not in_program and ask_browser_lang() %}<script src="{{ static_url('js/first-lang.js') }}"></script>{% endif %}
     <title>{% block title %}{{ _('MARADTEST.COM') }}{% endblock %}</title>
     {# Real icon files: search engines do not run JavaScript, so they only see these. base.js animates the tab icon (dynFav) for people. #}
     <link rel="icon" id="dynFav" type="image/png" sizes="48x48" href="{{ url_for('static', filename='img/favicon-48.png') }}">
@@ -10,6 +11,7 @@
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/favicon-192.png') }}">
     <link rel="stylesheet" href="{{ static_url('css/output.css') }}">
+    {% block app_css %}{% endblock %}{# pages of the signed-in user: css/app-text.css #}
     <link rel="stylesheet" href="{{ static_url('css/user-layout.css') }}">
     <link rel="stylesheet" href="{{ static_url('css/settings-modal.css') }}">
     <link rel="stylesheet" href="{{ static_url('css/login-history.css') }}">
@@ -20,12 +22,12 @@
     <link rel="stylesheet" href="{{ static_url('css/news-avatar.css') }}">
     <link rel="stylesheet" href="{{ static_url('css/auth-modals.css') }}">
     <link rel="stylesheet" href="{{ static_url('css/lang-switch.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Единствените 2 web шрифта за целия сайт (user + admin): Inter за UI текст,
          Playfair Display само за декоративни акценти (лога, avatar инициали) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ static_url('css/fonts.css') }}">{# the icons, without a request of their own #}
     <link rel="stylesheet" href="{{ static_url('css/base.css') }}">
     {# t('English text') for JavaScript must exist before any other script runs (several run while the page is still loading) #}
     <script>window.I18N = {{ i18n_js()|tojson }};</script>
@@ -34,11 +36,13 @@
     {% if turnstile_site_key %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>{% endif %}
     {% block seo %}{% endblock %}
     {% block head %}{% endblock %}
+    {% if in_program %}<link rel="stylesheet" href="{{ static_url('css/program.css') }}"><script src="{{ static_url('js/program.js') }}"></script>{% endif %}
 
 
 </head>
 <body class="bg-[#0B132B] text-slate-200 font-sans antialiased">
     {% block body %}{% endblock %}
+    <span id="pageReady" hidden></span>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}

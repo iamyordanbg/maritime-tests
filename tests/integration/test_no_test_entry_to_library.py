@@ -72,7 +72,7 @@ def test_history_without_results_shows_the_library_book(app, world):
     assert 'history-empty' in html and 'library-cta' in html
 
 
-def test_history_with_a_result_keeps_the_stats(app, world):
+def test_history_with_a_result_is_the_list(app, world):
     from app.models.result import TestResult
     uid, tid = world
     c = _client(app, uid)
@@ -82,11 +82,9 @@ def test_history_with_a_result_keeps_the_stats(app, world):
         db.session.commit()
     try:
         html = c.get('/history').get_data(as_text=True)
-        assert 'history-row' in html and 'history-empty' not in html and 'library-cta-box' not in html
-        card = html.split('class="history-card-link"')[1].split('</a>')[0]
-        assert 'openReviewLocked' in card.split('>')[0]          # Free plan: the card opens the subscription popup
-        assert '100%' in card and '1/1' in card and 'history-mark--pass' in card
-        assert 'class="history-card-link"' in html and '/result/' in html
+        assert 'id="historyList"' in html and 'history-empty' not in html and 'library-cta-box' not in html
+        assert 'data-review-locked' in html          # Free plan: a row opens the subscription popup (js/result-list.js)
+        assert [(r['percent'], r['score'], r['passed']) for r in c.get('/api/history?offset=0&limit=5').get_json()['items']] == [(100, 1, True)]
     finally:
         with app.app_context():
             TestResult.query.filter_by(user_id=uid).delete()

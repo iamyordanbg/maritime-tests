@@ -4,10 +4,10 @@
    Popup (.dl-pop*): the same content in a glass panel in the middle of the screen (user asked for this look: the one exception to the white popup of CLAUDE.md rule 12). */
 .dl-page { max-width: 980px; margin: 24px auto 40px; display: flex; flex-direction: column; gap: 24px; color: #e8edf2; }
 .dl-hero { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-.dl-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(6, 214, 160, 0.12); color: #06D6A0; font-size: 14px; font-weight: 600; }
-.dl-title { font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 0; color: #fff; }
+.dl-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(6, 214, 160, 0.12); color: #06D6A0; font-size: 16px; font-weight: 600; }
+.dl-title { font-size: 30px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin: 0; color: #fff; }
 .dl-title span { color: #E8A020; }
-.dl-text { font-size: 16px; line-height: 1.5; color: #C7D2E2; margin: 0; max-width: 560px; }
+.dl-text { font-size: 18px; line-height: 1.5; color: #C7D2E2; margin: 0; max-width: 560px; }
 
 .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .dl-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.045); }
@@ -15,10 +15,10 @@
 .dl-art > .dl-icon-big { color: #fff; }
 .dl-card-body { display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; flex: 1; align-items: center; text-align: center; }
 .dl-card-body .dl-text { text-align: center; }
-.dl-step { display: flex; align-items: center; justify-content: center; text-align: center; gap: 12px; font-size: 16px; font-weight: 700; margin: 0; color: #fff; }
+.dl-step { display: flex; align-items: center; justify-content: center; text-align: center; gap: 12px; font-size: 18px; font-weight: 700; margin: 0; color: #fff; }
 .dl-col { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; }
 .dl-col > .dl-card { width: 100%; flex: 1; }
-.dl-num { flex: none; width: 64px; height: 64px; border-radius: 50%; background: #E8A020; color: #0B132B; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08); }
+.dl-num { flex: none; width: 64px; height: 64px; border-radius: 50%; background: #E8A020; color: #0B132B; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08); }
 .dl-num-2 { background: #fff; }
 
 .dl-icon { width: 64px; height: 64px; }
@@ -28,31 +28,36 @@
 .dl-link-art span { width: 56px; border-top: 3px dashed rgba(255, 255, 255, 0.4); }
 .dl-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
 .dl-qr[hidden], .dl-link-art[hidden] { display: none; }
+.dl-app-note { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; margin: auto 0 0; font-size: 18px; font-weight: 600; color: #fff; }
 .dl-qr img { width: 220px; height: 220px; padding: 8px; box-sizing: content-box; border-radius: 10px; background: #fff; }
 /* the key: one line, one click copies it */
-.dl-key { display: inline-flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(6, 214, 160, 0.5); background: rgba(6, 214, 160, 0.12); color: #06D6A0; font: 700 16px ui-monospace, Consolas, monospace; cursor: pointer; white-space: nowrap; }
+.dl-key { display: inline-flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(6, 214, 160, 0.5); background: rgba(6, 214, 160, 0.12); color: #06D6A0; font: 700 18px ui-monospace, Consolas, monospace; cursor: pointer; white-space: nowrap; }
 .dl-key .dl-icon-check { display: none; }
 .dl-key.is-copied { border-color: #fff; color: #fff; }
 .dl-key.is-copied .dl-icon-small { display: none; }
 .dl-key.is-copied .dl-icon-check { display: block; }
-@container (min-width: 456px) { .dl-key { font-size: 28px; } }
+@container (min-width: 456px) { .dl-key { font-size: 30px; } }
 
 /* the buttons of a card: all the same size, centred; two share the row equally, one sits in the middle at the same width */
 .dl-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; margin-top: auto; }
-.dl-actions .dl-btn { width: 100%; min-height: 52px; text-align: center; }
+.dl-actions[hidden] { display: none; }
+.dl-actions .dl-btn { width: 100%; min-width: 0; min-height: 52px; padding: 0 10px; text-align: center; }
+.dl-actions .dl-btn-off { font-size: 16px; }
 .dl-actions:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
-.dl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #06D6A0; background: #06D6A0; color: #0B132B; font: 700 16px 'Inter', sans-serif; text-decoration: none; cursor: pointer; }
+.dl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #06D6A0; background: #06D6A0; color: #0B132B; font: 700 18px 'Inter', sans-serif; text-decoration: none; cursor: pointer; }
 .dl-btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.4); }
 .dl-btn-off { background: transparent; border-color: rgba(255, 255, 255, 0.22); color: #fff; font-weight: 600; cursor: default; }
-.dl-error { font-size: 14px; color: #f87171; margin: 0; }
+.dl-error { font-size: 16px; color: #f87171; margin: 0; }
 .dl-error:empty { display: none; }
 
 .dl-linked { display: flex; flex-direction: column; gap: 10px; }
-.dl-linked .dl-text { max-width: none; font-size: 14px; color: #C7D2E2; }
+.dl-linked .dl-text { max-width: none; font-size: 16px; color: #C7D2E2; }
 .dl-device { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 10px; }
-.dl-device-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
-.dl-device-info span { font-size: 14px; color: #C7D2E2; }
-.dl-note { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.55; color: #C7D2E2; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 14px 18px; }
+.dl-device-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 16px; }
+.dl-device-info span { font-size: 16px; color: #C7D2E2; }
+.dl-rule { margin: 0; font-size: 16px; line-height: 1.55; color: #C7D2E2; overflow-wrap: anywhere; }
+.dl-rule b { color: #fff; }
+.dl-note { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.55; color: #C7D2E2; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 14px 18px; }
 .dl-note i { margin-top: 3px; }
 
 @media (max-width: 767px) {
@@ -64,12 +69,11 @@
 }
 
 /* ---- glass popup (computer / laptop / tablet): the page content on a translucent panel, the page behind it shows through ---- */
-.dl-pop { background: rgba(7, 26, 46, 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .dl-pop-panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
     padding: 36px 48px 28px; border-radius: 32px; color: #fff;
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04)); backdrop-filter: blur(30px) saturate(150%); -webkit-backdrop-filter: blur(30px) saturate(150%);
     border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
-.dl-pop-close { position: absolute; top: 14px; right: 18px; width: 40px; height: 40px; border: 0; background: transparent; color: rgba(255, 255, 255, 0.75); font-size: 16px; font-weight: 700; cursor: pointer; border-radius: 50%; }
+.dl-pop-close { position: absolute; top: 14px; right: 18px; width: 40px; height: 40px; border: 0; background: transparent; color: rgba(255, 255, 255, 0.75); font-size: 18px; font-weight: 700; cursor: pointer; border-radius: 50%; }
 .dl-pop-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 .dl-pop-panel .dl-page { margin: 0; max-width: none; gap: 20px; }
 .dl-pop-panel .dl-grid { gap: 0; }
@@ -89,3 +93,24 @@
     .dl-pop-panel { padding: 36px 20px 28px; border-radius: 26px; }
     .dl-pop-panel .dl-col { padding: 0 18px; }
 }
+/* laptops with a low screen: everything fits without a scrollbar */
+@media (max-height: 820px) {
+    .dl-pop-panel { padding-top: 22px; padding-bottom: 20px; }
+    .dl-pop-panel .dl-page { gap: 14px; }
+    .dl-pop-panel .dl-hero { gap: 8px; }
+    .dl-pop-panel .dl-col { gap: 8px; }
+    .dl-pop-panel .dl-num { width: 48px; height: 48px; font-size: 24px; }
+    .dl-pop-panel .dl-art { height: 210px; }
+    .dl-pop-panel .dl-qr img { width: 160px; height: 160px; }
+}
+@media (max-height: 710px) {
+    .dl-pop-panel .dl-art { height: 170px; }
+    .dl-pop-panel .dl-qr img { width: 136px; height: 136px; }
+    .dl-pop-panel .dl-badge { display: none; }
+}
+@media (max-height: 620px) {
+    .dl-pop-panel .dl-art { height: 140px; }
+    .dl-pop-panel .dl-qr img { width: 116px; height: 116px; padding: 6px; }
+}
+/* "Disconnect" asks first: over the glass popup */
+#dlUnlinkModal { z-index: 10000; }

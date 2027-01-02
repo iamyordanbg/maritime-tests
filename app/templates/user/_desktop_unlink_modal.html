@@ -1,0 +1,9 @@
+{# "Disconnect" in "Get the app": asks first (js/desktop-link.js). The shared popup; it stands over the glass popup (css/desktop-link.css). #}
+<div id="dlUnlinkModal" class="auth-overlay" data-on-click='[["!ifSelf","desktopCloseUnlink"]]'>
+  <div class="auth-panel narrow center" role="alertdialog" aria-modal="true" aria-labelledby="dlUnlinkTitle" aria-describedby="dlUnlinkText">
+    <h2 id="dlUnlinkTitle" class="auth-title">{{ _('Do you really want to disconnect?') }}</h2>
+    <p id="dlUnlinkText" class="auth-subtitle dn-text"></p>
+    <button type="button" class="auth-submit-btn" id="dlUnlinkYes" data-on-click='[["desktopUnlink"]]'>{{ _('Disconnect') }}</button>
+    <button type="button" class="dn-secondary-btn" data-on-click='[["desktopCloseUnlink"]]'>{{ _('Cancel') }}</button>
+  </div>
+</div>

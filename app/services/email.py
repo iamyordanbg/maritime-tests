@@ -15,8 +15,14 @@ def _days_text(days):
     return f"{days} day" if days == 1 else f"{days} days"
 
 
+def _months_text(plan_name):
+    from app.services.plans import PLANS
+    n = PLANS[plan_name]['months']
+    return f"{n} month" if n == 1 else f"{n} months"
+
+
 def plan_label(plan_name):
-    """Име на плана за имейлите - дните идват от PLANS (в тестов режим са съкратени)."""
+    """Име на плана за имейлите - срокът идва от PLANS."""
     from app.services.plans import PLANS
     if plan_name == 'all_mistakes':
         return 'All Mistakes — extra access'
@@ -24,8 +30,8 @@ def plan_label(plan_name):
     if not cfg:
         return plan_name.capitalize()
     if plan_name == 'gold':
-        return f"Gold — {cfg['promo_codes']} promo codes"
-    return f"{cfg['name']} — {_days_text(cfg['days'])} of access"
+        return f"Gold — {cfg['promo_codes']} accounts (codes)"
+    return f"{cfg['name']} — {_months_text(plan_name)} of access"
 
 
 def _brevo_send(to_email, subject, text_content, html_content=None):
@@ -216,11 +222,12 @@ def _payment_email(to_email, user_name, title, intro_html, intro_text, subject):
 def send_plan_activated(to_email: str, user_name: str, plan_name: str) -> bool:
     """Customer receives a confirmation after a Basic/Plus plan is activated."""
     label = plan_label(plan_name)
+    first_test = 'Choose your first test in the Library: its department (Deck or Engine) stays open with all its tests until the end of the plan.'
     return _payment_email(
         to_email, user_name, 'Your plan is active 🎉',
         f'Your <strong style="color:#e8a020">{label}</strong> plan has been activated. '
-        'You now have full access to all tests.',
-        f'Your {label} plan has been activated. You now have full access to all tests.',
+        f'{first_test}',
+        f'Your {label} plan has been activated. {first_test}',
         f'Your plan is active — {label} | {SITE_NAME}')
 
 
@@ -251,14 +258,12 @@ def _make_qr_base64(data: str) -> str:
         return ''
 
 
-def send_gold_promo_codes(to_email: str, user_name: str, codes: list, expires_at=None, access_days=None) -> bool:
+def send_gold_promo_codes(to_email: str, user_name: str, codes: list, expires_at=None) -> bool:
     """Customer receives their 10 Gold promo codes, each with a QR code and a share link."""
     import urllib.parse as _url
     BASE_URL = base_url()
     expires_label = expires_at.strftime('%d %b %Y') if expires_at else ''
-    if access_days is None:
-        from app.services.plans import PLANS
-        access_days = PLANS['gold']['valid_days_per_code']
+    access = _months_text('gold')
 
     cards_html = []
     for code in codes:
@@ -293,7 +298,7 @@ def send_gold_promo_codes(to_email: str, user_name: str, codes: list, expires_at
         '<h3 style="color:#fff;margin-bottom:16px">Your Gold promo codes 🥇</h3>'
         f'<p style="color:rgba(232,237,242,0.8);margin-bottom:8px">Hi <strong style="color:#fff">{user_name}</strong>,</p>'
         f'<p style="color:rgba(232,237,242,0.8);margin-bottom:24px">You\'ve received {len(codes)} promo codes. Each one gives '
-        f'<strong style="color:#e8a020">{_days_text(access_days)} of full access</strong> and can be activated until '
+        f'<strong style="color:#e8a020">{access} with all tests of one department</strong> and can be activated until '
         f'<strong style="color:#e8a020">{expires_label}</strong>.</p>'
         f'{codes_html}'
         '<p style="color:rgba(232,237,242,0.8);font-size:13px;margin-top:20px">Scan a QR code or enter a code at '
@@ -302,7 +307,7 @@ def send_gold_promo_codes(to_email: str, user_name: str, codes: list, expires_at
         '<p style="color:rgba(232,237,242,0.4);font-size:12px;margin-top:24px">© 2026 maradtest.com. All rights reserved.</p>'
         '</div>'
     )
-    text = f"Hi {user_name},\n\nYour {len(codes)} Gold promo codes ({_days_text(access_days)} of access each, activate until {expires_label}):\n\n{codes_text}\n\n{SITE_NAME}"
+    text = f"Hi {user_name},\n\nYour {len(codes)} Gold promo codes ({access} of access each, activate until {expires_label}):\n\n{codes_text}\n\n{SITE_NAME}"
     return _brevo_send(to_email, f'Your Gold promo codes — {SITE_NAME}', text, html)
 
 
@@ -320,9 +325,7 @@ def send_shared_promo_code(to_email: str, from_name: str, code: str, expires_at=
     механизъм с наистина универсална поддръжка в имейл клиенти.
     """
     BASE_URL = base_url()
-    if access_days is None:
-        from app.services.plans import PLANS
-        access_days = PLANS['gold']['valid_days_per_code']
+    access = _months_text('gold') if access_days is None else _days_text(access_days)          # days: a Custom code
     activate_url = f"{BASE_URL}/activate?code={code}"
     expires_label = expires_at.strftime('%d %b %Y') if expires_at else ''
     qr_url = f"{BASE_URL}/qr/{code}.png"
@@ -356,7 +359,7 @@ def send_shared_promo_code(to_email: str, from_name: str, code: str, expires_at=
     </table>
   </td></tr>
   <tr><td style="padding:26px 36px 0" align="center">
-    <p style="color:rgba(232,237,242,0.45);font-size:12px;line-height:1.6;margin:0;font-family:Arial,sans-serif">Scan the QR code or tap the button above.<br>Gives {_days_text(access_days)} of full access to maradtest.com.</p>
+    <p style="color:rgba(232,237,242,0.45);font-size:12px;line-height:1.6;margin:0;font-family:Arial,sans-serif">Scan the QR code or tap the button above.<br>Gives {access} of full access to maradtest.com.</p>
   </td></tr>
   <tr><td style="padding:24px 36px 40px" align="center">
     <p style="color:rgba(232,237,242,0.3);font-size:11px;margin:0;font-family:Arial,sans-serif">© 2026 maradtest.com. All rights reserved.</p>

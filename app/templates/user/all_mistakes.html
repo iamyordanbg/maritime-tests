@@ -1,6 +1,7 @@
 {% extends 'layouts/base.html' %}
 {% block title %}All Mistakes | MARADTEST.COM{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}"><link rel="stylesheet" href="{{ static_url('css/all-mistakes.css') }}">{% endblock %}
+{% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
+{% block head %}{% include 'layouts/_steady_paint.html' %}<link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}"><link rel="stylesheet" href="{{ static_url('css/all-mistakes.css') }}">{% endblock %}
 {% block body %}
 <div class="h-screen flex overflow-hidden">
     {% include "layouts/user_sidebar.html" %}
@@ -11,10 +12,11 @@
         <div class="flex-1 overflow-y-auto px-6 pb-4">
             <main class="am-main">
                 <h1 class="am-title">{{ _('All Mistakes') }}</h1>
-                {# the test cards of Home (css/dashboard.css, dashboard-mobile.css), grouped by department #}
+                {# one card for each department with all its tests, whatever plan or code they are from (css/all-mistakes.css) #}
                 {% if not locked %}
                 {% for dept, dept_name in [('deck', _('Deck')), ('engine', _('Engine')), ('', '')] %}
                 {% set dept_rows = rows|selectattr('department', 'equalto', dept)|list %}
+                {% if in_program %}{% set dept_rows = dept_rows|rejectattr('offer')|list %}{% endif %}{# nothing is sold in the program #}
                 {% if dept_rows %}
                 <div class="{% if dept %}bg-[#1C2541]/40 border border-slate-700/40 rounded-xl p-4 {% endif %}space-y-2 dash-dept">
                     {% if dept %}
@@ -32,12 +34,13 @@
         </div>
     </div>
 </div>
-{% if locked %}
-<div class="auth-overlay" id="amNotActiveModal" data-home="{{ url_for('dashboard.user_dashboard') }}" data-plans="{{ url_for('billing.plans') }}">
+{# the program sells nothing: a plan without All Mistakes gets this window instead of the offer #}
+{% if locked or (in_program and not rows|rejectattr('offer')|list) %}
+<div class="auth-overlay" id="amNotActiveModal" data-home="{{ url_for('dashboard.user_dashboard') }}" data-plans="{{ url_for('dashboard.user_dashboard') if in_program else url_for('billing.plans') }}">
   <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="amNotActiveTitle">
     <button type="button" class="auth-close-btn" id="amNotActiveX" aria-label="{{ _('Close') }}">&#10005;</button>
     <h2 class="auth-title" id="amNotActiveTitle">{{ _('Not active on this plan') }}</h2>
-    <button type="button" class="auth-submit-btn" id="amNotActivePlans">{{ _('View plans') }}</button>
+    <button type="button" class="auth-submit-btn" id="amNotActivePlans">{{ _('OK') if in_program else _('View plans') }}</button>
   </div>
 </div>
 {% endif %}
@@ -45,12 +48,13 @@
   <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="amLockedTitle">
     <button type="button" class="auth-close-btn" id="amLockedX" aria-label="{{ _('Close') }}">&#10005;</button>
     <h2 class="auth-title" id="amLockedTitle">{{ _('All Mistakes is locked') }}</h2>
-    <p class="auth-subtitle dn-text">{{ _('Solve') }} <strong id="amNeeded"></strong> {{ _('Test, Mix or Simulator runs of this test to unlock it.') }}</p>
+    <p class="auth-subtitle dn-text">{{ _('Solve') }} <strong id="amNeeded"></strong> {{ _('Test or Mix runs of this test to unlock it.') }}</p>
     <p class="auth-subtitle dn-text">{{ _('You have solved:') }} <strong id="amSolved"></strong> {{ _('of') }} <strong id="amNeededOf"></strong></p>
     <button type="button" class="auth-submit-btn" id="amLockedClose">{{ _('Got it') }}</button>
   </div>
 </div>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
-<script src="{{ static_url('js/copy-ref.js') }}"></script>
 <script src="{{ static_url('js/all-mistakes.js') }}"></script>
+<script src="{{ static_url('js/close-test.js') }}"></script>
+<script src="{{ static_url('js/fresh-page.js') }}"></script>
 {% endblock %}

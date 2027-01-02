@@ -12,7 +12,8 @@ function placeDropdown(dd, btn) {
   if (dd.parentNode !== document.body) document.body.appendChild(dd);
   dd.style.position = 'fixed';
   dd.style.zIndex = '99999';
-  dd.style.right = ''; dd.style.bottom = ''; dd.style.maxHeight = ''; dd.style.overflowY = '';
+  dd.style.right = 'auto'; dd.style.bottom = '';      // 'auto': a right: 0 of the style sheet would stretch it over the whole screen
+  dd.style.maxHeight = ''; dd.style.overflowY = '';
   dd.style.maxWidth = (vw - 2 * DD_EDGE) + 'px';
   dd.style.visibility = 'hidden';
   dd.style.top = '0px'; dd.style.left = '0px';

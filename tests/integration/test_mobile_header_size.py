@@ -26,5 +26,5 @@ def test_avatar_is_smaller_than_its_cell():
     assert 'width: 56px; height: 56px' in _rule('.mhdr-menu')
 
 
-def test_site_name_is_16px():
-    assert 'font-size: 16px' in _rule('.mhdr-brand')
+def test_site_name_is_18px():
+    assert 'font-size: 18px' in _rule('.mhdr-brand')

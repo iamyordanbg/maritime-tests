@@ -125,9 +125,7 @@ def test_phone_layouts_history_all_mistakes_and_library_flag():
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[2] / 'app'
     hist = (root / 'templates' / 'user' / 'history.html').read_text(encoding='utf-8')
-    assert 'history-card-link' in hist and "url_for('tests.view_result', result_id=r.id)" in hist
-    rm = (root / 'static' / 'css' / 'results-mobile.css').read_text(encoding='utf-8')
-    assert 'tr.history-row' in rm and 'min-height: 72px' in rm and 'min-width: 36px' in rm
+    assert 'id="historyList"' in hist and 'js/result-list.js' in hist and '<table' not in hist
     am = (root / 'static' / 'css' / 'all-mistakes.css').read_text(encoding='utf-8')
     assert '.am-main .dash-testrow-actions' in am and 'overflow-wrap: anywhere' in am
     lib = (root / 'templates' / 'user' / 'library.html').read_text(encoding='utf-8')
@@ -151,6 +149,13 @@ def test_faq_ends_with_the_all_mistakes_question(client):
     faq = html.split('Често задавани въпроси')[1].split('</section>')[0]
     assert faq.rindex('Какво е режимът „Всички грешки“?') > faq.rindex('Как работи режимът „Грешки“?')
     assert faq.count('class="faq-item"') == 7 and 'без ограничение колко пъти ги зареждаш' in faq
+
+
+def test_faq_link_stops_at_the_title(client):
+    """The menu link must not stop at the top of the section: 330px of the dark transition would push the questions down."""
+    for url in ('/', '/en'):
+        html = client.get(url).get_data(as_text=True)
+        assert html.count('id="faq"') == 1 and '<div class="faq-in" id="faq">' in html
 
 
 def test_faq_explains_test_and_mix(client):
@@ -313,7 +318,8 @@ def test_landing_images_have_keyword_alts_and_light_webp_for_phones(client):
 
 def test_bulgarian_landing_has_exactly_one_h1(client):
     bg = client.get('/').get_data(as_text=True)
-    assert bg.count('<h1') == 1 and '<h2 class="cmp-h1">Избери плана' in bg
+    assert bg.count('<h1') == 1 and '<h2>Планове</h2>' in bg
+    assert client.get('/en').get_data(as_text=True).count('<h1') == 1
 
 
 def test_bridge_slogans_carry_keywords_in_bulgarian_and_stay_short(client):

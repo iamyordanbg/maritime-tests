@@ -11,8 +11,8 @@
   .sim-hdr-left, .sim-hdr-right, .sim-hdr-text, .sim-hdr-text p { display: contents; }
   .sim-hdr-id, .sim-hdr-info, .sim-hdr-counter > span:first-child { display: none; }
   #backArrowIcon { grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
-  .sim-hdr-title { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.25; }
-  .sim-hdr-type { grid-column: 2; grid-row: 2; justify-self: start; white-space: nowrap; font-size: 11px; line-height: 1.2; }
+  .sim-hdr-title { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.25; }
+  .sim-hdr-type { grid-column: 2; grid-row: 2; justify-self: start; white-space: nowrap; font-size: 13px; line-height: 1.2; }
   .sim-hdr-timer { grid-column: 3; grid-row: 1; padding: 6px 8px; gap: 6px; white-space: nowrap; }
   .sim-hdr-counter { grid-column: 4; grid-row: 1; white-space: nowrap; }
   .sim-hdr-prefs { grid-column: 5; grid-row: 1; }
@@ -37,7 +37,14 @@
   #simContent #navRow > div { order: 3; flex: 0 0 100%; display: flex; justify-content: center; }
   #simContent #navRow #dotIndicators { max-width: 100%; }
   /* with the Finish button between the arrows, Back / Finish / Continue share one row (not BG: its own bigger buttons are in simulator-bg.css) */
-  #simContent:not([data-admin="BG"]) #navRow.has-finish #btnBack, #simContent:not([data-admin="BG"]) #navRow.has-finish #btnNext { width: auto !important; flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
+  #simContent:not([data-admin="BG"]) #navRow.has-finish #btnBack, #simContent:not([data-admin="BG"]) #navRow.has-finish #btnNext { width: auto !important; flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; gap: 0; font-size: 0 !important; }   /* three in a row: arrows only, as in the BG simulator */
+  #simContent:not([data-admin="BG"]) #navRow.has-finish #btnBack i, #simContent:not([data-admin="BG"]) #navRow.has-finish #btnNext i { font-size: 22px; }
+}
+
+/* wider screens, all answered: Finish in the middle between the arrows, the question dots on a row of their own below (not BG: no dots there) */
+@media (min-width: 768px) {
+  #simContent:not([data-admin="BG"]) #navRow.has-finish { flex-wrap: wrap; row-gap: 10px; }
+  #simContent:not([data-admin="BG"]) #navRow.has-finish > div { order: 3; flex: 0 0 100%; display: flex; justify-content: center; }
 }
 
 /* Question picture: always in the normal flow, centred directly under the question text (all screen sizes) */
@@ -49,10 +56,3 @@
 /* Finish button between the arrows (after "Go back to the test" in the all-answered popup): same height as Back / Continue, soft green like End Exam */
 #simContent #btnFinishReview { min-height: 44px; min-width: 96px; background: rgba(52, 211, 153, 0.22); color: #34d399; border-color: rgba(52, 211, 153, 0.4); }
 
-/* all-answered popup: compact, no icon or close button, the two buttons side by side (Go back is the quiet one) */
-#finishConfirmModal .fin-compact { padding: 22px 18px; }
-#finishConfirmModal .fin-compact .auth-title { font-size: 17px; margin: 0 0 16px; }
-#finishConfirmModal .fin-compact-btns { display: flex; gap: 8px; }
-#finishConfirmModal .fin-compact-btns .auth-submit-btn { flex: 1 1 0; min-width: 0; margin: 0; padding-left: 8px; padding-right: 8px; }
-#finishConfirmModal .fin-compact-btns .fin-back { background: #eef0f4; color: #374151; }
-#finishConfirmModal .fin-compact-btns .fin-back:hover { background: #e2e5ea; }

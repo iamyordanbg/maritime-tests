@@ -6,10 +6,10 @@
 
 /* Magnifier on an answer picture: opens the viewer without picking the answer (js/option-image.js) */
 .opt-image-box { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
-.opt-zoom { position: absolute; right: 6px; bottom: 6px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(15, 23, 42, 0.62); color: #fff; font-size: 15px; line-height: 1; cursor: zoom-in; }
+.opt-zoom { position: absolute; right: 6px; bottom: 6px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(15, 23, 42, 0.62); color: #fff; font-size: 17px; line-height: 1; cursor: zoom-in; }
 .opt-zoom:hover, .opt-zoom:focus-visible { background: rgba(15, 23, 42, 0.85); }
 /* Answer letters A-D: bigger (same size as the question text) */
-.opt-letter { font-size: 22px; }
+.opt-letter { font-size: 24px; }
 /* Simulator, tablet / laptop / desktop: answers that have pictures sit two by two and the card is tightened,
    so the whole question fits one screen (the picture height follows the screen height). */
 @media (min-width: 768px) {

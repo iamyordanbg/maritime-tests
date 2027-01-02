@@ -1,0 +1,2 @@
+{# Refresh button of the Windows program (js/program.js, css/program.css). Nothing on the website in a browser. #}
+{% if in_program %}<button type="button" class="program-refresh" data-on-click='[["refreshProgram","$this"]]' title="{{ _('Refresh') }}" aria-label="{{ _('Refresh') }}"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>{% endif %}

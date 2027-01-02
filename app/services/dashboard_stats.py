@@ -13,12 +13,16 @@ from datetime import datetime
 from flask import current_app
 from app.extensions import db
 from app.models.test import Test
+from app.services.readiness import scale_of
+from app.services.test_split import of_tests
+from app.services.results import PASS_PERCENT
 from app.models.result import TestResult
 from app.services.all_mistakes import quota_used
-from app.services.usage import time_pct_remaining
 from app.services.plans import simulator_label
 from app.utils.codes import get_or_create_subscription_code, free_code
 from app.utils.grants import code_picks_left, grant_test_usage
+from app.services.department_access import (active_doors, covered_ids, department_of, home_card, is_door, library_door, quota_of,
+                                            shown_ids)
 
 
 def needs_test_selection(user):
@@ -28,28 +32,22 @@ def needs_test_selection(user):
     The old is_active flag is not looked at: it stays True after the access has expired.
     Never used to block in-app navigation to the dashboard."""
     plan_grants = user.active_plan_grants()
-    if plan_grants and all(g.library_test_id is None for g in plan_grants):
+    if plan_grants and not any(shown_ids(g) for g in plan_grants):
         return True
-    if any(g.library_test_id for g in plan_grants):
-        return False
-    if any(g.test_id_list() for g in user.active_gold_grants() + user.active_promo_grants()):
+    if any(shown_ids(g) for g in plan_grants + user.active_gold_grants() + user.active_promo_grants()):
         return False
     return not user.library_window_active()
 
 
-def compute_dashboard_view_data(user):
+def compute_dashboard_view_data(user, scope=None):
+    """scope: only in the Windows program (services/desktop_scope.py) - the plans, codes and results it may show."""
     from app.models.gold_grant import GoldGrant
     from app.models.promo_grant import PromoGrant
     from app.models.plan_grant import PlanGrant
     from app.utils.grant_cache import fetch_all_grants
     from app.utils.grants import grant_plan_label
 
-    _stats_row = (db.session.query(
-                    db.func.count(TestResult.id),
-                    db.func.sum(db.case((TestResult.passed == True, 1), else_=0))
-                  ).filter(TestResult.user_id == user.id).first())
-    total_tests = _stats_row[0] or 0
-    passed_tests = _stats_row[1] or 0
+    total_tests = TestResult.query.filter_by(user_id=user.id).count()
 
     _all_gold_grants, _all_promo_grants, _all_plan_grants = fetch_all_grants(user.id)
     _now = datetime.utcnow()
@@ -57,21 +55,19 @@ def compute_dashboard_view_data(user):
     user._cached_promo_grants = [g for g in _all_promo_grants if g.expires_at > _now]
     user._cached_plan_grants = [g for g in _all_plan_grants if g.expires_at > _now]
 
+    if scope:
+        _all_gold_grants, _all_promo_grants, _all_plan_grants = ([g for g in kind if scope.accepts(g)] for kind in (_all_gold_grants, _all_promo_grants, _all_plan_grants))
+        total_tests = sum(1 for r in TestResult.query.filter_by(user_id=user.id).all() if scope.shows_result(r))
+
     results = []
     result_code_by_id = {}
 
     needed_test_ids = set()
     if user.library_test_id:
         needed_test_ids.add(user.library_test_id)
-    for g in _all_gold_grants:
+    for g in _all_gold_grants + _all_promo_grants + _all_plan_grants:
         if g.expires_at > _now:
-            needed_test_ids.update(g.test_id_list())
-    for g in _all_promo_grants:
-        if g.expires_at > _now:
-            needed_test_ids.update(g.test_id_list())
-    for g in _all_plan_grants:
-        if g.expires_at > _now and g.library_test_id:
-            needed_test_ids.add(g.library_test_id)
+            needed_test_ids.update(shown_ids(g))
 
     all_tests = (Test.query
                  .options(db.defer(Test.questions_json))
@@ -93,12 +89,17 @@ def compute_dashboard_view_data(user):
         'simulator_available_today': user.library_simulator_available() and user.library_quota_remaining() > 0,
     }
 
+    # the plans that open a department have one card of their own kind (home_card); below are the older purchases and the Custom codes
+    doors = [g for g in active_doors(user) if not scope or scope.accepts(g)]
+    _all_gold_grants, _all_plan_grants = [g for g in _all_gold_grants if not is_door(g)], [g for g in _all_plan_grants if not is_door(g)]
     active_plan_grants_qs = sorted([g for g in _all_plan_grants if g.expires_at > _now], key=lambda g: g.activated_at)
     # Choosing a test is optional: only ENTERING the app (login, "/", opening /dashboard directly) sends the user
     # to the Library (needs_test_selection); moving to Home inside the app never does.
     has_active_gold = any(g.expires_at > _now for g in _all_gold_grants) or any(g.expires_at > _now for g in _all_promo_grants)
 
-    if user.library_window_active() and user.library_test_id:
+    if scope:          # the Free plan is not for the program
+        tests = []
+    elif user.library_window_active() and user.library_test_id:
         tests = [t for t in all_tests if t.id == user.library_test_id]
     elif user.is_active and user.library_test_id:
         tests = [t for t in all_tests if t.id == user.library_test_id]
@@ -152,7 +153,6 @@ def compute_dashboard_view_data(user):
                 'per_test': per_test if len(g_tests) > 1 else None,      # several tests under one code: a counter on every test row
                 'department': g.department, 'plan_label': g_plan_label,
                 'subscription_code': g_code,
-                'pct_remaining': time_pct_remaining(g.activated_at, g.expires_at, now),
             })
             for t in g_tests:
                 test_grant_info[t.id] = {
@@ -187,7 +187,6 @@ def compute_dashboard_view_data(user):
             'tests_remaining': g_remaining, 'tests_quota': g.quota,
             'department': (g_test.category or '').lower(), 'plan_label': g.plan.capitalize(),
             'subscription_code': g_code,
-            'pct_remaining': time_pct_remaining(g.activated_at, g.expires_at, now),
         })
         test_grant_info[g_test.id] = {
             'days_left': g_days_left, 'tests_remaining': g_remaining,
@@ -196,13 +195,27 @@ def compute_dashboard_view_data(user):
         }
         plan_tests_union.append(g_test)
 
+    for g in doors:
+        is_gold = not hasattr(g, 'plan')
+        g_code = (g.promo_code if is_gold else None) or get_or_create_subscription_code('gold' if is_gold else 'plan', g.id)
+        (gold_grant_codes if is_gold else plan_grant_codes)[g.id] = g_code
+        card = home_card(g, user.id, all_tests, grant_plan_label(g) if is_gold else g.plan.capitalize(), g_code, now)
+        if not card['tests']:
+            empty_cards.append(_empty_card(g, card['plan_label'], g_code, card['days_left'], now))
+            continue
+        plan_cards.append(card)
+        for t in card['tests']:
+            test_grant_info[t.id] = {'days_left': card['days_left'], 'tests_remaining': card['per_test'][t.id]['remaining'],
+                                     'tests_quota': card['per_test'][t.id]['quota'], 'grant_id': g.id, 'activated_at': g.activated_at, 'subscription_code': g_code}
+        plan_tests_union.extend(card['tests'])
+
     if plan_tests_union:
         tests = (tests or []) + [t for t in plan_tests_union if t not in tests]
 
     from app.services.plans import FREE_PLAN
     FREE_QUOTA = FREE_PLAN['tests_quota']
     free_cards = []
-    if not gold_cards and not plan_cards and user.library_window_active() and user.library_test_id:
+    if not scope and not gold_cards and not plan_cards and user.library_window_active() and user.library_test_id:
         free_test = next((t for t in all_tests if t.id == user.library_test_id), None)
         if free_test:
             free_days_left = user.library_days_left()
@@ -214,7 +227,6 @@ def compute_dashboard_view_data(user):
                 'department': (free_test.category or '').lower(), 'plan_label': 'Free',
                 'subscription_code': f"BG{free_code(user.id)}",
                 'sim_available': user.library_simulator_available() and free_remaining > 0,
-                'pct_remaining': time_pct_remaining(user.library_selected_at or now, user.library_window_expires_at(), now),
             })
             test_grant_info[free_test.id] = {
                 'days_left': free_days_left, 'tests_remaining': free_remaining,
@@ -233,26 +245,41 @@ def compute_dashboard_view_data(user):
         tests_used = 0
         tests_remaining = 0
 
-    mistakes_unlocked_by_test = {}
+    mistakes_unlocked_by_test = {}       # not on Home any more; the engine of the program still writes in it (desktop/src/site/pages.js)
+    mistakes_runs = {}       # solved Test / Mix runs that count for Mistakes
+    mistakes_clean = {}      # nothing to solve now: no mistakes in the last two runs
     if user.has_active_plan() or free_cards:
         for tid, info in test_grant_info.items():
             grant_activated_at = info.get('activated_at')
             if not grant_activated_at:
                 continue
-            cnt = TestResult.query.filter(
+            runs = TestResult.query.filter(
                 TestResult.user_id == user.id,
                 TestResult.test_id == tid,
                 TestResult.test_type.in_(['test', 'mix']),
                 TestResult.taken_at >= grant_activated_at,
-            ).count()
+            )
+            cnt = runs.count()
+            mistakes_runs[tid] = cnt
             mistakes_unlocked_by_test[tid] = cnt >= 2
+            if cnt >= 2:
+                from app.services.mistakes import wrong_in
+                last_two = runs.order_by(TestResult.taken_at.desc()).limit(2).all()
+                mistakes_clean[tid] = not wrong_in(db.session.get(Test, tid).get_playable_questions(), last_two)
+
+    readiness = {}      # the scale of every test: services/readiness.py
+    for tid in test_grant_info:
+        solved = TestResult.query.filter_by(user_id=user.id, test_id=tid).order_by(TestResult.taken_at.desc()).all()
+        readiness[tid] = scale_of([r for r in solved if not scope or scope.shows_result(r)])
 
     return {
+        'readiness': readiness, 'splits': of_tests(user.id, list(test_grant_info)), 'pass_percent': PASS_PERCENT,
         'refreshed': refreshed,
         'user': user, 'results': results,
-        'total_tests': total_tests, 'passed_tests': passed_tests, 'tests': tests,
+        'total_tests': total_tests, 'tests': tests,
         'library_state': library_state,
         'plan_days_left': plan_days_left, 'mistakes_unlocked_by_test': mistakes_unlocked_by_test,
+        'mistakes_runs': mistakes_runs, 'mistakes_clean': mistakes_clean,
         'tests_quota': tests_quota, 'tests_used': tests_used, 'tests_remaining': tests_remaining,
         'gold_cards': gold_cards, 'plan_cards': plan_cards, 'empty_cards': empty_cards, 'test_grant_info': test_grant_info,
         'all_cards': gold_cards + plan_cards + free_cards,
@@ -266,9 +293,8 @@ def _empty_card(grant, plan_label, code, days_left, now, picks_left=None):
     """A dashboard card of a paid plan / code that has no test yet (no department, no test rows)."""
     return {
         'grant': grant, 'tests': [], 'days_left': days_left,
-        'tests_remaining': grant.quota, 'tests_quota': grant.quota,
-        'department': None, 'plan_label': plan_label, 'subscription_code': code,
-        'pct_remaining': time_pct_remaining(grant.activated_at, grant.expires_at, now),
+        'tests_remaining': quota_of(grant), 'tests_quota': quota_of(grant), 'unlimited': grant.quota is None,
+        'department': grant.department if is_door(grant) else None, 'plan_label': plan_label, 'subscription_code': code,
         'picks_left': picks_left,      # set when some tests of the code are already chosen and the rest are still to pick
     }
 
@@ -292,6 +318,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
     from app.models.plan_grant import PlanGrant
     from app.models.gold_grant import GoldGrant
     from app.models.promo_grant import PromoGrant
+    from app.services.desktop_site import solve_state
     from app.services.promo_activation import flow_promo
 
     gold_activation = None
@@ -341,9 +368,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
     from app.routes.dashboard import LEVEL_MAP
     tests_data = []
     for t in all_tests_raw:
-        cat = (t.category or '').lower().strip()
-        if cat not in ('deck', 'engine'):
-            cat = 'deck' if 'deck' in cat or 'палуб' in cat else 'engine'
+        cat = department_of(t.category)
         level_key = library_level_key(t.level, cat, LEVEL_MAP)
         if level_key is None:
             # not shown in a wrong section: the error is logged so the test can be fixed in the admin editor
@@ -360,15 +385,10 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
         # Тест се избира САМО докато платеният план още няма зареден тест.
         # Веднъж зареден, тестът е фиксиран за този план - Библиотеката е
         # информативна; нов тест = нов платен план (без преизбиране).
-        already_selected_ids = [g.library_test_id for g in active_grants if g.library_test_id]
-        # Gold/Custom не преизбират тест по-късно - test_ids се фиксира
-        # ВЕДНЪЖ при активацията (виж library_select() в dashboard.py).
-        # Затова тук само добавяме вече присвоените им тестове към списъка
-        # с "избрани", без да пипаме waiting_grant логиката по-долу (тя е
-        # само за PlanGrant - единствения тип с преизбираем 1 тест).
-        for g in active_gold_grants + active_promo_grants:
-            already_selected_ids.extend(g.test_id_list())
-        waiting_grant = next((g for g in active_grants if g.library_test_id is None), None)
+        # Gold/Custom - избраното при активацията; план с отворен департамент - последните в Начало (services/department_access.py).
+        already_selected_ids = [tid for g in active_grants + active_gold_grants + active_promo_grants for tid in shown_ids(g)]
+        old_grants = [g for g in active_grants if not is_door(g)]
+        waiting_grant = next((g for g in old_grants if g.library_test_id is None), None)
         from app.utils.grants import waiting_code_grants
         waiting_code = waiting_code_grants(user.id, now)
         library_state = {
@@ -381,11 +401,13 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
             # awaiting_selection по-горе е "предозиран" - става True и когато
             # има само 1 активен grant с ВЕЧЕ избран тест (за да позволи
             # преизбиране), затова не е подходящ за еднократния popup.
-            'needs_first_selection': all(g.library_test_id is None for g in active_grants),
+            'needs_first_selection': not any(shown_ids(g) for g in active_grants),
+            'solve': solve_state(compute_dashboard_view_data(user), user),          # what the menu Test / Mix / All Mistakes / Simulator may open
+            'door': library_door(user),          # the department of the plan (js/library.js)
             # Има платен Basic/Plus план, който още чака свой тест (напр. току-що
             # платен, дори ако потребителят има ДРУГ, вече използван grant) ->
             # library.js не заключва тестовете, а ги показва като достъпни.
-            'has_unassigned_plan_grant': any(g.library_test_id is None for g in active_grants) or bool(waiting_code),
+            'has_unassigned_plan_grant': waiting_grant is not None or bool(waiting_code),
             'days_left': user.effective_days_left(),
             'window_active': False,
             'simulator_available_today': user.library_simulator_available() and user.library_quota_remaining() > 0,
@@ -424,7 +446,7 @@ def build_library_view_data(user, gold_flow, gold_first_test_id, gold_first_test
     return tests_data, library_state, gold_activation, clear_gold_session
 
 
-def get_history_page(user, offset, limit):
+def get_history_page(user, offset, limit, scope=None):
     """
     Извиква се от /api/history route-а (изкарано оттам - No business logic
     in routes/ правилото). Връща пагинирана, видима история на решените
@@ -432,7 +454,7 @@ def get_history_page(user, offset, limit):
     покрит от активен grant), плюс мета данни за пагинация.
     """
     import bisect
-    from app.utils.grants import find_result_grant, result_visible, auto_delete_expired_results
+    from app.utils.grants import find_result_grant, has_running_plan, result_visible, auto_delete_expired_results
     from app.utils.codes import subscription_code
     from app.models.free_session import FreeSession
 
@@ -440,7 +462,7 @@ def get_history_page(user, offset, limit):
     # не разчитаме само на зареждане на admin dashboard-а за това.
     auto_delete_expired_results()
 
-    from app.services.all_mistakes import TEST_TYPE_LABELS as type_labels
+    from app.services.all_mistakes import type_label
 
     now = datetime.utcnow()
     from app.utils.grant_cache import fetch_all_grants
@@ -469,11 +491,13 @@ def get_history_page(user, offset, limit):
     all_results_asc = sorted(all_results, key=lambda r: r.taken_at)
     user_seq_by_result_id = {r.id: idx + 1 for idx, r in enumerate(all_results_asc)}
 
+    running = has_running_plan(user.id, now, gold_c, promo_c, plan_c)          # with a plan nothing leaves the history
     visible_results = []
     for r in all_results:
         status, grant = find_result_grant(r, now, gold_c, plan_c, promo_c, free_c)
-        if result_visible(r, status, grant, now):
-            visible_results.append((r, status, grant))
+        if running or result_visible(r, status, grant, now):
+            if not scope or scope.shows_result(r):
+                visible_results.append((r, status, grant))
 
     total_count = len(visible_results)
     page = visible_results[offset:offset + limit]
@@ -490,12 +514,7 @@ def get_history_page(user, offset, limit):
                 # PlanGrant - гърмеше с AttributeError за Free потребители,
                 # 500-ka на /api/history -> празна 'Last Results' кутия на
                 # dashboard-а (fetch failing, нищо не се рендира).
-                if hasattr(grant, 'test_id_list'):
-                    test_ids = grant.test_id_list()
-                elif hasattr(grant, 'library_test_id'):
-                    test_ids = [grant.library_test_id]
-                else:
-                    test_ids = [grant.test_id]  # FreeSession
+                test_ids = covered_ids(grant)
                 rows = (TestResult.query.with_entities(TestResult.taken_at)
                         .filter(TestResult.user_id == r.user_id, TestResult.test_id.in_(test_ids),
                                 TestResult.taken_at >= grant.activated_at).all())
@@ -526,7 +545,7 @@ def get_history_page(user, offset, limit):
             'score': r.score,
             'total': r.total,
             'passed': r.passed,
-            'test_type': type_labels.get(r.test_type, r.test_type.title() if r.test_type else 'Test'),
+            'test_type': type_label(r.test_type),
             'result_id': r.id,
             'display_seq': r.user_seq or user_seq_by_result_id.get(r.id, r.id),
             'display_id': public_code or r.display_id,

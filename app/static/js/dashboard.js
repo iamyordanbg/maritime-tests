@@ -4,82 +4,6 @@
 // Jinja data-инжекция (window.DASHBOARD_DATA) се сетва в темплейта преди
 // зареждането на този файл.
 
-// ── History widget ──
-let historyOffset = 0;
-const HISTORY_KINDS = ['Mix', 'Mistakes', 'Simulator', 'Test'];   // colours live in dashboard.css (.dash-hist-kind--*)
-let historyLoading = false, historyDone = false;
-async function loadMoreHistory() {
-    if (historyLoading || historyDone) return;
-    historyLoading = true;
-    const btn = document.getElementById('historyLoadMoreBtn');
-    const spinner = document.getElementById('historyLoadingSpinner');
-    if (btn) { btn.disabled = true; btn.textContent = t('Loading...'); }
-    try {
-        const res = await fetch(`/api/history?offset=${historyOffset}&limit=5`);
-        const data = await res.json();
-        if (spinner) spinner.remove();
-        const list = document.getElementById('historyList');
-        data.items.forEach(r => {
-            const div = document.createElement('a');
-            div.href = `/result/${r.result_id}`;
-            div.className = 'flex items-center justify-between p-3 hover:bg-[#1C2541]/20 transition dash-hist-row';
-            const kind = HISTORY_KINDS.includes(r.test_type) ? r.test_type : 'Test';
-            div.innerHTML = `
-                <div class="dash-hist-main">
-                <div class="dash-hist-line1">
-                    <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="#${r.display_seq}" title="${t('Click to copy')}" class="dash-hist-seq">#${r.display_seq}</span>
-                    <p class="text-white truncate dash-hist-title">${r.title}</p>
-                </div>
-                    <div class="dash-hist-line2">
-                        <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="${r.taken_at}" title="${t('Click to copy')}" class="text-[9px] text-slate-500 dash-hist-date">${r.taken_at}</span>
-                        <span data-on-click='[["copyResultRef","$event","$data:copy"]]' data-copy="${r.display_id}" title="${t('Click to copy')}" class="text-[9px] text-slate-500 dash-hist-did">${r.display_id}</span>
-                        <span class="dash-hist-kind dash-hist-kind--${kind.toLowerCase()}">${t(kind)}</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-3 shrink-0">
-                    <div class="text-right">
-                        <span class="font-black text-sm dash-hist-pct ${r.passed ? 'text-emerald-400' : 'text-rose-400'}">${r.percent}%</span>
-                        <p class="text-[9px] text-slate-500 dash-hist-score">${r.score}/${r.total}</p>
-                    </div>
-                    ${r.passed
-                        ? '<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase dash-hist-status">' + t('Passed') + '</span>'
-                        : '<span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase dash-hist-status">' + t('Failed') + '</span>'}
-                </div>`;
-            list.appendChild(div);
-        });
-        historyOffset += data.items.length;
-        if (!data.has_more) {
-            historyDone = true;
-            if (btn) btn.style.display = 'none';
-        } else {
-            if (btn) { btn.disabled = false; btn.textContent = t('Load more'); btn.style.display = 'inline-block'; }
-        }
-    } catch (e) {
-        if (btn) { btn.disabled = false; btn.textContent = t('Load more'); }
-        const spinner = document.getElementById('historyLoadingSpinner');
-        if (spinner) spinner.textContent = t('Could not load history.');
-    } finally {
-        historyLoading = false;
-        watchHistoryEnd();
-    }
-}
-
-// Phone: no "Load more" button - the next cards load when the end of the list scrolls into view.
-const historyPhone = window.matchMedia('(max-width: 767px)');
-let historyObserver = null;
-function watchHistoryEnd() {
-    const sentinel = document.querySelector('.dash-history-footer');
-    if (!sentinel || historyDone || !historyPhone.matches || !('IntersectionObserver' in window)) return;
-    if (!historyObserver) {
-        historyObserver = new IntersectionObserver(entries => {
-            if (entries.some(e => e.isIntersecting)) loadMoreHistory();
-        }, { rootMargin: '300px 0px' });
-    }
-    historyObserver.unobserve(sentinel);   // re-observe so the callback fires again while the end is still on screen
-    historyObserver.observe(sentinel);
-}
-loadMoreHistory();
-
 // ── Quota / Sim limit modal ──
 function showSimLimitModal() {
     document.getElementById('quotaModalTitle').textContent = t('Daily Simulator Limit Reached');
@@ -142,7 +66,7 @@ window.addEventListener('pageshow', function(event) {
     if (!window.DASHBOARD_DATA || !window.DASHBOARD_DATA.libraryRefreshed) return;
     var t = document.createElement('div');
     t.style.cssText = 'position:fixed;top:70px;right:20px;z-index:9000;background:#1C362A;border:1px solid rgba(81,159,149,0.4);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(0,0,0,0.4);cursor:pointer;opacity:0;transition:opacity 0.4s ease;max-width:280px';
-    t.innerHTML = '<i class="fa-solid fa-rotate" style="color:#519F95;font-size:14px;flex-shrink:0"></i><div><p style="font-size:12px;font-weight:600;color:#519F95;margin:0 0 2px">' + t('New 7-day cycle!') + '</p><p style="font-size:11px;color:rgba(81,159,149,0.7);margin:0">' + t('Choose a new test from the Library ↑') + '</p></div>';
+    t.innerHTML = '<i class="fa-solid fa-rotate" style="color:#519F95;font-size:16px;flex-shrink:0"></i><div><p style="font-size:14px;font-weight:600;color:#519F95;margin:0 0 2px">' + t('New 7-day cycle!') + '</p><p style="font-size:13px;color:rgba(81,159,149,0.7);margin:0">' + t('Choose a new test from the Library ↑') + '</p></div>';
     document.body.appendChild(t);
     requestAnimationFrame(() => requestAnimationFrame(() => { t.style.opacity = '1'; }));
     var timer = setTimeout(fade, 5000);
@@ -215,7 +139,7 @@ document.addEventListener('click', function(e) {
             const res = await fetch('/feed/latest?limit=50', { cache: 'no-store' });
             allPosts = applyOrder(await res.json()); renderPosts();
         } catch (e) {
-            document.getElementById('dashNewsFeed').innerHTML = '<p style="color:#475569;font-size:10px;text-align:center;padding:20px 0">—</p>';
+            document.getElementById('dashNewsFeed').innerHTML = '<p style="color:#475569;font-size:12px;text-align:center;padding:20px 0">—</p>';
         }
     }
     window.pinDashNews = id => { firstId = id; };   // called when a post is opened; the tiles are redrawn when the reader closes (refreshDashNews)
@@ -239,7 +163,7 @@ document.addEventListener('click', function(e) {
     }
     function renderPosts() {
         const el = document.getElementById('dashNewsFeed');
-        if (!allPosts.length) { el.innerHTML = '<p style="color:#475569;font-size:10px;text-align:center;padding:20px 0">' + t('No news yet') + '</p>'; return; }
+        if (!allPosts.length) { el.innerHTML = '<p style="color:#475569;font-size:12px;text-align:center;padding:20px 0">' + t('No news yet') + '</p>'; return; }
         // Всички заредени новини - картата се скролва с мишката (#dashNewsFeed има overflow-y:auto).
         const left = el.scrollLeft, top = el.scrollTop;                      // keep the place when refreshed after the News Center closes
         el.innerHTML = allPosts.map(postHTML).join('');
@@ -376,10 +300,3 @@ function _reviewSetAccountOption(name) {
         }
     } catch (e) { /* тихо - не блокираме dashboard-a при неуспешна проверка */ }
 })();
-
-
-// Locked-card tooltip toggle (data-on-click in dashboard.html).
-function toggleLockTooltip(card) {
-    var tip = card.querySelector('.dash-lock-tooltip');
-    if (tip) tip.style.display = tip.style.display === 'block' ? 'none' : 'block';
-}

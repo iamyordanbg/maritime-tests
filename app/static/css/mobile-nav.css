@@ -32,7 +32,7 @@
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         gap: 0; min-width: 0; min-height: 52px; position: relative;
         border: none; border-radius: 12px; background: transparent; cursor: pointer;
-        color: #94A3B8; font: 600 11px/1 'Inter', system-ui, sans-serif; text-decoration: none;
+        color: #94A3B8; font: 600 13px/1 'Inter', system-ui, sans-serif; text-decoration: none;
         -webkit-tap-highlight-color: transparent;
     }
     .mobile-nav-item svg { width: 28px; height: 28px; flex-shrink: 0; }   /* icons only, no labels */
@@ -42,9 +42,9 @@
     /* account-menu sheet */
     .mobile-more { position: fixed; inset: 0; z-index: 48; visibility: hidden; display: block; }
     .mobile-more.is-open { visibility: visible; }
-    .mobile-more-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); opacity: 0; transition: opacity .18s; }
-    .mobile-more.is-open .mobile-more-backdrop { opacity: 1; }
+    .mobile-more-backdrop { position: absolute; inset: 0; }                /* only catches the tap that closes the menu */
     .mobile-more-panel {
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
         position: absolute; left: 0; right: 0; top: 56px;                 /* drops down from the top bar, where its button is */
         max-height: calc(100dvh - 56px - 68px - env(safe-area-inset-bottom, 0px)); overflow-y: auto;
         padding: 8px 12px 12px;
@@ -54,16 +54,16 @@
     }
     .mobile-more.is-open .mobile-more-panel { transform: none; opacity: 1; }
     .mobile-more-email {
-        margin: 0 0 4px; padding: 10px 8px 12px; text-align: left; font-size: 13px; color: #94A3B8;
+        margin: 0 0 4px; padding: 10px 8px 12px; text-align: left; font-size: 15px; color: #94A3B8;
         border-bottom: 1px solid rgba(51, 65, 85, 0.5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .mobile-more-logout { margin-top: 4px; border-top: 1px solid rgba(51, 65, 85, 0.5); border-radius: 0 0 10px 10px; }
     .mobile-more-item {
         display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 0 8px;
         border: none; border-radius: 10px; background: transparent; cursor: pointer;
-        color: #E2E8F0; font: 500 15px/1 'Inter', system-ui, sans-serif; text-align: left; text-decoration: none;
+        color: #E2E8F0; font: 500 17px/1 'Inter', system-ui, sans-serif; text-align: left; text-decoration: none;
     }
     .mobile-more-item:active { background: rgba(255, 255, 255, 0.07); }
     .mobile-more-item.has-unread::after { content: ''; width: 8px; height: 8px; margin-left: auto; border-radius: 50%; background: #F59E0B; }
-    .mobile-more-item i { width: 20px; text-align: center; color: #94A3B8; font-size: 15px; }
+    .mobile-more-item i { width: 20px; text-align: center; color: #94A3B8; font-size: 17px; }
 }

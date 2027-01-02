@@ -10,6 +10,7 @@ from app.extensions import db
 from app.models.test import Test
 from app.models.result import TestResult
 from app.services.all_mistakes import quota_used
+from app.services.department_access import is_door, shown_ids
 from app.utils.codes import get_or_create_subscription_code, free_code
 
 
@@ -20,9 +21,28 @@ def time_pct_remaining(start, end, now):
     return max(0, min(100, int(100 - (elapsed_seconds / total_seconds * 100))))
 
 
+def _build_department_card(g, user, now):
+    """Карта за план, който отваря департамент: решаванията са за всеки тест, а не общо."""
+    is_gold = not hasattr(g, 'plan')
+    from app.utils.grants import grant_real_used
+    titles = {t.id: t.title for t in Test.query.filter(Test.id.in_(shown_ids(g))).all()}
+    return {
+        'plan': 'Gold' if is_gold else g.plan.capitalize(), 'test_names': [titles[i] for i in shown_ids(g)], 'department': g.department,
+        'quota': g.quota, 'tests_used': grant_real_used(g, user.id), 'per_test': True, 'tests_remaining': None,
+        'activated_at': g.activated_at.strftime('%d %b %Y, %H:%M') + ' (UTC)',
+        'expires_at': g.expires_at.strftime('%d %b %Y, %H:%M') + ' (UTC)',
+        'days_remaining': max(0, math.ceil((g.expires_at - now).total_seconds() / 86400)),
+        'pct_remaining': time_pct_remaining(g.activated_at, g.expires_at, now),
+        'subscription_code': (g.promo_code if is_gold else None) or get_or_create_subscription_code('gold' if is_gold else 'plan', g.id),
+        '_activated_raw': g.activated_at,
+    }
+
+
 def _build_gold_or_promo_card(g, grant_type, user, now):
     """Изгражда карта за GoldGrant или PromoGrant запис (идентична структура,
     само различна таблица-източник — виж коментара в build_usage_cards)."""
+    if is_door(g):
+        return _build_department_card(g, user, now)
     test_ids = g.test_id_list()
     titles = [t.title for t in Test.query.filter(Test.id.in_(test_ids)).all()] if test_ids else []
     # Реален брой решени — директно от TestResult, не от съхранено поле
@@ -48,6 +68,8 @@ def _build_gold_or_promo_card(g, grant_type, user, now):
 
 def _build_plan_card(g, user, now):
     """Изгражда карта за PlanGrant (Basic/Plus) запис."""
+    if is_door(g):
+        return _build_department_card(g, user, now)
     title = None
     if g.library_test_id:
         t = Test.query.get(g.library_test_id)
@@ -202,7 +224,9 @@ def build_billing_data(user):
             grant = PlanGrant.query.filter_by(payment_id=p.id).first()
             if grant:
                 entry['is_active'] = _grant_is_active(grant, now)
-                if grant.library_test_id:
+                if is_door(grant):
+                    entry['department'] = grant.department
+                elif grant.library_test_id:
                     t = Test.query.get(grant.library_test_id)
                     entry['loaded_test'] = t.title if t else None
                 if grant.activated_at:

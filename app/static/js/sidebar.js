@@ -120,24 +120,24 @@ async function sendTicketReply() {
 async function updateSupportBadge() {
     try {
         const d = await (await fetch('/support/unread')).json();
-        const badge = document.getElementById('inboxBadge');
-        const icon  = document.getElementById('inboxIcon');
-        const btn   = document.getElementById('inboxBtn');
-        // Phone UI: unread dot on the "Support Center" item; avatar/Account dots also include notifications
-        document.querySelectorAll('[data-unread-dot]').forEach(el => el.classList.toggle('has-unread', d.count > 0));
-        window._supportUnread = d.count;
-        if (window.refreshAnyUnreadDots) refreshAnyUnreadDots();
-        if (!badge) return;
-        if (d.count > 0) {
-            badge.textContent = d.count; badge.style.display = 'flex';
-            if (icon) icon.style.color = '#F59E0B';
-            if (btn) btn.style.borderColor = 'rgba(245,158,11,0.4)';
-        } else {
-            badge.style.display = 'none';
-            if (icon) icon.style.color = 'rgba(148,163,184,1)';
-            if (btn) btn.style.borderColor = '';
-        }
+        keepUnread('support', d.count);          // js/notifications.js
+        showSupportUnread(d.count);
     } catch(e) {}
+}
+
+function showSupportUnread(count) {
+    const badge = document.getElementById('inboxBadge');
+    const icon  = document.getElementById('inboxIcon');
+    const btn   = document.getElementById('inboxBtn');
+    // Phone UI: unread dot on the "Support Center" item; avatar/Account dots also include notifications
+    document.querySelectorAll('[data-unread-dot]').forEach(el => el.classList.toggle('has-unread', count > 0));
+    window._supportUnread = count;
+    refreshAnyUnreadDots();
+    if (!badge) return;
+    badge.textContent = count > 0 ? count : '';
+    badge.style.display = count > 0 ? 'flex' : 'none';
+    if (icon) icon.style.color = count > 0 ? '#F59E0B' : '';
+    if (btn) btn.style.borderColor = count > 0 ? 'rgba(245,158,11,0.4)' : '';
 }
 
 // Проверяваме на всеки 60 секунди
@@ -311,7 +311,7 @@ function _startUsageUtcClock() {
 async function _fetchAndRenderUsage() {
     const el = document.getElementById('sm-usage-cards');
     if (!el) return;
-    el.innerHTML = '<p style="font-size:14px;color:#9ca3af">' + t('Loading…') + '</p>';
+    el.innerHTML = '<p style="font-size:16px;color:#9ca3af">' + t('Loading…') + '</p>';
     try {
         const r = await fetch('/api/my-usage');
         const data = await r.json();
@@ -319,9 +319,9 @@ async function _fetchAndRenderUsage() {
 
         if (cards.length === 0) {
             el.innerHTML = `<div style="text-align:center;padding:24px 0">
-                <p style="font-size:14px;color:#6b7280;margin-bottom:12px">${t('You are on the Free plan.')}</p>
-                <a href="#" data-on-click='[["closePlansModal"],["openPlansModal"],["!prevent"]]'
-                   style="background:#111827;color:#fff;border-radius:8px;padding:8px 20px;font-size:14px;font-weight:600;text-decoration:none">
+                <p style="font-size:16px;color:#6b7280;margin-bottom:12px">${t('You are on the Free plan.')}</p>
+                <a href="#" class="not-in-program" data-on-click='[["closePlansModal"],["openPlansModal"],["!prevent"]]'
+                   style="background:#111827;color:#fff;border-radius:8px;padding:8px 20px;font-size:16px;font-weight:600;text-decoration:none">
                     ${t('Upgrade')}
                 </a>
             </div>`;
@@ -331,16 +331,16 @@ async function _fetchAndRenderUsage() {
         let html = '';
         cards.forEach((c, i) => {
             const pctColor = c.pct_remaining > 50 ? '#10b981' : (c.pct_remaining > 20 ? '#f59e0b' : '#ef4444');
-            const testLine = c.test_names.length
-                ? `<div style="font-size:14px;color:#374151;margin-top:2px"><i class="fa-solid fa-file-lines" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>${c.test_names.join(', ')}</div>`
+            const testLine = c.department ? `<div style="font-size:16px;color:#374151;margin-top:2px"><i class="fa-solid fa-door-open" style="font-size:14px;color:#9ca3af;margin-right:4px"></i>${t(c.department === 'engine' ? 'Engine' : 'Deck')}</div>` : c.test_names.length
+                ? `<div style="font-size:16px;color:#374151;margin-top:2px"><i class="fa-solid fa-file-lines" style="font-size:11px;color:#9ca3af;margin-right:4px"></i>${c.test_names.join(', ')}</div>`
                 : '';
             html += `<div style="${i > 0 ? 'margin-top:20px;padding-top:20px;border-top:1px solid #f3f4f6' : ''}">`;
             html += `<div style="margin-bottom:8px">
                         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
-                            <span style="font-size:14px;font-weight:600;color:#111827">${t('{plan} Plan').replace('{plan}', c.plan)}
-                                <span style="font-size:14px;font-weight:600;color:#9ca3af;margin-left:6px">${c.subscription_code || ''}</span>
+                            <span style="font-size:16px;font-weight:600;color:#111827">${t('{plan} Plan').replace('{plan}', c.plan)}
+                                <span style="font-size:16px;font-weight:600;color:#9ca3af;margin-left:6px">${c.subscription_code || ''}</span>
                             </span>
-                            <span style="font-size:14px;color:#6b7280">${t('{n}% remaining').replace('{n}', c.pct_remaining)}</span>
+                            <span style="font-size:16px;color:#6b7280">${t('{n}% remaining').replace('{n}', c.pct_remaining)}</span>
                         </div>
                         ${testLine}
                      </div>`;
@@ -349,27 +349,27 @@ async function _fetchAndRenderUsage() {
                      </div>`;
             html += `<div style="display:flex;flex-direction:column;gap:8px">
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:14px;color:#6b7280">${t('Plan activated')}</span>
-                            <span style="font-size:14px;font-weight:500;color:#111827">${smDate(c.activated_at)}</span>
+                            <span style="font-size:16px;color:#6b7280">${t('Plan activated')}</span>
+                            <span style="font-size:16px;font-weight:500;color:#111827">${smDate(c.activated_at)}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:14px;color:#6b7280">${t('Plan expires')}</span>
-                            <span style="font-size:14px;font-weight:500;color:#111827">${smDate(c.expires_at)}</span>
+                            <span style="font-size:16px;color:#6b7280">${t('Plan expires')}</span>
+                            <span style="font-size:16px;font-weight:500;color:#111827">${smDate(c.expires_at)}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:14px;color:#6b7280">${t('Days remaining')}</span>
-                            <span style="font-size:14px;font-weight:700;color:${pctColor}">${c.days_remaining} ${t(c.days_remaining === 1 ? 'day' : 'days')}</span>
+                            <span style="font-size:16px;color:#6b7280">${t('Days remaining')}</span>
+                            <span style="font-size:16px;font-weight:700;color:${pctColor}">${c.days_remaining} ${t(c.days_remaining === 1 ? 'day' : 'days')}</span>
                         </div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <span style="font-size:14px;color:#6b7280">${t('Tests remaining')}</span>
-                            <span style="font-size:14px;font-weight:700;color:${pctColor}">${c.tests_remaining}/${c.quota}</span>
+                            <span style="font-size:16px;color:#6b7280">${t(c.per_test ? 'Solving' : 'Tests remaining')}</span>
+                            <span style="font-size:16px;font-weight:700;color:${pctColor}">${!c.per_test ? `${c.tests_remaining}/${c.quota}` : c.quota ? `${c.quota} ${t('per test')}` : t('No limit')}</span>
                         </div>
                      </div>`;
             html += `</div>`;
         });
         el.innerHTML = html;
     } catch (e) {
-        el.innerHTML = '<p style="font-size:14px;color:#ef4444">' + t('Could not load usage data.') + '</p>';
+        el.innerHTML = '<p style="font-size:16px;color:#ef4444">' + t('Could not load usage data.') + '</p>';
     }
 }
 
@@ -397,7 +397,7 @@ async function loadBillingCodes() {
     if (_billingLoaded) return;
     _billingLoaded = true;
 
-    el.innerHTML = '<p style="font-size:14px;color:#9ca3af">' + t('Loading purchases…') + '</p>';
+    el.innerHTML = '<p style="font-size:16px;color:#9ca3af">' + t('Loading purchases…') + '</p>';
     try {
         const r = await fetch('/api/my-billing');
         const data = await r.json();
@@ -413,21 +413,21 @@ async function loadBillingCodes() {
 
         if (activatedCodes.length > 0) {
             html += '<div style="margin-bottom:18px">' +
-                    '<p style="font-size:14px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">' + t('Activated codes (paid by someone else)') + '</p>';
+                    '<p style="font-size:16px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">' + t('Activated codes (paid by someone else)') + '</p>';
             activatedCodes.forEach(a => {
                 const isCustom = a.plan === 'Custom';
                 html += `<div class="${smBillCardClass(a.is_active, 'sm-bill-card--pad')}">`;
-                html += `<div style="font-size:14px;font-weight:700;color:#111827;text-transform:capitalize">${isCustom ? '📋 ' : '🥇 '}${a.plan}${smStatusBadge(a.is_active)}</div>`;
+                html += `<div style="font-size:16px;font-weight:700;color:#111827;text-transform:capitalize">${isCustom ? '📋 ' : '🥇 '}${a.plan}${smStatusBadge(a.is_active)}</div>`;
                 if (!isCustom) {
-                    html += `<div style="font-size:14px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-envelope" style="font-size:9px;margin-right:4px"></i>${t('Sent from:')} ${a.paid_by_email}</div>`;
+                    html += `<div style="font-size:16px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-envelope" style="font-size:11px;margin-right:4px"></i>${t('Sent from:')} ${a.paid_by_email}</div>`;
                 } else {
-                    html += `<div style="font-size:14px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-user-shield" style="font-size:9px;margin-right:4px"></i>${t('Issued by:')} ${a.paid_by_email}</div>`;
-                    if (a.quota) html += `<div style="font-size:14px;color:#374151;margin-top:2px"><i class="fa-solid fa-list-check" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>${t('Quota:')} ${a.quota} ${t('tests')}</div>`;
-                    if (a.days_remaining !== null && a.days_remaining !== undefined) html += `<div style="font-size:14px;color:#374151;margin-top:2px"><i class="fa-solid fa-calendar-days" style="font-size:9px;color:#9ca3af;margin-right:4px"></i>${t('Days remaining:')} ${a.days_remaining}</div>`;
-                    if (a.code) html += `<div style="font-size:14px;color:#9ca3af;margin-top:2px;font-family:monospace">${a.code}</div>`;
+                    html += `<div style="font-size:16px;color:#9ca3af;margin-top:2px"><i class="fa-solid fa-user-shield" style="font-size:11px;margin-right:4px"></i>${t('Issued by:')} ${a.paid_by_email}</div>`;
+                    if (a.quota) html += `<div style="font-size:16px;color:#374151;margin-top:2px"><i class="fa-solid fa-list-check" style="font-size:11px;color:#9ca3af;margin-right:4px"></i>${t('Quota:')} ${a.quota} ${t('tests')}</div>`;
+                    if (a.days_remaining !== null && a.days_remaining !== undefined) html += `<div style="font-size:16px;color:#374151;margin-top:2px"><i class="fa-solid fa-calendar-days" style="font-size:11px;color:#9ca3af;margin-right:4px"></i>${t('Days remaining:')} ${a.days_remaining}</div>`;
+                    if (a.code) html += `<div style="font-size:16px;color:#9ca3af;margin-top:2px;font-family:monospace">${a.code}</div>`;
                 }
                 if (a.active_from && a.active_until) {
-                    html += `<div style="font-size:14px;color:#6b7280;margin-top:3px"><i class="fa-solid fa-clock" style="font-size:9px;margin-right:4px"></i>${smPeriodLabel(a.is_active)}: ${smDate(a.active_from)} → ${smDate(a.active_until)}</div>`;
+                    html += `<div style="font-size:16px;color:#6b7280;margin-top:3px"><i class="fa-solid fa-clock" style="font-size:11px;margin-right:4px"></i>${smPeriodLabel(a.is_active)}: ${smDate(a.active_from)} → ${smDate(a.active_until)}</div>`;
                 }
                 html += `</div>`;
             });
@@ -440,7 +440,7 @@ async function loadBillingCodes() {
         }
 
         html += '<div style="border-top:1px solid #f3f4f6;margin:18px 0;padding-top:18px">' +
-                    '<p style="font-size:14px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">' + t('Purchase history') + '</p>';
+                    '<p style="font-size:16px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px">' + t('Purchase history') + '</p>';
 
         payments.forEach(p => {
             const goldBadge = p.plan === 'gold'
@@ -450,11 +450,12 @@ async function loadBillingCodes() {
                     (p.plan === 'gold' ? ` onclick="toggleSmGold(${p.id})"` : '') + `>`;
             html += `<div><span class="sm-pay-plan">${p.plan === 'gold' ? '🥇 ' : ''}${p.plan}</span>${smStatusBadge(p.is_active)}${goldBadge}` +
                     `<div class="sm-pay-meta">${p.amount} € · ${smDate(p.paid_at)}${p.promo_email_sent ? ' · ' + t('✓ codes emailed') : ''}</div>` +
+                    (p.department ? `<div class="sm-pay-test"><i class="fa-solid fa-door-open sm-pay-ico"></i>${t(p.department === 'engine' ? 'Engine' : 'Deck')}</div>` : '') +
                     (p.loaded_test ? `<div class="sm-pay-test"><i class="fa-solid fa-file-lines sm-pay-ico"></i>${p.loaded_test}</div>` : '') +
                     (p.active_from && p.active_until ? `<div class="sm-pay-period"><i class="fa-solid fa-clock sm-pay-ico"></i>${smPeriodLabel(p.is_active)}: ${smDate(p.active_from)} → ${smDate(p.active_until)}</div>` : '') +
                     (p.subscription_code ? `<div class="sm-pay-subcode">${p.subscription_code}</div>` : '') +
                     `</div>`;
-            if (p.plan === 'gold') html += `<i class="fa-solid fa-chevron-down" id="sm-chev-${p.id}" style="color:#9ca3af;font-size:14px"></i>`;
+            if (p.plan === 'gold') html += `<i class="fa-solid fa-chevron-down" id="sm-chev-${p.id}" style="color:#9ca3af;font-size:16px"></i>`;
             html += `</div>`;
 
             if (p.plan === 'gold') {
@@ -489,7 +490,7 @@ async function loadBillingCodes() {
         html += '</div>';
         el.innerHTML = html;
     } catch (e) {
-        el.innerHTML = '<p style="font-size:14px;color:#ef4444">' + t('Could not load purchase history.') + '</p>';
+        el.innerHTML = '<p style="font-size:16px;color:#ef4444">' + t('Could not load purchase history.') + '</p>';
     }
 }
 
@@ -542,7 +543,7 @@ function togglePass(inputId, iconId) {
     input.style.webkitTextSecurity = visible ? 'disc' : 'none';
     input.setAttribute('data-visible', visible ? 'false' : 'true');
     icon.className = visible ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
-    icon.style.fontSize = '13px';
+    icon.style.fontSize = '15px';
 }
 
 function checkPassStrength(val) {

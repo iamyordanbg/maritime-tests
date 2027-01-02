@@ -1,7 +1,8 @@
 {% extends 'layouts/base.html' %}
 {% from 'layouts/_option_image.html' import option_body %}
 {% block title %}{{ test.title }} | MARADTEST.COM{% endblock %}
-{% block head %}
+{% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
+{% block head %}{% include 'layouts/_steady_solve.html' %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=Lato:wght@300;400;700;900&family=Nunito:wght@300;400;500;600;700;800;900&family=Work+Sans:wght@300;400;500;600;700;800;900&family=Raleway:wght@300;400;500;600;700;800;900&family=Source+Sans+3:wght@300;400;500;600;700;800;900&family=Noto+Sans:wght@300;400;500;600;700;800;900&family=Merriweather:wght@300;400;700;900&family=Playfair+Display:wght@400;500;600;700;800;900&family=PT+Serif:wght@400;700&family=Oswald:wght@300;400;500;600;700&family=Rubik:wght@300;400;500;600;700;800;900&family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -16,28 +17,35 @@
 <link rel="stylesheet" href="{{ static_url('css/test-page.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/list-new-design.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/test-single.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/tips.css') }}">
+{% if choice %}<link rel="stylesheet" href="{{ static_url('css/all-mistakes.css') }}">{% endif %}
 {% endblock %}
 {% block body %}
-<div class="min-h-screen bg-[#0B132B] flex flex-col no-copy nd" id="mainContent" data-theme="{{ user_pref_theme }}" style="opacity:0;transition:opacity 0.3s ease">
+{% set back_url = url_for('dashboard.user_dashboard') %}          {# js/last-page.js #}
+{% if is_demo %}{% set back_url = '/demo' %}{% elif test_type == 'all_mistakes' %}{% set back_url = url_for('all_mistakes.all_mistakes_page') %}{% endif %}
+<div class="min-h-screen bg-[#0B132B] flex flex-col no-copy nd" id="mainContent" data-theme="{{ user_pref_theme }}" style="opacity:0">
 
     <!-- STICKY HEADER -->
     <div class="nd-bar">
-    <header class="bg-[#1C2541] border-b border-slate-700/40 px-6 py-3 flex items-center justify-between shrink-0 sticky top-0 z-20 test-hdr{{ ' am-solve-header' if test_type == 'all_mistakes' }}">
+    <header class="bg-[#1C2541] border-b border-slate-700/40 px-6 py-3 flex items-center justify-between shrink-0 sticky top-0 z-20 test-hdr">
         <div class="flex items-center gap-3 test-hdr-left">
-            <a href="{{ '/demo' if is_demo else url_for('dashboard.user_dashboard') }}" id="backArrowIcon" class="text-slate-400 hover:text-white transition">
+            <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} id="backArrowIcon" class="text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-arrow-left text-xl"></i>
             </a>
             <div class="test-hdr-text">
-                <h1 class="text-[14px] font-black text-white uppercase tracking-wider">{{ test.title }} <span class="test-hdr-id" style="font-size:10px;font-family:monospace;color:rgba(148,163,184,0.5);text-transform:none;font-weight:500">{{ _('test #') }}{{ test.id }}</span></h1>
+                <h1 class="text-[14px] font-black text-white uppercase tracking-wider">{{ test.title }} <span class="test-hdr-id" style="font-size:12px;font-family:monospace;color:rgba(148,163,184,0.5);text-transform:none;font-weight:500">{{ _('test #') }}{{ test.id }}</span></h1>
                 <p class="text-[11px] text-slate-500"><span class="test-hdr-meta">{{ test.level }} — {{ questions|length }} {{ _('questions') }}</span>
                     {% if test_type == 'mistakes' %}
-                    &nbsp;<span class="font-bold test-hdr-type" style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('MISTAKES') }}</span>
+                    &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('MISTAKES') }}</span>
                     {% elif test_type == 'all_mistakes' %}
-                    &nbsp;<span class="font-bold test-hdr-type" style="color:#f87171"><i class="fa-solid fa-circle-xmark text-[9px]"></i> {{ _('ALL MISTAKES') }}</span>
+                    {# how many questions are collected in All Mistakes; a touch or the pointer says what it is (js/tips.js). #}
+                    <span id="amTotal" class="rr-qnum" data-test-name="{{ _('All Mistakes') }} · {{ test.title }}">{% if collected %}#{{ collected }}{% endif %}</span>
                     {% elif test_type == 'mix' %}
-                    &nbsp;<span class="font-bold test-hdr-type" style="color:#c084fc"><i class="fa-solid fa-shuffle text-[9px]"></i> {{ _('MIX') }}</span>
+                    &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#c084fc"><i class="fa-solid fa-shuffle text-[9px]"></i> {{ _('MIX') }}</span>
+                    {% elif test_type == 'part' %}
+                    &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#60a5fa"><i class="fa-solid fa-graduation-cap text-[9px]"></i> {{ _('TEST') }} {{ part }}/{{ split.parts }}</span>
                     {% elif test_type == 'test' %}
-                    &nbsp;<span class="font-bold test-hdr-type" style="color:#60a5fa"><i class="fa-solid fa-graduation-cap text-[9px]"></i> {{ _('TEST') }}</span>
+                    &nbsp;<span class="font-bold test-hdr-type" data-test-name="{{ test.title }}" style="color:#60a5fa"><i class="fa-solid fa-graduation-cap text-[9px]"></i> {{ _('TEST') }}</span>
                     {% endif %}
                 </p>
             </div>
@@ -47,12 +55,6 @@
                 <span class="text-[10px] text-slate-500 block">{{ _('Answered') }}</span>
                 <span id="answeredCount" class="text-[14px] font-black text-white">0 / {{ questions|length }}</span>
             </div>
-            {% if test_type == 'all_mistakes' %}
-            <a href="{{ url_for('all_mistakes.start_all_mistakes', test_id=test.id, order='mix') }}" id="amShuffle" aria-label="{{ _('Shuffle') }}" title="{{ _('Shuffle the questions (available until you answer the first one)') }}"
-                class="am-shuffle-btn font-black py-2 px-5 rounded-lg text-[12px] uppercase tracking-wider transition shadow-md">
-                <i class="fa-solid fa-shuffle mr-1"></i><span class="am-shuffle-label">{{ _('Shuffle') }}</span>
-            </a>
-            {% endif %}
             <button data-on-click='[["submitTest"]]' id="submitBtn"
                 class="js-submit-btn font-black py-2 px-5 rounded-lg text-[12px] uppercase tracking-wider transition shadow-md cursor-not-allowed"
                 style="background:rgba(16,185,129,0.05);color:rgba(52,211,153,0.3);border:1px solid rgba(16,185,129,0.1)">
@@ -65,24 +67,25 @@
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
                 {% set test_options = true %}   {# the two solving-page settings: how the questions are shown, the correct answer #}
+                {% set order_pref = '' %}{% if run_type == 'all_mistakes_test' %}{% set order_pref = 'mistakes_order' %}{% elif numbers %}{% set order_pref = 'test_order' %}{% endif %}   {# by number or shuffled #}
+                {% set exit_url = back_url %}
                 {% include "layouts/_reading_prefs_panel.html" %}
             </div>
-            <a href="{{ url_for('dashboard.user_dashboard') }}" title="{{ _('Exit') }}"
+            <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} title="{{ _('Exit') }}"
                 class="test-hdr-exit w-[36px] h-[36px] bg-red-500/10 hover:bg-red-500 border border-red-500/30 rounded-lg flex items-center justify-center text-red-400 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-base"></i>
             </a>
-            <!-- Phone menu (phones only - css/test-page.css): Settings, [Shuffle], Exit. The name, back arrow and exit button are not shown in the phone header. -->
-            <button data-on-click='[["toggleSimMenu"]]' id="simMenuBtn" title="{{ _('Menu') }}" aria-haspopup="true"
+            <!-- The menu of the test (layouts/_reading_prefs_panel.html). The name, back arrow and exit button are not shown in this header (css/test-page.css). -->
+            {% if choice %}{# which of the mistakes are asked: a switch on every question (js/choose-questions.js) #}
+            <label class="am-showall" data-tip-below="{{ _('Choose questions') }}">
+                <input type="checkbox" id="amChoose" aria-label="{{ _('Choose questions') }}">
+                <span class="am-showall-box"><i class="fa-solid fa-check"></i></span>
+            </label>
+            {% endif %}
+            <button data-on-click='[["togglePrefsPanel","simMenuBtn"]]' id="simMenuBtn" title="{{ _('Menu') }}" aria-haspopup="true"
                 class="sim-menu-btn phone-menu-only bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-bars text-base"></i>
             </button>
-            <div id="simMenu" class="prefs-panel sim-menu phone-menu-only" style="display:none" role="menu">
-                <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
-                {% if test_type == 'all_mistakes' %}
-                <a href="{{ url_for('all_mistakes.start_all_mistakes', test_id=test.id, order='mix') }}" class="sim-menu-item" role="menuitem"><i class="fa-solid fa-shuffle"></i> {{ _('Shuffle') }}</a>
-                {% endif %}
-                <a href="{{ '/demo' if is_demo else url_for('dashboard.user_dashboard') }}" class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
-            </div>
         </div>
     </header>
     </div>
@@ -102,7 +105,7 @@
         {% endif %}
         <div class="bg-[#1C2541]/60 border border-slate-700/40 rounded-2xl p-8 space-y-3" id="qbox_{{ loop.index0 }}">
             <p class="text-white text-[17px] font-bold leading-relaxed">
-                <span class="rr-qnum">#{% if shuffle %}{{ q.id }}{% else %}{{ loop.index }}{% endif %}</span> {{ q.question }}
+                <span class="rr-qnum">#{% if numbers %}{{ numbers[q.id] }}{% elif shuffle or choice %}{{ q.id }}{% else %}{{ loop.index }}{% endif %}</span> {{ q.question }}
             </p>
             {% if q.image %}
             <div class="mt-3">
@@ -152,14 +155,14 @@
 </div>
 
 <!-- RESULT MODAL -->
-<div id="resultModal" class="auth-overlay soft hidden">
+<div id="resultModal" class="auth-overlay hidden">
     <div class="auth-panel narrow center">
         <div id="resultIcon" class="dn-icon"></div>
         <h2 id="resultTitle" class="rs-title"></h2>
         <p id="resultScore" class="rs-score"></p>
         <div id="resultStats" class="rs-stats"></div>
         <div class="rs-actions">
-            <a href="{{ url_for('dashboard.user_dashboard') }}" class="rs-btn">&larr; {{ _('Back') }}</a>
+            <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} class="rs-btn">&larr; {{ _('Back') }}</a>
             <a href="#" id="viewMistakesBtn" class="rs-btn primary">{{ _('View Mistakes') }}</a>
         </div>
     </div>
@@ -175,7 +178,8 @@ window.TEST_DATA = {
     initialRendered: {{ questions[:12] | length }},
     isFreePlanJs: {{ "true" if is_free_plan is defined and is_free_plan else "false" }},
     isShuffleJs: {{ "true" if shuffle is defined and shuffle else "false" }},
-    testType: '{{ test_type|default("mix" if shuffle else "test") }}',
+    testType: '{{ run_type if run_type else test_type|default("mix" if shuffle else "test") }}',
+    partRound: {{ (split.round if split else none)|tojson }},
     upgradeUrl: '{{ url_for("billing.plans") }}',
     upgradePlans: {{ upgrade_ad_plans()|tojson if is_free_plan is defined and is_free_plan else "[]" }}
 };
@@ -186,10 +190,18 @@ window.TEST_DATA = {
 {% include 'layouts/_image_lightbox.html' %}
 <script src="{{ static_url('js/image-lightbox.js') }}"></script>
 <script src="{{ static_url('js/option-image.js') }}"></script>
-{% if test_type == 'all_mistakes' %}<script src="{{ static_url('js/all-mistakes-solve.js') }}"></script>{% endif %}
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/upgrade-ad.js') }}"></script>
-<script src="{{ static_url('js/phone-menu.js') }}"></script>
 <script src="{{ static_url('js/test.js') }}"></script>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
+{% if parts_menu %}<script src="{{ static_url('js/test-split.js') }}"></script>{% endif %}
+<script src="{{ static_url('js/last-page.js') }}"></script>
+<script src="{{ static_url('js/tips.js') }}"></script>
+{% if not is_demo %}{% include 'user/_resume_modal.html' %}{% endif %}
+{% if numbers %}<script>window.QUESTION_ORDER = { pref: 'test_order', numbers: {{ numbers.items()|list|tojson }} };</script>
+<script src="{{ static_url('js/question-order.js') }}"></script>{% endif %}
+{% if choice %}<script>window.MISTAKES_CHOICE = {{ choice|tojson }};</script>
+{% if run_type == 'all_mistakes_test' %}<script>window.QUESTION_ORDER = { pref: 'mistakes_order', ids: {{ choice.order|tojson }} };</script>
+<script src="{{ static_url('js/question-order.js') }}"></script>{% endif %}
+<script src="{{ static_url('js/choose-questions.js') }}"></script>{% endif %}
 {% endblock %}

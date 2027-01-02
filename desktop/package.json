@@ -1,19 +1,20 @@
 {
   "name": "maradtest-desktop",
-  "version": "0.1.0",
+  "version": "0.7.12",
   "private": true,
   "description": "MARADTEST - program for Windows: maritime exam tests that work without internet",
-  "main": "main.js",
+  "main": "boot.js",
   "author": "MARADTEST",
   "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
     "test": "node --test \"test/*.test.js\"",
-    "check": "node --check main.js && node --check preload.js && node --check renderer/app.js",
+    "check": "node --check boot.js && node --check engine.js && node --check main.js && node --check preload.js && node --check renderer/app.js && node --check src/main/gateway.js && node --check src/site/offline.js && node --check src/main/machine.js && node --check src/core/renew.js",
     "dist": "electron-builder --win nsis"
   },
   "dependencies": {
-    "electron-updater": "^6.8.11"
+    "electron-updater": "^6.8.11",
+    "nunjucks": "^3.2.5"
   },
   "devDependencies": {
     "electron": "^45.8.2",
@@ -22,11 +23,20 @@
   "build": {
     "appId": "com.maradtest.desktop",
     "productName": "MARADTEST",
-    "protocols": [{ "name": "MARADTEST link", "schemes": ["maradtest"] }],
+    "protocols": [
+      {
+        "name": "MARADTEST link",
+        "schemes": [
+          "maradtest"
+        ]
+      }
+    ],
     "directories": {
       "output": "dist"
     },
     "files": [
+      "boot.js",
+      "engine.js",
       "main.js",
       "preload.js",
       "app.config.json",

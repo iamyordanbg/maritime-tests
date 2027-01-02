@@ -72,7 +72,7 @@ def view_result(result_id):
         if str(q['id']) in img_map:
             q['image'] = img_map[str(q['id'])]
 
-    from app.services.all_mistakes import TEST_TYPE_LABELS as type_labels
+    from app.services.all_mistakes import type_label
 
     # #N трябва да е поредният номер на ТОЗИ тест само за текущия
     # потребител (1-вия му решен = #1 и т.н.), не суровото TestResult.id
@@ -83,10 +83,11 @@ def view_result(result_id):
                            .order_by(TestResult.taken_at.asc()).all()]
     user_seq = (user_result_ids_asc.index(result.id) + 1) if result.id in user_result_ids_asc else result.id
 
+    from app.services.hyphenation import soften_questions
     return render_template('user/result_review.html',
                            test=test, result=result, user_seq=user_seq,
-                           questions=review_questions,
-                           test_type_label=type_labels.get(result.test_type, 'Test'))
+                           questions=soften_questions(review_questions),
+                           test_type_label=type_label(result.test_type))
 
 
 @tests.route('/test/<int:test_id>/submit', methods=['POST'])
@@ -142,8 +143,8 @@ def _submit_test_impl(test_id):
     # All Mistakes: достъп, отключване и режим (активен абонамент / платен достъп) по правилата в
     # app/services/all_mistakes.py. По платен достъп важи собствен брояч, не квотата на плана.
     skip_quota = False
-    if test_type == 'all_mistakes' and user and not user.is_admin:
-        from app.services.all_mistakes import submit_decision
+    from app.services.all_mistakes import RUN_TYPES, submit_decision
+    if test_type in RUN_TYPES and user and not user.is_admin:
         error, message, skip_quota = submit_decision(user, test_id)
         if error:
             return jsonify({'error': error, 'message': message}), 403
@@ -183,7 +184,7 @@ def _submit_test_impl(test_id):
     # преизчислява от оцелелите редове по-късно, за да не се разбърква при триене на стари резултати.
     from app.services.results import save_result
     result = save_result(user, test_id, answers_normalized, test_type, question_ids, duration, score, total, percent,
-                         passed, owning_grant=owning_grant, skip_quota=skip_quota)
+                         passed, owning_grant=owning_grant, skip_quota=skip_quota, revealed=bool(request.json.get('revealed')), part_round=request.json.get('part_round'))
 
     db.session.commit()
 

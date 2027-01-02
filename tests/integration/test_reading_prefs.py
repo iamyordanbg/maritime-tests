@@ -159,12 +159,11 @@ def test_prefs_panel_follows_theme_via_css_not_inline_colors():
         assert f'[data-theme="{th}"] .prefs-panel' in css
 
 
-def test_prefs_sliders_share_one_colour_in_light_white_ink():
+def test_prefs_sliders_take_the_accent_of_the_theme():
     import pathlib
     css = (pathlib.Path(__file__).resolve().parents[2] / 'app/static/css/reading-theme.css').read_text()
-    rule = [l for l in css.splitlines() if l.startswith('[data-theme="light"] .prefs-range')][0]
-    assert '[data-theme="white"] .prefs-range' in rule and '[data-theme="ink"] .prefs-range' in rule
-    assert 'accent-color:#6B7D54' in rule
+    rule = [l for l in css.splitlines() if l.startswith('.prefs-range {')][0]
+    assert 'var(--pp-accent)' in rule and '#6B7D54' not in rule          # one colour: the variable (the next test)
 
 
 def test_prefs_accent_colour_is_the_same_in_light_white_ink():

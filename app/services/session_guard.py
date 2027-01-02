@@ -55,8 +55,12 @@ def start_single_session(user):
 
 
 def sign_out_all_devices(user):
-    """Ends every session of the account (this browser included): the stored token no longer matches any cookie."""
+    """Ends every session of the account (this browser included): the stored token no longer matches any cookie.
+    A linked Windows program is unlinked too, because its window is signed in to the same account."""
+    from datetime import datetime
+    from app.models.desktop_device import DesktopDevice
     user.session_token = _new_token()
+    DesktopDevice.query.filter_by(user_id=user.id, revoked_at=None).update({'revoked_at': datetime.utcnow()})
     db.session.commit()
     session.clear()
 
@@ -66,6 +70,12 @@ def _is_current(user):
     if sid is None:
         return user.session_token is None   # legacy session; nobody has signed in since the rule exists
     return sid == user.session_token
+
+
+def _program_linked(user):
+    from app.models.desktop_device import DesktopDevice
+    device = db.session.get(DesktopDevice, session['desktop_device'])
+    return device is not None and device.user_id == user.id and device.is_active()
 
 
 def _replacing_ip(user):
@@ -88,7 +98,12 @@ def enforce_single_session():
         if _wants_json():
             return jsonify({'error': 'account_deleted'}), 401
         return redirect('/')
-    if user is None or _is_current(user):
+    if user is None:
+        return None
+    if session.get('desktop_device'):      # the window of the Windows program: valid while that program is linked (services/desktop_site.py)
+        if _program_linked(user):
+            return None
+    elif _is_current(user):
         return None
     ip = _replacing_ip(user)
     session.clear()

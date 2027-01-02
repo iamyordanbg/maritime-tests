@@ -3,7 +3,7 @@ tests/integration/test_dashboard_news_layout.py
 ===============================================
 Регресия: на телефон новинарският блок на dashboard трябва да е с ФИКСИРАНО поле за снимката,
 което заема цялата свободна височина - така лентата с гледания/коментари/харесвания е винаги на
-едно и също място над картите Tests Completed / Passed / Success Rate, независимо от пропорциите
+едно и също място над картите на тестовете, независимо от пропорциите
 на снимката (преди това широка снимка оставяше до 300px празно място под лентата).
 Пълният браузърен тест (320/360/390/393/412/430px, снимки квадратна/широка/висока/без снимка)
 е пуснат ръчно с Playwright.
@@ -20,11 +20,10 @@ def _rule(selector_start):
     return m.group(1)
 
 
-def test_news_block_is_half_of_the_visible_screen_and_stats_follow_directly():
+def test_news_block_is_half_of_the_visible_screen():
     news = _rule('#newsWidget:has(.dash-news-item)')
     assert 'height: 50vh; height: 50dvh' in news and 'flex: 0 0 auto' in news        # 50vh е резерва за стари браузъри
     assert 'min-height: 230px' not in news
-    assert 'margin-top: auto' not in _rule('#newsWidget + .dash-stats')
 
 
 def test_picture_is_laid_over_a_fixed_field_and_fills_it_cropped():
@@ -78,13 +77,13 @@ def test_desktop_reader_has_a_title_search_in_its_header():
     assert re.search(r'\.dnr-search-input \{[^}]*height: 40px', css)
 
 
-def test_dashboard_news_title_is_18px_on_every_screen():
-    """Заглавието на новината в таблото е 18px (на компютър и на телефон); не се връща към 13/14/15px."""
+def test_dashboard_news_title_is_20px_on_every_screen():
+    """Заглавието на новината в таблото е 20px (на компютър и на телефон); не се връща към 13/14/15px."""
     desk = (Path(__file__).resolve().parents[2] / 'app' / 'static' / 'css' / 'dashboard.css').read_text(encoding='utf-8')
     desktop = desk[desk.index('@media (min-width: 768px)'):]
-    assert re.search(r'\.dash-news-item-title \{[^}]*font-size: 18px', desktop)
-    assert len(re.findall(r'\.dash-news-item-title \{[^}]*font-size: 18px', CSS)) == 2          # phone + small phone
-    assert not re.search(r'\.dash-news-item-title \{[^}]*font-size: 1[345]px', CSS)
+    assert re.search(r'\.dash-news-item-title \{[^}]*font-size: 20px', desktop)
+    assert len(re.findall(r'\.dash-news-item-title \{[^}]*font-size: 20px', CSS)) == 2          # phone + small phone
+    assert not re.search(r'\.dash-news-item-title \{[^}]*font-size: 1[3457]px', CSS)
 
 
 def test_dashboard_news_modal_image_is_whole_and_uncapped_on_every_screen():
@@ -161,3 +160,11 @@ def test_news_center_post_picture_is_full_width_not_a_200px_crop():
     css = (ROOT / 'static' / 'css' / 'news-feed.css').read_text(encoding='utf-8')
     rule = css.split('.nc-post-img {', 1)[1].split('}', 1)[0]
     assert 'width: 100%' in rule and 'height: auto' in rule and 'max-height: none' in rule
+
+
+def test_the_heads_of_the_cards_have_no_bar():
+    """Оставащите дни (Начало) и броят на грешките („Всички грешки“) са само текст."""
+    root = Path(__file__).resolve().parents[2] / 'app' / 'templates' / 'user'
+    head = (root / '_dash_cardhead.html').read_text(encoding='utf-8')
+    assert '<meter' not in head and 'dash-days-left' in head
+    assert '<meter' not in (root / '_all_mistakes_card.html').read_text(encoding='utf-8')

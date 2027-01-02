@@ -1,20 +1,17 @@
 {% extends 'layouts/base.html' %}
 {% block title %}Library | MARADTEST.COM{% endblock %}
-{% block head %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
+{% block head %}{% include 'layouts/_steady_paint.html' %}
 <link rel="stylesheet" href="{{ static_url('css/dept-cards.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/dept-country.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/rank-badge.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/library.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/library-tonnage.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/mode-menu.css') }}">
 {% endblock %}
 
 {% block body %}
 {% import 'layouts/_tonnage_flow.html' as tonnage_flow %}
-<!-- Фар background -->
-<div class="lib-bg-image" style="background-image:url('{{ url_for('static',filename='img/lighthouse.png') }}')"></div>
-<div class="lib-bg-overlay"></div>
-
 <div class="h-screen flex overflow-hidden lib-z1">
 
     {% include "layouts/user_sidebar.html" %}
@@ -73,7 +70,7 @@
     <p id="upgradeModalText" class="lib-modal-text">{{ _('Your Free plan allows access to only 1 test for') }} {{ free_plan_days }} {{ _('days. To unlock all tests without limits, choose a paid subscription.') }}</p>
     <div class="lib-modal-btn-row">
       <button data-on-click='[["closeUpgradePopup"]]' class="lib-modal-btn lib-modal-btn--secondary lib-modal-btn--upgrade">{{ _('Close') }}</button>
-      <button data-on-click='[["closeUpgradePopup"],["openPlansModal"]]' class="lib-modal-btn lib-modal-btn--primary lib-modal-btn--upgrade">{{ _('Upgrade →') }}</button>
+      <button data-on-click='[["closeUpgradePopup"],["openPlansModal"]]' class="not-in-program lib-modal-btn lib-modal-btn--primary lib-modal-btn--upgrade">{{ _('Upgrade →') }}</button>
     </div>
   </div>
 </div>
@@ -131,6 +128,26 @@
     </div>
   </div>
 </div>
+
+<!-- The first test of a plan opens its department for the whole plan: asked before it is chosen -->
+<div id="departmentModal" class="auth-overlay" data-on-click='[["!ifSelf","closeDepartmentPopup"]]'>
+  <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="departmentTitle">
+    <button type="button" class="auth-close-btn" data-on-click='[["closeDepartmentPopup"]]' aria-label="{{ _('Close') }}">&#10005;</button>
+    <h2 id="departmentTitle" class="auth-title"></h2>
+    <p id="departmentText" class="auth-subtitle dn-text"></p>
+    <button type="button" id="departmentConfirm" class="auth-submit-btn" data-on-click='[["confirmDepartment"]]'>{{ _('Confirm') }}</button>
+    <button type="button" id="departmentBack" class="dn-secondary-btn" data-on-click='[["closeDepartmentPopup"]]'>{{ _('Back') }}</button>
+  </div>
+</div>
+
+{% if in_program %}
+<div id="notChosenModal" class="auth-overlay" data-on-click='[["!ifSelf","closeNotChosen"]]'>
+  <div class="auth-panel narrow center" role="dialog" aria-modal="true" aria-labelledby="notChosenText">
+    <p id="notChosenText" class="auth-subtitle dn-text">{{ _('This test is not among the tests you have chosen to solve.') }}</p>
+    <button type="button" class="auth-submit-btn" data-on-click='[["closeNotChosen"]]'>{{ _('OK') }}</button>
+  </div>
+</div>
+{% endif %}
 
 <div id="searchResults" class="lib-search-results lib-hidden"></div>
 

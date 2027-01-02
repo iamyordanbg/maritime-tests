@@ -111,15 +111,12 @@ def test_missing_metadata_and_unknown_user_do_not_crash(buyer):
 def test_gold_code_terms_come_only_from_plan_config(monkeypatch):
     from types import SimpleNamespace
     from app.services import plans
+    now = datetime(2026, 12, 31)
+    days = (plans.plan_end('gold', now) - now).days
     std = SimpleNamespace(is_custom=False, duration_days=30, tests_quota_override=50)
-    assert plans.gold_code_terms(std) == (plans.PLANS['gold']['valid_days_per_code'], plans.PLANS['gold']['tests_quota'])
-    monkeypatch.setitem(plans.PLANS['gold'], 'valid_days_per_code', 7)
-    monkeypatch.setitem(plans.PLANS['gold'], 'tests_quota', 11)
-    assert plans.gold_code_terms(std) == (7, 11)                       # стойностите на самия код не се ползват за Gold
+    assert plans.gold_code_terms(std, now) == (days, None)             # the values of the code itself are not used for Gold; no limit on solving
     custom = SimpleNamespace(is_custom=True, duration_days=45, tests_quota_override=60)
-    assert plans.gold_code_terms(custom) == (45, 60)                   # Custom промо: настройките на админа
-    legacy = SimpleNamespace(is_custom=True, duration_days=None, tests_quota_override=None)
-    assert plans.gold_code_terms(legacy) == (7, 11)                    # стар ред без стойности -> конфигурацията
+    assert plans.gold_code_terms(custom, now) == (45, 60)              # Custom promo: the settings of the admin
 
 
 def _activate(client, buyer, code):
@@ -131,15 +128,17 @@ def _activate(client, buyer, code):
 
 def test_activate_confirm_gold_uses_plan_config_even_if_code_row_says_30(client, db, buyer):
     from app.models.gold_grant import GoldGrant
-    from app.services.plans import PLANS
+    from app.services.plans import plan_end
     stripe_service._handle_checkout_completed(_session(buyer, 'gold', 'cs_gold_act'))
     promo = PromoCode.query.filter_by(created_by_user_id=buyer.user.id).first()
     promo.duration_days, promo.tests_quota_override = 30, 50          # стойности на самия ред - не трябва да се ползват
     db.session.commit()
-    assert _activate(client, buyer, promo.code).status_code == 302
+    client.post('/login', data={'email': buyer.user.email, 'password': 'Test123'}, headers={'X-Requested-With': 'XMLHttpRequest'})
+    res = client.get(f'/activate?code={promo.code}')
+    assert res.status_code == 302 and '/library' in res.headers['Location']          # no other step: the first test there opens the department
     g = GoldGrant.query.filter_by(user_id=buyer.user.id).one()
-    assert g.quota == PLANS['gold']['tests_quota']
-    assert abs((g.expires_at - g.activated_at).total_seconds() - PLANS['gold']['valid_days_per_code'] * 86400) < 5
+    assert g.quota is None and g.by_department and g.department is None
+    assert g.expires_at.date() == plan_end('gold', g.activated_at).date()
     GoldGrant.query.filter_by(user_id=buyer.user.id).delete()
     db.session.commit()
 

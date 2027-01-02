@@ -1,8 +1,9 @@
 {% extends 'layouts/base.html' %}
 {% from 'layouts/_option_image.html' import option_body %}
 {% block title %}All Mistakes - {{ test.title }} | MARADTEST.COM{% endblock %}
+{% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
 
-{% block head %}
+{% block head %}{% include 'layouts/_steady_solve.html' %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=Lato:wght@300;400;700;900&family=Nunito:wght@300;400;500;600;700;800;900&family=Work+Sans:wght@300;400;500;600;700;800;900&family=Raleway:wght@300;400;500;600;700;800;900&family=Source+Sans+3:wght@300;400;500;600;700;800;900&family=Noto+Sans:wght@300;400;500;600;700;800;900&family=Merriweather:wght@300;400;700;900&family=Playfair+Display:wght@400;500;600;700;800;900&family=PT+Serif:wght@400;700&family=Oswald:wght@300;400;500;600;700&family=Rubik:wght@300;400;500;600;700;800;900&family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -56,7 +57,7 @@
 
     <!-- NOTICE -->
     <div style="background:rgba(67,158,178,0.08);border-bottom:0.5px solid rgba(67,158,178,0.2);padding:8px;text-align:center">
-        <p style="font-size:11px;color:#439EB2"><i class="fa-solid fa-eye" style="margin-right:6px"></i>{{ _('Review mode — correct answers are marked ·') }} <span id="amIncluded">{{ questions|length - excluded|length }}</span> {{ _('of') }} {{ questions|length }} {{ _('questions will be used when you solve') }}{% if mode == 'review' %} {{ _('· your subscription has ended, review is available until') }} {{ ends_at.strftime('%d.%m.%Y') }}{% endif %}</p>
+        <p style="font-size:13px;color:#439EB2"><i class="fa-solid fa-eye" style="margin-right:6px"></i>{{ _('Review mode — correct answers are marked ·') }} <span id="amIncluded">{{ questions|length - excluded|length }}</span> {{ _('of') }} {{ questions|length }} {{ _('questions will be used when you solve') }}{% if mode == 'review' %} {{ _('· your subscription has ended, review is available until') }} {{ ends_at.strftime('%d.%m.%Y') }}{% endif %}</p>
     </div>
 
     <!-- QUESTIONS: като при решаване, но всеки отговор е верният (удебелен, маркиран) -->
@@ -95,6 +96,8 @@
 
 </div>
 
+<link rel="stylesheet" href="{{ static_url('css/tips.css') }}">
+<script src="{{ static_url('js/tips.js') }}"></script>
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 <script src="{{ static_url('js/all-mistakes-review.js') }}"></script>
 {% endblock %}

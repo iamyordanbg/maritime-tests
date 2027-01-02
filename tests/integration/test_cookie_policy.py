@@ -7,9 +7,9 @@ def _get(client, url):
 def test_cookie_policy_lists_real_storage_only(client):
     html = _get(client, '/cookies')
     for name in ('session', 'did', 'mt_theme', 'mt_show_messages',
-                 'sidebarCollapsed', 'pendingPlan', 'libJustSelected'):
+                 'pendingPlan', 'libJustSelected'):
         assert f'<code>{name}</code>' in html
-    for gone in ('remember_token', '<code>theme</code>', 'Facebook'):
+    for gone in ('remember_token', 'sidebarCollapsed', '<code>theme</code>', 'Facebook'):
         assert gone not in html
     for third in ('Google', 'Cloudflare', 'Stripe', 'jsDelivr'):
         assert third in html

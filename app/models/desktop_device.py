@@ -21,9 +21,26 @@ class DesktopDevice(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     last_seen_at = db.Column(db.DateTime, nullable=True)
     revoked_at = db.Column(db.DateTime, nullable=True)
+    # which computer it is and how it changed (rules: services/desktop_devices.py)
+    kind = db.Column(db.String(10), nullable=False, default='pc', server_default='pc')      # 'pc'; the phone app will be 'phone'
+    hw_hash = db.Column(db.String(64), nullable=True)                    # hash of the hardware id; NULL = linked by a version of the program that did not send it
+    moved_in = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())      # linked in place of another computer: counts as a move
+    blocked_at = db.Column(db.DateTime, nullable=True)                   # another computer took its place: this one may not come back
+    seen_after_block_at = db.Column(db.DateTime, nullable=True)          # ... and it still called the server later
+    renew_secret = db.Column(db.String(64), nullable=True)               # shared with the program: the reply of "renew by phone" is made with it
 
     def is_active(self):
         return self.revoked_at is None
+
+
+class DesktopMoveGrant(db.Model):
+    """One more move to another computer, given by an admin."""
+    __tablename__ = 'desktop_move_grant'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    admin_id = db.Column(db.Integer, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
 
 class DesktopPairing(db.Model):

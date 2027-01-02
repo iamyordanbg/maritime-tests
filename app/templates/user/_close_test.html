@@ -1,0 +1,2 @@
+{# Takes the test out of Home and All Mistakes (js/close-test.js); its progress, history and mistakes are kept. Expects `close_id`, `close_title`. #}
+<button type="button" class="dash-close-test" data-test-id="{{ close_id }}" data-on-click='[["closeTest","$this"]]' data-tip-below="{{ _('Close. Your progress is kept') }}" aria-label="{{ _('Close') }}: {{ close_title }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>

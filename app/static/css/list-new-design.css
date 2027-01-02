@@ -27,20 +27,20 @@
 #mainContent.nd > main.solve-main { width: 100% !important; max-width: 807px; padding: 2px 2px 16px; box-sizing: border-box; }
 #mainContent.nd > main.solve-main > * + * { margin-top: 16px !important; }
 #mainContent.nd [id^="qbox_"] { border-radius: 16px; padding: 8px; }
-#mainContent.nd [id^="qbox_"] > p { padding: 0 6px; margin: 0; text-align: left; line-height: 1.35; font-size: 15px; }
-#mainContent.nd .rr-qnum { font-size: 13px; font-weight: 800; opacity: 0.55; margin-right: 4px; }
+#mainContent.nd [id^="qbox_"] > p { padding: 0 6px; margin: 0; text-align: left; line-height: 1.35; font-size: 17px; }
+#mainContent.nd .rr-qnum { font-size: 15px; font-weight: 800; opacity: 0.55; margin-right: 4px; }
 #mainContent.nd .rr-divider { height: 1px; margin: 12px 0 10px; background: rgba(128, 128, 128, 0.22); }
 #mainContent.nd [id^="qbox_"] > .mt-3 { margin-top: 10px; }
 
 /* ---- answers: rounded cards, 8px apart, plain bold letter, the mark on the right ---- */
 #mainContent.nd .rr-answers { padding-top: 0; }
 #mainContent.nd .rr-answers > * + * { margin-top: 8px !important; }
-#mainContent.nd .opt-label { border-radius: 12px; padding: 8px; gap: 8px; align-items: center; border: 1px solid transparent; text-align: left; }
-#mainContent.nd .opt-label .rr-letter { width: 18px; font-size: 16px; font-weight: 700; text-align: left; justify-content: flex-start; }
+#mainContent.nd .opt-label { border-radius: 12px; padding: 8px; gap: 8px; align-items: center; border: 1px solid transparent; text-align: left; -webkit-tap-highlight-color: transparent; }          /* no blue blink of the phone's browser on a touch */
+#mainContent.nd .opt-label .rr-letter { width: 18px; font-size: 18px; font-weight: 700; text-align: left; justify-content: flex-start; }
 #mainContent.nd .opt-label .opt-body, #mainContent.nd .opt-label .opt-text { text-align: left; }
 #mainContent.nd .opt-label.is-correct { border-color: rgba(16, 185, 129, 0.45); }
 #mainContent.nd .opt-label.is-wrong { border-color: rgba(244, 63, 94, 0.45); }
-#mainContent.nd .rr-mark { order: 3; margin-left: auto; flex: 0 0 auto; font-size: 18px; }
+#mainContent.nd .rr-mark { order: 3; margin-left: auto; flex: 0 0 auto; font-size: 20px; }
 #mainContent.nd .opt-label > span:last-child { flex: 1 1 0; min-width: 0; }
 #mainContent.nd .rr-mark-ok { color: #34d399; }
 #mainContent.nd .rr-mark-bad { color: #fb7185; }
@@ -82,9 +82,13 @@
   #mainContent.nd > main.solve-main { padding: 2px 2px 24px; }
   #mainContent.nd > main.solve-main > * + * { margin-top: 24px !important; }   /* laptops / desktops: the question cards stand clearly apart */
   #mainContent.nd [id^="qbox_"] { padding: 14px; }
-  #mainContent.nd [id^="qbox_"] > p { padding: 0 8px; font-size: 17px; }
+  #mainContent.nd [id^="qbox_"] > p { padding: 0 8px; font-size: 19px; }
   #mainContent.nd .opt-label { padding: 10px 12px; gap: 12px; }
-  #mainContent.nd .opt-label .rr-letter { width: 22px; font-size: 18px; }
+  #mainContent.nd .opt-label .rr-letter { width: 22px; font-size: 20px; }
   #mainContent.nd[data-theme="white"] .rr-answers > * + *, #mainContent.nd[data-theme="light"] .rr-answers > * + * { margin-top: 12px !important; }
   #mainContent.nd[data-theme="white"] .rr-answers, #mainContent.nd[data-theme="light"] .rr-answers { padding-top: 4px; }
 }
+
+/* the colour of a right / wrong answer shows at once: the light of the pointer over it must not cover it */
+#mainContent.nd .opt-label.is-correct:hover { background: rgba(16, 185, 129, var(--hi-opacity, 0.16)) !important; }
+#mainContent.nd .opt-label.is-wrong:hover { background: rgba(244, 63, 94, var(--hi-opacity, 0.16)) !important; }

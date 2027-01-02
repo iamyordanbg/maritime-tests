@@ -11,14 +11,21 @@ from app.models.user import User
 from app.models.test import Test
 from app.models.result import TestResult
 from app.utils.decorators import login_required
-from app.utils.images import inject_images
 from app.services.plans import simulator_for
-from app.services.demo import DEMO_ANSWER_LIMIT, DEMO_MODES, public_questions
-from app.services.hyphenation import soften_questions
+from app.services.demo import DEMO_ANSWER_LIMIT, DEMO_MODES, answers_blocked, correct_index, public_questions
+from app.services.test_progress import questions_to_resume
 from app.services.simulator_pick import pick_questions, seen_counts
 from app.permissions.roles import user_can_access_test
+from app.services.department_access import covers, note_opened, refuses
+from app.services.hyphenation import page_questions
+from app.services.test_split import active_split, kind_of, menu_of, next_part, open_part, questions_of, start_of
 
 test_taking = Blueprint("test_taking", __name__)
+
+
+def _kept(user, test, kind):
+    """?resume=1: the questions of the unfinished test, in the order they had; [] = a new one."""
+    return questions_to_resume(user, test, kind) if 'resume' in request.args else []
 
 
 @test_taking.route('/test/<int:test_id>')
@@ -29,24 +36,44 @@ def take_test(test_id):
     user = User.query.get(session['user_id'])
     test = Test.query.get_or_404(test_id)
     if not user_can_access_test(user, test):
-        flash('This test is not available in your plan. Choose it in the Library or upgrade.', 'warning')
+        flash('This department is closed on your plan.' if refuses(user, test_id) else 'This test is not available in your plan. Choose it in the Library or upgrade.', 'warning')
         return redirect(url_for('dashboard.library'))
     # user_can_access_test() може да е задействала library_refresh_if_expired()
     # (изтичане на library прозорец + триене на стари TestResult редове) -
     # тя не commit-ва сама, за разлика от предишната локална версия тук.
+    note_opened(user, test)          # a test opened by address goes to Home
     db.session.commit()
     locked, _owning_grant = test_access_lock(user, test_id)
     if locked:
         return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
-    questions = test.get_playable_questions()
-    questions = inject_images(test_id, questions)
-    shuffle = request.args.get('shuffle') == 'true'
-    if shuffle:
+    mix, part, split = request.args.get('shuffle') == 'true', request.args.get('part', type=int), None
+    program = 'desktop_device' in session          # the Windows program: whole tests, Mix from its own button
+    asked, first = test.get_playable_questions(), 1
+    total = len(asked)
+    if part is None and not mix and not program:
+        on = active_split(user.id, test_id)
+        if on:          # solved in parts: the one that was started, or the next one
+            return redirect(url_for('test_taking.take_test', test_id=test_id, part=next_part(on)))
+    if part is not None:          # one part of a split test (services/test_split.py)
+        split = open_part(user.id, test_id, part)
+        if not split:
+            return redirect(url_for('dashboard.user_dashboard'))
+        first = start_of(total, part, split.parts) + 1
+        asked = questions_of(asked, part, split.parts)
+    test_type = 'part' if split else 'mix' if mix else 'test'
+    run_type = kind_of(part, split.parts) if split else test_type
+    # "Order of the questions" in the settings of the test (js/question-order.js); the numbers stay the ones of the whole test
+    numbers = None if mix or program else {q['id']: n for n, q in enumerate(asked, first)}
+    shuffle = mix or (numbers is not None and user.pref_test_order == 'mix')
+    kept = _kept(user, test, run_type)
+    questions = page_questions(test_id, kept or asked)
+    if shuffle and not kept:
         questions = list(questions)
         rnd.shuffle(questions)
     is_free_plan = not user.is_admin and not user.has_active_plan()
-    test_type = 'mix' if shuffle else 'test'
-    return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle, test_type=test_type, is_free_plan=is_free_plan, is_demo=False)
+    return render_template('user/test.html', test=test, questions=questions, shuffle=shuffle, test_type=test_type, run_type=run_type,
+                           numbers=numbers, split=split, part=part,
+                           parts_menu=None if mix or program else menu_of(user, test_id, total, part), is_free_plan=is_free_plan, is_demo=False)
 
 
 @test_taking.route('/test/<int:test_id>/mistakes')
@@ -59,28 +86,28 @@ def test_mistakes(test_id):
     user = User.query.get(session['user_id'])
     test = Test.query.get_or_404(test_id)
     if not user_can_access_mistakes(user, test):
-        flash('This test is not available in your plan. Choose it in the Library or upgrade.', 'warning')
+        flash('This department is closed on your plan.' if refuses(user, test_id) else 'This test is not available in your plan. Choose it in the Library or upgrade.', 'warning')
         return redirect(url_for('dashboard.library'))
     # user_can_access_mistakes()->user_can_access_test() може да е задействала
     # library_refresh_if_expired() (изтичане на прозорец + триене на стари
     # TestResult редове) - тя не commit-ва сама.
+    note_opened(user, test)
     db.session.commit()
     locked, _owning_grant = test_access_lock(user, test_id)
     if locked:
         return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
 
+    kept = _kept(user, test, 'mistakes')
+    if kept:
+        return render_template('user/test.html', test=test, questions=page_questions(test_id, kept), shuffle=True, test_type='mistakes', is_demo=False)
+
     # Намери grant-а, който притежава ТОЗИ тест — резултатите преди неговата
     # активация не се броят (иначе стар план на същия test_id лъжливо отключва).
     grant_activated_at = None
-    for g in user.active_gold_grants():
-        if test_id in g.test_id_list():
+    for g in user.active_gold_grants() + user.active_plan_grants():
+        if covers(g, test_id):
             grant_activated_at = g.activated_at
             break
-    if grant_activated_at is None:
-        for g in user.active_plan_grants():
-            if g.library_test_id == test_id:
-                grant_activated_at = g.activated_at
-                break
 
     # Вземи последните 2 резултата от обикновен тест или микс, СЛЕД активацията на grant-а
     results_query = TestResult.query.filter_by(
@@ -99,40 +126,9 @@ def test_mistakes(test_id):
 
     # Събери грешно отговорените въпроси
     all_questions = test.get_playable_questions()
-    q_map = {str(q['id']): q for q in all_questions}
-
-    # Въпрос се включва в грешките ако е грешен в ПОНЕ ЕДИН от последните 2 теста
-    # Въпрос се премахва само ако е верен И В ДВАТА последни теста
-
-    # Намери всички въпроси отговорени в двата теста
-    answered_in = [{}, {}]  # {q_id: is_correct} за всеки тест
-    for i, result in enumerate(last_results):
-        answers = json.loads(result.answers_json)
-        for q_id_str, o_idx in answers.items():
-            q = q_map.get(str(q_id_str))
-            if q:
-                try:
-                    is_correct = q['options'][int(o_idx)]['isCorrect']
-                    answered_in[i][str(q_id_str)] = is_correct
-                except (IndexError, KeyError):
-                    answered_in[i][str(q_id_str)] = False
-
-    wrong_ids = set()
-    all_answered = set(answered_in[0].keys()) | set(answered_in[1].keys())
-
-    for q_id_str in all_answered:
-        correct_in_0 = answered_in[0].get(q_id_str, None)
-        correct_in_1 = answered_in[1].get(q_id_str, None)
-
-        # Грешен ако е грешен в поне един тест
-        # Верен само ако е верен в ДВАТА теста
-        if correct_in_0 is False or correct_in_1 is False:
-            wrong_ids.add(q_id_str)
-        elif correct_in_0 is None or correct_in_1 is None:
-            # Отговорен само в един тест — включи ако е грешен
-            val = correct_in_0 if correct_in_0 is not None else correct_in_1
-            if not val:
-                wrong_ids.add(q_id_str)
+    # Въпрос се включва в грешките, ако е грешен в ПОНЕ ЕДИН от последните 2 теста
+    from app.services.mistakes import wrong_in
+    wrong_ids = wrong_in(all_questions, last_results)
 
     if not wrong_ids:
         flash('You have no mistakes from your last 2 tests!', 'success')
@@ -140,7 +136,7 @@ def test_mistakes(test_id):
 
     # Вземи въпросите с грешки
     wrong_questions = [q for q in all_questions if str(q['id']) in wrong_ids]
-    wrong_questions = inject_images(test_id, wrong_questions)
+    wrong_questions = page_questions(test_id, wrong_questions)
     rnd.shuffle(wrong_questions)
 
     return render_template('user/test.html', test=test, questions=wrong_questions,
@@ -181,17 +177,21 @@ def simulator(test_id):
         # потребител. Сега лимитът се "изразходва" само при действително
         # завършен и предаден тест.
     else:
+        if refuses(user, test_id):
+            flash('This department is closed on your plan.', 'warning')
+            return redirect(url_for('dashboard.library'))
+        note_opened(user, test)
+        db.session.commit()
         locked, _owning_grant = test_access_lock(user, test_id)
         if locked:
             return redirect(url_for('dashboard.user_dashboard', quota_exceeded=1))
 
-    questions = test.get_playable_questions()
-    questions = inject_images(test_id, questions)
+    kept = _kept(user, test, 'simulator')
+    questions = page_questions(test_id, kept or test.get_playable_questions())
     sim = simulator_for(test.level)  # брой въпроси и минути според нивото на теста (plans.py)
     # покриване на целия тест: най-рядко виждани въпроси първи (виж services/simulator_pick.py), разбъркани
-    questions = pick_questions(questions, sim['questions'], seen_counts(user.id, test_id))
-    if test.administration == 'BG':
-        questions = soften_questions(questions)        # soft hyphens: the phone layout breaks long words instead of leaving gaps
+    if not kept:
+        questions = pick_questions(questions, sim['questions'], seen_counts(user.id, test_id))
     is_free_plan = not user.is_admin and not user.has_active_plan()
     return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_free_plan=is_free_plan)
 
@@ -215,19 +215,30 @@ def demo_test(test_id):
     mode = request.args.get('mode', 'simulator')
     if mode not in DEMO_MODES:
         return redirect(url_for('auth.demo'))
-    questions = list(inject_images(test_id, test.get_playable_questions()))
+    questions = list(page_questions(test_id, test.get_playable_questions()))
     if mode == 'simulator':
         rnd.shuffle(questions)
         sim = simulator_for(test.level)
         questions = public_questions(questions[:sim['questions']])      # без верните отговори — в браузъра не стига нищо, което ги издава
-        if test.administration == 'BG':
-            questions = soften_questions(questions)
         return render_template('user/simulator.html', test=test, questions=questions, time_limit=sim['minutes'], is_demo=True,
                                is_free_plan=DEMO_SHOWS_ADS, demo_limit=DEMO_ANSWER_LIMIT)
     if mode == 'mix':
         rnd.shuffle(questions)
     return render_template('user/test.html', test=test, questions=public_questions(questions), shuffle=(mode == 'mix'), test_type=mode,
                            is_free_plan=DEMO_SHOWS_ADS, is_demo=True, demo_limit=DEMO_ANSWER_LIMIT)
+
+
+@test_taking.route('/demo/test/<int:test_id>/answer', methods=['POST'])
+def demo_answer(test_id):
+    """The correct answer of the question that was just answered in the demo (setting "Correct answer": right after the choice)."""
+    from app.services.geo_lang import visitor_ip
+    from app.services.turnstile import client_ip
+    test = Test.query.get_or_404(test_id)
+    known = visitor_ip()
+    if answers_blocked(known or client_ip(), shared=not known):
+        return jsonify({'correct': None}), 429
+    correct = correct_index(test, (request.get_json(silent=True) or {}).get('question_id'))
+    return jsonify({'correct': correct}), 200 if correct is not None else 404
 
 
 @test_taking.route('/qimage/<int:test_id>/<path:filename>')

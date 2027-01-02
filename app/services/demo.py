@@ -1,10 +1,18 @@
 """Публично демо (без регистрация): въпроси БЕЗ верните отговори и лимит на отговорите.
 
 Демото не праща нищо към сървъра и не записва нищо (резултат, статистика, акаунт): оценка и преглед са функции на платения абонамент.
-Верните отговори не стигат до браузъра изобщо — не е достатъчно да са скрити на екрана, защото се четат от кода на страницата.
+Верните отговори не идват със страницата — не е достатъчно да са скрити на екрана, защото се четат от кода ѝ. С настройката „Верен отговор:
+веднага след избор“ браузърът иска верния отговор само на въпроса, който току-що е отговорен (correct_index), с ограничение за адрес.
 Затова въпросите се пресяват по СПИСЪК НА РАЗРЕШЕНИТЕ полета (ново поле във въпроса не излиза в демото, докато не бъде разрешено тук).
 """
+from app.utils.brake import blocked
+
 DEMO_ANSWER_LIMIT = 10          # единствен източник: толкова отговора дава демото, после предлага абонамент
+
+SHOWN_MAX = 200                 # най-много толкова верни отговора за един адрес ...
+SHOWN_SECONDS = 3600            # ... за това време
+SHOWN_MAX_SHARED = 5000         # когато хостингът скрие адреса на посетителя, един адрес е общ за всички гости
+_shown = {}
 
 DEMO_MODES = ('test', 'mix', 'simulator')     # какво се отваря от Try free demo (грешките се трупат с акаунта — не са налични)
 
@@ -17,6 +25,18 @@ def public_questions(questions):
     return [{**{k: q[k] for k in _QUESTION_KEYS if k in q},
              'options': [{k: o[k] for k in _OPTION_KEYS if k in o} for o in q.get('options') or ()]}
             for q in questions]
+
+
+def correct_index(test, question_id):
+    """Кой отговор е верният (номер от 0); None, ако въпросът не е от теста."""
+    for q in test.get_playable_questions():
+        if q['id'] == question_id:
+            return next((i for i, o in enumerate(q.get('options') or ()) if o.get('isCorrect')), None)
+    return None
+
+
+def answers_blocked(address, shared=False):
+    return blocked(_shown, address, SHOWN_MAX_SHARED if shared else SHOWN_MAX, SHOWN_SECONDS)
 
 
 # Level / department keys of a test, as the free demo groups it into position cards (one source for the demo page and the SEO pages).

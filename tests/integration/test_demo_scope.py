@@ -70,3 +70,21 @@ def test_demo_limit_popup_uses_the_shared_popup_design_and_is_landing_only(clien
     assert 'openRegisterModal' in box and '/register' not in box
     js = (ROOT / 'app/static/js/demo-limit-popup.js').read_text(encoding='utf-8')
     assert 'cssText' not in js and 'innerHTML' not in js and 'createElement' not in js
+
+
+def test_the_correct_answer_in_the_demo_is_remembered_and_not_stopped_by_a_shared_address(client, db, regular_test):
+    from pathlib import Path
+    from app.services import demo
+    js = Path(__file__).resolve().parents[2] / 'app/static/js'
+    prefs = (js / 'reading-prefs.js').read_text(encoding='utf-8')
+    assert "sessionStorage.setItem(DEMO_REVEAL_KEY" in prefs and prefs.count('demoPrefs()') == 3          # defined, used when loaded and when reset
+    assert 'setTimeout(showDemoLimitPopup, DEMO_LAST_ANSWER_MS)' in (js / 'demo-limit.js').read_text(encoding='utf-8')
+    regular_test.questions_json = json.dumps([{'id': 1, 'question': 'Q', 'options': [{'text': 'a', 'isCorrect': True}, {'text': 'b', 'isCorrect': False}]}])
+    db.session.commit()
+
+    def ask(ip):
+        return client.post(f'/demo/test/{regular_test.id}/answer', json={'question_id': 1}, headers={'X-Forwarded-For': ip}).status_code
+    demo._shown.clear()
+    assert {ask('93.123.0.5') for _ in range(demo.SHOWN_MAX)} == {200} and ask('93.123.0.5') == 429          # one visitor
+    assert {ask('167.82.173.48') for _ in range(demo.SHOWN_MAX + 5)} == {200}                                 # a server of the hosting: many visitors
+    demo._shown.clear()

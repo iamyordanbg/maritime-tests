@@ -22,9 +22,8 @@ class TestPlansPage:
     def test_plans_page_shows_prices(self, client):
         res = client.get('/billing/plans')
         data = res.data.decode()
-        assert '19.99' in data
-        assert '39.99' in data
-        assert '299.99' in data
+        for price in ('19.90', '49.90', '299.90'):
+            assert f'€{price}</span>' in data
 
 
 class TestCheckout:

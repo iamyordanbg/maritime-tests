@@ -17,6 +17,9 @@ from app.services import desktop as svc
 SEED = base64.b64encode(bytes(range(32))).decode()
 
 
+HW = 'a' * 64          # the same computer in every link of this file; other computers: test_desktop_devices.py
+
+
 def _questions():
     return [{'id': i, 'question': f'Q{i}', 'options': [
         {'letter': 'A', 'text': 'right', 'isCorrect': True},
@@ -41,7 +44,7 @@ def world(app, db):
 
     def link():
         code = svc.create_pairing(user)
-        device, token = svc.pair_device(code, 'PC')
+        device, token = svc.pair_device(code, 'PC', HW)
         return device, {'Authorization': f'Bearer {token}'}
 
     yield dict(user=user, test=test, other=other, grant=grant, link=link, now=now)
@@ -69,11 +72,11 @@ def _item(world, client_id='c1', answers=None, **extra):
 
 def test_pair_swaps_code_for_token_once(client, world):
     code = svc.create_pairing(world['user'])
-    r = client.post('/api/desktop/pair', json={'code': code, 'label': 'CAPTAIN-PC'})
+    r = client.post('/api/desktop/pair', json={'code': code, 'label': 'CAPTAIN-PC', 'hw': HW})
     assert r.status_code == 200
     body = r.get_json()
     assert len(body['token']) >= 40 and body['licence_public_key']
-    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'CAPTAIN-PC'}).status_code == 400   # works once
+    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'CAPTAIN-PC', 'hw': HW}).status_code == 400   # works once
 
 
 def test_code_is_stored_hashed_and_token_is_stored_hashed(client, world):
@@ -85,12 +88,12 @@ def test_code_is_stored_hashed_and_token_is_stored_hashed(client, world):
 
 
 def test_wrong_and_expired_codes_are_refused(client, world, db):
-    assert client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC'}).status_code == 400
+    assert client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC', 'hw': HW}).status_code == 400
     code = svc.create_pairing(world['user'])
     DesktopPairing.query.update({'expires_at': datetime.utcnow() - timedelta(seconds=1)})
     db.session.commit()
-    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'PC'}).status_code == 400
-    assert client.post('/api/desktop/pair', json={'label': 'PC'}).status_code == 400
+    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'PC', 'hw': HW}).status_code == 400
+    assert client.post('/api/desktop/pair', json={'label': 'PC', 'hw': HW}).status_code == 400
     assert client.post('/api/desktop/pair', json={'code': code}).status_code == 400
 
 
@@ -104,8 +107,8 @@ def test_linking_a_new_computer_ends_the_old_one(client, world):
 
 def test_too_many_attempts_are_braked(client, world):
     for _ in range(svc.EXCHANGE_MAX_TRIES):
-        client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC'})
-    assert client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC'}).status_code == 429
+        client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC', 'hw': HW})
+    assert client.post('/api/desktop/pair', json={'code': 'AAAA-AAAA', 'label': 'PC', 'hw': HW}).status_code == 429
 
 
 def test_codes_per_hour_are_limited(world):
@@ -118,7 +121,7 @@ def test_codes_per_hour_are_limited(world):
 def test_a_new_code_cancels_the_previous_unused_one(client, world):
     first = svc.create_pairing(world['user'])
     svc.create_pairing(world['user'])
-    assert client.post('/api/desktop/pair', json={'code': first, 'label': 'PC'}).status_code == 400
+    assert client.post('/api/desktop/pair', json={'code': first, 'label': 'PC', 'hw': HW}).status_code == 400
 
 
 def test_api_needs_a_valid_token(client, world):
@@ -146,7 +149,7 @@ def test_without_a_licence_key_the_api_says_not_configured(client, world, app):
     code = svc.create_pairing(world['user'])
     app.config['DESKTOP_LICENSE_PRIVATE_KEY'] = ''
     assert client.get('/api/desktop/manifest', headers=h).status_code == 503
-    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'PC'}).status_code == 503
+    assert client.post('/api/desktop/pair', json={'code': code, 'label': 'PC', 'hw': HW}).status_code == 503
     app.config['DESKTOP_LICENSE_PRIVATE_KEY'] = 'not-base64!'
     assert client.get('/api/desktop/manifest', headers=h).status_code == 503
 
@@ -160,8 +163,9 @@ def test_manifest_lists_the_chosen_test_with_a_valid_signature(client, world):
     t = body['tests'][0]
     assert (t['title'], t['attempts_left'], t['plan'], t['question_count']) == ('Deck 1', 2, 'basic', 3)
     assert t['simulator'] == {'questions': 60, 'minutes': 60}
+    assert body['account'] == {'name': (world['user'].firstname or world['user'].name).strip(), 'email': (world['user'].email or '').strip()}      # for the greeting and the settings window only
     lic = body['licence']
-    pub = Ed25519PublicKey.from_public_bytes(base64.b64decode(client.post('/api/desktop/pair', json={'code': svc.create_pairing(world['user']), 'label': 'PC2'}).get_json()['licence_public_key']))
+    pub = Ed25519PublicKey.from_public_bytes(base64.b64decode(client.post('/api/desktop/pair', json={'code': svc.create_pairing(world['user']), 'label': 'PC2', 'hw': HW}).get_json()['licence_public_key']))
     pub.verify(base64.b64decode(lic['signature']), lic['payload'].encode())       # raises when wrong
     signed = json.loads(lic['payload'])
     assert signed['tests'][0]['valid_until'] == t['valid_until'] and signed['user_id'] == world['user'].id
@@ -203,6 +207,16 @@ def test_version_changes_when_a_question_changes(client, world, db):
     world['test'].questions_json = json.dumps(qs)
     db.session.commit()
     assert client.get('/api/desktop/manifest', headers=h).get_json()['tests'][0]['version'] != before
+
+
+def test_version_changes_when_the_administration_changes(client, world, db):
+    """It decides how the simulator looks: a copy kept in the program with the old one has to be renewed."""
+    _d, h = world['link']()
+    version = lambda: client.get('/api/desktop/manifest', headers=h).get_json()['tests'][0]['version']
+    before = version()
+    world['test'].administration = 'BG'
+    db.session.commit()
+    assert version() != before
 
 
 # ---------------------------------------------------------------- download
@@ -283,7 +297,7 @@ def test_a_result_made_before_the_plan_expired_is_still_accepted(client, world, 
 
 def test_malformed_items_are_marked_invalid(client, world):
     _d, h = world['link']()
-    bad = [{'client_id': 'm1'}, _item(world, 'm2', test_type='all_mistakes'), _item(world, 'm3', duration=-1),
+    bad = [{'client_id': 'm1'}, _item(world, 'm2', test_type='unknown'), _item(world, 'm3', duration=-1),
            _item(world, 'm4', taken_at='yesterday'), _item(world, 'm5', answers={'1': 'x'}), 'junk']
     out = client.post('/api/desktop/results', headers=h, json={'results': bad}).get_json()['results']
     assert [r['status'] for r in out] == ['invalid'] * 6
@@ -350,6 +364,33 @@ def test_page_code_and_disconnect(client, world):
     assert client.post(f'/desktop/devices/{device.id}/unlink').get_json() == {'ok': False}
 
 
+def test_a_linked_computer_shows_the_qr_of_the_phone_app_and_only_the_moves(client, world, app):
+    _login(client, world['user'])
+    html = client.get('/desktop/popup').get_data(as_text=True)
+    assert 'dlAppQr' not in html and 'dlMovesLeft' not in html and 'id="dlConnect">' in html          # nothing linked: Connect
+    world['link']()
+    html = client.get('/desktop/popup').get_data(as_text=True)
+    assert 'id="dlAppQr"' in html and 'data:image/png;base64,' in html and 'id="dlConnect" hidden' in html
+    assert 'Moves left in this plan:' in html and 'If you disconnect, you can connect one more time.' in html and 'desktopAskUnlink' in html
+    assert 'dlRenew' not in html and 'loses access' not in html
+    page = client.get('/desktop').get_data(as_text=True)
+    assert page.count('id="dlUnlinkModal"') == 1 and 'Do you really want to disconnect?' in page
+    phone = {'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148 Safari/604.1'}
+    assert 'dlAppQr' not in client.get('/desktop', headers=phone).get_data(as_text=True)          # a phone cannot scan its own screen
+
+
+def test_the_permanent_address_of_the_qr_leads_to_the_store_of_the_phone(client, app):
+    iphone, android = {'User-Agent': 'Mozilla/5.0 (iPhone) Mobile'}, {'User-Agent': 'Mozilla/5.0 (Linux; Android 14)'}
+    assert client.get('/app', headers=iphone).headers['Location'] == '/desktop'                       # no app yet
+    app.config['MOBILE_APP_URL_IOS'], app.config['MOBILE_APP_URL_ANDROID'] = 'https://example.test/ios', 'https://example.test/android'
+    try:
+        assert client.get('/app', headers=iphone).headers['Location'] == 'https://example.test/ios'
+        assert client.get('/app', headers=android).headers['Location'] == 'https://example.test/android'
+        assert client.get('/app').headers['Location'] == '/desktop'
+    finally:
+        app.config['MOBILE_APP_URL_IOS'] = app.config['MOBILE_APP_URL_ANDROID'] = ''
+
+
 def test_a_user_cannot_disconnect_someone_elses_computer(client, world, db):
     device, h = world['link']()
     stranger = User(name='S', email='s-dsk@test.bg', password=generate_password_hash('x'), plan='free', is_active=False,
@@ -364,7 +405,7 @@ def test_a_user_cannot_disconnect_someone_elses_computer(client, world, db):
 def test_the_page_has_a_bulgarian_text_for_every_phrase():
     import re
     from app.services.i18n_bg import BG
-    html = open('app/templates/user/desktop.html', encoding='utf-8').read()
+    html = ''.join(open(f'app/templates/user/{n}.html', encoding='utf-8').read() for n in ('desktop', '_desktop_body', '_desktop_unlink_modal'))
     missing = [t for t in re.findall(r"_\('((?:[^'\\]|\\.)*)'", html) if t not in BG]
     assert missing == []
 
@@ -405,3 +446,119 @@ def test_popup_serves_the_page_content_without_the_page_and_the_menu_opens_it(cl
     assert 'id="desktopPage"' in page and page.count('id="dlGetCode"') == 1            # the page and the popup never both have the ids
     assert 'data-popup-url="/desktop/popup"' in page and '[["openDesktopPopup"]' in page   # the account menu opens the popup (the link stays a normal link for a phone)
     assert 'js/desktop-popup.js' in page and 'js/desktop-link.js' in page and 'css/desktop-link.css' in page
+
+
+def _forget_session(client):
+    with client.session_transaction() as s:
+        s.clear()
+
+
+def test_the_program_window_is_signed_in_to_the_website_until_it_is_unlinked(client, world, db):
+    device, headers = world['link']()
+    _forget_session(client)
+    assert client.get('/dashboard').status_code == 302
+    assert client.post('/api/desktop/session', headers=headers).get_json() == {'ok': True}
+    assert client.get('/dashboard').status_code == 200
+    world['user'].session_token = 'someone signed in with a browser'      # a browser login does not end the program's window
+    db.session.commit()
+    assert client.get('/history').status_code == 200
+    svc.revoke_device(world['user'], device.id)
+    assert client.get('/history').status_code == 302
+    assert client.post('/api/desktop/session', headers=headers).status_code == 401
+    _forget_session(client)
+
+
+def test_admin_account_gets_no_window_session(client, world, db):
+    _, headers = world['link']()
+    _forget_session(client)
+    world['user'].is_admin = True
+    db.session.commit()
+    assert client.post('/api/desktop/session', headers=headers).status_code == 403
+
+
+def test_sign_out_of_all_devices_unlinks_the_program(client, world):
+    _, headers = world['link']()
+    with client.session_transaction() as s:          # a browser: the program itself has no account settings
+        s['user_id'] = world['user'].id
+    assert client.post('/settings/sign-out-all').get_json() == {'success': True}
+    assert client.get('/api/desktop/manifest', headers=headers).status_code == 401
+
+
+def test_direct_entry_goes_to_the_library_but_a_click_inside_the_program_does_not(client, world, db):
+    _, headers = world['link']()
+    world['grant'].library_test_id = None
+    db.session.commit()
+    client.post('/api/desktop/session', headers=headers)
+    none = {'Sec-Fetch-Site': 'none'}
+    assert client.get('/dashboard', headers=none).headers['Location'].endswith('/library')
+    assert client.get('/dashboard', headers={**none, 'X-Maradtest-Nav': 'inside'}).status_code == 200
+    _forget_session(client)
+
+
+def test_site_files_are_the_live_templates_and_statics_without_the_admin_panel(client, world):
+    import hashlib
+    _, headers = world['link']()
+    assert client.get('/api/desktop/site/manifest').status_code == 401
+    files = {f['path']: f for f in client.get('/api/desktop/site/manifest', headers=headers).get_json()['files']}
+    for need in ('templates/user/test.html', 'templates/user/simulator.html', 'templates/layouts/base.html', 'static/js/test.js', 'static/css/output.css'):
+        got = client.get('/api/desktop/site/file/' + need, headers=headers)
+        assert hashlib.sha256(got.data).hexdigest() == files[need]['sha256']
+    assert not [p for p in files if 'admin' in p]
+    for bad in ('templates/admin/users.html', 'templates/../../config.py', 'static/../models/user.py', 'config.py', 'templates/'):
+        assert client.get('/api/desktop/site/file/' + bad, headers=headers).status_code == 404
+
+
+def test_offline_context_has_the_dashboard_and_the_solved_tests(client, world):
+    _, headers = world['link']()
+    client.post('/api/desktop/results', headers=headers, json={'results': [_item(world)]})
+    ctx = client.get('/api/desktop/site/context', headers=headers).get_json()
+    card = ctx['dashboard']['all_cards'][0]
+    assert (card['tests_remaining'], card['tests_quota']) == (1, 2)
+    row = ctx['results'][0]
+    assert row['percent'] == {'$float': '66.7'} and row['answers'] == {'1': 0, '2': 0, '3': 1} and row['test']['title'] == 'Deck 1'
+    assert ctx['urls']['tests.view_result'] == '/result/<int:result_id>'
+    assert 'password' not in json.dumps(ctx['user'])
+
+
+def test_a_result_the_website_already_saved_is_not_saved_twice(client, world, db):
+    _, headers = world['link']()
+    client.post('/api/desktop/session', headers=headers)
+    client.post(f"/test/{world['test'].id}/submit", json={'answers': {'1': 0, '2': 0, '3': 1}, 'question_ids': [1, 2, 3], 'test_type': 'test', 'duration': 5})
+    item = _item(world, taken_at=svc.iso(datetime.utcnow()))
+    row = client.post('/api/desktop/results', headers=headers, json={'results': [item]}).get_json()['results'][0]
+    assert row['status'] == 'saved' and TestResult.query.count() == 1
+    _forget_session(client)
+
+
+def test_all_mistakes_solved_offline_follow_the_rules_of_the_website(client, world):
+    _, headers = world['link']()
+    out = client.post('/api/desktop/results', headers=headers, json={'results': [_item(world, test_type='all_mistakes')]}).get_json()['results']
+    assert out[0]['status'] == 'no_access'          # Basic does not include All Mistakes and nothing extra was bought
+    assert TestResult.query.count() == 0
+
+
+def test_the_program_has_no_payments_and_shows_only_its_own_tests(client, world, db):
+    _, headers = world['link']()
+    client.post('/api/desktop/session', headers=headers)
+    for path in ('/billing/plans', '/billing/checkout/plus', '/activate', '/desktop', f"/all-mistakes/{world['test'].id}/unlock"):
+        assert client.get(path).headers['Location'].endswith('/dashboard'), path
+    assert client.post('/settings/password', headers={'X-Requested-With': 'XMLHttpRequest'}).status_code == 403
+    page = client.get('/dashboard').get_data(as_text=True)
+    assert 'css/program.css' in page and 'program-refresh' in page and 'plansModal' not in page
+    other = Test(title='Deck other', level='Operational Level', category='deck', is_demo=False, questions_json=world['test'].questions_json)
+    db.session.add(other)
+    db.session.commit()
+    assert '"has_unassigned_plan_grant": false' in client.get('/library').get_data(as_text=True)          # what the Library shows: test_desktop_scope.py
+    world['grant'].library_test_id = None            # the plan waits for its test: then everything can be chosen
+    db.session.commit()
+    assert '"has_unassigned_plan_grant": true' in client.get('/library').get_data(as_text=True)
+    _forget_session(client)
+
+
+def test_a_browser_keeps_payments_and_never_loads_the_look_of_the_program(client, world):
+    with client.session_transaction() as s:
+        s.clear()
+        s['user_id'] = world['user'].id
+    page = client.get('/dashboard').get_data(as_text=True)
+    assert 'css/program.css' not in page and 'program-refresh' not in page and 'plansModal' in page
+    _forget_session(client)

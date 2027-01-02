@@ -13,12 +13,14 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // Извиква се от applyPrefs() (reading-prefs.js) след всяка промяна на
-// настройките - ако вече има изобразени отговори, преизчертай ги веднага
-// с новата интензивност/шрифт (без да чакаш следваща смяна на въпрос).
+// настройките - ако вече има изобразени отговори, пребоядисай ги веднага
+// с новата интензивност/тема (без да чакаш следваща смяна на въпрос).
 window.onPrefsApplied = function (prefs) {
-    if (typeof currentIdx !== 'undefined' && typeof questions !== 'undefined' && questions[currentIdx]) {
-        renderQuestion(currentIdx, true);
-    }
+    // само цветовете: въпросът, снимките и бутоните си остават същите елементи, нищо не се чертае наново
+    const q = questions[currentIdx];
+    const shown = document.getElementById('answersContainer').children;
+    if (!q || !shown.length) return;
+    [...shown].forEach((btn, oIdx) => paintOption(btn, answers[q.id] === oIdx));
 };
 
 // ==== ДИНАМИЧНА ШИРИНА НА КАРТАТА (спрямо РЕАЛНАТА ширина на монитора,
@@ -46,10 +48,6 @@ const testId = window.SIMULATOR_DATA.testId;
 // BG tests use the slim card layout on every screen size (templates/user/simulator.html, css/simulator-bg.css).
 const isBgTest = document.getElementById('simContent').dataset.admin === 'BG';
 function isBgSim() { return isBgTest; }
-// the soft hyphens (word breaks) are only for phones: on a wide card the words are not broken
-const phoneQuery = window.matchMedia('(max-width: 767px)');
-function isPhoneBg() { return isBgTest && phoneQuery.matches; }
-phoneQuery.addEventListener('change', function () { if (isBgTest) renderQuestion(currentIdx, true); });
 const isDemo = window.SIMULATOR_DATA.isDemo;
 const totalQuestions = window.SIMULATOR_DATA.totalQuestions;
 const questions = window.SIMULATOR_DATA.questions;
@@ -126,6 +124,34 @@ async function showAdInterstitial(idx) {
     if (currentIdx === idx) adCard.style.display = 'block';      // the user did not move to another question meanwhile
 }
 
+// Цветът на един отговор според темата, интензитета и дали е избран
+function paintOption(btn, isSelected) {
+    // На тъмен фон (#0B132B) дори "деликатен" полупрозрачен пастел
+    // изглежда неестествено ярко/странно (силен контраст near-black
+    // vs light lavender overlay). Затова: редa е ОЩЕ по-блед
+    // (0.16 -> 0.08 opacity), а буквата е ПЛЪТЕН приглушен цвят
+    // (не прозрачност) - чете се ясно като бадж, без да е неонов.
+    // Интензитетът на реда (0-10, слайдер 'Answer Highlight Intensity')
+    // мапва към opacity диапазон 0.02-0.30 - потребителят може сам да
+    // регулира яркостта, вместо фиксирана стойност.
+    const hi = window._highlightIntensity !== undefined ? window._highlightIntensity : 5;
+    const rowOpacity = (0.02 + (hi / 10) * 0.28).toFixed(3);
+    // На Light/White бледият виолет почти не се вижда на светъл фон,
+    // а бял текст върху него е нечетим - за тези 2 теми ползваме
+    // топъл кехлибарен акцент (съвпада с топлата им палитра) и
+    // ТЪМЕН текст вместо бял.
+    const theme = (document.getElementById('simContent') || {}).dataset ? document.getElementById('simContent').dataset.theme : DEFAULT_PREFS.theme;
+    const isLightish = theme === 'light' || theme === 'white' || theme === 'ink';
+    const selectedBg = theme === 'white' ? `rgba(37,99,235,${rowOpacity})` : isLightish ? `rgba(180,83,9,${rowOpacity})` : `rgba(167,139,250,${rowOpacity})`;
+    const selectedTextColor = isLightish ? (theme === 'white' ? '#0a0a0a' : theme === 'ink' ? '#4a3c28' : '#3d2c1a') : '#ffffff';
+    btn.className = `w-full flex items-center gap-4 rounded-xl p-4 text-[15px] font-medium transition text-left
+        ${isSelected ? 'font-bold' : 'bg-[#1C2541]/40 text-slate-300'}`;
+    if (isSelected) {
+        btn.style.setProperty('background', selectedBg, 'important');
+        btn.style.setProperty('color', selectedTextColor, 'important');
+    }
+}
+
 function renderQuestion(idx, keepScroll) {
     // keepScroll=true: re-render of the SAME question (answer picked, theme changed) - the page must
     // stay exactly where it is (on phones the chosen answer used to jump out of view).
@@ -153,12 +179,12 @@ function renderQuestion(idx, keepScroll) {
     // въпроси на теста (q.id), не поредната позиция в текущата сесия -
     // важно за Mix/Simulator, където въпросите се подават разбъркано.
     document.getElementById('qNumber').textContent = isBgSim() ? `#${q.id}` : `#${q.id}.`;
-    document.getElementById('qText').textContent = shownText(q.question);
+    document.getElementById('qText').textContent = q.question;
     document.getElementById('qText').lang = textLang(q.question);
     // Брояч в хедъра (questionCounter): колко въпроса са ОТГОВОРЕНИ от колко (както "Answered" в Test/Mix/Mistakes),
     // не на кой по ред въпрос си в момента. END EXAM не се променя.
     // BG phones: once every question is answered the counter becomes the green Finish button (css/simulator-bg.css, js/simulator-menu.js)
-    const counterReady = isBgSim() && Object.keys(answers).length >= totalQuestions;
+    const counterReady = isBgSim() && everyQuestionAnswered();
     document.getElementById('questionCounter').textContent = `${Object.keys(answers).length} / ${totalQuestions}` + (counterReady ? ' ✓' : '');
     const counterBox = document.querySelector('.sim-hdr-counter');
     counterBox.classList.toggle('is-ready', counterReady);
@@ -190,36 +216,13 @@ function renderQuestion(idx, keepScroll) {
     q.options.forEach((opt, oIdx) => {
         const isSelected = selectedOIdx === oIdx;
         const btn = document.createElement('button');
-        // На тъмен фон (#0B132B) дори "деликатен" полупрозрачен пастел
-        // изглежда неестествено ярко/странно (силен контраст near-black
-        // vs light lavender overlay). Затова: редa е ОЩЕ по-блед
-        // (0.16 -> 0.08 opacity), а буквата е ПЛЪТЕН приглушен цвят
-        // (не прозрачност) - чете се ясно като бадж, без да е неонов.
-        // Интензитетът на реда (0-10, слайдер 'Answer Highlight Intensity')
-        // мапва към opacity диапазон 0.02-0.30 - потребителят може сам да
-        // регулира яркостта, вместо фиксирана стойност.
-        const hi = window._highlightIntensity !== undefined ? window._highlightIntensity : 5;
-        const rowOpacity = (0.02 + (hi / 10) * 0.28).toFixed(3);
-        // На Light/White бледият виолет почти не се вижда на светъл фон,
-        // а бял текст върху него е нечетим - за тези 2 теми ползваме
-        // топъл кехлибарен акцент (съвпада с топлата им палитра) и
-        // ТЪМЕН текст вместо бял.
-        const theme = (document.getElementById('simContent') || {}).dataset ? document.getElementById('simContent').dataset.theme : DEFAULT_PREFS.theme;
-        const isLightish = theme === 'light' || theme === 'white' || theme === 'ink';
-        const selectedBg = theme === 'white' ? `rgba(37,99,235,${rowOpacity})` : isLightish ? `rgba(180,83,9,${rowOpacity})` : `rgba(167,139,250,${rowOpacity})`;
-        const selectedTextColor = isLightish ? (theme === 'white' ? '#0a0a0a' : theme === 'ink' ? '#4a3c28' : '#3d2c1a') : '#ffffff';
-        btn.className = `w-full flex items-center gap-4 rounded-xl p-4 text-[15px] font-medium transition text-left
-            ${isSelected ? 'font-bold' : 'bg-[#1C2541]/40 text-slate-300'}`;
-        if (isSelected) {
-            btn.style.setProperty('background', selectedBg, 'important');
-            btn.style.setProperty('color', selectedTextColor, 'important');
-        }
+        paintOption(btn, isSelected);
         btn.onclick = () => selectAnswer(q.id, oIdx);
         btn.innerHTML = `
             <span class="flex items-center justify-center opt-letter font-bold shrink-0" style="width:32px">
                 ${opt.letter.toUpperCase()}
             </span>
-            ${optionBodyHtml(shownText(opt.text), opt)}
+            ${optionBodyHtml(opt.text, opt)}
         `;
         btn.lastElementChild.lang = textLang(opt.text);
         container.appendChild(btn);
@@ -244,8 +247,7 @@ function renderQuestion(idx, keepScroll) {
     // поведение, поправено - бутонът светваше подвеждащо на #45, дори с
     // неотговорени по-рано въпроси).
     const finishBtn = document.getElementById('finishExamBtn');
-    const answerableTotal = totalQuestions;
-    const allAnswered = Object.keys(answers).length >= answerableTotal;
+    const allAnswered = everyQuestionAnswered();
     if (allAnswered) {
         // Пастелен/мек зелен, не плътен bg-emerald-500 (беше твърде ярко,
         // "вадеше очите" по думите на потребителя) - същия принцип като
@@ -274,59 +276,34 @@ function renderQuestion(idx, keepScroll) {
 // ============================================================
 // ИЗБОР НА OFГОВОР
 // ============================================================
-// Language of a question / answer text, for the browser's hyphenation (css/simulator-bg.css, phones): Cyrillic = Bulgarian, otherwise English.
-// BG texts come from the server with soft hyphens (services/hyphenation.py) so long words break at the end of a line. They are kept only in the
-// phone layout; the classic layouts and the review show the plain text.
-function shownText(text) {
-    return isPhoneBg() || typeof text !== 'string' ? text : text.replace(/\u00ad/g, '');
-}
-function plainText(text) {
-    return typeof text === 'string' ? text.replace(/\u00ad/g, '') : text;
-}
+// Language of a question / answer text: Cyrillic = Bulgarian, otherwise English. The long words come from the server with soft hyphens
+// (services/hyphenation.py), so they break at the end of a line on every screen.
 function textLang(text) {
     return /[\u0400-\u04FF]/.test(text || '') ? 'bg' : 'en';
 }
 
 function selectAnswer(qId, oIdx) {
     if (isDemo && !demoAllowsAnswer(qId)) return;          // demo-limit.js: лимит на демото
-    const answeredBefore = Object.keys(answers).length;
+    const answeredBefore = Object.keys(answers).length, completeBefore = everyQuestionAnswered();
     answers[qId] = oIdx;
     renderQuestion(currentIdx, true);
     updateDots();
-    const lastOne = answeredBefore < totalQuestions && everyQuestionAnswered();       // this answer completed the test
+    const lastOne = !completeBefore && everyQuestionAnswered();       // this answer completed the test
     if (isDemo) demoAfterAnswer();
     else if (!lastOne && adDueAfterAnswer(answeredBefore, Object.keys(answers).length)) showAdInterstitial(currentIdx);
-    if (lastOne && !examFinished) openFinishPrompt();                                  // the popup comes before any ad
+    if (lastOne && !examFinished) onAllAnswered();
 }
 
 // ============================================================
-// ВСИЧКИ ВЪПРОСИ СА ОТГОВОРЕНИ: попъп Finish / Go back to the test
+// ВСИЧКИ ВЪПРОСИ СА ОТГОВОРЕНИ: без попъп
 // ============================================================
-// Finish -> finishExam() (result is calculated and the result popup is shown). Go back -> the test stays open for checking the answers and a
-// Finish button shows between the arrows (#btnFinishReview); it ends the test directly.
+// A Finish button shows between the arrows (#btnFinishReview): the test stays open for checking the answers and the user ends it when he wants to.
 let reviewMode = false;
 
-function openFinishPrompt() {
-    const modal = document.getElementById('finishConfirmModal');
-    if (modal) modal.style.display = 'block';
-}
-function closeFinishConfirm() {
-    const modal = document.getElementById('finishConfirmModal');
-    if (modal) modal.style.display = 'none';
-}
-function confirmFinish() {
-    closeFinishConfirm();
-    finishExam();
-}
-function backToReview() {
-    closeFinishConfirm();
+function onAllAnswered() {
     reviewMode = true;
     renderQuestion(currentIdx, true);
 }
-document.addEventListener('keydown', function (e) {
-    const modal = document.getElementById('finishConfirmModal');
-    if (e.key === 'Escape' && modal && modal.style.display === 'block') backToReview();
-});
 
 // ============================================================
 // НАВИГАЦИЯ
@@ -340,7 +317,8 @@ function unansweredIdx(from, step) {
     }
     return -1;
 }
-function everyQuestionAnswered() { return Object.keys(answers).length >= totalQuestions; }
+// looks at every question itself, not at how many answers there are: a skipped question can never pass for an answered one
+function everyQuestionAnswered() { return questions.every(q => answers[q.id] !== undefined); }
 
 function nextQuestion() {
     let i = -1;
@@ -393,9 +371,7 @@ async function finishExam() {
     if (examFinished) return;
     if (isDemo) { demoFinish(); return; }                  // демото не праща нищо към сървъра: оценка и преглед са на платения абонамент
 
-    const answerableTotal = totalQuestions;
-    const unanswered = answerableTotal - Object.keys(answers).length;
-    if (unanswered > 0) {
+    if (!everyQuestionAnswered()) {
         // Намери първия неотговорен въпрос и навигирай директно до него -
         // симулаторът показва по 1 въпрос наведнъж (не скролваща страница
         // като обикновения тест), затова тук "отиване до въпроса" означава
@@ -458,7 +434,7 @@ async function finishExam() {
 
         const answered = Object.keys(answers).length;
         const wrong = answered - data.score;
-        const skipped = answerableTotal - answered;
+        const skipped = totalQuestions - answered;
         const timeUsed = (EXAM_SECONDS - secondsLeft);
         const mUsed = Math.floor(timeUsed / 60);
         const sUsed = timeUsed % 60;
@@ -490,7 +466,7 @@ async function finishExam() {
         scoreEl.className = 'rs-score ' + (examPassed ? 'rs-pass' : 'rs-fail');
 
         document.getElementById('resultStats').innerHTML = `
-            <div>${t('Answered:')} <b>${answered}</b> ${t('of')} <b>${answerableTotal}</b></div>
+            <div>${t('Answered:')} <b>${answered}</b> ${t('of')} <b>${totalQuestions}</b></div>
             <div>
                 <span class="rs-pass">\u2713 ${t('Correct:')} ${data.score}</span> &nbsp;|&nbsp;
                 <span class="rs-fail">\u2717 ${t('Wrong:')} ${wrong}</span> &nbsp;|&nbsp;
@@ -541,7 +517,7 @@ function reviewAnswers() {
             <div class="flex items-start justify-between gap-2">
                 <p class="text-[13px] font-bold text-white leading-relaxed flex-1">
                     <span class="mr-1">#${q.id}.</span>
-                    ${plainText(q.question)}
+                    ${q.question}
                 </p>
                 ${!isAnswered
                     ? '<span class="bg-slate-700/50 text-slate-400 border border-slate-600/30 px-1.5 py-0.5 rounded text-[8px] font-bold uppercase shrink-0">' + t('Skipped') + '</span>'
@@ -577,7 +553,7 @@ function reviewAnswers() {
 
             html += `<div class="${cls}" style="${bgStyle}">
                 <span class="font-black text-[10px] w-5 shrink-0">${opt.letter.toUpperCase()})</span>
-                ${optionBodyHtml(plainText(opt.text), opt, 'opt-text')}
+                ${optionBodyHtml(opt.text, opt, 'opt-text')}
                 ${isCorr ? '<i class="fa-solid fa-check text-[9px] ml-auto text-emerald-400"></i>' : ''}
                 ${isSel && !isCorr ? '<i class="fa-solid fa-xmark text-[9px] ml-auto text-red-400"></i>' : ''}
             </div>`;

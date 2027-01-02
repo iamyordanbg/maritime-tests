@@ -1,5 +1,6 @@
 {# The content of the page /desktop (title, two steps, linked computer, note). One markup for the page and for the glass popup (layouts/user_sidebar.html opens it). #}
 {% import 'user/_desktop_icons.html' as icons %}
+{% set linked = devices and not is_phone %}{# a linked computer: step 2 shows the QR of the app for a phone / tablet until it is disconnected #}
 <main class="dl-page" id="desktopPage"
       data-err-limit="{{ _('Too many codes. Try again in an hour.') }}"
       data-err-generic="{{ _('Something went wrong. Try again.') }}"
@@ -46,7 +47,8 @@
         <div class="dl-col"><span class="dl-num dl-num-2" aria-hidden="true">2</span>
         <section class="dl-card">
             <div class="dl-art dl-art-code">
-                <div class="dl-link-art" id="dlArtIdle" aria-hidden="true">{% if is_phone %}{{ icons.phone() }}{% else %}{{ icons.monitor() }}{% endif %}<span></span>{{ icons.user() }}</div>
+                {% if linked %}<div class="dl-qr" id="dlAppQr"><img src="{{ app_qr }}" alt="{{ _('QR code of the app for a phone or tablet') }}" width="220" height="220"></div>{% endif %}
+                <div class="dl-link-art" id="dlArtIdle" aria-hidden="true"{% if linked %} hidden{% endif %}>{% if is_phone %}{{ icons.phone() }}{% else %}{{ icons.monitor() }}{% endif %}<span></span>{{ icons.user() }}</div>
                 <div class="dl-qr" id="dlQr" hidden>
                     {% if not is_phone %}<img id="dlQrImg" alt="QR" width="220" height="220">{% endif %}
                     <button type="button" class="dl-key" id="dlKey" data-on-click='[["desktopCopyKey"]]'><span id="dlCode"></span>{{ icons.copy() }}{{ icons.check() }}</button>
@@ -54,7 +56,8 @@
             </div>
             <div class="dl-card-body">
                 <h2 class="dl-step" data-n="2">{{ _('Connect') }}</h2>
-                <div class="dl-actions">
+                {% if linked %}<p class="dl-app-note" id="dlAppNote"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> {{ _('Scan with a phone or tablet') }}</p>{% endif %}
+                <div class="dl-actions" id="dlConnect"{% if linked %} hidden{% endif %}>
                     <button type="button" class="dl-btn" id="dlGetCode" data-label-reload="{{ _('Load a new key') }}" data-on-click='[["desktopGetCode"]]'>{{ _('Connect') }}</button>
                 </div>
                 <p class="dl-error" id="dlError" role="alert"></p>
@@ -62,17 +65,19 @@
         </section></div>
     </div>
 
-    {% if not is_phone and devices %}
-    <section class="dl-linked">
+    {% if linked %}
+    <section class="dl-linked" id="dlLinked">
         {% for d in devices %}
         <div class="dl-device" id="dlDevice{{ d.id }}">
             <div class="dl-device-info">
                 <strong>{{ d.label }}</strong>
                 <span>{{ _('Linked') }}: {{ d.created_at.strftime('%d.%m.%Y') }}{% if d.last_seen_at %} · {{ _('Last seen') }}: {{ d.last_seen_at.strftime('%d.%m.%Y %H:%M') }}{% endif %}</span>
             </div>
-            <button type="button" class="dl-btn dl-btn-ghost" data-device="{{ d.id }}" data-on-click='[["desktopUnlink","$num:device"]]'>{{ _('Disconnect') }}</button>
+            <button type="button" class="dl-btn dl-btn-ghost" data-device="{{ d.id }}" data-on-click='[["desktopAskUnlink","$this"]]'
+                    data-after="{% if moves.left == 1 %}{{ _('If you disconnect, you can connect one more time.') }}{% elif moves.left %}{{ _('If you disconnect, you can connect {n} more times.').format(n=moves.left) }}{% else %}{{ _('If you disconnect, you can connect only this same computer again.') }}{% endif %}">{{ _('Disconnect') }}</button>
         </div>
         {% endfor %}
+        <p class="dl-rule">{{ _('Moves left in this plan:') }} <b id="dlMovesLeft">{{ moves.left }}</b></p>
     </section>
     {% endif %}
 

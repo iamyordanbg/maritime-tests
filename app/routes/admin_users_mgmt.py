@@ -4,12 +4,13 @@ app/routes/admin_users_mgmt.py
 Admin: Users CRUD + billing history + debug — extraction-нат от admin.py
 (Group A audit, File Limits).
 """
-from flask import Blueprint, render_template, request, jsonify, current_app
+from flask import Blueprint, render_template, request, jsonify, current_app, session
 from app.extensions import db
 from app.models.user import User
 from app.models.result import TestResult
 from app.utils.decorators import admin_required
 from app.services.account_deletion import delete_account
+from app.services.desktop_devices import allow_one_more_move, overview
 from app.services.user_activity import activity_for, AVERAGE_NOTE
 from datetime import datetime
 
@@ -127,7 +128,16 @@ def debug_plan_status():
 def admin_user_detail(user_id):
     user = User.query.get_or_404(user_id)
     results = TestResult.query.filter_by(user_id=user_id).order_by(TestResult.taken_at.desc()).all()
-    return render_template('admin/user_detail.html', user=user, results=results)
+    return render_template('admin/user_detail.html', user=user, results=results, desktop=overview(user))
+
+
+@admin_users_mgmt.route('/users/<int:user_id>/desktop-move', methods=['POST'])
+@admin_required
+def admin_allow_desktop_move(user_id):
+    """One more move of the Windows program to another computer (broken or stolen laptop)."""
+    user = User.query.get_or_404(user_id)
+    return jsonify({'success': True, 'moves': allow_one_more_move(user, session['user_id'])})
+
 
 @admin_users_mgmt.route('/users/<int:user_id>/ip-entries')
 @admin_required

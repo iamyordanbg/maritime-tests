@@ -28,8 +28,8 @@
         </div>
       </div>
       <p style="font-size:13px;color:#78716c;margin:0;line-height:1.6">
-        We sent <strong style="color:#111827">{{ plan_config.promo_codes }} promo codes</strong> to your email.<br>
-        Each code gives <strong style="color:#111827">{{ plan_config.valid_days_per_code }} {{ 'day' if plan_config.valid_days_per_code == 1 else 'days' }} of access</strong>{% if plan_config.code_validity_months %} and is valid for <strong style="color:#111827">{{ plan_config.code_validity_months }} months</strong>{% endif %}.
+        We sent <strong style="color:#111827">{{ plan_config.promo_codes }} promo codes</strong> to your email, one for each account.<br>
+        Each code gives <strong style="color:#111827">{{ plan_config.months }} months of access</strong> and can be activated for <strong style="color:#111827">{{ plan_config.activation_months }} months</strong>.
       </p>
     </div>
 
@@ -46,14 +46,12 @@
     <!-- Basic / Plus: показва детайлите на плана -->
     <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:0;text-align:left;margin-bottom:24px;overflow:hidden">
       {% set rows = [
-        ('Access', plan_display_data.access),
-        ('Tests', plan_display_data.tests),
-        ('Topics', plan_display_data.themes),
-        ('Mistakes', '✓' if plan_display_data.errors else '✗'),
-        ('All mistakes', '✓' if plan_display_data.all_errors else '✗'),
-        ('Validity', plan_display_data.valid),
-        ('Ads', '✗' if not plan_display_data.ads else '✓'),
-        ('Subscription', plan_display_data.subscription)
+        ('Access', plan_config.months ~ (' month' if plan_config.months == 1 else ' months')),
+        ('Tests', 'All tests of 1 department'),
+        ('Solving', (plan_config.tests_quota ~ ' per test') if plan_config.tests_quota else 'No limit'),
+        ('All Mistakes', '✓'),
+        ('Without internet', ('Up to ' ~ plan_config.offline_tests ~ ' tests') if plan_config.offline_tests else 'The whole department'),
+        ('Ads', '✗')
       ] %}
       {% for label, value in rows %}
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;{% if not loop.last %}border-bottom:1px solid #f3f4f6;{% endif %}">
@@ -63,9 +61,10 @@
       {% endfor %}
     </div>
 
+    <p style="font-size:14px;color:#6b7280;line-height:1.5;margin:0 0 16px">Your first test decides the department (Deck or Engine) that stays open until the end of the plan.</p>
     <a href="{{ url_for('dashboard.library') }}"
        style="display:block;width:100%;padding:12px;border-radius:8px;background:#16a34a;color:#fff;border:none;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;box-sizing:border-box">
-      Choose a test
+      Choose your first test
     </a>
     {% endif %}
 

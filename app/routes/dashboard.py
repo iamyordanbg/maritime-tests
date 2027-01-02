@@ -3,14 +3,17 @@ import json
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash, jsonify
 from app.extensions import db
 from app.models.user import User
-from app.services.reading_defaults import (DEFAULT_THEME, SELECTABLE_THEMES, selectable_theme,
-                                           TEST_LAYOUTS, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS)
+from app.services.reading_defaults import (preferences_of, DEFAULT_THEME, SELECTABLE_THEMES, selectable_theme,
+                                           TEST_LAYOUTS, DEFAULT_MISTAKES_ORDER, DEFAULT_TEST_ORDER, QUESTION_ORDERS, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS)
 from app.models.test import Test
 from app.models.result import TestResult
 from app.models.snapshot import MonthlySnapshot
 from app.utils.decorators import admin_required, login_required, admin_required
 from app.services.i18n import translate as _tr
 from app.services.plans import promo_grace_days, promo_topics_allowed, custom_limit_reached
+from app.services.desktop_scope import is_program, scope_for_request
+from app.services.test_progress import started_buttons, unfinished
+from app.utils.fresh import fresh
 from datetime import datetime
 
 dashboard = Blueprint("dashboard", __name__)
@@ -24,28 +27,35 @@ def api_history():
     user = User.query.get(session['user_id'])
     offset = request.args.get('offset', 0, type=int)
     limit = request.args.get('limit', 5, type=int)
-    return jsonify(get_history_page(user, offset, limit))
+    return jsonify(get_history_page(user, offset, limit, scope_for_request(user)))
 
 
 @dashboard.route('/dashboard')
 @login_required
 def user_dashboard():
-    from app.services.dashboard_stats import compute_dashboard_view_data, needs_test_selection
+    from app.services.dashboard_stats import compute_dashboard_view_data, get_history_page, needs_test_selection
     user = User.query.get(session['user_id'])
     if user and user.is_admin:
         return redirect(url_for('admin.admin_dashboard'))
-    data = compute_dashboard_view_data(user)
+    data = compute_dashboard_view_data(user, scope_for_request(user))
     if data['refreshed']:
         session['library_just_refreshed'] = True
     # Entering the app straight on /dashboard (bookmark, typed address: the browser says Sec-Fetch-Site: none) with
     # no test chosen -> Library. Links inside the app and addresses with parameters (popups, news) stay here.
-    if request.headers.get('Sec-Fetch-Site') == 'none' and not request.args and needs_test_selection(user):
+    # The window of the Windows program always says "none", so it names a click inside the app itself (X-Maradtest-Nav).
+    if request.headers.get('Sec-Fetch-Site') == 'none' and request.headers.get('X-Maradtest-Nav') != 'inside' and not request.args and needs_test_selection(user):
         return redirect(url_for('dashboard.library'))
     # Toast се показва само веднъж — при първото зареждане след refresh
     show_refresh_toast = session.pop('library_just_refreshed', False)
     del data['refreshed']
     data['library_refreshed'] = show_refresh_toast
-    return render_template('user/dashboard.html', **data)
+    left = unfinished(user)
+    data['started'] = started_buttons(left)
+    data['unfinished_rows'] = [p for p in left if p['type'] == 'mistakes']          # no button of their own
+    data['first_results'] = get_history_page(user, 0, 1, scope_for_request(user)) if data['total_tests'] and not is_program() else None
+    return fresh(render_template('user/dashboard.html', **data))
+
+HISTORY_ROWS = 20          # one load of History (data-limit in templates/user/history.html)
 
 LEVEL_MAP = {
     'Operational Level': 'operational', 'operational level': 'operational',
@@ -90,6 +100,10 @@ def library():
         session.pop('gold_first_test_id', None)
         session.pop('gold_first_test_title', None)
 
+    if session.get('desktop_device'):
+        from app.services.desktop_site import library_for_program
+        tests_data, library_state = library_for_program(user, tests_data, library_state)
+
     return render_template('user/library.html', tests=tests_data, library_state=library_state, user=user, gold_activation=gold_activation)
 
 @dashboard.route('/library/select', methods=['POST'])
@@ -124,7 +138,7 @@ def library_select():
 
         if not open_code_grant(user.id, promo):      # a flow that was not started at the entry (old session): the entry rules apply here
             from app.routes.activate import paid_plan_block_message, code_already_used_message, code_unpaid_message
-            blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
+            blocked = paid_plan_block_message(user, datetime.utcnow(), promo) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
             if blocked:
                 return jsonify({'success': False, 'message': blocked}), 400
 
@@ -180,7 +194,7 @@ def library_select():
                         .filter(PlanGrant.user_id == user.id, PlanGrant.expires_at > now)
                         .order_by(PlanGrant.activated_at.desc())
                         .all())
-    waiting_grant = next((g for g in candidate_grants if g.library_test_id is None), None)
+    waiting_grant = next((g for g in candidate_grants if not g.by_department and g.library_test_id is None), None)
     # A Gold/Custom code that is active but has no test yet gets the picked test (its card on the dashboard is the empty one).
     from app.utils.grants import waiting_code_grants
     code_grant = None if waiting_grant else next(iter(waiting_code_grants(user.id, now)), None)
@@ -199,6 +213,17 @@ def library_select():
         from app.utils.grant_cache import invalidate_cached_grants
         invalidate_cached_grants(user.id)
         return jsonify({'success': True, 'test_id': test.id, 'test_title': test.title})
+    # A plan that opens a department (services/department_access.py): the first test decides which one, so the browser asks before it.
+    from app.services import department_access as doors
+    door = None if waiting_grant else doors.door_for(user, test.id) or doors.waiting_door(user)
+    if door:
+        if not door.department and not request.json.get('confirm_department'):
+            return jsonify({'success': False, 'confirm_department': doors.department_of(test.category)}), 409
+        doors.choose(door, test)
+        db.session.commit()
+        return jsonify({'success': True, 'test_id': test.id, 'test_title': test.title})
+    if not waiting_grant and doors.refuses(user, test.id):
+        return jsonify({'success': False, 'message': _tr('This department is closed on your plan.')}), 403
     if not waiting_grant and user.has_active_plan():
         return jsonify({'success': False,
                         'message': 'Your plan already has a loaded test. To work on another test, purchase a new plan.'}), 400
@@ -242,6 +267,17 @@ def library_select():
     return jsonify({'success': True, 'test_id': test.id, 'test_title': test.title})
 
 
+@dashboard.route('/library/close', methods=['POST'])
+@login_required
+def library_close():
+    """Takes a test out of Home and All Mistakes; everything about it is kept."""
+    from app.services.department_access import close
+    user = User.query.get(session['user_id'])
+    changed = close(user, (request.get_json(silent=True) or {}).get('test_id'))
+    db.session.commit()
+    return jsonify({'success': changed}), 200 if changed else 404
+
+
 @dashboard.route('/library/gold-finish', methods=['POST'])
 @login_required
 def library_gold_finish():
@@ -267,7 +303,7 @@ def library_gold_finish():
 
     if not open_code_grant(user.id, promo):      # a flow that was not started at the entry (old session): the entry rules apply here
         from app.routes.activate import paid_plan_block_message, code_already_used_message, code_unpaid_message
-        blocked = paid_plan_block_message(user, datetime.utcnow()) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
+        blocked = paid_plan_block_message(user, datetime.utcnow(), promo) or code_already_used_message(user, promo) or code_unpaid_message(user, promo)
         if blocked:
             return jsonify({'success': False, 'message': blocked}), 400
 
@@ -292,7 +328,7 @@ def history():
     # след expires_at, не изчезва веднага. Преди тази промяна пълната
     # /history страница нямаше никакво филтриране (показваше всичко
     # завинаги) - несъответствие с dashboard джаджата, сега уеднаквено.
-    from app.utils.grants import find_result_grant, result_visible, auto_delete_expired_results
+    from app.utils.grants import find_result_grant, has_running_plan, result_visible, auto_delete_expired_results
     auto_delete_expired_results()
 
     now = datetime.utcnow()
@@ -305,16 +341,19 @@ def history():
 
     all_results = TestResult.query.filter_by(user_id=user.id).order_by(TestResult.taken_at.desc()).all()
     results = []
+    running = has_running_plan(user.id, now, gold_c, promo_c, plan_c)          # with a plan nothing leaves the history
+    scope = scope_for_request(user)
     for r in all_results:
         status, grant = find_result_grant(r, now, gold_c, plan_c, promo_c, free_c)
-        if result_visible(r, status, grant, now):
+        if (running or result_visible(r, status, grant, now)) and (not scope or scope.shows_result(r)):
             results.append(r)
 
     from app.services.review_access import review_locked
     # nothing solved yet: with a loaded test (same cards as the dashboard) the page only says so, without one it leads to the Library
-    from app.services.dashboard_stats import compute_dashboard_view_data
-    has_test = not results and bool(compute_dashboard_view_data(user)['all_cards'])
-    return render_template('user/history.html', user=user, results=results, has_test=has_test, review_locked=review_locked(user))
+    from app.services.dashboard_stats import compute_dashboard_view_data, get_history_page
+    has_test = not results and bool(compute_dashboard_view_data(user, scope)['all_cards'])
+    first_results = get_history_page(user, 0, HISTORY_ROWS, scope) if results and not is_program() else None          # with the page, so nothing is replaced in it later
+    return render_template('user/history.html', user=user, results=results, has_test=has_test, review_locked=review_locked(user), first_results=first_results)
 
 # ============================================================
 #  TEST-TAKING ROUTES (Test/Mix/Mistakes/Simulator/Demo/Images) → app/routes/test_taking.py
@@ -341,7 +380,10 @@ def library_search():
     from flask import jsonify
     from app.services.dashboard_stats import search_library_tests
     q = request.args.get('q', '').strip()
-    return jsonify(search_library_tests(q))
+    found = search_library_tests(q)
+    if session.get('desktop_device'):          # the program: only the names
+        found = [{**t, 'question_count': None} for t in found]
+    return jsonify(found)
 
 
 # ── support routes ──
@@ -359,25 +401,11 @@ def api_test_preferences():
     """
     user = User.query.get(session['user_id'])
     if request.method == 'GET':
-        return jsonify({
-            'q_font_size': user.pref_q_font_size if user.pref_q_font_size is not None else 5,
-            'a_font_size': user.pref_a_font_size if user.pref_a_font_size is not None else 5,
-            'highlight_intensity': user.pref_highlight_intensity if user.pref_highlight_intensity is not None else 5,
-            'theme': selectable_theme(user.pref_theme),
-            'bg_brightness': user.pref_bg_brightness if user.pref_bg_brightness is not None else 5,
-            'font_weight': user.pref_font_weight if user.pref_font_weight is not None else 5,
-            'image_size': user.pref_image_size if user.pref_image_size is not None else 5,
-            'q_font_family': user.pref_q_font_family or 'default',
-            'a_font_family': user.pref_a_font_family or 'default',
-            'q_bold': user.pref_q_bold if user.pref_q_bold is not None else True,
-            'a_bold': user.pref_a_bold if user.pref_a_bold is not None else False,
-            'test_layout': user.pref_test_layout if user.pref_test_layout in TEST_LAYOUTS else DEFAULT_TEST_LAYOUT,
-            'reveal_answers': user.pref_reveal_answers if user.pref_reveal_answers is not None else DEFAULT_REVEAL_ANSWERS,
-        })
+        return jsonify(preferences_of(user))
 
     data = request.get_json(silent=True) or {}
 
-    # Бутонът 'Reset to Default' в менюто - връща ВСИЧКИ настройки на
+    # Бутонът 'Reset all settings' в менюто - връща ВСИЧКИ настройки на
     # стойностите по подразбиране. Стойностите по подразбиране могат да
     # се сменят по-късно от потребителя (засега: средата на всеки слайдер,
     # светла тема, стандартен шрифт, удебелен въпрос/неудебелени отговори).
@@ -395,6 +423,8 @@ def api_test_preferences():
         user.pref_a_bold = False
         user.pref_test_layout = DEFAULT_TEST_LAYOUT
         user.pref_reveal_answers = DEFAULT_REVEAL_ANSWERS
+        user.pref_mistakes_order = DEFAULT_MISTAKES_ORDER
+        user.pref_test_order = DEFAULT_TEST_ORDER
         db.session.commit()
         return jsonify({'success': True, 'reset': True})
 
@@ -439,6 +469,10 @@ def api_test_preferences():
         user.pref_test_layout = data['test_layout']
     if 'reveal_answers' in data:
         user.pref_reveal_answers = bool(data['reveal_answers'])
+    if data.get('mistakes_order') in QUESTION_ORDERS:
+        user.pref_mistakes_order = data['mistakes_order']
+    if data.get('test_order') in QUESTION_ORDERS:
+        user.pref_test_order = data['test_order']
     db.session.commit()
     return jsonify({'success': True})
 

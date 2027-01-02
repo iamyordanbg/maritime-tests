@@ -4,7 +4,7 @@
 @media (max-width: 767px) {
   main.solve-main { width: 100%; padding: 12px 8px; }
   main.solve-main [id^="qbox_"] { padding: 16px 12px; scroll-margin-top: 112px; }
-  main.solve-main [id^="qbox_"] > p { font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
+  main.solve-main [id^="qbox_"] > p { font-size: 19px; line-height: 1.5; overflow-wrap: anywhere; }
   /* picture: centred under the question, never wider than the card (overrides the inline pixel width) */
   main.solve-main [id^="qbox_"] > div:has(> img) { display: flex; justify-content: center; }
   main.solve-main [id^="qbox_"] img:not(.q-image):not(.opt-image) { width: auto !important; max-width: 100% !important; height: auto; margin-left: auto; margin-right: auto; }

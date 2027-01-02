@@ -4,6 +4,7 @@ tests/integration/test_all_mistakes.py
 All Mistakes: достъп по план/промо флаг/срок, натрупване на грешки, страница, старт, submit.
 """
 import json
+import re
 from datetime import datetime, timedelta
 
 import pytest
@@ -71,6 +72,15 @@ def env(db):
         for _ in range(UNLOCK):
             add_result(user, {'1': 0}, when=when, test_type='test')
 
+    def closed_grant(user):
+        """A Custom code without All Mistakes: the only running access where it is locked."""
+        now = datetime.utcnow()
+        g = PromoGrant(user_id=user.id, test_ids=json.dumps([test.id]), quota=50, activated_at=now, expires_at=now + timedelta(days=5), all_mistakes=False)
+        db.session.add(g)
+        db.session.commit()
+        return g
+
+    e.closed_grant = closed_grant
     e.make_user, e.add_result, e.plan_grant, e.unlock = make_user, add_result, plan_grant, unlock
     yield e
     db.session.rollback()
@@ -116,12 +126,11 @@ def _used_credits(u, env, g):
 
 # ---------- кой има функцията и в какъв режим ----------
 
-def test_plus_has_feature_basic_does_not(env):
-    plus, basic = env.make_user('plus1'), env.make_user('basic1')
-    env.plan_grant(plus, 'plus')
-    env.plan_grant(basic, 'basic')
-    assert svc.entitlements(plus)[env.test.id]['mode'] == 'active'
-    assert svc.entitlements(basic)[env.test.id]['mode'] == 'offer'   # карта има, но е заключена
+def test_every_paid_plan_has_the_feature(env):
+    for plan in ('basic', 'plus'):
+        u = env.make_user(plan + '1')
+        env.plan_grant(u, plan)
+        assert svc.entitlements(u)[env.test.id]['mode'] == 'active'
 
 
 def test_gold_grant_has_feature(db, env):
@@ -222,23 +231,23 @@ def test_locked_until_unlock_tests_solved(client, env):
     html = client.get('/all-mistakes').get_data(as_text=True)
     assert 'Locked' in html and 'amLockedModal' in html
     assert 'class="auth-overlay" id="amLockedModal"' in html and 'auth-panel narrow center' in html and 'am-modal' not in html
-    assert '>1</span>' in html and 'js-am-locked' in html and f'data-needed="{UNLOCK}"' in html and 'data-solved="1"' in html
+    assert '>#1</span>' in html and 'js-am-locked' in html and f'data-needed="{UNLOCK}"' in html and 'data-solved="1"' in html
     resp = client.get(f'/test/{env.test.id}/all-mistakes')
     assert resp.status_code == 302 and resp.headers['Location'].endswith('/all-mistakes')
     assert client.get(f'/all-mistakes/{env.test.id}/review').status_code == 302
     assert _submit(client, env.test.id, {'1': 0}).status_code == 403
 
 
-def test_test_mix_and_simulator_count_for_unlock(env):
+def test_only_test_and_mix_count_for_unlock(env):
     u = env.make_user('unlockkinds')
     env.plan_grant(u, 'plus')
     start = svc.entitlements(u)[env.test.id]['start']
-    for kind in ('mistakes', 'all_mistakes'):
+    for kind in ('mistakes', 'all_mistakes', 'simulator'):
         env.add_result(u, {'1': 0}, test_type=kind)
     assert svc.unlock_progress(u.id, env.test.id, start) == (0, UNLOCK)
-    for kind in ('test', 'mix', 'simulator'):
+    for kind in ('test', 'mix'):
         env.add_result(u, {'1': 0}, test_type=kind)
-    assert svc.unlock_progress(u.id, env.test.id, start)[0] == 3
+    assert svc.unlock_progress(u.id, env.test.id, start)[0] == 2
 
 
 def test_unlock_threshold_comes_from_config():
@@ -248,23 +257,23 @@ def test_unlock_threshold_comes_from_config():
 
 # ---------- страници ----------
 
-def test_page_locked_for_basic(client, env):
+def test_page_locked_for_a_code_without_it(client, env):
     u = env.make_user('lockedb')
-    env.plan_grant(u, 'basic')
+    env.closed_grant(u)
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
     assert 'AM Test' in html and 'Not included in your plan' in html and 'Locked' in html
     assert f'/all-mistakes/{env.test.id}/review' not in html and f'/test/{env.test.id}/all-mistakes' not in html
 
 
-def test_page_lists_test_with_count_and_two_actions(client, env):
+def test_page_lists_test_with_count_and_load(client, env):
     u = env.make_user('listplus')
     env.plan_grant(u, 'plus')
     env.add_result(u, {'1': 1, '2': 1, '3': 0})
     env.unlock(u)
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
-    assert 'AM Test' in html and '>2</span>' in html and f'/all-mistakes/{env.test.id}/review' in html and f'/test/{env.test.id}/all-mistakes?order=mix' in html
+    assert 'AM Test' in html and '>#2</span>' in html and f'/all-mistakes/{env.test.id}/review' not in html and f'/test/{env.test.id}/all-mistakes" class="dash-action-btn blue"' in html
 
 
 def test_page_requires_login(client):
@@ -278,7 +287,85 @@ def test_start_renders_only_wrong_questions(client, env):
     env.unlock(u)
     _login(client, u)
     html = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
-    assert "testType: 'all_mistakes'" in html and 'ALL MISTAKES' in html and 'totalQuestions: 2' in html
+    assert "testType: 'all_mistakes_test'" in html and 'id="amTotal"' in html and 'totalQuestions: 2' in html
+
+
+def test_way_of_solving_is_kept_and_shown_in_the_results(client, env):
+    u = env.make_user('amways')
+    g = env.plan_grant(u, 'plus')
+    env.add_result(u, {'1': 1, '2': 1, '3': 1})
+    env.unlock(u)
+    _login(client, u)
+    before = _used_credits(u, env, g)
+    for n, (order, kind, label) in enumerate((('', 'all_mistakes_test', 'All Mistakes'), ('?order=mix', 'all_mistakes_mix', 'All Mistakes'),
+                                              ('?order=mistakes', 'all_mistakes_wrong', 'All Mistakes · Mistakes'))):
+        html = client.get(f'/test/{env.test.id}/all-mistakes{order}').get_data(as_text=True)
+        assert f"testType: '{kind}'" in html and 'id="amTotal"' in html
+        r = client.post(f'/test/{env.test.id}/submit', json={'answers': {'1': 1, '2': 0, '3': n}, 'test_type': kind, 'question_ids': [1, 2, 3], 'duration': 5})
+        assert r.status_code == 200
+        assert client.get('/api/history?offset=0&limit=1').get_json()['items'][0]['test_type'] == label
+        assert label in client.get(f"/result/{r.get_json()['result_id']}").get_data(as_text=True)
+    assert _used_credits(u, env, g) == before + 3          # each one costs one attempt
+
+
+def test_mistakes_of_all_mistakes(client, env):
+    u = env.make_user('amagain')
+    env.plan_grant(u, 'plus')
+    env.add_result(u, {'1': 1, '2': 1, '3': 1})
+    env.unlock(u)
+    _login(client, u)
+    url = f'/test/{env.test.id}/all-mistakes?order=mistakes'
+    ent = lambda: svc.entitlements(u)[env.test.id]
+    assert svc.again(u.id, env.test, ent()) == (0, set()) and client.get(url).status_code == 302
+    now = datetime.utcnow()
+    env.add_result(u, {'1': 1, '2': 1, '3': 0}, when=now - timedelta(minutes=9), test_type='all_mistakes_test')
+    assert svc.again(u.id, env.test, ent()) == (1, {'1', '2'}) and 'totalQuestions: 2' in client.get(url).get_data(as_text=True)
+    env.add_result(u, {'1': 0, '2': 0, '3': 0}, when=now - timedelta(minutes=8), test_type='all_mistakes_wrong')          # does not count as one of the last runs
+    env.add_result(u, {'1': 0, '2': 1, '3': 0}, when=now - timedelta(minutes=7), test_type='all_mistakes_mix')
+    env.add_result(u, {'1': 0, '2': 1, '3': 0}, when=now - timedelta(minutes=6), test_type='all_mistakes_mix')          # the last two: only question 2
+    assert svc.again(u.id, env.test, ent()) == (2, {'2'})
+    svc.set_excluded(u.id, env.test, ent(), 2, True)
+    row = svc.summary(u)[0]
+    assert row['again_count'] == 0          # left out of solving
+    assert client.get(url).status_code == 302          # nothing is left to ask
+    svc.set_excluded(u.id, env.test, ent(), 2, False)
+    page = client.get(url).get_data(as_text=True)          # which questions are asked is chosen only in Load
+    assert 'totalQuestions: 1' in page and 'amChoose' not in page and 'MISTAKES_CHOICE' not in page and 'choose-questions.js' not in page
+    for html in (page, client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)):          # the header: how many are collected, the name in the label
+        assert re.search(r'id="amTotal"[^>]*data-test-name="All Mistakes · AM Test">#3</span>', html) and 'test-hdr-type' not in html
+
+
+def test_card_and_menu(client, env):
+    u = env.make_user('amprog')
+    env.plan_grant(u, 'plus')
+    env.add_result(u, {'1': 1})
+    env.unlock(u)
+    _login(client, u)
+    review, again = f'/all-mistakes/{env.test.id}/review', f'/test/{env.test.id}/all-mistakes?order=mistakes'
+    card = client.get('/all-mistakes').get_data(as_text=True)
+    assert review not in card and again not in card and 'First load your mistakes and solve them once' in card
+    page = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
+    assert 'order=mix' not in page and review not in page and 'id="amChoose"' in page
+    env.add_result(u, {'1': 1}, test_type='all_mistakes_test')
+    assert again in client.get('/all-mistakes').get_data(as_text=True)
+
+
+def test_choice_of_questions(client, env):
+    u = env.make_user('amchoice')
+    env.plan_grant(u, 'plus')
+    env.add_result(u, {'1': 1, '2': 1})
+    env.unlock(u)
+    _login(client, u)
+    page = lambda: client.get(f'/test/{env.test.id}/all-mistakes')
+    send = lambda q, off: client.post(f'/all-mistakes/{env.test.id}/exclude', json={'question_id': q, 'excluded': off}).get_json()
+    choice = lambda html: json.loads(re.search(r'MISTAKES_CHOICE = (.*);</script>', html).group(1))
+    assert send(1, True)['included'] == 1 and send(2, True)['included'] == 0
+    html = page().get_data(as_text=True)          # all of them, switched off
+    assert 'id="amChoose"' in html and 'totalQuestions: 2' in html and choice(html) == {'order': [1, 2], 'off': [1, 2], 'hidden': []}
+    assert send(1, False)['included'] == 1
+    html = page().get_data(as_text=True)
+    data = choice(html)
+    assert 'totalQuestions: 1' in html and data['off'] == [2] and [q['id'] for q in data['hidden']] == [2] and data['hidden'][0]['options']
 
 
 def test_start_without_mistakes_redirects_to_page(client, env):
@@ -290,9 +377,9 @@ def test_start_without_mistakes_redirects_to_page(client, env):
     assert resp.status_code == 302 and resp.headers['Location'].endswith('/all-mistakes')
 
 
-def test_start_and_review_denied_for_basic(client, env):
+def test_start_and_review_denied_for_a_code_without_it(client, env):
     u = env.make_user('startbasic')
-    env.plan_grant(u, 'basic')
+    env.closed_grant(u)
     env.add_result(u, {'1': 1})
     _login(client, u)
     for path in (f'/test/{env.test.id}/all-mistakes', f'/all-mistakes/{env.test.id}/review'):
@@ -325,7 +412,7 @@ def test_every_solve_costs_one_credit(client, env):
         assert _submit(client, env.test.id, answers).status_code == 200
     assert _used_credits(u, env, g) == before + 2
     assert PlanGrant.query.get(g.id).tests_used == 2
-    assert f'>{50 - before - 2}/50<' in client.get('/dashboard').get_data(as_text=True)
+    assert f'<b>{50 - before - 2}</b>/50<' in client.get('/dashboard').get_data(as_text=True)
 
 
 def test_all_mistakes_blocked_when_quota_exhausted(db, client, env):
@@ -388,9 +475,9 @@ def test_offer_not_available_for_active_plan_with_feature(client, env):
     assert resp.status_code == 302 and resp.headers['Location'].endswith('/all-mistakes')
 
 
-def test_basic_offer_page_and_purchase_opens_without_ten_runs(db, client, env):
+def test_offer_page_and_purchase_opens_without_ten_runs(db, client, env):
     u = env.make_user('basicbuy')
-    env.plan_grant(u, 'basic')
+    env.closed_grant(u)
     env.add_result(u, {'1': 1})
     _login(client, u)
     assert passes.can_buy(u, env.test.id)
@@ -406,7 +493,7 @@ def test_basic_offer_page_and_purchase_opens_without_ten_runs(db, client, env):
     assert ent['mode'] == 'pass' and svc.is_open(u.id, env.test.id, ent)   # платил е - без 10-те решени
     assert client.get(f'/all-mistakes/{env.test.id}/review').status_code == 200
     page = client.get('/all-mistakes').get_data(as_text=True)
-    assert f'/all-mistakes/{env.test.id}/review' in page and f'/test/{env.test.id}/all-mistakes' in page and 'left</span>' in page
+    assert f'/test/{env.test.id}/all-mistakes' in page and 'left</span>' in page
     resp = _submit(client, env.test.id, {'1': 0})
     assert resp.status_code == 200
 
@@ -507,7 +594,7 @@ def test_page_has_no_text_above_the_cards(client, env):
     env.plan_grant(u, 'plus')
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
-    assert 'dash-testcard' in html and 'am-intro' not in html and 'uses 1 test credit' not in html
+    assert 'dash-testrow' in html and 'am-intro' not in html and 'uses 1 test credit' not in html
 
 
 def test_apply_promo_flags_copies_only_for_promo_grant():
@@ -561,19 +648,17 @@ def test_test_page_has_header_and_bottom_check_buttons(client, env):
     assert 'id="submitBtn"' in html and 'id="submitBtnBottom"' in html and 'css/test-page.css' in html
 
 
-def test_exactly_ten_mixed_runs_unlock(client, env):
-    """9 решени (Test+Mix+Simulator) - заключено; 10-тото отключва."""
-    assert svc.ALL_MISTAKES['unlock_tests'] == 10
-    u = env.make_user('tenmixed')
+def test_exactly_two_runs_unlock(client, env):
+    """1 решен (Test) - заключено; вторият (Mix) отключва."""
+    assert svc.ALL_MISTAKES['unlock_tests'] == 2
+    u = env.make_user('twomixed')
     env.plan_grant(u, 'plus')
-    kinds = ['test'] * 4 + ['mix'] * 3 + ['simulator'] * 3
-    for kind in kinds[:9]:
-        env.add_result(u, {'1': 1}, test_type=kind)
+    env.add_result(u, {'1': 1}, test_type='test')
     start = svc.entitlements(u)[env.test.id]['start']
-    assert svc.unlock_progress(u.id, env.test.id, start) == (9, 10)
+    assert svc.unlock_progress(u.id, env.test.id, start) == (1, 2)
     _login(client, u)
     assert client.get(f'/test/{env.test.id}/all-mistakes').status_code == 302
-    env.add_result(u, {'1': 1}, test_type=kinds[9])
+    env.add_result(u, {'1': 1}, test_type='mix')
     assert svc.is_unlocked(u.id, env.test.id, start)
     assert client.get(f'/test/{env.test.id}/all-mistakes').status_code == 200
 
@@ -584,7 +669,7 @@ def test_shared_reading_prefs_panel_still_on_test_and_result_pages(client, db, b
     t = T.query.first()
     client.post('/login', data={'email': basic_user.email, 'password': 'Test123'}, headers=AJAX)
     html = client.get(f'/test/{t.id}').get_data(as_text=True)
-    assert 'id="prefsPanel"' in html and 'Reset to Default' in html
+    assert 'id="prefsPanel"' in html and 'Reset all settings' in html
 
 
 def test_review_no_check_icon_no_shuffle_has_exclude(client, env):
@@ -595,7 +680,7 @@ def test_review_no_check_icon_no_shuffle_has_exclude(client, env):
     _login(client, u)
     html = client.get(f'/all-mistakes/{env.test.id}/review').get_data(as_text=True)
     assert 'fa-circle-check' not in html
-    assert 'id="amShuffle"' not in html and html.count('js-am-exclude') == 2 and 'id="amShowAll"' in html
+    assert html.count('js-am-exclude') == 2 and 'id="amShowAll"' in html
 
 
 def test_exclude_question_removes_it_from_solving_only(client, env):
@@ -609,7 +694,7 @@ def test_exclude_question_removes_it_from_solving_only(client, env):
     assert r.get_json() == {'success': True, 'included': 1, 'total': 2}
     start = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
     assert 'totalQuestions: 1' in start
-    assert 'id="amShuffle"' in start and 'all-mistakes-solve.js' in start
+    assert 'id="amChoose"' in start and 'choose-questions.js' in start
     review = client.get(f'/all-mistakes/{env.test.id}/review').get_data(as_text=True)
     assert review.count('am-q--off') >= 1 and 'qbox_1' in review
     r = client.post(url, json={'question_id': '1', 'excluded': False})
@@ -661,12 +746,10 @@ def test_gold_and_plan_emails_take_durations_from_config(monkeypatch):
     email_service.send_gold_promo_codes('a@x.t', 'Ann', ['C1', 'C2', 'C3'], datetime(2026, 11, 4))
     email_service.send_shared_promo_code('b@x.t', 'Ann', 'C1', datetime(2026, 11, 4))
     email_service.send_plan_activated('a@x.t', 'Ann', 'plus')
-    days = PLANS['gold']['valid_days_per_code']
-    word = f"{days} day" if days == 1 else f"{days} days"
-    assert f'{word} of full access' in sent[0][2] and "received 3 promo codes" in sent[0][2]
+    word = f"{PLANS['gold']['months']} months"
+    assert f'{word} with all tests of one department' in sent[0][2] and "received 3 promo codes" in sent[0][2]
     assert f'{word} of full access' in sent[1][2]
-    plus = f"{PLANS['plus']['days']} day" if PLANS['plus']['days'] == 1 else f"{PLANS['plus']['days']} days"
-    assert plus in sent[2][0]
+    assert f"{PLANS['plus']['months']} months" in sent[2][0] and 'Deck or Engine' in sent[2][1] and 'Deck or Engine' in sent[2][2]
 
 
 def test_admin_promo_requires_numbers_instead_of_guessing(client, db, admin_user):
@@ -697,16 +780,49 @@ def test_offer_payment_records_offer_price(db, env, monkeypatch):
     assert ok and Payment.query.filter_by(user_id=u.id).one().amount == ALL_MISTAKES['price_offer']
 
 
-def test_cards_like_home_with_test_mix_and_mistakes(client, env):
-    """The cards of Home: subscription code, then Test (in order), Mix (shuffled) and Mistakes (the answers)."""
+def test_cards_have_load_and_mistakes(client, env):
+    """One card for the department: no code, no plan, no number of questions; every test with its mistakes, Load and Mistakes (wrong again)."""
     u = env.make_user('likehome')
     env.plan_grant(u, 'plus')
     env.add_result(u, {'1': 1, '2': 1, '3': 0})
     env.unlock(u)
     _login(client, u)
     html = client.get('/all-mistakes').get_data(as_text=True)
-    assert 'dash-sub-code' in html and 'dash-plan-label' in html and 'dash-quota-bar am-bar' in html
+    main = html[html.index('am-main'):html.index('amLockedModal')]
+    assert not any(x in main for x in ('dash-sub-code', 'dash-plan-label', 'dash-testcard', ' questions<')) and '<meter' not in html
+    assert main.count('dash-dept-head') == 1 and re.search(r'class="am-mistakes" data-tip-below="Mistakes collected from the start: 2">#2<', main)
+    assert html.count('dash-action-btn ') == 2 and 'order=mix' not in html          # Load, Mistakes; the order is chosen in the test
+    assert '> Load</a>' in html and '> Test</' not in html and '> Mix</' not in html
     ordered = client.get(f'/test/{env.test.id}/all-mistakes').get_data(as_text=True)
     mixed = client.get(f'/test/{env.test.id}/all-mistakes?order=mix').get_data(as_text=True)
     assert 'isShuffleJs: false' in ordered and 'isShuffleJs: true' in mixed
-    assert f'/test/{env.test.id}/all-mistakes?order=mix' in ordered      # the Shuffle button of the solve page shuffles
+
+
+def test_order_of_load_is_a_setting_inside_the_test(client, env):
+    """Reading settings of Load: by number (default) or shuffled; kept in the account. Mistakes is always shuffled and has no such setting."""
+    u = env.make_user('orderset')
+    from app.extensions import db
+    from app.models.all_mistakes_exclusion import AllMistakesExclusion
+    AllMistakesExclusion.query.filter_by(user_id=u.id).delete()          # left by a deleted user with the same id (SQLite)
+    db.session.commit()
+    env.plan_grant(u, 'plus')
+    env.unlock(u)
+    env.add_result(u, {'1': 1, '2': 1, '3': 1})
+    env.add_result(u, {'1': 1, '2': 1, '3': 1}, test_type='all_mistakes_test')
+    _login(client, u)
+    load, wrong = f'/test/{env.test.id}/all-mistakes', f'/test/{env.test.id}/all-mistakes?order=mistakes'
+    ids = lambda html: [q['id'] for q in json.loads(re.search(r'allQuestions: (.*),\n', html).group(1))]
+    html = client.get(load).get_data(as_text=True)
+    assert html.count('data-pref-switch="mistakes_order"') == 1 and 'js/question-order.js' in html and ids(html) == [1, 2, 3]
+    other = client.get(wrong).get_data(as_text=True)
+    assert 'data-pref-switch="mistakes_order"' not in other and 'js/question-order.js' not in other
+    client.post('/api/test-preferences', json={'mistakes_order': 'nonsense'})
+    assert client.get('/api/test-preferences').get_json()['mistakes_order'] == 'order'
+    client.post('/api/test-preferences', json={'mistakes_order': 'mix'})
+    assert client.get('/api/test-preferences').get_json()['mistakes_order'] == 'mix'
+    orders = {tuple(ids(client.get(load).get_data(as_text=True))) for _ in range(30)}
+    assert len(orders) > 1 and all(sorted(o) == [1, 2, 3] for o in orders)
+    assert "testType: 'all_mistakes_test'" in client.get(load).get_data(as_text=True)
+    assert html.count('href="/all-mistakes" data-back') == 4 and 'href="/dashboard"' not in html and 'js/last-page.js' in html          # leaving goes back here
+    client.post('/api/test-preferences', json={'reset': True})
+    assert ids(client.get(load).get_data(as_text=True)) == [1, 2, 3]

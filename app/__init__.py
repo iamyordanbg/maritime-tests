@@ -60,6 +60,8 @@ def create_app(config_name=None):
     from app.services.i18n import translate as _translate, current_lang as _current_lang
     app.jinja_env.globals['_'] = _translate                # {{ _('English text') }} -> the interface language (services/i18n.py)
     app.jinja_env.globals['ui_lang'] = _current_lang
+    from app.services.geo_lang import ask_browser
+    app.jinja_env.globals['ask_browser_lang'] = ask_browser           # first visit: js/first-lang.js
     from app.services.i18n import js_texts as _js_texts
     from app.services.administration import used_codes as _administration_codes, ADMINISTRATIONS as _ADMINISTRATIONS
     app.jinja_env.globals['administration_codes'] = _administration_codes   # BG ... of the uploaded tests (the badge on the Maritime card)
@@ -110,6 +112,11 @@ def create_app(config_name=None):
     def inject_menu_switches():
         return dict(menu_news_conventions=app.config.get('MENU_NEWS_AND_CONVENTIONS', False),
                     dashboard_news_card=app.config.get('DASHBOARD_NEWS_CARD', False))
+
+    @app.context_processor
+    def inject_in_program():
+        from app.services.desktop_scope import is_program
+        return dict(in_program=is_program())
 
     @app.context_processor
     def inject_cf_beacon_token():
@@ -175,6 +182,8 @@ def create_app(config_name=None):
     from app.services.device_signals import set_device_cookie
     app.after_request(set_device_cookie)          # 'did' cookie: id of this browser (admin security signals)
     app.before_request(enforce_single_session)   # one active session per account
+    from app.services.desktop_site import website_only
+    app.before_request(website_only)             # no payments / account pages in the Windows program
 
     @app.context_processor
     def inject_plans():
@@ -182,7 +191,9 @@ def create_app(config_name=None):
         # на много страници, не само от /billing/plans route-а, затова трябва да е
         # глобално достъпна, а не подавана ръчно от всеки отделен route.
         from app.services.plans import PLANS, FREE_PLAN, simulator_summary, simulator_summary_bg
-        return dict(plans=PLANS, free_plan=FREE_PLAN, simulator_summary=simulator_summary(), simulator_summary_bg=simulator_summary_bg())
+        from app.services.plan_cards import shown_plans
+        from app.services.plan_state import my_plan_state
+        return dict(plans=PLANS, shown_plans=shown_plans, my_plan_state=my_plan_state, free_plan=FREE_PLAN, simulator_summary=simulator_summary(), simulator_summary_bg=simulator_summary_bg())
 
     @app.context_processor
     def inject_now_and_usage():
@@ -199,8 +210,9 @@ def create_app(config_name=None):
         # СЛЕД като страницата вече е показала default (dark) стила -
         # видим "флаш" на грешна тема при всяко зареждане, докато fetch-ът
         # не отговори. Сега темата е налична в самия HTML отговор.
-        from app.services.reading_defaults import DEFAULT_THEME, selectable_theme
+        from app.services.reading_defaults import DEFAULT_THEME, preferences_of, selectable_theme
         user_pref_theme = DEFAULT_THEME
+        reading_prefs = None
         try:
             if session.get("user_id"):
                 u = User.query.get(session["user_id"])
@@ -209,9 +221,11 @@ def create_app(config_name=None):
                     usage_days_left = max(0, math.ceil(secs / 86400))
                 if u and u.pref_theme:
                     user_pref_theme = selectable_theme(u.pref_theme)
+                if u:
+                    reading_prefs = preferences_of(u)          # layouts/_reading_prefs_panel.html
         except Exception:
             pass
-        return dict(now=now, usage_days_left=usage_days_left, user_pref_theme=user_pref_theme)
+        return dict(now=now, usage_days_left=usage_days_left, user_pref_theme=user_pref_theme, reading_prefs=reading_prefs)
 
     with app.app_context():
         migrate_db(app)

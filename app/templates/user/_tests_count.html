@@ -1,0 +1,2 @@
+{# How many tests are left of the plan; the pointer or a touch says how many are solved (js/tips.js). Expects `left` and `quota`. #}
+<span class="dash-tests-count{% if left <= 10 %} low{% endif %}" data-tip-below="{{ _('Solved {a} of {b} tests, {c} left')|replace('{a}', (quota - left) ~ '')|replace('{b}', quota ~ '')|replace('{c}', left ~ '') }}"><b>{{ left }}</b>/{{ quota }}</span>

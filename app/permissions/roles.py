@@ -123,6 +123,12 @@ def user_can_access_test(user, test) -> bool:
     "залепнало" на True от предишна активация.
     """
     if getattr(user, "is_admin", False) or (hasattr(user, "has_active_plan") and user.has_active_plan()):
+        if not user.is_admin:
+            from app.services.department_access import door_for, refuses
+            if door_for(user, test.id):          # the open department of the plan
+                return True
+            if refuses(user, test.id):
+                return False
         if (getattr(user, "plan", None) or "") == "gold":
             from datetime import datetime as _dt
             from app.models.gold_grant import GoldGrant

@@ -1,31 +1,26 @@
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ static_url('css/user-sidebar.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/mobile-nav.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/mobile-header.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/results-mobile.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/notifications.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/desktop-link.css') }}">
+<link rel="stylesheet" href="{{ static_url('lighthouse-beam.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/app-pages.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/tips.css') }}">
+<script src="{{ static_url('js/lighthouse-scene.js') }}"></script>
+<script src="{{ static_url('js/tips.js') }}"></script>
     <!-- USER SIDEBAR -->
-    {% set collapsed = request.cookies.get('sidebarCollapsed', 'false') == 'true' %}
-    <button data-on-click='[["toggleUserSidebar"]]'
-        id="sidebarToggleBtn"
-        class="sidebar-toggle-btn"
-        data-collapsed="{{ 'true' if collapsed else 'false' }}">
-    <i class="fa-solid fa-chevron-{{ 'right' if collapsed else 'left' }} text-[9px]" id="sidebarToggleIcon"></i>
-</button>
-
+    {# always closed: only the icons, their names show under the pointer (css/app-pages.css) #}
 <div id="userSidebar"
      class="bg-[#1C2541] border-r border-slate-700/50 flex flex-col h-full shrink-0 overflow-hidden"
-     data-collapsed="{{ 'true' if collapsed else 'false' }}">
+     data-collapsed="true">
 
     <!-- TOP: header + nav -->
     <div style="flex:1;min-height:0;display:flex;flex-direction:column;">
 
         <!-- Header -->
         <div class="h-[56px] flex items-center border-b border-slate-700/30 shrink-0" id="sidebarHeader">
-            <canvas id="sidebarLogo" data-lighthouse-logo width="28" height="28"
-                 data-on-click='[["toggleUserSidebar"]]'></canvas>
-            <span id="sidebarTitle" style="font-size:12px;font-weight:700;color:#fff;letter-spacing:0.06em;white-space:nowrap;">{{ _('MARADTEST.COM') }}</span>
+            <canvas id="sidebarLogo" data-lighthouse-logo width="28" height="28"{% if in_program %} title="{{ _('Program menu') }}" data-on-click='[["toggleProgramMenu"]]'{% endif %}></canvas>
         </div>
 
         <!-- Nav -->
@@ -96,7 +91,7 @@
 
     <!-- BOTTOM: avatar — фиксирано долу -->
     <div class="border-t border-slate-700/30 shrink-0 sidebar-bottom">
-        <button data-on-click='[["toggleUserMenu","$event"]]' id="userMenuBtn" data-email="{{ user.email }}"
+        <button data-on-click='[["toggleUserMenu","$event"]]' id="userMenuBtn" data-email="{{ user.email }}"{% if in_program %} data-tip="{{ user.email }}"{% endif %}
                 class="sidebar-link sidebar-user-btn group flex items-center text-[12px] font-medium transition-all text-slate-400 hover:text-slate-200">
             <div class="sidebar-avatar-circle avatar-circle" data-avatar-slot data-initials="{% include 'layouts/_user_initials.html' %}" data-initials-class="avatar-initials">
                 {% set avatar_cls = 'avatar-initials' %}{% include 'layouts/_user_avatar.html' %}
@@ -115,17 +110,18 @@
 {% include 'layouts/_mobile_nav.html' %}
 
 <!-- User Profile Popup -->
+{% if in_program %}{% include 'layouts/_program_menu.html' %}{% endif %}
 <div id="userMenuPopup" class="hidden user-menu-popup bg-white border border-gray-200 rounded-2xl shadow-2xl overflow-hidden">
     <div class="px-4 py-3 border-b border-gray-100 bg-gray-50">
         <p class="text-[12px] font-semibold text-gray-800 truncate" id="userPopupEmail"></p>
     </div>
     <div class="p-1.5 space-y-0.5">
-        <button data-on-click='[["openSettingsModal"],["@class","#userMenuPopup","add","hidden"]]' class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
+        <button data-on-click='[["openSettingsModal"],["@class","#userMenuPopup","add","hidden"]]' class="not-in-program w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
             <div class="sm-tab-icon"><i class="fa-solid fa-gear"></i></div>
             {{ _('Settings') }}
             <i class="fa-solid fa-chevron-right um-chev"></i>
         </button>
-        <button data-on-click='[["openAccountPage","billing"],["@class","#userMenuPopup","add","hidden"]]' class="um-window w-full items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
+        <button data-on-click='[["openAccountPage","billing"],["@class","#userMenuPopup","add","hidden"]]' class="not-in-program um-window w-full items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
             <div class="sm-tab-icon"><i class="fa-solid fa-credit-card"></i></div>
             {{ _('Billing') }}
             <i class="fa-solid fa-chevron-right um-chev"></i>
@@ -135,20 +131,20 @@
             {{ _('Usage') }}
             <i class="fa-solid fa-chevron-right um-chev"></i>
         </button>
-        <a href="#" data-on-click='[["closePlansModal"],["openPlansModal"],["@class","#userMenuPopup","add","hidden"],["!prevent"]]' class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
+        <a href="#" data-on-click='[["closePlansModal"],["openPlansModal"],["@class","#userMenuPopup","add","hidden"],["!prevent"]]' class="not-in-program flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
             <div class="sm-tab-icon"><i class="fa-solid fa-bolt"></i></div>
             {{ _('Upgrade plan') }}
         </a>
-        <a href="{{ url_for('desktop_web.desktop_page') }}" data-popup-url="{{ url_for('desktop_web.desktop_popup') }}" data-on-click='[["openDesktopPopup"],["@class","#userMenuPopup","add","hidden"],["!prevent"]]' class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
+        <a href="{{ url_for('desktop_web.desktop_page') }}" data-popup-url="{{ url_for('desktop_web.desktop_popup') }}" data-on-click='[["openDesktopPopup"],["@class","#userMenuPopup","add","hidden"],["!prevent"]]' class="not-in-program flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition">
             <div class="sm-tab-icon"><i class="fa-solid fa-desktop"></i></div>
             {{ _('Get the app') }}
         </a>
-<button type="button" data-notif-dot data-on-click='[["openNotifications"],["@class","#userMenuPopup","add","hidden"]]' class="um-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
+<button type="button" data-notif-dot data-on-click='[["openNotifications"],["@class","#userMenuPopup","add","hidden"]]' class="not-in-program um-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
             <div class="sm-tab-icon"><i class="fa-solid fa-bell"></i></div>
             {{ _('Notifications') }}
             <i class="fa-solid fa-chevron-right um-chev"></i>
         </button>
-        <button data-unread-dot data-on-click='[["openSupportCenter"],["@class","#userMenuPopup","add","hidden"]]' class="um-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
+        <button data-unread-dot data-on-click='[["openSupportCenter"],["@class","#userMenuPopup","add","hidden"]]' class="not-in-program um-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-gray-700 hover:bg-gray-100 transition text-left border-none cursor-pointer bg-transparent">
             <div class="sm-tab-icon"><i class="fa-solid fa-headset"></i></div>
             {{ _('Support Center') }}
             <i class="fa-solid fa-chevron-right um-chev"></i>
@@ -165,6 +161,7 @@
 
 <script src="{{ static_url('js/lighthouse-logo.js') }}"></script>
 <script src="{{ static_url('js/user_sidebar.js') }}"></script>
+<script src="{{ static_url('js/last-page.js') }}"></script>
 <!-- ══ SETTINGS MODAL ══ -->
 <div id="settingsModal" class="sm-overlay"
      data-on-click='[["!ifSelf","closeSettingsModal"]]'>
@@ -180,13 +177,13 @@
                 <button data-on-click='[["showSTab","general"]]' id="stab-general" title="{{ _('General') }}" aria-label="{{ _('General') }}" class="sm-tab-btn active">
                     <div class="sm-tab-icon"><i class="fa-solid fa-gear"></i></div> {{ _('General') }} <i class="fa-solid fa-chevron-right um-chev"></i>
                 </button>
-                <button data-on-click='[["showSTab","account"]]' id="stab-account" title="{{ _('Account') }}" aria-label="{{ _('Account') }}" class="sm-tab-btn">
+                <button data-on-click='[["showSTab","account"]]' id="stab-account" title="{{ _('Account') }}" aria-label="{{ _('Account') }}" class="not-in-program sm-tab-btn">
                     <div class="sm-tab-icon"><i class="fa-solid fa-circle-user"></i></div> {{ _('Account') }} <i class="fa-solid fa-chevron-right um-chev"></i>
                 </button>
-                <button data-on-click='[["showSTab","privacy"]]' id="stab-privacy" title="{{ _('Privacy') }}" aria-label="{{ _('Privacy') }}" class="sm-tab-btn">
+                <button data-on-click='[["showSTab","privacy"]]' id="stab-privacy" title="{{ _('Privacy') }}" aria-label="{{ _('Privacy') }}" class="not-in-program sm-tab-btn">
                     <div class="sm-tab-icon"><i class="fa-solid fa-lock"></i></div> {{ _('Privacy') }} <i class="fa-solid fa-chevron-right um-chev"></i>
                 </button>
-                <button data-on-click='[["showSTab","billing"]]' id="stab-billing" title="{{ _('Billing') }}" aria-label="{{ _('Billing') }}" class="sm-tab-btn">
+                <button data-on-click='[["showSTab","billing"]]' id="stab-billing" title="{{ _('Billing') }}" aria-label="{{ _('Billing') }}" class="not-in-program sm-tab-btn">
                     <div class="sm-tab-icon"><i class="fa-solid fa-credit-card"></i></div> {{ _('Billing') }} <i class="fa-solid fa-chevron-right um-chev"></i>
                 </button>
                 <button data-on-click='[["showSTab","usage"]]' id="stab-usage" title="{{ _('Usage') }}" aria-label="{{ _('Usage') }}" class="sm-tab-btn">
@@ -208,7 +205,7 @@
             <!-- GENERAL -->
             <div id="stab-content-general" class="sm-tab-content">
                 <h3 class="sm-section-title sm-profile-title">{{ _('Profile') }}</h3>
-                <div class="sm-row sm-avatar-row">
+                <div class="not-in-program sm-row sm-avatar-row">
                     <span class="sm-row-label">{{ _('Avatar') }}</span>
                     <div class="sm-avatar-edit">
                         <div class="sm-avatar-big" data-avatar-slot data-initials="{% include 'layouts/_user_initials.html' %}" data-initials-class="avatar-initials">
@@ -227,16 +224,16 @@
                     <span class="sm-row-label">{{ _('Email') }}</span>
                     <span class="sm-row-value">{{ user.email }}</span>
                 </div>
-                <div class="sm-row">
+                <div class="not-in-program sm-row">
                     <span class="sm-row-label">{{ _('First name') }}</span>
                     <input type="text" id="sm-firstnameInput" autocomplete="new-password" maxlength="20" readonly data-on-focus='[["@removeAttr","$this","readonly"]]' value="{{ user.firstname or '' }}" placeholder="{{ _('John') }}" class="sm-input">
                 </div>
-                <div class="sm-row">
+                <div class="not-in-program sm-row">
                     <span class="sm-row-label">{{ _('Family name') }}</span>
                     <input type="text" id="sm-lastnameInput" autocomplete="new-password" maxlength="20" readonly data-on-focus='[["@removeAttr","$this","readonly"]]' value="{{ user.lastname or '' }}" placeholder="{{ _('Smith') }}" class="sm-input">
                 </div>
                 <div id="sm-profileMsg" class="sm-msg"></div>
-                <div class="sm-footer-bar">
+                <div class="not-in-program sm-footer-bar">
                     <button data-on-click='[["smSaveProfile"]]' class="sm-btn-secondary">
                         {{ _('Save changes') }}
                     </button>
@@ -260,7 +257,7 @@
                 <div class="sm-row sm-prefs-only" style="margin-top:4px">
                     <div>
                         <span class="sm-row-label" style="display:block">{{ _('Tips & Messages') }}</span>
-                        <span style="font-size:12px;color:#9ca3af">{{ _('Show motivational messages on each page') }}</span>
+                        <span style="font-size:14px;color:#9ca3af">{{ _('Show motivational messages on each page') }}</span>
                     </div>
                     <label class="sm-toggle-label">
                         <input type="checkbox" id="tips-toggle" data-on-change='[["saveTipsToggle","$this"]]' class="sm-toggle-input" checked>
@@ -450,14 +447,14 @@
 
         {# the page's main button, fixed at the bottom of the pop-up (css shows the one of the open page) #}
         <div class="sm-actionbar">
-            <button type="button" class="sm-action sm-action--general" data-on-click='[["smSaveProfile"]]'>{{ _('Save changes') }}</button>
+            <button type="button" class="not-in-program sm-action sm-action--general" data-on-click='[["smSaveProfile"]]'>{{ _('Save changes') }}</button>
             <button type="button" class="sm-action sm-action--account" data-on-click='[["smChangePassword"]]'>{{ _('Change password') }}</button>
         </div>
     </div>
 </div>
 <!-- DELETE ACCOUNT CONFIRM -->
 
-{% include 'billing/plans.html' %}
+{% if not in_program %}{% include 'billing/plans.html' %}{% endif %}
 
 
 <!-- DELETE ACCOUNT CONFIRM -->
@@ -628,7 +625,7 @@
     </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js"></script>
 <script>
 window.USER_FULL_NAME = '{{ (user.firstname or "")|e }} {{ (user.lastname or "")|e }}';
 </script>
@@ -642,5 +639,6 @@ window.USER_FULL_NAME = '{{ (user.firstname or "")|e }} {{ (user.lastname or "")
 <script src="{{ static_url('js/account-window.js') }}"></script>
 <script src="{{ static_url('js/sidebar.js') }}"></script>
 <script src="{{ static_url('js/settings-swipe.js') }}"></script>
+{% if not in_program %}{% include 'user/_desktop_unlink_modal.html' %}{% endif %}
 <script src="{{ static_url('js/desktop-link.js') }}"></script>
 <script src="{{ static_url('js/desktop-popup.js') }}"></script>

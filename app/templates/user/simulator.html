@@ -1,6 +1,7 @@
 {% extends 'layouts/base.html' %}
 {% block title %}Exam Simulator | {{ test.title }}{% endblock %}
-{% block head %}
+{% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
+{% block head %}{% include 'layouts/_steady_solve.html' %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=Lato:wght@300;400;700;900&family=Nunito:wght@300;400;500;600;700;800;900&family=Work+Sans:wght@300;400;500;600;700;800;900&family=Raleway:wght@300;400;500;600;700;800;900&family=Source+Sans+3:wght@300;400;500;600;700;800;900&family=Noto+Sans:wght@300;400;500;600;700;800;900&family=Merriweather:wght@300;400;700;900&family=Playfair+Display:wght@400;500;600;700;800;900&family=PT+Serif:wght@400;700&family=Oswald:wght@300;400;500;600;700&family=Rubik:wght@300;400;500;600;700;800;900&family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -11,28 +12,30 @@
 <link rel="stylesheet" href="{{ static_url('css/ad-theme.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/upgrade-ad.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/simulator-page.css') }}">
+<link rel="stylesheet" href="{{ static_url('css/tips.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/phone-menu.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/simulator-bg.css') }}">
 {% endblock %}
 {% block body %}
-<div class="h-screen bg-[#0B132B] flex flex-col overflow-hidden no-copy" id="simContent" data-theme="{{ user_pref_theme }}" data-admin="{{ test.administration or '' }}" style="opacity:0;transition:opacity 0.3s ease">
+{% set back_url = '/demo' if is_demo else url_for('dashboard.user_dashboard') %}          {# js/last-page.js #}
+<div class="h-screen bg-[#0B132B] flex flex-col overflow-hidden no-copy" id="simContent" data-theme="{{ user_pref_theme }}" data-admin="{{ test.administration or '' }}" style="opacity:0">
 
     <!-- HEADER -->
     <header class="bg-[#1C2541] border-b border-slate-700/40 px-4 py-3 flex items-center justify-between shrink-0 sticky top-0 z-20 gap-2 overflow-hidden sim-hdr">
         <div class="flex items-center gap-2 min-w-0 shrink sim-hdr-left">
-            <a href="{{ url_for('dashboard.user_dashboard') }}" id="backArrowIcon" class="text-slate-400 hover:text-white transition shrink-0">
+            <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} id="backArrowIcon" class="text-slate-400 hover:text-white transition shrink-0">
                 <i class="fa-solid fa-arrow-left text-xl"></i>
             </a>
             <div class="min-w-0 sim-hdr-text">
                 <h1 class="text-[13px] font-black text-white uppercase tracking-wider truncate sim-hdr-title">
-                    {{ test.title }} <span class="sim-hdr-id" style="font-size:10px;font-family:monospace;color:rgba(148,163,184,0.5);text-transform:none;font-weight:500">{{ _('test #') }}{{ test.id }}</span>
+                    {{ test.title }} <span class="sim-hdr-id" style="font-size:12px;font-family:monospace;color:rgba(148,163,184,0.5);text-transform:none;font-weight:500">{{ _('test #') }}{{ test.id }}</span>
                 </h1>
-                <p class="text-[10px] text-slate-500 truncate"><span class="sim-hdr-info">{{ test.level }} — {{ questions|length }} {{ _('questions /') }} {{ time_limit }} {{ _('minutes') }}</span> &nbsp;<span class="font-bold sim-hdr-type" style="color:#34d399"><i class="fa-solid fa-flag-checkered text-[9px]"></i> {{ _('SIM') }}</span></p>
+                <p class="text-[10px] text-slate-500 truncate"><span class="sim-hdr-info">{{ test.level }} — {{ questions|length }} {{ _('questions /') }} {{ time_limit }} {{ _('minutes') }}</span> &nbsp;<span class="font-bold sim-hdr-type" data-test-name="{{ test.title }}" style="color:#34d399"><i class="fa-solid fa-flag-checkered text-[9px]"></i> {{ _('SIM') }}</span></p>
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0 sim-hdr-right">
             <!-- Таймер -->
-            <div class="flex items-center gap-2 bg-[#0B132B] border border-slate-700/60 rounded-lg px-3 py-1.5 sim-hdr-timer">
+            <div class="flex items-center gap-2 bg-[#0B132B] border border-slate-700/60 rounded-lg px-3 py-1.5 sim-hdr-timer" data-test-name="{{ test.title }}">{# BG tests have no "SIM" at the top: there the timer shows the name #}
                 <i class="fa-solid fa-clock text-amber-400 text-sm"></i>
                 <span id="timerDisplay" class="text-[14px] font-black text-amber-400 font-mono">{{ '%02d'|format(time_limit) }}:00</span>
             </div>
@@ -47,23 +50,20 @@
                     class="w-[36px] h-[36px] bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition">
                     <i class="fa-solid fa-bars text-base"></i>
                 </button>
+                {% set exit_url = back_url %}
                 {% include "layouts/_reading_prefs_panel.html" %}
             </div>
             <!-- Изход -->
-            <a href="{{ url_for('dashboard.user_dashboard') }}" title="{{ _('Exit') }}"
+            <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} title="{{ _('Exit') }}"
                 class="sim-hdr-exit w-[36px] h-[36px] bg-red-500/10 hover:bg-red-500 border border-red-500/30 rounded-lg flex items-center justify-center text-red-400 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-base"></i>
             </a>
             {% if test.administration == 'BG' %}
-            <!-- Phone menu (BG tests, phones only - hidden by css/simulator-bg.css on wider screens): test name, Settings, Exit -->
-            <button data-on-click='[["toggleSimMenu"]]' id="simMenuBtn" title="{{ _('Menu') }}" aria-haspopup="true"
+            <!-- The menu of the BG tests: the same panel as the button before it -->
+            <button data-on-click='[["togglePrefsPanel","simMenuBtn"]]' id="simMenuBtn" title="{{ _('Menu') }}" aria-haspopup="true"
                 class="sim-menu-btn sim-bg-only bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-bars text-base"></i>
             </button>
-            <div id="simMenu" class="prefs-panel sim-menu sim-bg-only" style="display:none" role="menu">
-                <button data-on-click='[["openSimSettings"]]' class="sim-menu-item" role="menuitem"><i class="fa-solid fa-sliders"></i> {{ _('Settings') }}</button>
-                <a href="{{ url_for('dashboard.user_dashboard') }}" class="sim-menu-item sim-menu-exit" role="menuitem"><i class="fa-solid fa-xmark"></i> {{ _('Exit') }}</a>
-            </div>
             {% endif %}
         </div>
     </header>
@@ -180,23 +180,11 @@
 
 </div>
 
-<!-- All questions answered (every layout): compact popup, Go back / Finish; going back leaves the test open for checking the answers (then a Finish button appears between the arrows).
-     Opens by itself after the last answer and again from the green counter on phones; js/simulator.js. Shared popup design, text in the interface language. -->
-<div id="finishConfirmModal" class="auth-overlay" data-on-click='[["!ifSelf","backToReview"]]'>
-  <div class="auth-panel narrow center fin-compact" role="alertdialog" aria-modal="true" aria-labelledby="finishConfirmTitle">
-    <h2 id="finishConfirmTitle" class="auth-title">{{ _('Do you want to finish the test?') }}</h2>
-    <div class="fin-compact-btns">
-      <button type="button" class="auth-submit-btn fin-back" data-on-click='[["backToReview"]]'>{{ _('Go back') }}</button>
-      <button type="button" class="auth-submit-btn" data-on-click='[["confirmFinish"]]'>{{ _('Finish test') }}</button>
-    </div>
-  </div>
-</div>
-
 <!-- FULL REVIEW SECTION -->
 <div id="fullReview" data-theme="{{ user_pref_theme }}" style="display:none" class="min-h-screen bg-[#0B132B]">
     <header class="bg-[#1C2541] border-b border-slate-700/40 px-6 py-3 flex items-center justify-between sticky top-0 z-20">
         <div class="flex items-center gap-3">
-            <a href="{{ url_for('dashboard.user_dashboard') }}" class="text-slate-400 hover:text-white transition">
+            <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} class="text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-arrow-left text-xl" id="backArrowIcon"></i>
             </a>
             <h1 class="text-[13px] font-black text-white uppercase tracking-wider">{{ _('Review') }}</h1>
@@ -215,7 +203,7 @@
                 class="w-[36px] h-[36px] bg-[#0B132B]/40 hover:bg-[#0B132B] border border-slate-700/40 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition">
                 <i class="fa-solid fa-bars text-base"></i>
             </button>
-            <a href="{{ url_for('dashboard.user_dashboard') }}"
+            <a href="{{ back_url }}"{{ ' data-back' if not is_demo }}
                 class="w-[36px] h-[36px] bg-red-500/10 hover:bg-red-500 border border-red-500/30 rounded-lg flex items-center justify-center text-red-400 hover:text-white transition">
                 <i class="fa-solid fa-xmark text-base"></i>
             </a>
@@ -225,14 +213,14 @@
 </div>
 
 <!-- RESULT MODAL -->
-<div id="resultModal" class="auth-overlay soft hidden">
+<div id="resultModal" class="auth-overlay hidden">
     <div class="auth-panel narrow center">
         <div id="resultIcon" class="dn-icon"></div>
         <h2 id="resultTitle" class="rs-title"></h2>
         <p id="resultScore" class="rs-score"></p>
         <div id="resultStats" class="rs-stats"></div>
         <div class="rs-actions" id="resultActions">
-            <a href="{{ url_for('dashboard.user_dashboard') }}" class="rs-btn">&larr; {{ _('Back') }}</a>
+            <a href="{{ back_url }}"{{ ' data-back' if not is_demo }} class="rs-btn">&larr; {{ _('Back') }}</a>
             <a href="#" id="simViewResultBtn" class="rs-btn primary">{{ _('Review') }}</a>
         </div>
     </div>
@@ -259,7 +247,10 @@ window.SIMULATOR_DATA = {
 <script src="{{ static_url('js/option-image.js') }}"></script>
 <script src="{{ static_url('js/upgrade-ad.js') }}"></script>
 <script src="{{ static_url('js/simulator.js') }}"></script>
-{% if test.administration == 'BG' %}<script src="{{ static_url('js/phone-menu.js') }}"></script><script src="{{ static_url('js/simulator-menu.js') }}"></script>{% endif %}
+{% if test.administration == 'BG' %}<script src="{{ static_url('js/simulator-menu.js') }}"></script>{% endif %}
 {% if is_demo %}<script src="{{ static_url('js/demo-limit.js') }}"></script>{% endif %}
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
+<script src="{{ static_url('js/last-page.js') }}"></script>
+<script src="{{ static_url('js/tips.js') }}"></script>
+{% if not is_demo %}{% include 'user/_resume_modal.html' %}{% endif %}
 {% endblock %}

@@ -62,16 +62,16 @@ def test_css_is_scoped_and_header_and_cards_share_the_rounding():
 
 def test_reading_settings_font_sizes_are_scalable_on_the_review_page():
     js = (ROOT / 'app/static/js/reading-prefs.js').read_text(encoding='utf-8')
-    assert 'calc(${qPx}px * var(--q-font-scale, 1)) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }\n        #mainContent .opt-label' in js
-    assert '#mainContent .opt-label span:last-child { font-size: calc(${aPx}px * var(--a-font-scale, 1))' in js
+    assert 'calc(calc(${qPx}px * var(--q-font-scale, 1)) + 2px) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }\n        #mainContent .opt-label' in js
+    assert '#mainContent .opt-label span:last-child { font-size: calc(calc(${aPx}px * var(--a-font-scale, 1)) + 2px)' in js
 
 
 def test_solving_pages_have_the_phone_header_with_the_shared_menu():
     t = (ROOT / 'app/templates/user/test.html').read_text(encoding='utf-8')
-    assert 'id="simMenuBtn"' in t and '[["toggleSimMenu"]]' in t and '[["openSimSettings"]]' in t and 'js/phone-menu.js' in t and 'css/phone-menu.css' in t
-    assert 'test-hdr-exit' in t and "test_type == 'all_mistakes'" in t.split('id="simMenu"')[1].split('</div>')[0]      # Shuffle moves into the menu
+    assert 'id="simMenuBtn"' in t and '[["togglePrefsPanel","simMenuBtn"]]' in t and 'set exit_url = back_url' in t and 'css/phone-menu.css' in t
+    assert 'test-hdr-exit' in t
     css = (ROOT / 'app/static/css/test-page.css').read_text(encoding='utf-8')
-    phone = css.split("@media (max-width: 640px)")[1]
+    phone = css.split('/* Header of the solving pages')[1]
     for hidden in ('#backArrowIcon', '.test-hdr-text h1', '.test-hdr-exit', '#prefsBtn', '#submitBtn'):
         assert hidden in phone.split('display: none !important')[0], hidden
     assert 'left: 50%' in phone and 'sim-menu-btn.phone-menu-only' in phone
@@ -112,8 +112,8 @@ def test_saved_dark_or_ink_theme_falls_back_and_cannot_be_saved_again(client, db
 
 def test_theme_buttons_are_named_ink_for_the_warm_one_and_light_for_the_white_one():
     panel = (ROOT / 'app/templates/layouts/_reading_prefs_panel.html').read_text(encoding='utf-8')
-    assert 'data-pref-val="light" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _(\'Ink\') }}' in panel
-    assert 'data-pref-val="white" class="pref-opt-btn py-1.5 rounded-md text-[10px] font-bold border">{{ _(\'Light\') }}' in panel
+    assert 'data-pref-val="light" class="pref-opt-btn pm-theme-ink">{{ _(\'Ink\') }}' in panel
+    assert 'data-pref-val="white" class="pref-opt-btn pm-theme-light">{{ _(\'Light\') }}' in panel
     from app.services.i18n_bg import BG
     assert BG['Ink'] == 'Мастило' and BG['Light'] == 'Светла'
 

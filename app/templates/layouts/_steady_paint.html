@@ -1,0 +1,5 @@
+{# The pages with the side menu (block head): the first picture of the page is the whole page - the browser keeps the old one until #pageReady (layouts/base.html) is read,
+   and the lighthouse behind them (js/lighthouse-scene.js) is asked for first. #}
+<script src="{{ static_url('js/icons-first.js') }}"></script>
+<link rel="preload" as="image" href="{{ url_for('static', filename='img/lighthouse-program.webp') }}">
+<link rel="expect" href="#pageReady" blocking="render">
