@@ -25,7 +25,7 @@
     function draw(n) {
         document.getElementById('partsError').hidden = true;
         counts.querySelectorAll('button').forEach(b => { b.disabled = false; b.setAttribute('aria-pressed', Number(b.dataset.n) === n); });
-        document.getElementById('partsWhich').hidden = n === WHOLE;
+        tiles.hidden = n === WHOLE;
         tiles.style.setProperty('--m', n <= 4 ? n : n <= 6 ? 3 : 4);
         tiles.innerHTML = '';
         for (let i = 1; n !== WHOLE && i <= n; i++) {
@@ -49,5 +49,7 @@
         b.addEventListener('click', () => (n === WHOLE && here ? open(WHOLE) : draw(n)));
         counts.appendChild(b);
     }
-    draw(here ? before : WHOLE);
+    const now = () => draw(here ? before : WHOLE);
+    document.getElementById('simMenuBtn').addEventListener('click', now);          // opened again: how the test is solved now, not a number that was only looked at
+    now();
 }());

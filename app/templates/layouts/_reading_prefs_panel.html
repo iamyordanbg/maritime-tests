@@ -1,5 +1,5 @@
-{# Менюто на теста: едно за test.html, simulator.html, result_review.html и all_mistakes_review.html. Първи екран с къси редове и втори екран за
-   "Части", "Текст и снимки" и "Фон". Кои редове се виждат решава страницата: order_pref, test_options, parts_menu, exit_url.
+{# Менюто на теста: едно за test.html, simulator.html, result_review.html и all_mistakes_review.html. Първи екран: частите на теста и къси редове;
+   втори екран за "Текст и снимки" и "Фон". Кои редове се виждат решава страницата: order_pref, test_options, parts_menu, exit_url.
    Логика: js/reading-prefs.js (настройките и екраните), js/test-split.js ("Части"). Вид: css/reading-theme.css. #}
 {% macro switch(icon, label, pref, on, off) %}
                         <button type="button" role="switch" aria-checked="false" class="pm-row" data-pref-switch="{{ pref }}" data-on="{{ on }}" data-off="{{ off }}" data-on-click='[["flipPref","$this"]]'>
@@ -22,10 +22,18 @@
 {% endmacro %}
                 <div id="prefsPanel" class="prefs-panel pm" style="display:none">
                   <div class="pm-screen" data-screen="main">
-                    {% if order_pref or test_options or parts_menu %}
+                    {% if parts_menu %}
+                    <div id="partsMenu" data-test-id="{{ test.id }}" data-total="{{ parts_menu.total }}" data-range="{{ parts_menu.range|join('-') }}" data-part="{{ parts_menu.part or '' }}"
+                         data-parts="{{ parts_menu.parts or '' }}" data-solved="{{ parts_menu.solved|join(',') }}">
+                        <p class="pm-cap">{{ _('Parts') }}</p>
+                        <div class="pm-counts" id="partsCounts"></div>
+                        <div class="pm-parts" id="partsTiles" hidden></div>
+                        <p class="pm-note" id="partsError" role="alert" hidden>{{ _('Could not split the test. Please try again.') }}</p>
+                    </div>
+                    {% endif %}
+                    {% if order_pref or test_options %}
                     <p class="pm-cap">{{ _('Solving') }}</p>
                     <div class="pm-group">
-                        {% if parts_menu %}{{ opens('fa-chart-pie', _('Parts'), 'parts', 'id="partsValue"', _('Part {} of {}').format(parts_menu.part, parts_menu.parts) if parts_menu.part else _('Whole test')) }}{% endif %}
                         {% if order_pref %}{{ switch('fa-shuffle', _('Shuffle the questions'), order_pref, 'mix', 'order') }}{% endif %}
                         {% if test_options %}{{ switch('fa-file-lines', _('One question at a time'), 'test_layout', 'single', 'list') }}
                         {{ switch('fa-circle-check', _('Correct answer right away'), 'reveal_answers', 'true', 'false') }}{% endif %}
@@ -43,21 +51,6 @@
                     </div>
                     {% endif %}
                   </div>
-                  {% if parts_menu %}
-                  <div class="pm-screen" data-screen="parts" hidden>
-                    {{ back(_('Parts')) }}
-                    <div id="partsMenu" data-test-id="{{ test.id }}" data-total="{{ parts_menu.total }}" data-range="{{ parts_menu.range|join('-') }}" data-part="{{ parts_menu.part or '' }}"
-                         data-parts="{{ parts_menu.parts or '' }}" data-solved="{{ parts_menu.solved|join(',') }}">
-                        <p class="pm-cap">{{ _('How many parts') }}</p>
-                        <div class="pm-counts" id="partsCounts"></div>
-                        <div id="partsWhich" hidden>
-                            <p class="pm-cap">{{ _('Which part') }}</p>
-                            <div class="pm-parts" id="partsTiles"></div>
-                        </div>
-                        <p class="pm-note" id="partsError" role="alert" hidden>{{ _('Could not split the test. Please try again.') }}</p>
-                    </div>
-                  </div>
-                  {% endif %}
                   <div class="pm-screen" data-screen="text" hidden>
                     {{ back(_('Text and pictures')) }}
                     <div class="pm-body">

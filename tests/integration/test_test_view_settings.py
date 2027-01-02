@@ -80,3 +80,13 @@ def test_a_run_with_shown_answers_is_kept_but_not_counted_in_the_scale(client, d
     assert len(runs()) == 2 and runs()[0].revealed is False and scale_of(runs()) == scale_of(runs()[:1]) and scale_of(runs())
     TestResult.query.filter_by(user_id=admin_user.id).delete()          # the fixtures delete the user and the test
     db.session.commit()
+
+
+def test_a_chosen_answer_gets_only_one_colour():
+    """With the correct answers shown at once the colour of a plain choice never comes first (also while the demo waits for the server)."""
+    import pathlib
+    js = (pathlib.Path(__file__).resolve().parents[2] / 'app/static/js/test.js').read_text(encoding='utf-8')
+    assert js.count('if (revealOn()) revealQuestion(qId);\n    else highlightSelected(qId, answers[qId]);') == 1 and js.count('showChosen(') == 3
+    assert js.count('highlightSelected(') == 3          # showChosen, unrevealQuestion and the function itself
+    wait = js.split('if (isDemo && !demoKnowsCorrect(qId)) {')[1].split('return;')[0]
+    assert 'lockQuestion(qId, true)' in wait and 'else unrevealQuestion(qId)' in wait

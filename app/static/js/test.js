@@ -130,8 +130,7 @@ function paintAnswers(from, to) {
         if (answers[id] === undefined) continue;
         const radio = document.querySelector(`#lbl_${id}_${answers[id]} input`);
         if (radio) radio.checked = true;
-        highlightSelected(id, answers[id]);
-        if (revealOn()) revealQuestion(id);
+        showChosen(id);
     }
 }
 
@@ -178,8 +177,7 @@ function onAnswer(radio) {
     if (isDemo && !demoAllowsAnswer(qId)) { radio.checked = false; return; }      // demo-limit.js: лимит на демото
     answers[qId] = oIdx;
     updateProgress();
-    highlightSelected(qId, oIdx);
-    if (revealOn()) revealQuestion(qId);
+    showChosen(qId);
     if (isSingle()) updateSingleNav();
     if (isDemo) demoAfterAnswer();
 }
@@ -192,10 +190,24 @@ function revealOn() {
     return !!(window._testPrefs && window._testPrefs.reveal_answers) && !testSubmitted;
 }
 
+// A chosen answer gets one colour: green / red when the correct answers are shown at once, otherwise the colour of a choice. Never one after the other.
+function showChosen(qId) {
+    if (revealOn()) revealQuestion(qId);
+    else highlightSelected(qId, answers[qId]);
+}
+
+function lockQuestion(qId, locked) {
+    optionsMap[qId].forEach((opt, oIdx) => {
+        const radio = document.querySelector(`#lbl_${qId}_${oIdx} input[type="radio"]`);
+        if (radio) radio.disabled = locked;
+    });
+}
+
 // Colours the question: the correct answer green, a wrong chosen answer red, the rest neutral - and locks the choice.
 function revealQuestion(qId) {
     if (isDemo && !demoKnowsCorrect(qId)) {          // demo-limit.js: the page has no correct answers, it asks for this one
-        demoLoadCorrect(qId).then(known => { if (known && revealOn()) revealQuestion(qId); });
+        lockQuestion(qId, true);          // no colour and no other choice until it comes
+        demoLoadCorrect(qId).then(known => { if (known && revealOn()) revealQuestion(qId); else unrevealQuestion(qId); });
         return;
     }
     answersSeen = true;
@@ -209,19 +221,13 @@ function revealQuestion(qId) {
         if (opt.isCorrect) lbl.classList.add('is-correct', 'text-slate-200', 'font-bold');
         else if (chosen === oIdx) lbl.classList.add('is-wrong', 'text-slate-200');
         else lbl.classList.add('is-neutral', 'text-slate-500');
-        const radio = lbl.querySelector('input[type="radio"]');
-        if (radio) radio.disabled = true;
     });
+    lockQuestion(qId, true);
 }
 
 // The setting was switched off (or the answer is only chosen): unlock the question and show the normal "chosen" look again.
 function unrevealQuestion(qId) {
-    const opts = optionsMap[qId] || [];
-    opts.forEach((opt, oIdx) => {
-        const lbl = document.getElementById(`lbl_${qId}_${oIdx}`);
-        const radio = lbl && lbl.querySelector('input[type="radio"]');
-        if (radio) radio.disabled = false;
-    });
+    lockQuestion(qId, false);
     if (answers[qId] !== undefined) highlightSelected(qId, answers[qId]);
 }
 
@@ -616,10 +622,7 @@ async function submitTest() {
 // настройките - ако вече има избран отговор на видим въпрос, преоцвети
 // го веднага с новия highlight intensity (без да чака нов клик).
 window.onPrefsApplied = function (prefs) {
-    document.querySelectorAll('input[type="radio"]:checked').forEach(function(radio) {
-        highlightSelected(parseInt(radio.dataset.qid), parseInt(radio.dataset.oidx));
-    });
-    syncReveal();        // the correct answers shown at once / hidden (setting "Correct answer")
+    syncReveal();        // every given answer in its colour: a plain choice, or the correct answers (setting "Correct answer")
     applyLayout();       // the questions as a strip / one at a time (setting "How the questions are shown")
     if (window.applyQuestionOrder) window.applyQuestionOrder(prefs);        // js/question-order.js
 };

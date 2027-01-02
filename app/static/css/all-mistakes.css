@@ -11,17 +11,22 @@
 .am-main .am-pass-left.low { color: #ef4444; }
 .am-main .dash-testrow { padding: 14px 16px; }
 .am-main .dash-action-btn { font-size: 16px; min-height: 2.5rem; gap: 8px; border-radius: 8px; white-space: nowrap; }
-.am-main .dash-action-btn.disabled { width: auto; cursor: pointer; }
+.am-main .dash-action-btn.disabled { cursor: pointer; }
 .am-main span.dash-action-btn.disabled { cursor: default; }
 .am-main button.dash-action-btn { font-family: inherit; }
 /* computers and tablets: the two buttons beside the title */
 @media (min-width: 768px) {
   .am-main .dash-testrow { gap: 20px; }
   .am-main .dash-testrow-actions { display: flex; flex: 0 0 auto; gap: 8px; }
-  .am-main .dash-action-btn { min-width: 108px; padding: 0 16px; }
+  .am-main .dash-action-btn { box-sizing: border-box; width: 212px; padding: 0 12px; }          /* every button as big as "Continue 120/345" (js/unfinished-tests.js) */
   .am-main .dash-testrow:has(.dash-close-test) { position: relative; padding-right: 58px; }          /* the close button last, as on Home */
   .am-main .dash-close-test { position: absolute; right: 12px; top: 50%; margin: -18px 0 0; }
 }
+@media (min-width: 768px) and (max-width: 1023px) {          /* tablets: the name of the test needs the room - the number without the word, as on phones */
+  .am-main .dash-action-btn { width: 150px; }
+  .am-main .dash-go-word { display: none; }
+}
+@media (min-width: 1024px) { .am-main .dash-testrow-actions:has(.is-started) .dash-action-btn .dash-go-word { display: inline; } }          /* room for the word also when both are started */
 /* phones (the layout itself: dashboard-mobile.css): Load and Mistakes side by side */
 @media (max-width: 767px) {
   .am-main .dash-testrow { padding: 12px; }

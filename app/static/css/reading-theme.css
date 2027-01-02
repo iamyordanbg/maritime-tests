@@ -292,7 +292,8 @@ html.prefs-open #simMain { overflow: hidden !important; overscroll-behavior: non
 .pm-counts { display:grid; grid-template-columns:1.75fr repeat(7,1fr); gap:5px; padding:0 14px; }
 .pm-counts button { min-width:0; height:42px; padding:0; border:0; border-radius:10px; background:var(--pp-soft); color:var(--pp-text); font:inherit; font-size:16px; font-weight:600; cursor:pointer; }
 .pm-counts button[aria-pressed="true"] { background:var(--pp-accent); color:var(--pp-btn-active-text); }
-.pm-parts { display:grid; grid-template-columns:repeat(var(--m),minmax(0,1fr)); gap:6px; padding:0 14px 4px; }
+.pm-parts { display:grid; grid-template-columns:repeat(var(--m),minmax(0,1fr)); gap:6px; padding:8px 14px 0; }
+.pm-parts[hidden] { display:none; }
 .pm-parts button { min-width:0; min-height:52px; padding:4px 2px; border:1px solid var(--pp-btn-border); border-radius:10px; background:none; color:var(--pp-text); font:inherit; font-size:16px; font-weight:600; line-height:1.25; text-align:center; cursor:pointer; }
 .pm-parts button:hover { background:var(--pp-soft); }
 .pm-parts small { display:block; font-size:14px; font-weight:400; color:var(--pp-label); }
@@ -318,7 +319,7 @@ html.prefs-open #simMain { overflow: hidden !important; overscroll-behavior: non
 .pm-theme-light { background:#fff; }
 .pm-themes .pref-opt-btn.is-active { border:2px solid var(--pp-accent); }
 @media (max-width:374px) { .pm-counts { grid-template-columns:repeat(4,1fr); } }
-@media (max-width:359px) { .pm-parts { padding:0 10px 4px; gap:4px; } .pm-row { gap:10px; padding:6px 12px; } }
+@media (max-width:359px) { .pm-parts { padding:8px 10px 0; gap:4px; } .pm-row { gap:10px; padding:6px 12px; } }
 
 /* The big action buttons of the test / simulator pages never get the browser's black focus frame after a click or a key (Back / Check / Continue, End Exam, header buttons). */
 #singleNav button, #btnBack, #btnNext, #btnFinishReview, #finishExamBtn, #frMistakeBtn, #submitBtn, #submitBtnBottom, #prefsBtn, #simMenuBtn, #frPrefsBtn { -webkit-tap-highlight-color: transparent; }

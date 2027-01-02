@@ -105,6 +105,8 @@ def test_home_has_only_the_two_buttons_and_the_menu_of_a_big_test_has_the_parts(
     html = home.html()
     assert 'dash-split' not in html and 'dash-part' not in html and 'fa-shuffle' not in html.split('id="tests"')[1].split('historyList')[0]
     assert home.button() == (None, None) and home.menu(f'/test/{home.big.id}') == ('', '', '')
+    first = home.html(f'/test/{home.big.id}').split('data-screen="main"')[1].split('data-screen=')[0]
+    assert 'id="partsMenu"' in first and first.index('partsTiles') < first.index('data-pref-switch')          # on the first screen, above the switches
     assert 'id="partsMenu"' not in home.html(f'/test/{home.small.id}') and 'js/test-split.js' not in home.html(f'/test/{home.small.id}')
     assert 'id="partsMenu"' not in home.html(f'/test/{home.big.id}/simulator') and 'id="partsMenu"' not in home.html(f'/test/{home.big.id}?shuffle=true')
     assert home.split(4, home.small).status_code == 400 and home.split(1).status_code == 400 and home.split(9).status_code == 400 and home.split('4').status_code == 400

@@ -31,7 +31,7 @@ function closePrefsPanel() {
     if (p) p.style.display = 'none';
     document.documentElement.classList.remove('prefs-open');
 }
-// The first screen of the menu, or one of its rows opened: 'parts', 'text', 'background'
+// The first screen of the menu, or one of its rows opened: 'text', 'background'
 function prefsScreen(name) {
     const p = document.getElementById('prefsPanel');
     p.querySelectorAll('.pm-screen').forEach(s => { s.hidden = s.dataset.screen !== name; });
