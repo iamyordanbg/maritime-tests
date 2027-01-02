@@ -148,3 +148,10 @@ def test_bg_simulator_answers_are_white_cards_with_even_shadows_and_the_counter_
     assert 'background: #ffffff !important' in CSS and '0 -3px 8px -3px rgba(30, 41, 90, 0.12), 0 3px 8px -3px rgba(30, 41, 90, 0.12)' in CSS
     assert '#questionCounter, #simContent[data-admin="BG"] #timerDisplay { font-weight: 700; }' in CSS
     assert '#qNumber { font-size: 18px !important;' in CSS
+
+
+def test_bg_finish_is_between_the_arrows_on_every_size():
+    """Back 1, Finish 2, Continue 3 - set once; a screen size must not give the two arrows one and the same place."""
+    css = (ROOT / 'app/static/css/simulator-bg.css').read_text(encoding='utf-8')
+    base, phone = css.split('@media (max-width: 767px) {', 1)
+    assert '#btnNext { order: 3; }' in base and '#btnNext { order: 1' not in phone

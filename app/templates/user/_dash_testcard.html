@@ -18,7 +18,7 @@
     </div>
     {# how ready the user is for this test: the average of its last runs (services/readiness.py) #}
     {% set scale = readiness.get(test.id, none) %}
-    <div class="dash-ready {{ 'is-' ~ scale.level if scale else '' }}" data-tip-below="{{ _('Average of the last 5 runs: Test, Mix and Simulator') if in_program else _('Average of the last 5 runs: Test and Simulator. A test in parts counts when all of them are solved.') }}">
+    <div class="dash-ready {{ 'is-' ~ scale.level if scale else '' }}" data-tip-below="{{ _('Your success rate over the last 5 completed tests and simulators') }}">
         <b>{{ scale.percent ~ '%' if scale else 'N/A' }}</b>
         {% include 'user/_pass_track.html' %}
     </div>
