@@ -1,7 +1,7 @@
 {% extends 'layouts/base.html' %}
 {% block title %}History | MARADTEST.COM{% endblock %}
 {% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ static_url('css/library-cta.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}">{% endblock %}
+{% block head %}{% include 'layouts/_steady_paint.html' %}<link rel="stylesheet" href="{{ static_url('css/library-cta.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}">{% endblock %}
 {% block body %}
 <div class="h-screen flex overflow-hidden">
     {% include "layouts/user_sidebar.html" %}
@@ -17,7 +17,7 @@
             {# the same rows as on Home, a click opens the review (js/result-list.js) #}
             <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden dash-history-card">
                 <div id="historyList" class="divide-y divide-slate-700/20" data-limit="20"{% if review_locked %} data-review-locked{% endif %}>
-                    <div id="historyLoadingSpinner"><i class="fa-solid fa-spinner fa-spin"></i> {{ _('Loading...') }}</div>
+                    {% if not first_results %}<div id="historyLoadingSpinner"><i class="fa-solid fa-spinner fa-spin"></i> {{ _('Loading...') }}</div>{% endif %}
                 </div>
                 <div class="dash-history-footer"><button id="historyLoadMoreBtn" data-on-click='[["loadMoreHistory"]]'>{{ _('Load more') }}</button></div>
             </div>
@@ -46,5 +46,6 @@
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 <script src="{{ static_url('js/copy-ref.js') }}"></script>
 <script src="{{ static_url('js/history.js') }}"></script>
+{% if first_results %}<script>window.FIRST_RESULTS = {{ first_results|tojson }};</script>{% endif %}
 <script src="{{ static_url('js/result-list.js') }}"></script>
 {% endblock %}

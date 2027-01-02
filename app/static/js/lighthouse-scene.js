@@ -8,7 +8,7 @@
     function add(parent, tag, cls, src) {
         const el = document.createElement(tag);
         el.className = cls;
-        if (src) { el.alt = ''; el.src = new URL(src, base).href; }
+        if (src) { el.alt = ''; el.decoding = 'sync'; el.src = new URL(src, base).href; }
         parent.appendChild(el);
         return el;
     }
@@ -26,14 +26,16 @@
             const w = scene.clientWidth, h = scene.clientHeight;
             const s = Math.max(w / PHOTO.w, h / PHOTO.h);
             const x = -(PHOTO.w * s - w) * PHOTO.focusX, y = -(PHOTO.h * s - h) * PHOTO.focusY;
-            photo.style.cssText = `width:${PHOTO.w * s}px;left:${x}px;top:${y}px`;
+            photo.style.cssText = `width:${PHOTO.w * s}px;height:${PHOTO.h * s}px;left:${x}px;top:${y}px`;
             if (pivot) pivot.style.cssText = `left:${x + PHOTO.lampX * s}px;top:${y + PHOTO.lampY * s}px;transform:scale(${s})`;
         }
         function turn() {
             pivot = add(scene, 'div', 'lamp-pivot');
-            add(pivot, 'div', 'lamp-glow');
-            add(pivot, 'div', 'flash');
-            add(pivot, 'img', 'beam', 'beam-asset.png');
+            // by the clock, so the beam goes on from page to page (the times of the animations: lighthouse-beam.css)
+            const now = Date.now(), from = (ms) => `-${now % ms}ms`;
+            add(pivot, 'div', 'lamp-glow').style.animationDelay = `${from(3000)}, ${from(8000)}`;
+            add(pivot, 'div', 'flash').style.animationDelay = from(8000);
+            add(pivot, 'img', 'beam', 'beam-asset.png').style.animationDelay = from(8000);
             place();
         }
         window.addEventListener('resize', place);

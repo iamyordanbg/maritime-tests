@@ -9,11 +9,20 @@ function nfEscape(s) {
 async function updateNotifBadge() {
     try {
         const d = await (await fetch('/notifications/unread')).json();
-        window._notifUnread = d.count;
-        document.querySelectorAll('[data-notif-dot]').forEach(el => el.classList.toggle('has-unread', d.count > 0));
-        refreshAnyUnreadDots();
+        keepUnread('notif', d.count);
+        showNotifUnread(d.count);
     } catch (e) {}
 }
+
+function showNotifUnread(count) {
+    window._notifUnread = count;
+    document.querySelectorAll('[data-notif-dot]').forEach(el => el.classList.toggle('has-unread', count > 0));
+    refreshAnyUnreadDots();
+}
+
+// The last known number is shown with the page, so a dot does not blink in on every page; the server is asked after that
+function keepUnread(kind, count) { try { sessionStorage.setItem('unread_' + kind, count); } catch (e) { /* no storage: the dot comes a moment later */ } }
+function keptUnread(kind) { try { return Number(sessionStorage.getItem('unread_' + kind)); } catch (e) { return 0; } }
 
 function refreshAnyUnreadDots() {
     const any = window._notifUnread > 0 || window._supportUnread > 0;

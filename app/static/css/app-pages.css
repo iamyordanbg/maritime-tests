@@ -25,6 +25,7 @@
 @media (min-width: 768px) { #tests .dash-testrow-actions :is(.dash-action-btn, .dash-grey-btn) { min-height: 36px; padding: 6px 9px; font-size: 14px; } }
 /* History: the rows of Home without a box of their own to scroll in; Home itself shows only the last one */
 .history-page #historyList, #historyList[data-only-last] { max-height: none; }
+#historyList[data-only-last] { min-height: 65px; }          /* the place of the row before it is drawn */
 .history-page .dash-history-footer:has(#historyLoadMoreBtn[style*="none"]) { display: none; }          /* everything is loaded */
 /* The header has the colour of the side menu */
 header.dash-header, header.mhdr { background: #1C2541 !important; }

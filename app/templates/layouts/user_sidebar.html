@@ -1,4 +1,3 @@
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ static_url('css/user-sidebar.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/mobile-nav.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/mobile-header.css') }}">
@@ -626,7 +625,7 @@
     </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js"></script>
 <script>
 window.USER_FULL_NAME = '{{ (user.firstname or "")|e }} {{ (user.lastname or "")|e }}';
 </script>

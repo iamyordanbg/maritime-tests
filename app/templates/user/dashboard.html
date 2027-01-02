@@ -2,7 +2,7 @@
 {% block title %}Dashboard | MARADTEST.COM{% endblock %}
 {% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
 
-{% block head %}
+{% block head %}{% include 'layouts/_steady_paint.html' %}
 <link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/dash-news-reader.css') }}">
@@ -111,9 +111,9 @@
             <div class="bg-[#1C2541]/40 border border-slate-700/40 rounded-xl overflow-hidden dash-history-card">
                 {% if total_tests > 0 %}
                 <div id="historyList" class="divide-y divide-slate-700/20" data-limit="1" data-only-last>
-                    <div id="historyLoadingSpinner">
+                    {% if not first_results %}<div id="historyLoadingSpinner">
                         <i class="fa-solid fa-spinner fa-spin"></i> {{ _('Loading...') }}
-                    </div>
+                    </div>{% endif %}
                 </div>
                 {% else %}
                 <div class="p-6 text-center">
@@ -178,6 +178,8 @@
     </div>
 </div>
 
+{% if not in_program %}<script>window.UNFINISHED = {{ unfinished_rows|tojson }};</script>{% endif %}
+{% if first_results %}<script>window.FIRST_RESULTS = {{ first_results|tojson }};</script>{% endif %}
 <script>
 window.DASHBOARD_DATA = {
     libraryRefreshed: {{ 'true' if library_refreshed else 'false' }}
@@ -187,6 +189,7 @@ window.DASHBOARD_DATA = {
 <script src="{{ static_url('js/copy-ref.js') }}"></script>
 <script src="{{ static_url('js/result-list.js') }}"></script>
 <script src="{{ static_url('js/unfinished-tests.js') }}"></script>
+<script src="{{ static_url('js/fresh-page.js') }}"></script>
 <script src="{{ static_url('js/close-test.js') }}"></script>
 <script src="{{ static_url('js/dashboard.js') }}"></script>
 <script src="{{ static_url('js/dash_news_reader.js') }}"></script>

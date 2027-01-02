@@ -12,7 +12,7 @@ from app.extensions import db
 from app.models.test import Test
 from app.models.test_progress import TestProgress
 from app.services.department_access import on_home
-from app.services.test_split import is_current, read_kind
+from app.services.test_split import is_current, label_of, read_kind
 from app.services.all_mistakes import RUN_MIX, RUN_TEST, RUN_WRONG, entitlement_for_test, excluded_ids
 
 MISTAKE_RUNS = (RUN_TEST, RUN_MIX, RUN_WRONG)
@@ -96,6 +96,27 @@ def unfinished(user):
         test = db.session.get(Test, p.test_id)
         if test and _allowed(user, test, p.type) and on_home(user, test.id):          # a closed test comes back when it is chosen again
             out.append(_as_dict(p) | {'title': test.title})
+    return out
+
+
+PLACE = {'test': '', 'mix': '?shuffle=true', 'simulator': '/simulator',
+         RUN_TEST: '/all-mistakes', RUN_MIX: '/all-mistakes?order=mix', RUN_WRONG: '/all-mistakes?order=mistakes'}
+NAME = {'test': ('Test',), 'mix': ('Mix',), 'simulator': ('Simulator',), RUN_TEST: ('All Mistakes',), RUN_MIX: ('All Mistakes',), RUN_WRONG: ('All Mistakes', 'Mistakes')}
+
+
+def started_buttons(items):
+    """items: unfinished(user). {address of a button on Home or All Mistakes: where it goes on, how much is done} for the tests that were started (templates/user/_go_button.html).
+    Test goes on also with a Mix, Load with a shuffled run: the one that was left last."""
+    out = {}
+    for p in reversed(items):          # the newest comes last and stays
+        part = read_kind(p['type'])
+        if not part and p['type'] not in PLACE:
+            continue          # the mistakes of one test have no button: js/unfinished-tests.js
+        place = f'?part={part[0]}' if part else PLACE[p['type']]
+        button = '' if p['type'] == 'mix' else '/all-mistakes' if p['type'] == RUN_MIX else place
+        done, count = len(p['answers']), len(p['question_ids'])
+        out[f"/test/{p['test_id']}{button}"] = {'href': f"/test/{p['test_id']}{place}", 'done': done, 'count': count, 'percent': round(100 * done / count, 1),
+                                                'name': [label_of(p['type'])] if part else NAME[p['type']]}
     return out
 
 

@@ -61,7 +61,7 @@
 .dash-action-btn {
     font-size: 11px; font-weight: 700; padding: 4px 4px; border-radius: 6px; border: 1px solid;
     display: flex; align-items: center; justify-content: center; gap: 4px;
-    text-transform: uppercase; letter-spacing: 0.03em; transition: all 0.15s; text-decoration: none;
+    text-transform: uppercase; letter-spacing: 0.03em; transition: background-color 0.15s, color 0.15s, border-color 0.15s; text-decoration: none;
 }
 .dash-action-btn.disabled { cursor: not-allowed; width: 100%; }
 .dash-action-btn.blue { background: rgba(59,130,246,0.15); color: #60a5fa; border-color: rgba(59,130,246,0.35); }
@@ -80,7 +80,7 @@
 .dash-sim-active { background: rgba(16,185,129,0.1); color: #34d399; border-color: rgba(16,185,129,0.2); }
 .dash-sim-active:hover { background: #059669; color: #fff; }
 
-/* A test that was started and not finished: its own button is filled as far as the user got (js/unfinished-tests.js) */
+/* A test that was started and not finished: its own button is filled as far as the user got (templates/user/_go_button.html) */
 a.dash-action-btn.is-started { --rgb: 59, 130, 246; background: linear-gradient(90deg, rgba(var(--rgb), 0.6) var(--done), rgba(var(--rgb), 0.16) var(--done)); color: #fff; border-color: rgba(var(--rgb), 0.9); letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 a.dash-action-btn.is-started:hover { background: rgba(var(--rgb), 0.7); }
 a.dash-action-btn.is-started.purple { --rgb: 168, 85, 247; }

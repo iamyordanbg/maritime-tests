@@ -123,7 +123,7 @@ def test_the_button_goes_to_the_part_and_the_whole_test_comes_back(home):
     assert home.menu(f'/test/{home.big.id}?part=2') == ('2', '4', '')
     home.fresh()
     home.client.post(f'/test-progress?test={home.big.id}&type=part_3_4', json={'question_ids': [63, 64], 'answers': {'63': 0}})
-    assert home.button() == ('?part=3', ' 3/4')          # the started one goes first
+    assert f'href="/test/{home.big.id}?part=3" class="dash-action-btn blue is-started"' in home.html() and 'Continue: Part 3/4, 1/2' in home.html()          # the started one goes first
     home.split(None)
     assert home.button() == (None, None) and home.menu(f'/test/{home.big.id}') == ('', '4', '')
     assert home.get(f'/test/{home.big.id}?part=2').status_code == 302          # not split now

@@ -12,8 +12,9 @@ async function loadMoreHistory() {
     const spinner = document.getElementById('historyLoadingSpinner');
     if (btn) { btn.disabled = true; btn.textContent = t('Loading...'); }
     try {
-        const res = await fetch(`/api/history?offset=${historyOffset}&limit=${historyBox.dataset.limit}`);
-        const data = await res.json();
+        let data = window.FIRST_RESULTS;          // Home brings its row with the page (no "Loading..." that is replaced)
+        window.FIRST_RESULTS = null;
+        if (!data) data = await (await fetch(`/api/history?offset=${historyOffset}&limit=${historyBox.dataset.limit}`)).json();
         if (spinner) spinner.remove();
         data.items.forEach(r => {
             const div = document.createElement('a');

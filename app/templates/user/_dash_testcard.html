@@ -50,9 +50,13 @@
         </div>
         {% endif %}
         {% elif library_state.is_premium %}
-        <a href="{{ url_for('test_taking.take_test', test_id=test.id) }}{{ '?part=' ~ split.next if split }}" class="dash-action-btn blue">
+        {% set href = url_for('test_taking.take_test', test_id=test.id) ~ ('?part=' ~ split.next if split else '') %}
+        {% set go = started.get(href) if not in_program else none %}
+        {% if go %}{% set colour = 'blue' %}{% include 'user/_go_button.html' %}{% else %}
+        <a href="{{ href }}" class="dash-action-btn blue">
             <i class="fa-solid fa-graduation-cap"></i> {{ _('Test') }}{% if split %} {{ split.next }}/{{ split.parts }}{% endif %}
         </a>
+        {% endif %}
         {% if in_program %}
         <a href="{{ url_for('test_taking.take_test', test_id=test.id) + '?shuffle=true' }}" class="dash-action-btn purple">
             <i class="fa-solid fa-shuffle"></i> {{ _('Mix') }}
@@ -78,9 +82,12 @@
         </button>
         </div>
         {% else %}
+        {% set go = started.get(url_for('test_taking.simulator', test_id=test.id)) if not in_program else none %}
+        {% if go %}{% set colour = 'dash-sim-active' %}{% include 'user/_go_button.html' %}{% else %}
         <a href="{{ url_for('test_taking.simulator', test_id=test.id) }}" class="dash-action-btn dash-sim-active">
             <i class="fa-solid fa-flag-checkered"></i> {{ _('Sim') if in_program else _('Simulator') }}
         </a>
+        {% endif %}
         {% endif %}
         {% endif %}
     </div>

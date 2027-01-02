@@ -11,8 +11,10 @@ from app.extensions import db
 from app.models.user import User
 from app.models.test import Test
 from app.utils.decorators import login_required
+from app.utils.fresh import fresh
 from app.utils.grants import test_access_lock
 from app.services import all_mistakes as svc
+from app.services.test_progress import started_buttons, unfinished
 from app.services import all_mistakes_pass as passes
 from app.services.department_access import note_opened
 from app.services.desktop_scope import scope_for_request
@@ -45,7 +47,7 @@ def _unlocked_entitlement(user, test_id):
 def all_mistakes_page():
     user = User.query.get(session['user_id'])
     rows = svc.summary(user, scope=scope_for_request(user))
-    return render_template('user/all_mistakes.html', user=user, rows=rows, locked=not rows)
+    return fresh(render_template('user/all_mistakes.html', user=user, rows=rows, locked=not rows, started=started_buttons(unfinished(user))))
 
 
 @all_mistakes_bp.route('/all-mistakes/<int:test_id>/review')

@@ -1,7 +1,7 @@
 {% extends 'layouts/base.html' %}
 {% block title %}All Mistakes | MARADTEST.COM{% endblock %}
 {% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}"><link rel="stylesheet" href="{{ static_url('css/all-mistakes.css') }}">{% endblock %}
+{% block head %}{% include 'layouts/_steady_paint.html' %}<link rel="stylesheet" href="{{ static_url('css/dashboard.css') }}"><link rel="stylesheet" href="{{ static_url('css/dashboard-mobile.css') }}"><link rel="stylesheet" href="{{ static_url('css/all-mistakes.css') }}">{% endblock %}
 {% block body %}
 <div class="h-screen flex overflow-hidden">
     {% include "layouts/user_sidebar.html" %}
@@ -56,5 +56,5 @@
 <script src="{{ static_url('js/reading-prefs.js') }}"></script>
 <script src="{{ static_url('js/all-mistakes.js') }}"></script>
 <script src="{{ static_url('js/close-test.js') }}"></script>
-{% if not in_program %}<script src="{{ static_url('js/unfinished-tests.js') }}"></script>{% endif %}
+<script src="{{ static_url('js/fresh-page.js') }}"></script>
 {% endblock %}

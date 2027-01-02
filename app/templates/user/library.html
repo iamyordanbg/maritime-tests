@@ -1,8 +1,7 @@
 {% extends 'layouts/base.html' %}
 {% block title %}Library | MARADTEST.COM{% endblock %}
 {% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
-{% block head %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{% block head %}{% include 'layouts/_steady_paint.html' %}
 <link rel="stylesheet" href="{{ static_url('css/dept-cards.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/dept-country.css') }}">
 <link rel="stylesheet" href="{{ static_url('css/rank-badge.css') }}">

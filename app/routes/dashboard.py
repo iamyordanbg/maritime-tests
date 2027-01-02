@@ -11,7 +11,9 @@ from app.models.snapshot import MonthlySnapshot
 from app.utils.decorators import admin_required, login_required, admin_required
 from app.services.i18n import translate as _tr
 from app.services.plans import promo_grace_days, promo_topics_allowed, custom_limit_reached
-from app.services.desktop_scope import scope_for_request
+from app.services.desktop_scope import is_program, scope_for_request
+from app.services.test_progress import started_buttons, unfinished
+from app.utils.fresh import fresh
 from datetime import datetime
 
 dashboard = Blueprint("dashboard", __name__)
@@ -31,7 +33,7 @@ def api_history():
 @dashboard.route('/dashboard')
 @login_required
 def user_dashboard():
-    from app.services.dashboard_stats import compute_dashboard_view_data, needs_test_selection
+    from app.services.dashboard_stats import compute_dashboard_view_data, get_history_page, needs_test_selection
     user = User.query.get(session['user_id'])
     if user and user.is_admin:
         return redirect(url_for('admin.admin_dashboard'))
@@ -47,7 +49,13 @@ def user_dashboard():
     show_refresh_toast = session.pop('library_just_refreshed', False)
     del data['refreshed']
     data['library_refreshed'] = show_refresh_toast
-    return render_template('user/dashboard.html', **data)
+    left = unfinished(user)
+    data['started'] = started_buttons(left)
+    data['unfinished_rows'] = [p for p in left if p['type'] == 'mistakes']          # no button of their own
+    data['first_results'] = get_history_page(user, 0, 1, scope_for_request(user)) if data['total_tests'] and not is_program() else None
+    return fresh(render_template('user/dashboard.html', **data))
+
+HISTORY_ROWS = 20          # one load of History (data-limit in templates/user/history.html)
 
 LEVEL_MAP = {
     'Operational Level': 'operational', 'operational level': 'operational',
@@ -342,9 +350,10 @@ def history():
 
     from app.services.review_access import review_locked
     # nothing solved yet: with a loaded test (same cards as the dashboard) the page only says so, without one it leads to the Library
-    from app.services.dashboard_stats import compute_dashboard_view_data
+    from app.services.dashboard_stats import compute_dashboard_view_data, get_history_page
     has_test = not results and bool(compute_dashboard_view_data(user, scope)['all_cards'])
-    return render_template('user/history.html', user=user, results=results, has_test=has_test, review_locked=review_locked(user))
+    first_results = get_history_page(user, 0, HISTORY_ROWS, scope) if results and not is_program() else None          # with the page, so nothing is replaced in it later
+    return render_template('user/history.html', user=user, results=results, has_test=has_test, review_locked=review_locked(user), first_results=first_results)
 
 # ============================================================
 #  TEST-TAKING ROUTES (Test/Mix/Mistakes/Simulator/Demo/Images) → app/routes/test_taking.py

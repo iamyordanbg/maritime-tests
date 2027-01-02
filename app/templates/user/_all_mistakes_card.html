@@ -35,6 +35,8 @@
         <a href="{{ url_for('all_mistakes.unlock_page', test_id=row.test.id) }}" class="dash-action-btn {{ colour }} disabled am-offer-btn"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
         {% elif not row.unlocked %}
         <button type="button" class="dash-action-btn {{ colour }} disabled js-am-locked" data-solved="{{ row.solved }}" data-needed="{{ row.needed }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</button>
+        {% elif is_open and not in_program and started.get(href) %}
+        {% set go = started.get(href) %}{% include 'user/_go_button.html' %}
         {% elif is_open %}
         <a href="{{ href }}" class="dash-action-btn {{ colour }}"><i class="fa-solid fa-{{ icon }}"></i> {{ label }}</a>
         {% else %}

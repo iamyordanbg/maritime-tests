@@ -9,7 +9,7 @@
     const list = sim ? questions : allQuestions;
     const type = sim ? 'simulator' : window.TEST_DATA.testType;
     const address = `/test-progress?test=${testId}&type=${type}`;
-    let lastId = null, saved = '', earlier = 0, waiting = true;          // waiting: nothing is saved before the user chose "Continue" or "Start again"
+    let lastId = null, saved = '', earlier = 0, sending = null, waiting = true;          // waiting: nothing is saved before the user chose "Continue" or "Start again"
 
     const finished = () => (sim ? examFinished : testSubmitted);
     const seconds = () => (sim ? secondsLeft : Math.round((Date.now() - startTime) / 1000) + earlier);
@@ -25,10 +25,10 @@
         saved = given;
         const asked = sim ? list : askedQuestions();
         const at = Math.max(0, asked.findIndex(q => q.id === lastId));
-        fetch(address, {
+        sending = fetch(address, {
             method: 'POST', keepalive: !!leaving, headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ question_ids: asked.map(q => q.id), answers, at, seconds: seconds(), shuffled: sim || window.TEST_DATA.isShuffleJs, revealed: !sim && answersSeen }),
-        }).catch(() => {});
+        }).catch(() => {}).then(() => { sending = null; });
     }
 
     // where to go on: the first question without an answer after the last answered one
@@ -91,6 +91,17 @@
     const saveSoon = () => { clearTimeout(soon); soon = setTimeout(save, AFTER_ANSWER_MS); };
     ['change', 'click', 'keyup'].forEach(e => document.addEventListener(e, saveSoon));
     if (!window.IN_PROGRAM) window.addEventListener('pagehide', () => save(true, true));          // the page is left right after an answer
+    // the way out: the last answer is written first, so the page after this one already has it on its button
+    const LEAVE_WAIT_MS = 1500;
+    document.addEventListener('click', function (e) {
+        const link = e.target.closest('a[data-back]');
+        if (!link || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        clearTimeout(soon);
+        save();
+        if (!sending) return;
+        e.preventDefault();
+        Promise.race([sending, new Promise(done => setTimeout(done, LEAVE_WAIT_MS))]).then(() => { window.location.href = link.href; });
+    });
     const timer = setInterval(function () {
         if (!finished()) { save(true); return; }
         clearInterval(timer);

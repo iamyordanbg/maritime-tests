@@ -18,7 +18,7 @@
 @media (min-width: 768px) {
   .am-main .dash-testrow { gap: 20px; }
   .am-main .dash-testrow-actions { display: flex; flex: 0 0 auto; gap: 8px; }
-  .am-main .dash-action-btn { box-sizing: border-box; width: 212px; padding: 0 12px; }          /* every button as big as "Continue 120/345" (js/unfinished-tests.js) */
+  .am-main .dash-action-btn { box-sizing: border-box; width: 212px; padding: 0 12px; }          /* every button as big as "Continue 120/345" (templates/user/_go_button.html) */
   .am-main .dash-testrow:has(.dash-close-test) { position: relative; padding-right: 58px; }          /* the close button last, as on Home */
   .am-main .dash-close-test { position: absolute; right: 12px; top: 50%; margin: -18px 0 0; }
 }

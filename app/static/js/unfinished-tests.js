@@ -1,21 +1,21 @@
-// app/static/js/unfinished-tests.js - Home and All Mistakes: the tests that were started and not finished (kept by js/test-progress.js).
-// The website: the button of the test itself (Test, a part of it, Simulator; Load, Mistakes) is filled as far as the user got and goes on from there; the page
-// of the test asks "Continue / Start again". The Windows program, and a run that has no button of its own (Mistakes of one test): a row above the tests.
+// app/static/js/unfinished-tests.js - Home: a row above the tests for what was started, not finished and has no button of its own (kept by js/test-progress.js).
+// The website: only the mistakes of one test; Test, a part of it, Simulator, Load and Mistakes come with the page already filled (templates/user/_go_button.html).
+// The Windows program: all of them.
 (async function () {
     const box = document.getElementById('unfinishedTests');
+    if (!box) return;
     const KINDS = { test: 'Test', mix: 'Mix', mistakes: 'Mistakes', simulator: 'Simulator' };
     const ADDRESS = { test: '', mix: '?shuffle=true', mistakes: '/mistakes', simulator: '/simulator',
         all_mistakes_test: '/all-mistakes', all_mistakes_mix: '/all-mistakes?order=mix', all_mistakes_wrong: '/all-mistakes?order=mistakes' };
     const isAll = (type) => type.startsWith('all_mistakes');
-    const kindText = (type) => (partOf(type).length ? t(`Part ${partOf(type).join('/')}`) : !isAll(type) ? t(KINDS[type]) : t('All Mistakes') + (type === 'all_mistakes_wrong' ? ' · ' + t('Mistakes') : ''));
-    const partOf = (type) => (type.match(/^part_(\d)_(\d)$/) || []).slice(1);          // a part of a split test (services/test_split.py)
-    const addressOf = (type) => (partOf(type).length ? `?part=${partOf(type)[0]}` : ADDRESS[type]);
-    const res = await fetch('/test-progress').catch(() => null);
-    const all = res && res.ok ? await res.json() : [];
-    const items = all.filter(p => p.type in ADDRESS);
-    if (!window.IN_PROGRAM) fillButtons(all);
-    const rows = window.IN_PROGRAM ? items : items.filter(p => p.type === 'mistakes');
-    if (!box || !rows.length) return;
+    const kindText = (type) => (!isAll(type) ? t(KINDS[type]) : t('All Mistakes') + (type === 'all_mistakes_wrong' ? ' · ' + t('Mistakes') : ''));
+    let all = window.UNFINISHED;          // the website brings them with the page, so nothing is pushed down later
+    if (!all) {
+        const res = await fetch('/test-progress').catch(() => null);
+        all = res && res.ok ? await res.json() : [];
+    }
+    const rows = all.filter(p => p.type in ADDRESS);
+    if (!rows.length) return;
     const list = document.getElementById('unfinishedList');          // the time is UTC, as in the rows of the results
     rows.forEach(p => {
         const a = document.createElement('a');
@@ -41,24 +41,4 @@
     });
     if (rows.length > 1) document.getElementById('unfinishedLabel').textContent = t('Unfinished tests');
     box.hidden = false;
-
-    function fillButtons(all) {
-        // Load of All Mistakes goes on with the run that was left last: by number or shuffled; so does Test with a Mix that was started before
-        const plain = (path) => path.replace(/\?(order=mix|shuffle=true)$/, '');
-        [...all].sort((a, b) => a.saved_at.localeCompare(b.saved_at)).forEach(p => {
-            const path = `/test/${p.test_id}${addressOf(p.type)}`;
-            const button = document.querySelector(`a.dash-action-btn[data-start="${plain(path)}"], a.dash-action-btn[href="${plain(path)}"]`);
-            if (!button) return;
-            const done = Object.keys(p.answers).length, count = p.question_ids.length;
-            button.dataset.start = plain(path);
-            button.href = path;
-            button.classList.add('is-started');
-            button.style.setProperty('--done', `${100 * done / count}%`);
-            if (window.matchMedia('(hover: hover)').matches) button.dataset.tipBelow = `${t('Continue')}: ${kindText(p.type)}`;
-            button.setAttribute('aria-label', `${t('Continue')}: ${kindText(p.type)}, ${done}/${count}`);
-            button.innerHTML = `<i class="fa-solid fa-play" aria-hidden="true"></i><span class="dash-go-word">${t('Continue')}</span><span>${done}/${count}</span>`;
-        });
-    }
 }());
-// Back from the test: a page that the browser kept in memory is read again, with the new answers
-window.addEventListener('pageshow', (e) => { if (e.persisted && !window.IN_PROGRAM) window.location.reload(); });

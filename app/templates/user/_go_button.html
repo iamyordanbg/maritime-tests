@@ -1,0 +1,3 @@
+{# The button of a test that was started and not finished: filled as far as the user got, it goes on from there. Expects `go` (services/test_progress.started_buttons) and `colour`. #}
+{% set go_name = _(go.name[0]) ~ (' · ' ~ _(go.name[1]) if go.name|length > 1 else '') %}
+<a href="{{ go.href }}" class="dash-action-btn {{ colour }} is-started" style="--done: {{ go.percent }}%" data-tip-below="{{ _('Continue') }}: {{ go_name }}" aria-label="{{ _('Continue') }}: {{ go_name }}, {{ go.done }}/{{ go.count }}"><i class="fa-solid fa-play" aria-hidden="true"></i><span class="dash-go-word">{{ _('Continue') }}</span><span>{{ go.done }}/{{ go.count }}</span></a>

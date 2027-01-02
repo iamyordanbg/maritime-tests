@@ -28,17 +28,43 @@ def test_home_has_the_row():
     assert '#unfinishedList { display: flex; flex-direction: column; gap: 10px; }' in _read('static/css/app-pages.css')          # separate cards
 
 
-def test_the_button_of_the_test_goes_on_from_there(client, solver):
-    """The website: the button is filled by js/unfinished-tests.js, which finds it by its address; the row above the tests is only for the program."""
+def test_the_button_of_the_test_goes_on_from_there(client, db, solver):
+    """The website: the button comes already filled with the page; the row above the tests is only for the program and for the mistakes of one test."""
     user, test = solver
-    js = _read('static/js/unfinished-tests.js')
-    assert 'if (!window.IN_PROGRAM) fillButtons(all);' in js and "items.filter(p => p.type === 'mistakes')" in js
     home = client.get('/dashboard').get_data(as_text=True)
-    assert 'shuffle=true' not in home          # the order of the questions is a setting inside the test
+    assert 'shuffle=true' not in home and 'is-started' not in home and 'window.UNFINISHED = [];' in home          # the order of the questions is a setting inside the test
     for tail in ('', '/simulator'):
         assert re.search(rf'<a href="/test/{test.id}{re.escape(tail)}" class="dash-action-btn', home), tail
-    assert 'js/unfinished-tests.js' in client.get('/all-mistakes').get_data(as_text=True)
-    assert "order='mistakes'" in _read('templates/user/_all_mistakes_card.html')
+
+    def go_on(kind, answers):
+        assert client.post(f'/test-progress?test={test.id}&type={kind}', json={'question_ids': [1, 2, 3, 4, 5], 'answers': answers}).get_json()['ok']
+        return client.get('/dashboard').get_data(as_text=True)
+    started = lambda html: re.findall(r'<a href="([^"]+)" class="dash-action-btn [\w-]+ is-started" style="--done: ([\d.]+)%".*?<span>(\d/\d)</span></a>', html)
+    at = f'/test/{test.id}'
+    assert started(go_on('test', {'1': 0})) == [(at, '20.0', '1/5')]
+    assert started(go_on('mix', {'1': 0, '2': 1})) == [(at + '?shuffle=true', '40.0', '2/5')]          # the one that was left last
+    html = go_on('simulator', {'1': 0, '2': 1, '3': 1})
+    assert started(html) == [(at + '?shuffle=true', '40.0', '2/5'), (at + '/simulator', '60.0', '3/5')] and 'Continue: Mix' in html and 'Continue: Simulator, 3/5' in html
+
+
+def test_pages_come_whole_and_nothing_moves_after_that(client, solver, db):
+    """Home, All Mistakes, History: the icons are in the style sheet, the last results are in the page, the browser does not keep an old copy of the buttons."""
+    user, test = solver
+    db.session.add(TestResult(user_id=user.id, test_id=test.id, test_type='test', score=5, total=5, percent=100, passed=True, answers_json='{}'))
+    db.session.commit()
+    for path, limit in (('/dashboard', 1), ('/history', 20), ('/all-mistakes', None), ('/library', None)):
+        res = client.get(path)
+        html = res.get_data(as_text=True)
+        assert 'css/fonts.css' in html and 'cdnjs.cloudflare.com/ajax/libs/font-awesome' not in html and 'js/icons-first.js' in html, path
+        assert '<link rel="expect" href="#pageReady" blocking="render">' in html and html.count('id="pageReady"') == 1, path
+        assert html.count('js/unread-kept.js') == 1, path
+        if limit:
+            assert f'data-limit="{limit}"' in html and 'window.FIRST_RESULTS = {' in html and 'id="historyLoadingSpinner"' not in html, path
+        if limit != 20 and path != '/library':
+            assert res.headers['Cache-Control'] == 'no-store', path
+    fonts = _read('static/css/fonts.css')
+    assert fonts.count('url(data:font/woff2;base64,') == 4 and '.fa-graduation-cap' in fonts
+    assert 'transition: all' not in _read('static/css/dashboard.css').split('.dash-action-btn {')[1].split('}')[0]
 
 
 def test_cards_have_no_level_and_the_tests_left_say_how_many_are_solved(client, basic_user):

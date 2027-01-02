@@ -120,24 +120,24 @@ async function sendTicketReply() {
 async function updateSupportBadge() {
     try {
         const d = await (await fetch('/support/unread')).json();
-        const badge = document.getElementById('inboxBadge');
-        const icon  = document.getElementById('inboxIcon');
-        const btn   = document.getElementById('inboxBtn');
-        // Phone UI: unread dot on the "Support Center" item; avatar/Account dots also include notifications
-        document.querySelectorAll('[data-unread-dot]').forEach(el => el.classList.toggle('has-unread', d.count > 0));
-        window._supportUnread = d.count;
-        if (window.refreshAnyUnreadDots) refreshAnyUnreadDots();
-        if (!badge) return;
-        if (d.count > 0) {
-            badge.textContent = d.count; badge.style.display = 'flex';
-            if (icon) icon.style.color = '#F59E0B';
-            if (btn) btn.style.borderColor = 'rgba(245,158,11,0.4)';
-        } else {
-            badge.style.display = 'none';
-            if (icon) icon.style.color = 'rgba(148,163,184,1)';
-            if (btn) btn.style.borderColor = '';
-        }
+        keepUnread('support', d.count);          // js/notifications.js
+        showSupportUnread(d.count);
     } catch(e) {}
+}
+
+function showSupportUnread(count) {
+    const badge = document.getElementById('inboxBadge');
+    const icon  = document.getElementById('inboxIcon');
+    const btn   = document.getElementById('inboxBtn');
+    // Phone UI: unread dot on the "Support Center" item; avatar/Account dots also include notifications
+    document.querySelectorAll('[data-unread-dot]').forEach(el => el.classList.toggle('has-unread', count > 0));
+    window._supportUnread = count;
+    refreshAnyUnreadDots();
+    if (!badge) return;
+    badge.textContent = count > 0 ? count : '';
+    badge.style.display = count > 0 ? 'flex' : 'none';
+    if (icon) icon.style.color = count > 0 ? '#F59E0B' : '';
+    if (btn) btn.style.borderColor = count > 0 ? 'rgba(245,158,11,0.4)' : '';
 }
 
 // Проверяваме на всеки 60 секунди

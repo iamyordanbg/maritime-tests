@@ -3,15 +3,15 @@
 // <canvas data-lighthouse-logo>: the user sidebar logo and the phone dashboard header.
 // Extracted from user_sidebar.js (CLAUDE.md rule 3: no duplicated logic).
 function startLighthouseLogo(c){
-    if(!c||!c.getContext)return;
+    if(!c||!c.getContext||c._lhOn)return;
+    c._lhOn=true;
     var x=c.getContext('2d');
     var W=28,H=28;
     // data-hidpi: render at device pixel ratio (crisp on phones), drawing coordinates stay 28x28
     var dpr=c.hasAttribute('data-hidpi')?Math.max(1,Math.round(window.devicePixelRatio||1)):1;
     if(dpr>1){c.width=W*dpr;c.height=H*dpr;x.scale(dpr,dpr);}
     var CY=12000,ME=4000,LE=10000,BK=11000,SLIDE=600;
-    if(!window._lhStart)window._lhStart=Date.now();
-    var S=window._lhStart;
+    var S=0;          // by the clock: the same picture goes on from page to page
 
     function drawLH(beamT){
         var cx=W/2,top=4,bot=H-3;
@@ -81,5 +81,5 @@ function startLighthouseLogo(c){
 function initLighthouseLogos() {
     document.querySelectorAll('canvas[data-lighthouse-logo]').forEach(startLighthouseLogo);
 }
+initLighthouseLogos();          // the one above this script at once, not after the whole page is read
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initLighthouseLogos);
-else initLighthouseLogos();
