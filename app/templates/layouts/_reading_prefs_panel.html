@@ -20,6 +20,7 @@
                             <input type="range" id="{{ id }}" min="0" max="10" step="1" value="5" data-on-input='[["onSliderInput","{{ key }}","$value","{{ value_id }}"]]' class="prefs-range">
                         </div>
 {% endmacro %}
+                {% if reading_prefs and not in_program and not is_demo %}<script>window.READING_PREFS = {{ reading_prefs|tojson }};</script>{% endif %}
                 <div id="prefsPanel" class="prefs-panel pm" style="display:none">
                   <div class="pm-screen" data-screen="main">
                     {% if parts_menu %}

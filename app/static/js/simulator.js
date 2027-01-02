@@ -13,12 +13,14 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // Извиква се от applyPrefs() (reading-prefs.js) след всяка промяна на
-// настройките - ако вече има изобразени отговори, преизчертай ги веднага
-// с новата интензивност/шрифт (без да чакаш следваща смяна на въпрос).
+// настройките - ако вече има изобразени отговори, пребоядисай ги веднага
+// с новата интензивност/тема (без да чакаш следваща смяна на въпрос).
 window.onPrefsApplied = function (prefs) {
-    if (typeof currentIdx !== 'undefined' && typeof questions !== 'undefined' && questions[currentIdx]) {
-        renderQuestion(currentIdx, true);
-    }
+    // само цветовете: въпросът, снимките и бутоните си остават същите елементи, нищо не се чертае наново
+    const q = questions[currentIdx];
+    const shown = document.getElementById('answersContainer').children;
+    if (!q || !shown.length) return;
+    [...shown].forEach((btn, oIdx) => paintOption(btn, answers[q.id] === oIdx));
 };
 
 // ==== ДИНАМИЧНА ШИРИНА НА КАРТАТА (спрямо РЕАЛНАТА ширина на монитора,
@@ -122,6 +124,34 @@ async function showAdInterstitial(idx) {
     if (currentIdx === idx) adCard.style.display = 'block';      // the user did not move to another question meanwhile
 }
 
+// Цветът на един отговор според темата, интензитета и дали е избран
+function paintOption(btn, isSelected) {
+    // На тъмен фон (#0B132B) дори "деликатен" полупрозрачен пастел
+    // изглежда неестествено ярко/странно (силен контраст near-black
+    // vs light lavender overlay). Затова: редa е ОЩЕ по-блед
+    // (0.16 -> 0.08 opacity), а буквата е ПЛЪТЕН приглушен цвят
+    // (не прозрачност) - чете се ясно като бадж, без да е неонов.
+    // Интензитетът на реда (0-10, слайдер 'Answer Highlight Intensity')
+    // мапва към opacity диапазон 0.02-0.30 - потребителят може сам да
+    // регулира яркостта, вместо фиксирана стойност.
+    const hi = window._highlightIntensity !== undefined ? window._highlightIntensity : 5;
+    const rowOpacity = (0.02 + (hi / 10) * 0.28).toFixed(3);
+    // На Light/White бледият виолет почти не се вижда на светъл фон,
+    // а бял текст върху него е нечетим - за тези 2 теми ползваме
+    // топъл кехлибарен акцент (съвпада с топлата им палитра) и
+    // ТЪМЕН текст вместо бял.
+    const theme = (document.getElementById('simContent') || {}).dataset ? document.getElementById('simContent').dataset.theme : DEFAULT_PREFS.theme;
+    const isLightish = theme === 'light' || theme === 'white' || theme === 'ink';
+    const selectedBg = theme === 'white' ? `rgba(37,99,235,${rowOpacity})` : isLightish ? `rgba(180,83,9,${rowOpacity})` : `rgba(167,139,250,${rowOpacity})`;
+    const selectedTextColor = isLightish ? (theme === 'white' ? '#0a0a0a' : theme === 'ink' ? '#4a3c28' : '#3d2c1a') : '#ffffff';
+    btn.className = `w-full flex items-center gap-4 rounded-xl p-4 text-[15px] font-medium transition text-left
+        ${isSelected ? 'font-bold' : 'bg-[#1C2541]/40 text-slate-300'}`;
+    if (isSelected) {
+        btn.style.setProperty('background', selectedBg, 'important');
+        btn.style.setProperty('color', selectedTextColor, 'important');
+    }
+}
+
 function renderQuestion(idx, keepScroll) {
     // keepScroll=true: re-render of the SAME question (answer picked, theme changed) - the page must
     // stay exactly where it is (on phones the chosen answer used to jump out of view).
@@ -186,30 +216,7 @@ function renderQuestion(idx, keepScroll) {
     q.options.forEach((opt, oIdx) => {
         const isSelected = selectedOIdx === oIdx;
         const btn = document.createElement('button');
-        // На тъмен фон (#0B132B) дори "деликатен" полупрозрачен пастел
-        // изглежда неестествено ярко/странно (силен контраст near-black
-        // vs light lavender overlay). Затова: редa е ОЩЕ по-блед
-        // (0.16 -> 0.08 opacity), а буквата е ПЛЪТЕН приглушен цвят
-        // (не прозрачност) - чете се ясно като бадж, без да е неонов.
-        // Интензитетът на реда (0-10, слайдер 'Answer Highlight Intensity')
-        // мапва към opacity диапазон 0.02-0.30 - потребителят може сам да
-        // регулира яркостта, вместо фиксирана стойност.
-        const hi = window._highlightIntensity !== undefined ? window._highlightIntensity : 5;
-        const rowOpacity = (0.02 + (hi / 10) * 0.28).toFixed(3);
-        // На Light/White бледият виолет почти не се вижда на светъл фон,
-        // а бял текст върху него е нечетим - за тези 2 теми ползваме
-        // топъл кехлибарен акцент (съвпада с топлата им палитра) и
-        // ТЪМЕН текст вместо бял.
-        const theme = (document.getElementById('simContent') || {}).dataset ? document.getElementById('simContent').dataset.theme : DEFAULT_PREFS.theme;
-        const isLightish = theme === 'light' || theme === 'white' || theme === 'ink';
-        const selectedBg = theme === 'white' ? `rgba(37,99,235,${rowOpacity})` : isLightish ? `rgba(180,83,9,${rowOpacity})` : `rgba(167,139,250,${rowOpacity})`;
-        const selectedTextColor = isLightish ? (theme === 'white' ? '#0a0a0a' : theme === 'ink' ? '#4a3c28' : '#3d2c1a') : '#ffffff';
-        btn.className = `w-full flex items-center gap-4 rounded-xl p-4 text-[15px] font-medium transition text-left
-            ${isSelected ? 'font-bold' : 'bg-[#1C2541]/40 text-slate-300'}`;
-        if (isSelected) {
-            btn.style.setProperty('background', selectedBg, 'important');
-            btn.style.setProperty('color', selectedTextColor, 'important');
-        }
+        paintOption(btn, isSelected);
         btn.onclick = () => selectAnswer(q.id, oIdx);
         btn.innerHTML = `
             <span class="flex items-center justify-center opt-letter font-bold shrink-0" style="width:32px">

@@ -3,7 +3,7 @@ import json
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash, jsonify
 from app.extensions import db
 from app.models.user import User
-from app.services.reading_defaults import (DEFAULT_THEME, SELECTABLE_THEMES, selectable_theme,
+from app.services.reading_defaults import (preferences_of, DEFAULT_THEME, SELECTABLE_THEMES, selectable_theme,
                                            TEST_LAYOUTS, DEFAULT_MISTAKES_ORDER, DEFAULT_TEST_ORDER, QUESTION_ORDERS, DEFAULT_TEST_LAYOUT, DEFAULT_REVEAL_ANSWERS)
 from app.models.test import Test
 from app.models.result import TestResult
@@ -401,23 +401,7 @@ def api_test_preferences():
     """
     user = User.query.get(session['user_id'])
     if request.method == 'GET':
-        return jsonify({
-            'q_font_size': user.pref_q_font_size if user.pref_q_font_size is not None else 5,
-            'a_font_size': user.pref_a_font_size if user.pref_a_font_size is not None else 5,
-            'highlight_intensity': user.pref_highlight_intensity if user.pref_highlight_intensity is not None else 5,
-            'theme': selectable_theme(user.pref_theme),
-            'bg_brightness': user.pref_bg_brightness if user.pref_bg_brightness is not None else 5,
-            'font_weight': user.pref_font_weight if user.pref_font_weight is not None else 5,
-            'image_size': user.pref_image_size if user.pref_image_size is not None else 5,
-            'q_font_family': user.pref_q_font_family or 'default',
-            'a_font_family': user.pref_a_font_family or 'default',
-            'q_bold': user.pref_q_bold if user.pref_q_bold is not None else True,
-            'a_bold': user.pref_a_bold if user.pref_a_bold is not None else False,
-            'test_layout': user.pref_test_layout if user.pref_test_layout in TEST_LAYOUTS else DEFAULT_TEST_LAYOUT,
-            'reveal_answers': user.pref_reveal_answers if user.pref_reveal_answers is not None else DEFAULT_REVEAL_ANSWERS,
-            'mistakes_order': user.pref_mistakes_order or DEFAULT_MISTAKES_ORDER,
-            'test_order': user.pref_test_order or DEFAULT_TEST_ORDER,
-        })
+        return jsonify(preferences_of(user))
 
     data = request.get_json(silent=True) or {}
 

@@ -2,7 +2,7 @@
 {% from 'layouts/_option_image.html' import option_body %}
 {% block title %}{{ test.title }} | MARADTEST.COM{% endblock %}
 {% block app_css %}<link rel="stylesheet" href="{{ static_url('css/app-text.css') }}">{% endblock %}
-{% block head %}
+{% block head %}{% include 'layouts/_steady_solve.html' %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700;800;900&family=Open+Sans:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=Lato:wght@300;400;700;900&family=Nunito:wght@300;400;500;600;700;800;900&family=Work+Sans:wght@300;400;500;600;700;800;900&family=Raleway:wght@300;400;500;600;700;800;900&family=Source+Sans+3:wght@300;400;500;600;700;800;900&family=Noto+Sans:wght@300;400;500;600;700;800;900&family=Merriweather:wght@300;400;700;900&family=Playfair+Display:wght@400;500;600;700;800;900&family=PT+Serif:wght@400;700&family=Oswald:wght@300;400;500;600;700&family=Rubik:wght@300;400;500;600;700;800;900&family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
 {% block body %}
 {% set back_url = url_for('dashboard.user_dashboard') %}          {# js/last-page.js #}
 {% if is_demo %}{% set back_url = '/demo' %}{% elif test_type == 'all_mistakes' %}{% set back_url = url_for('all_mistakes.all_mistakes_page') %}{% endif %}
-<div class="min-h-screen bg-[#0B132B] flex flex-col no-copy nd" id="mainContent" data-theme="{{ user_pref_theme }}" style="opacity:0;transition:opacity 0.3s ease">
+<div class="min-h-screen bg-[#0B132B] flex flex-col no-copy nd" id="mainContent" data-theme="{{ user_pref_theme }}" style="opacity:0">
 
     <!-- STICKY HEADER -->
     <div class="nd-bar">

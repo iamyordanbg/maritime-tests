@@ -108,7 +108,7 @@ def test_enlarge_image_text_is_translated():
 def test_settings_panel_fits_the_visible_screen_and_locks_the_page_behind():
     assert 'window.innerHeight - (r.bottom + 8) - 12' in PREFS                # as tall as the visible screen (not 100vh)
     assert "classList.add('prefs-open')" in PREFS and "classList.remove('prefs-open')" in PREFS
-    assert 'html.prefs-open #simMain { overflow: hidden !important;' in THEME
+    assert 'html.prefs-open #simMain { touch-action: none;' in THEME           # the page behind stays, and so does its scrollbar
     assert '.prefs-panel { overscroll-behavior: contain;' in THEME
 
 

@@ -134,16 +134,24 @@ function paintAnswers(from, to) {
     }
 }
 
-// Puts other questions into the page, in place; idx = the one to stand on.
-function replaceQuestions(list, idx) {
+// Puts other questions into the page, in place; idx = the one to stand on. stay: that question is on the screen now and stays there as it is, only the ones around it change.
+function replaceQuestions(list, idx, stay) {
+    const first = stay && document.getElementById(`lbl_${list[idx].id}_0`);
+    const card = first && first.closest('[id^="qbox_"]');
     allQuestions.splice(0, allQuestions.length, ...list);
     totalQuestions = list.length;
     list.forEach(q => { optionsMap[q.id] = q.options; });
     document.getElementById('questionsContainer').innerHTML = '';
     nextRenderIdx = 0;
     renderUpTo(idx + 5);
+    if (card) {
+        document.getElementById('qbox_' + idx).replaceWith(card);
+        card.id = 'qbox_' + idx;
+        card.querySelectorAll('input[type="radio"]').forEach(r => { r.name = 'q_' + idx; r.dataset.qidx = idx; });
+    }
     renderRemainingQuestions();
     updateProgress();
+    if (card && !isSingle()) return;          // reading-prefs.js keepQuestionInPlace
     if (isSingle()) showSingle(idx);
     else if (idx) document.getElementById('qbox_' + idx).scrollIntoView({ block: 'center' });
     else window.scrollTo(0, 0);
@@ -207,7 +215,7 @@ function lockQuestion(qId, locked) {
 function revealQuestion(qId) {
     if (isDemo && !demoKnowsCorrect(qId)) {          // demo-limit.js: the page has no correct answers, it asks for this one
         lockQuestion(qId, true);          // no colour and no other choice until it comes
-        demoLoadCorrect(qId).then(known => { if (known && revealOn()) revealQuestion(qId); else unrevealQuestion(qId); });
+        demoLoadCorrect(qId).then(known => withoutFading(() => { if (known && revealOn()) revealQuestion(qId); else unrevealQuestion(qId); }));          // js/reading-prefs.js
         return;
     }
     answersSeen = true;
@@ -283,8 +291,6 @@ function applyLayout() {
     } else if (!single && was) {
         main.classList.remove('single-q');
         document.querySelectorAll('#mainContent .q-active').forEach(el => el.classList.remove('q-active'));
-        const box = document.getElementById('qbox_' + singleIdx);
-        if (box) box.scrollIntoView({ block: 'start' });
     }
 }
 
@@ -621,8 +627,11 @@ async function submitTest() {
 // Извиква се от applyPrefs() (reading-prefs.js) след всяка промяна на
 // настройките - ако вече има избран отговор на видим въпрос, преоцвети
 // го веднага с новия highlight intensity (без да чака нов клик).
+let painted = '';
 window.onPrefsApplied = function (prefs) {
-    syncReveal();        // every given answer in its colour: a plain choice, or the correct answers (setting "Correct answer")
+    const look = [prefs.theme, prefs.highlight_intensity, prefs.reveal_answers].join();          // the other settings do not change the answers
+    if (look !== painted) syncReveal();        // every given answer in its colour: a plain choice, or the correct answers (setting "Correct answer")
+    painted = look;
     applyLayout();       // the questions as a strip / one at a time (setting "How the questions are shown")
     if (window.applyQuestionOrder) window.applyQuestionOrder(prefs);        // js/question-order.js
 };

@@ -56,8 +56,11 @@ function togglePrefsPanel(btnId) {
     const r = btn.getBoundingClientRect();
     p.style.position = 'fixed';
     p.style.top = (r.bottom + 8) + 'px';
-    p.style.right = Math.max(8, Math.min(window.innerWidth - r.right, window.innerWidth - 8 - Math.min(380, window.innerWidth - 16))) + 'px';          // never out of a narrow screen
-    p.style.left = 'auto';
+    // its right edge is under the button, never out of a narrow screen; counted from the left, where the scrollbar does not matter
+    const wide = document.documentElement.clientWidth, width = Math.min(380, wide - 16);
+    p.style.maxWidth = (wide - 16) + 'px';
+    p.style.left = Math.max(8, Math.min(r.right, wide - 8) - width) + 'px';
+    p.style.right = 'auto';
     // The panel is as tall as the VISIBLE screen allows (innerHeight, not 100vh: on phones 100vh is taller than what is on the screen),
     // and scrolls inside, so its last items can always be reached.
     p.style.maxHeight = Math.max(160, window.innerHeight - (r.bottom + 8) - 12) + 'px';
@@ -106,7 +109,34 @@ const FONT_STACKS = {
     ubuntu: "'Ubuntu', sans-serif",
 };
 
+// The question the user is looking at stays at its place on the screen whatever the change does to the ones above it
+// (bigger text, another order, one question at a time). At the very top of the list nothing has to be kept.
+function keepQuestionInPlace(change) {
+    const bar = document.querySelector('#mainContent header');
+    const under = bar ? bar.getBoundingClientRect().bottom : 0;
+    const kept = window.scrollY > 0 || document.querySelector('#mainContent.single-q');
+    const box = kept && [...document.querySelectorAll('#mainContent [id^="qbox_"]')].find(el => el.getClientRects().length && el.getBoundingClientRect().bottom > under + 40);
+    const before = box ? box.getBoundingClientRect().top : 0;
+    change();
+    if (!box || !box.getClientRects().length) return;
+    const moved = box.getBoundingClientRect().top - before;
+    if (Math.abs(moved) > 0.3) window.scrollBy({ top: moved, behavior: 'instant' });
+}
+
+// The change is seen in one picture
+function withoutFading(change) {
+    const html = document.documentElement;
+    html.classList.add('prefs-applying');          // reading-theme.css
+    change();
+    void html.offsetHeight;          // the new look is taken before the fading is allowed again
+    html.classList.remove('prefs-applying');
+}
+
 function applyPrefs(prefs) {
+    withoutFading(() => keepQuestionInPlace(() => drawPrefs(prefs)));
+}
+
+function drawPrefs(prefs) {
     // Темата (data-theme) и яркостта (filter:brightness) се прилагат на
     // ВСЕКИ от възможните root контейнери, които реално съществуват на
     // текущата страница - #simContent/#fullReview (simulator pattern) или
@@ -188,7 +218,7 @@ function applyPrefs(prefs) {
         styleEl.id = 'dynamicPrefsStyle';
         document.head.appendChild(styleEl);
     }
-    styleEl.textContent = `
+    const css = `
         :root { --hi-opacity: ${rowOpacity}; --q-img-scale: ${imgScale}; }
         /* Simulator pattern */
         #simContent #qBox p, #simContent #qText { font-size: calc(calc(${qPx}px * var(--q-font-scale, 1)) + 2px) !important; font-family: ${qFont} !important; font-weight: ${qWeight} !important; }
@@ -209,6 +239,7 @@ function applyPrefs(prefs) {
         #mainContent [id^="qbox_"] > p, #mainContent .opt-label span:last-child { font-weight: ${fwValue} !important; }
         ` : ''}
     `;
+    if (styleEl.textContent !== css) styleEl.textContent = css;
 
     const qSizeSlider = document.getElementById('qSizeSlider');
     const aSizeSlider = document.getElementById('aSizeSlider');
@@ -273,7 +304,18 @@ function prefsDemoOnly() {
     return !!((window.TEST_DATA || window.SIMULATOR_DATA || {}).isDemo);
 }
 
+// A font from the net is fetched before it is used, otherwise the text is drawn twice: with another font and then with this one
+const FONT_WAIT_MS = 1500;
+function fontReady(name) {
+    const stack = FONT_STACKS[name];
+    if (!stack || stack === 'inherit' || !document.fonts) return null;
+    const first = stack.split(',')[0], text = 'Aa Яя 1';
+    const all = Promise.all([500, 700].map(weight => document.fonts.load(`${weight} 16px ${first}`, text))).catch(() => {});
+    return Promise.race([all, new Promise(done => setTimeout(done, FONT_WAIT_MS))]);
+}
+
 async function setPref(key, value) {
+    if (key === 'q_font_family' || key === 'a_font_family') await fontReady(value);
     const current = window._testPrefs || Object.assign({}, DEFAULT_PREFS);
     current[key] = value;
     window._testPrefs = current;
@@ -315,7 +357,14 @@ function onSliderInput(key, value, labelId) {
 }
 
 async function loadPrefs() {
-    if (prefsDemoOnly()) { window._testPrefs = demoPrefs(); applyPrefs(window._testPrefs); return; }      // демо: настройките по подразбиране, нищо от сървъра
+    const ready = prefsDemoOnly() ? demoPrefs() : window.READING_PREFS;          // demo: the defaults, nothing from the server; website: they came with the page
+    window.READING_PREFS = null;          // the next time (back from another page) the server is asked
+    if (ready) {
+        window._testPrefs = ready;
+        applyPrefs(ready);
+        ['simContent', 'mainContent'].forEach(id => { const el = document.getElementById(id); if (el) el.style.opacity = '1'; });          // nothing more to wait for
+        return;
+    }
     try {
         const res = await fetch('/api/test-preferences');
         const prefs = await res.json();

@@ -263,7 +263,12 @@ html:has(#mainContent[data-theme="ink"])::-webkit-scrollbar-thumb { background: 
 [data-theme="ink"] .prefs-panel { --pp-bg:#f7f3ea; --pp-border:rgba(60,50,35,0.15); --pp-label:#8a8171; --pp-text:#2b2620; --pp-field:#ffffff; --pp-field-border:rgba(60,50,35,0.2); --pp-accent:#6B7D54; --pp-btn-text:#5c5448; --pp-btn-border:rgba(60,50,35,0.2); --pp-btn-active-text:#ffffff; --pp-shadow:rgba(43,38,32,0.18); }
 /* The panel scrolls inside itself (its own max-height is set by js/reading-prefs.js); the page behind it never scrolls while it is open */
 .prefs-panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-html.prefs-open #simMain { overflow: hidden !important; overscroll-behavior: none; }
+html.prefs-open #simMain { touch-action: none; overscroll-behavior: none; }          /* its scrollbar stays, so the question does not move */
+/* A setting is changed (js/reading-prefs.js): everything gets its new look in one picture, no part of the page fades after the rest */
+html.prefs-applying :is(#mainContent, #simContent, #fullReview) *:not(.pm-switch) { transition: none !important; }
+/* The place of the scrollbar is always kept: "One question at a time" has no scrollbar and the page must not move aside */
+html:has(#mainContent) { scrollbar-gutter: stable; }
+#simMain { scrollbar-gutter: stable both-edges; }          /* the same for the simulator, where the question scrolls inside the page */
 
 /* ---- The menu of the test (layouts/_reading_prefs_panel.html): a short list with groups, a second screen for the rest. Colours: the variables above ---- */
 .prefs-panel.pm { width:380px; padding:0 0 12px; border-radius:18px; color:var(--pp-text); font-size:16px; line-height:1.3; font-variant-numeric:tabular-nums; --pp-soft:rgba(128,128,128,0.09); --pp-line:rgba(128,128,128,0.18); }

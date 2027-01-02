@@ -90,3 +90,18 @@ def test_a_chosen_answer_gets_only_one_colour():
     assert js.count('highlightSelected(') == 3          # showChosen, unrevealQuestion and the function itself
     wait = js.split('if (isDemo && !demoKnowsCorrect(qId)) {')[1].split('return;')[0]
     assert 'lockQuestion(qId, true)' in wait and 'else unrevealQuestion(qId)' in wait
+
+
+def test_a_setting_changes_the_page_in_one_picture():
+    """No fading of the answers after the page, no other question on the screen, no scrollbar that comes and goes; the settings come with the page."""
+    import pathlib
+    app_dir = pathlib.Path(__file__).resolve().parents[2] / 'app'
+    read = lambda f: (app_dir / f).read_text(encoding='utf-8')
+    prefs, css, order, sim = read('static/js/reading-prefs.js'), read('static/css/reading-theme.css'), read('static/js/question-order.js'), read('static/js/simulator.js')
+    assert "html.classList.add('prefs-applying')" in prefs and 'withoutFading(() => keepQuestionInPlace(() => drawPrefs(prefs)))' in prefs and 'window.READING_PREFS' in prefs
+    assert 'html.prefs-applying' in css and 'scrollbar-gutter: stable' in css
+    assert 'replaceQuestions(list, list.indexOf(shown), true)' in order
+    assert 'renderQuestion' not in sim.split('window.onPrefsApplied = ')[1].split('};')[0]          # the question is not drawn again, only its colours
+    for page in ('test', 'simulator', 'result_review', 'all_mistakes_review'):
+        html = read(f'templates/user/{page}.html')
+        assert "layouts/_steady_solve.html" in html and 'transition:opacity' not in html, page
